@@ -462,7 +462,7 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
     | l'ancien témoin | ce qui le disqualifie |
     |---|---|
     | **`CANCEL`** (6) | il tient — mais il n'est plus le plus large : **`Display`** demande **56,60** contre ses **53,40** |
-    | **`COMPANIONS`** (10) | ⛔ **il ne tient pas dans le gabarit dont il est le témoin** : **96,95** mesurés pour **89** de place utile dans un moyen — il déborde de **7,95** |
+    | **`COMPANIONS`** (10) | ⛔ **il ne tient pas dans le gabarit dont il est le témoin** : **96,95** mesurés pour **89** de place utile dans un large — il déborde de **7,95** |
 
     ⛔ **UN TÉMOIN QUI NE TIENT PAS DANS SA PROPRE COTE EST PIRE QU'AUCUN** : il autorise, sans avoir jamais été vérifié. ⚠️ Et `COMPANIONS` porte un second défaut : il ne vit sur aucun bouton *(étiquette de croquis, `b3-disposition.mjs:161`)*. Sur l'écran R il est déclaré à **`--t1` 10 px/600**, où il rend **60,97** pour 69 de place — *« voir format companions en t1 »*, Eric. ⭐ **Il tient parce que son cran est écrit, jamais parce qu'un compte l'autorise.**
 
@@ -471,22 +471,35 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
     | gabarit | place utile | le témoin | sa largeur | marge |
     |---|---:|---|---:|---:|
     | **petit** 77 | 61 | **`Display`** *(`.tdc-porte`, Menu)* | **56,60** | **4,40** |
-    | **moyen** 105 | 89 | **`Equipment`** *(nom de chapitre)* | **82,49** | **6,51** |
-    | *(plafond du moyen)* | 89 | `Inheritance` | 86,98 | **2,02** ⚠️ |
-    | **no constraint** | — | — | — | il n'en a pas, par définition |
+    | **large** 105 | 89 | **`Equipment`** *(nom de chapitre)* | **82,49** | **6,51** |
+    | *(plafond du large)* | 89 | `Inheritance` | 86,98 | **2,02** ⚠️ |
+    | **libre** | — | — | — | il n'en a pas, par définition |
 
     ⏳ **LE PLAFOND EN CARACTÈRES N'EST PAS ÉCRIT ICI, ET C'EST VOULU** — voir [le gabarit est un compte de caractères](#bouton-gabarit-est-un-compte-de-caracteres) : la mesure montre qu'un compte ne classe pas les mots par largeur, donc un plafond gravé en caractères serait faux le jour où on le vérifierait.
 
-    Valeur : mots-témoins **`Display`** (petit, 56,60) et **`Equipment`** (moyen, 82,49), à **16/600** · plafond du moyen `Inheritance` **86,98** pour **89** · Source : NORMES.md § « 6. LES BOUTONS », 2026-08-26 pour la loi du mot-témoin ; témoins remesurés au navigateur le 2026-09-15 · Statut : **mesuré**
+    Valeur : mots-témoins **`Display`** (petit, 56,60) et **`Equipment`** (large, 82,49), à **16/600** · plafond du large `Inheritance` **86,98** pour **89** · Source : NORMES.md § « 6. LES BOUTONS », 2026-08-26 pour la loi du mot-témoin ; témoins remesurés au navigateur le 2026-09-15 · Statut : **mesuré**
 
-### `large` s'appelle `medium` { #bouton-large-renomme-medium }
+### Les trois gabarits s'appellent petit · large · libre { #bouton-large-renomme-medium }
 
-**`large` s'appelle désormais `medium`.**
+**Les trois gabarits s'appellent `petit`, `large` et `libre` — et `libre` est hors de l'échelle, ce qui est toute la raison.**
 
 ??? note "Pourquoi, et depuis quand"
-    *« Sur trois gabarits, « large » se lisait comme le plus grand alors que c'est celui du milieu. L'ordre se lit tout seul, et un lot ne peut plus se tromper de gabarit. »*
+    ⚖️ **Eric, 2026-09-15** : *« petit / large / libre, y'en a 3 »*.
 
-    Valeur : small · medium · no constraint · Source : NORMES.md § « 6 », Eric 2026-08-26 · Statut : ratifié
+    🗄️ **CE QUE ÇA REMPLACE, ET LA TRACE RESTE — parce que ça INVERSE une règle ratifiée.** Cette section portait, depuis le 2026-08-26 : *« **`large` s'appelle désormais `medium`** »*, et sa raison était *« sur trois gabarits, « large » se lisait comme le plus grand alors que c'est celui du milieu »*. La valeur d'alors : **small · medium · no constraint**.
+
+    ⭐ **L'OBJECTION DU 26/08 NE PEUT PLUS SE REFORMER, ET C'EST LE TROISIÈME NOM QUI LA DISSOUT.** Elle tenait parce que le troisième s'appelait `no constraint` — un nom qui **ne concourt pas sur l'échelle des tailles** : « large » semblait donc en être le sommet. Avec **`libre`**, le troisième sort de l'échelle *explicitement* : `petit` < `large`, et `libre` est ailleurs — sa largeur se déduit de son mot, elle ne se compare pas. ➡️ **Trois noms français, deux sur l'échelle et un dehors** ; il n'y a plus de sommet à confondre.
+
+    ⚠️ **ET LE CODE N'A PAS SUIVI — écrit ici, à côté du nom, pour que ça ne se perde pas.** Le dépôt dit toujours **`moyen`** :
+
+    | ce que dit la Bible | ce que dit le code |
+    |---|---|
+    | gabarit **`large`** | `--bouton-moyen` *(`ui/builder/tokens.css:685`)* |
+    | | `.bouton-moyen`, l'interrupteur de classe *(`ui/builder/shell.css`)* |
+
+    ⛔ **Ces deux identifiants ne se renomment pas dans ce document** : ils existent sous ce nom, et une Bible qui citerait `--bouton-large` citerait un jeton qui n'existe pas — la faute du jeton inventé. ⏳ **Le renommage appartient à un lot, dans un worktree** ; jusque-là, `moyen` dans le code **est** le `large` de cette page.
+
+    Valeur : **`petit`** (77) · **`large`** (105) · **`libre`** (largeur déduite du mot) · 🗄️ anciennement *small · medium · no constraint* (26/08) · Source : Eric, 2026-09-15 · Statut : **ratifié**
 
 ### Un gabarit est un compte de caractères { #bouton-gabarit-est-un-compte-de-caracteres }
 
@@ -497,9 +510,9 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 ??? note "Pourquoi, et depuis quand"
     *« Écrire `width: 96px` figerait un gabarit qui mentirait au premier changement de corps. »* Cette moitié-là **tient** : la largeur se déduit, elle ne s'écrit pas.
 
-    ⚠️ **DEUX TEXTES SE CONTREDISENT SUR LE PLAFOND DU MOYEN.** Cette Bible écrivait *« medium = **12** caractères »* ; `ui/builder/tokens.css:650` écrit *« `--bouton-moyen` 105 · jusqu'à **11** — il porte `Inheritance` »*.
+    ⚠️ **DEUX TEXTES SE CONTREDISENT SUR LE PLAFOND DU LARGE.** Cette Bible écrivait *« medium = **12** caractères »* ; `ui/builder/tokens.css:650` écrit *« `--bouton-moyen` 105 · jusqu'à **11** — il porte `Inheritance` »*.
 
-    🔴 **ET LA MESURE DÉMOLIT LA QUESTION AU LIEU DE LA TRANCHER.** 📏 Au corps **ratifié 16/600** *(Eric, 15/09)*, dans un moyen offrant **89** de place utile :
+    🔴 **ET LA MESURE DÉMOLIT LA QUESTION AU LIEU DE LA TRANCHER.** 📏 Au corps **ratifié 16/600** *(Eric, 15/09)*, dans un large offrant **89** de place utile :
 
     | le mot | caractères | largeur | boîte | dans 105 |
     |---|---:|---:|---:|---|
@@ -515,15 +528,15 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 
     ➡️ **LA BONNE QUESTION N'EST PAS « 11 OU 12 », C'EST « QUEL EST LE MOT LE PLUS LARGE QUE CE GABARIT DOIT PORTER ? »** — aujourd'hui `Inheritance`, à **86,98** dans **89**, soit **2,02** de marge.
 
-    ⚠️ **ET LA RÉSERVE SE PAIERA UN JOUR, DONC ELLE EST ÉCRITE ICI, À CÔTÉ DE LA VALEUR.** À 16, le moyen n'offre que **2,02** au plus large mot qu'il est censé porter. ⭐ Le risque reste **théorique tant qu'aucun bouton ne porte `.bouton-moyen`** — `shell.css` le dit : *« LE GABARIT MOYEN — POSÉ, ET APPLIQUÉ À AUCUN BOUTON »*. ⛔ Il cesse de l'être au premier qui le prendra.
+    ⚠️ **ET LA RÉSERVE SE PAIERA UN JOUR, DONC ELLE EST ÉCRITE ICI, À CÔTÉ DE LA VALEUR.** À 16, le large n'offre que **2,02** au plus large mot qu'il est censé porter. ⭐ Le risque reste **théorique tant qu'aucun bouton ne porte `.bouton-moyen`** — `shell.css` le dit : *« LE GABARIT MOYEN — POSÉ, ET APPLIQUÉ À AUCUN BOUTON »*. ⛔ Il cesse de l'être au premier qui le prendra.
 
-    ⛔ **CE QUI N'EST PAS ÉCRIT, ET C'EST DÉLIBÉRÉ : aucun plafond en caractères.** En graver un maintenant serait reconduire la faute que cette section vient de mesurer. ➡️ **Ce qu'Eric doit trancher n'est pas un nombre de lettres, c'est ceci : le moyen doit-il rester à 105 avec 2,02 de marge, ou monter d'un cran pour porter un mot de 12 ?**
+    ⛔ **CE QUI N'EST PAS ÉCRIT, ET C'EST DÉLIBÉRÉ : aucun plafond en caractères.** En graver un maintenant serait reconduire la faute que cette section vient de mesurer. ➡️ **Ce qu'Eric doit trancher n'est pas un nombre de lettres, c'est ceci : le large doit-il rester à 105 avec 2,02 de marge, ou monter d'un cran pour porter un mot de 12 ?**
 
     Valeur : ⛔ `width: 96px` · ⛔ **aucun plafond en caractères** · le gabarit se vérifie par son **mot le plus large mesuré**, jamais par un compte · Source : NORMES.md § « 6 », 2026-08-26 ; `tokens.css:650`, 2026-09-06 ; mesures au navigateur à 16/600, 2026-09-15 · Statut : **à trancher par Eric** — et la trancher par un *compte* serait reconduire la faute
 
 ### Les deux cotes d'un bouton à mot { #bouton-cotes-extrapolees }
 
-**Deux largeurs, et deux seulement : PETIT 77 et MOYEN 105.**
+**Deux largeurs, et deux seulement : PETIT 77 et LARGE 105.**
 
 ??? note "Pourquoi, et depuis quand"
     Eric, 2026-09-06 : *« je veux une taille standard pour tous les petits boutons sur tout le site »* · *« la cote **77** comme standard petit »* · *« donc c'est **105**, c'est acté »*.
@@ -534,14 +547,14 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
     |---|---|---:|
     | **4 petits** en largeur | `4 × 77 + 3 × 8` = **332** | 3 |
     | **3 petits + livre + `?`** | `44 + 3 × 77 + 2 × 8 + 44` = **335** | **0, pile** |
-    | **3 moyens** en largeur | `3 × 105 + 2 × 8` = **331** | 4 |
+    | **3 larges** en largeur | `3 × 105 + 2 × 8` = **331** | 4 |
 
     ⚖️ **105 A ÉTÉ CHOISI CONTRE 101 ET CONTRE 106, et la raison doit survivre** : *la marge qui compte est celle du **mot dans son bouton** (12,3 à 105 ; 8,3 à 101), pas celle de la rangée dans sa dalle.*
 
     🗄️ **CE QUE ÇA REMPLACE, ET LA TRACE RESTE.** Cette section disait *« small = 87, medium = 135, no constraint = 278 — **extrapolés, pas mesurés** »*, sur un ratio de **0,58 em par caractère**, avec la mention *« à vérifier au navigateur avant d'être gravée »*. Elle portait aussi : *« un petit bouton fait 87 — exactement la largeur d'un jeton ; boutons et jetons partagent une seule grille »*.
     ⛔ **Cette dernière phrase est fausse depuis le 06/09**, et `tokens.css` le dit lui-même : *« **87 est la CASE du vivier**, et elle reste. Ces deux-ci sont les cotes du **BOUTON À MOT** — deux organes, deux cotes, et le 06/09 les a séparées. »*
 
-    Valeur : `--bouton-petit` **77px** · `--bouton-moyen` **105px** *(`ui/builder/tokens.css:684-685`)* · hauteur `--touch` 44 · Source : Eric, 2026-09-06 · Statut : **ratifié**
+    Valeur : `--bouton-petit` **77px** · `--bouton-moyen` **105px** *(`ui/builder/tokens.css:684-685`)* — ⚠️ le jeton se nomme encore `moyen`, le gabarit s'appelle **large** *(voir [les trois noms](#bouton-large-renomme-medium))* · hauteur `--touch` 44 · Source : Eric, 2026-09-06 · Statut : **ratifié**
 
 ### Le corps du texte d'un bouton { #bouton-corps-du-texte }
 
@@ -558,7 +571,7 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 
     📏 **MESURÉ AU NAVIGATEUR LE 2026-09-15** — v621 servie en local, `zoom` exact **1,36533** lu sur `.app` *(⛔ pas déduit d'un `offsetWidth`, qui est entier et porte jusqu'à 1 % d'erreur)*, largeur prise au `Range` de **vrais boutons**, pas d'une sonde.
 
-    ⚠️ **ET CHAQUE LARGEUR PORTE SON CRAN DANS LA MÊME CELLULE.** Sans son réglage, une largeur vraie devient un mensonge au premier changement de corps. C'est le défaut exact de la table medium de `NORMES.md` — `Inheritance` **92,7** · `Equipment` **88,6**, muette sur le sien : elle est **à 14**, donc périmée. À 16 : **102,98** et **98,49** de boîte.
+    ⚠️ **ET CHAQUE LARGEUR PORTE SON CRAN DANS LA MÊME CELLULE.** Sans son réglage, une largeur vraie devient un mensonge au premier changement de corps. C'est le défaut exact de la table du gabarit **large** dans `NORMES.md` — `Inheritance` **92,7** · `Equipment` **88,6**, muette sur le sien : elle est **à 14**, donc périmée. À 16 : **102,98** et **98,49** de boîte.
 
     | le mot | car. | à **16**/600 | à 14/600 *(abrogé)* | reste dans un petit (61 utile) |
     |---|---:|---:|---:|---|
@@ -584,7 +597,7 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 
     ⏳ **Les deux derniers ne sont pas alignés.** Un relief posé sur les trois ne verrait pas la différence — **le mot, si** : `Cancel` dispose de 7,60 à 16/600 et de 15,10 à 14/400, le double.
 
-    Valeur : **16 px**, graisse **600** · rembourrage `--sp-8` · place utile **61** (petit) et **89** (moyen) · Source : Eric, 2026-09-15, *« garde 16 et corrige la règle »* *(décision reçue par relais de la session du lot 209)* ; mesures au navigateur du 2026-09-15 · Statut : **ratifié**
+    Valeur : **16 px**, graisse **600** · rembourrage `--sp-8` · place utile **61** (petit) et **89** (large) · Source : Eric, 2026-09-15, *« garde 16 et corrige la règle »* *(décision reçue par relais de la session du lot 209)* ; mesures au navigateur du 2026-09-15 · Statut : **ratifié**
 
 ### La hauteur d'un bouton { #bouton-hauteur }
 
