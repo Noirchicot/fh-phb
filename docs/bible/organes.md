@@ -400,6 +400,20 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 
 ## Le bouton
 
+!!! warning "⛔ LA FRONTIÈRE QUE LE PROCHAIN DESSIN NE FRANCHIT PAS — posée le 2026-09-15"
+
+    Eric a **redessiné le bouton** ; le relief neuf sera posé sur tout le site *(lot 209)*. ⛔ **La fiche du dessin n'est pas encore arrivée — rien n'en est écrit ici.** Cette frontière existe pour que le lot 209 réécrive **une moitié** du chapitre sans pouvoir abîmer l'autre.
+
+    | | les sections | ce qu'elles portent |
+    |---|---|---|
+    | 🎨 **le DESSIN — réécrites par le lot 209** | [l'octogone à coupe](#bouton-octogone) · [l'opacité](#bouton-opaque) · [les pans coupés nus](#bouton-pans-coupes-nus) · [l'ombre qui devient lueur](#bouton-ombre-devient-lueur-la-nuit) | la silhouette, le biseau, le bombage, l'ombre |
+    | 📐 **CE QUI N'EN DÉPEND PAS — ⛔ à ne pas toucher** | [les deux cotes](#bouton-cotes-extrapolees) · [le corps du texte](#bouton-corps-du-texte) · [la hauteur](#bouton-hauteur) · [les gabarits](#bouton-trois-gabarits) · [les quatre couleurs](#bouton-echelle-des-quatre-couleurs) · [les trois verbes](#bouton-trois-verbes) | les cotes **77 / 105**, la hauteur **44**, les comptes, l'échelle, la loi des verbes |
+
+    ⭐ **UN DESSIN NEUF NE CHANGE NI UNE COTE NI UN VERBE.** `--touch` 44 est un plancher tactile, 77 et 105 se déduisent d'une dalle de 335, et *« naviguer bleu · valider vert · défaire rouge »* décrit ce qu'un bouton **fait** — aucune des trois ne se lit dans un relief.
+
+    🔧 **ET UNE CONTRAINTE TECHNIQUE QUI APPARTIENT À LA BIBLE, parce qu'elle est structurante** : ⛔ **`clip-path` et `filter` sur le même élément font disparaître l'ombre.** 📏 Mesuré : luminance **255**, aucune ombre — `clip-path` s'applique **après** `filter` et rogne l'ombre portée. ⭐ **C'est pourquoi un bouton est fait de DEUX CALQUES**, et non d'un seul avec une bordure. Un lot qui fusionnerait les deux calques « pour simplifier » perdrait l'ombre sans qu'aucune déclaration ne soit fausse.
+
+
 ### L'octogone à coupe { #bouton-octogone }
 
 **Un bouton à libellé est un OCTOGONE à coupe, et la coupe d'angle lui appartient seul.**
@@ -438,12 +452,32 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 
 ### Les trois gabarits à libellé { #bouton-trois-gabarits }
 
-**Il y a trois gabarits à libellé : small (6 caractères), medium (12), no constraint.**
+**Il y a trois gabarits à libellé, et chacun a son MOT-TÉMOIN — un mot réel, mesuré, porté par un vrai bouton.**
 
 ??? note "Pourquoi, et depuis quand"
-    *« Chaque gabarit a son MOT-TÉMOIN — un mot réel qui prouve la cote, jamais un compte abstrait. »*
+    *« Chaque gabarit a son MOT-TÉMOIN — un mot réel qui prouve la cote, jamais un compte abstrait. »* ⭐ **Cette phrase tient ; ce sont les témoins qu'elle nommait qui sont tombés.**
 
-    Valeur : mots-témoins **`CANCEL`** (6) et **`COMPANIONS`** (10) · Source : NORMES.md § « 6. LES BOUTONS », 2026-08-26 · Statut : ratifié
+    🗄️ **LES DEUX ANCIENS TÉMOINS, ET POURQUOI ILS NE PEUVENT PLUS SERVIR** *(corrigé le 2026-09-15)* :
+
+    | l'ancien témoin | ce qui le disqualifie |
+    |---|---|
+    | **`CANCEL`** (6) | il tient — mais il n'est plus le plus large : **`Display`** demande **56,60** contre ses **53,40** |
+    | **`COMPANIONS`** (10) | ⛔ **il ne tient pas dans le gabarit dont il est le témoin** : **96,95** mesurés pour **89** de place utile dans un moyen — il déborde de **7,95** |
+
+    ⛔ **UN TÉMOIN QUI NE TIENT PAS DANS SA PROPRE COTE EST PIRE QU'AUCUN** : il autorise, sans avoir jamais été vérifié. ⚠️ Et `COMPANIONS` porte un second défaut : il ne vit sur aucun bouton *(étiquette de croquis, `b3-disposition.mjs:161`)*. Sur l'écran R il est déclaré à **`--t1` 10 px/600**, où il rend **60,97** pour 69 de place — *« voir format companions en t1 »*, Eric. ⭐ **Il tient parce que son cran est écrit, jamais parce qu'un compte l'autorise.**
+
+    📏 **LES TÉMOINS MESURÉS QUI LES REMPLACENT** — au corps ratifié **16/600**, rembourrage `--sp-8` :
+
+    | gabarit | place utile | le témoin | sa largeur | marge |
+    |---|---:|---|---:|---:|
+    | **petit** 77 | 61 | **`Display`** *(`.tdc-porte`, Menu)* | **56,60** | **4,40** |
+    | **moyen** 105 | 89 | **`Equipment`** *(nom de chapitre)* | **82,49** | **6,51** |
+    | *(plafond du moyen)* | 89 | `Inheritance` | 86,98 | **2,02** ⚠️ |
+    | **no constraint** | — | — | — | il n'en a pas, par définition |
+
+    ⏳ **LE PLAFOND EN CARACTÈRES N'EST PAS ÉCRIT ICI, ET C'EST VOULU** — voir [le gabarit est un compte de caractères](#bouton-gabarit-est-un-compte-de-caracteres) : la mesure montre qu'un compte ne classe pas les mots par largeur, donc un plafond gravé en caractères serait faux le jour où on le vérifierait.
+
+    Valeur : mots-témoins **`Display`** (petit, 56,60) et **`Equipment`** (moyen, 82,49), à **16/600** · plafond du moyen `Inheritance` **86,98** pour **89** · Source : NORMES.md § « 6. LES BOUTONS », 2026-08-26 pour la loi du mot-témoin ; témoins remesurés au navigateur le 2026-09-15 · Statut : **mesuré**
 
 ### `large` s'appelle `medium` { #bouton-large-renomme-medium }
 
@@ -456,36 +490,101 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 
 ### Un gabarit est un compte de caractères { #bouton-gabarit-est-un-compte-de-caracteres }
 
-**Un gabarit est un compte de caractères, pas une largeur en pixels — la largeur se déduit.**
+⏳ **À trancher — par Eric.** ⛔ Et la question « 11 ou 12 » est **mal posée** : la mesure le montre.
+
+**Un gabarit est un compte de caractères, pas une largeur en pixels — mais le compte ne prédit PAS la largeur.**
 
 ??? note "Pourquoi, et depuis quand"
-    *« Écrire `width: 96px` figerait un gabarit qui mentirait au premier changement de corps. »*
+    *« Écrire `width: 96px` figerait un gabarit qui mentirait au premier changement de corps. »* Cette moitié-là **tient** : la largeur se déduit, elle ne s'écrit pas.
 
-    Valeur : ⛔ `width: 96px` · Source : NORMES.md § « 6 », 2026-08-26 · Statut : ratifié
+    ⚠️ **DEUX TEXTES SE CONTREDISENT SUR LE PLAFOND DU MOYEN.** Cette Bible écrivait *« medium = **12** caractères »* ; `ui/builder/tokens.css:650` écrit *« `--bouton-moyen` 105 · jusqu'à **11** — il porte `Inheritance` »*.
 
-### Les cotes extrapolées { #bouton-cotes-extrapolees }
+    🔴 **ET LA MESURE DÉMOLIT LA QUESTION AU LIEU DE LA TRANCHER.** 📏 Au corps **ratifié 16/600** *(Eric, 15/09)*, dans un moyen offrant **89** de place utile :
 
-⏳ **À trancher.** Extrapolation non vérifiée.
+    | le mot | caractères | largeur | boîte | dans 105 |
+    |---|---:|---:|---:|---|
+    | `Equipment` | **9** | 82,49 | 98,49 | ✅ reste **6,51** |
+    | **`Companions`** | **10** | **96,95** | 112,95 | ⛔ **déborde de 7,95** |
+    | **`Inheritance`** | **11** | **86,98** | 102,98 | ✅ reste **2,02** |
+    | `Intelligence` | 12 | 89,10 | 105,10 | ⛔ déborde de **0,10** — il touche |
+    | `Constitution` | 12 | 94,22 | 110,22 | ⛔ déborde de 5,22 |
+    | `I understand` | 12 | 96,64 | 112,64 | ⛔ déborde de 7,64 |
+    | `Late Bloomer` | 12 | 101,03 | 117,03 | ⛔ déborde de 12,03 |
 
-**small = 87, medium = 135, no constraint = 278 — extrapolés, pas mesurés.**
+    ⛔ **NEUF TIENT, DIX DÉBORDE, ONZE TIENT.** `i`, `l`, `t`, `n` sont étroits ; `C`, `m`, `w`, `p` sont larges. ⭐ **Un compte de caractères ne classe pas les mots par largeur — il se contredit à l'intérieur de son propre gabarit.** Le corpus le disait déjà ailleurs, sous une autre forme : *« ce n'est pas le nom qui commande la largeur, c'est le MOT LE PLUS LARGE »* *(`cadre-chaine-cotes`)*, et [`jeton.un-compte-n-est-pas-une-largeur`](#jeton-un-compte-n-est-pas-une-largeur) le dit pour l'autre organe.
+
+    ➡️ **LA BONNE QUESTION N'EST PAS « 11 OU 12 », C'EST « QUEL EST LE MOT LE PLUS LARGE QUE CE GABARIT DOIT PORTER ? »** — aujourd'hui `Inheritance`, à **86,98** dans **89**, soit **2,02** de marge.
+
+    ⚠️ **ET LA RÉSERVE SE PAIERA UN JOUR, DONC ELLE EST ÉCRITE ICI, À CÔTÉ DE LA VALEUR.** À 16, le moyen n'offre que **2,02** au plus large mot qu'il est censé porter. ⭐ Le risque reste **théorique tant qu'aucun bouton ne porte `.bouton-moyen`** — `shell.css` le dit : *« LE GABARIT MOYEN — POSÉ, ET APPLIQUÉ À AUCUN BOUTON »*. ⛔ Il cesse de l'être au premier qui le prendra.
+
+    ⛔ **CE QUI N'EST PAS ÉCRIT, ET C'EST DÉLIBÉRÉ : aucun plafond en caractères.** En graver un maintenant serait reconduire la faute que cette section vient de mesurer. ➡️ **Ce qu'Eric doit trancher n'est pas un nombre de lettres, c'est ceci : le moyen doit-il rester à 105 avec 2,02 de marge, ou monter d'un cran pour porter un mot de 12 ?**
+
+    Valeur : ⛔ `width: 96px` · ⛔ **aucun plafond en caractères** · le gabarit se vérifie par son **mot le plus large mesuré**, jamais par un compte · Source : NORMES.md § « 6 », 2026-08-26 ; `tokens.css:650`, 2026-09-06 ; mesures au navigateur à 16/600, 2026-09-15 · Statut : **à trancher par Eric** — et la trancher par un *compte* serait reconduire la faute
+
+### Les deux cotes d'un bouton à mot { #bouton-cotes-extrapolees }
+
+**Deux largeurs, et deux seulement : PETIT 77 et MOYEN 105.**
 
 ??? note "Pourquoi, et depuis quand"
-    tout se déduit de la rangée de 278 et de la gouttière de 8, sous la règle *« même largeur sur une ligne »*. ⭐ *« UN PETIT BOUTON FAIT 87 — EXACTEMENT LA LARGEUR D'UN JETON. Ce n'est pas une coïncidence : boutons et jetons partagent une seule grille, et une bande de boutons s'aligne sous une rangée de jetons sans réglage. »* 🔴 À vérifier au navigateur sans écran avant d'être gravée.
+    Eric, 2026-09-06 : *« je veux une taille standard pour tous les petits boutons sur tout le site »* · *« la cote **77** comme standard petit »* · *« donc c'est **105**, c'est acté »*.
 
-    Valeur : ratio de **0,58 em par caractère** (semi-gras, casse mixte) · 3 / 2 / 1 par ligne · Source : NORMES.md § « LES COTES DES BOUTONS — extrapolées le 26/08 » · Statut : à trancher (extrapolation non vérifiée)
+    ⭐ **ELLES NE SONT PAS CHOISIES, ELLES SONT DÉDUITES DE LA PLACE**, et c'est ce qui les rend défendables. La dalle offre **335** de contenu, et les deux configurations d'Eric tiennent :
+
+    | ce que la cote doit porter | l'arithmétique | reste |
+    |---|---|---:|
+    | **4 petits** en largeur | `4 × 77 + 3 × 8` = **332** | 3 |
+    | **3 petits + livre + `?`** | `44 + 3 × 77 + 2 × 8 + 44` = **335** | **0, pile** |
+    | **3 moyens** en largeur | `3 × 105 + 2 × 8` = **331** | 4 |
+
+    ⚖️ **105 A ÉTÉ CHOISI CONTRE 101 ET CONTRE 106, et la raison doit survivre** : *la marge qui compte est celle du **mot dans son bouton** (12,3 à 105 ; 8,3 à 101), pas celle de la rangée dans sa dalle.*
+
+    🗄️ **CE QUE ÇA REMPLACE, ET LA TRACE RESTE.** Cette section disait *« small = 87, medium = 135, no constraint = 278 — **extrapolés, pas mesurés** »*, sur un ratio de **0,58 em par caractère**, avec la mention *« à vérifier au navigateur avant d'être gravée »*. Elle portait aussi : *« un petit bouton fait 87 — exactement la largeur d'un jeton ; boutons et jetons partagent une seule grille »*.
+    ⛔ **Cette dernière phrase est fausse depuis le 06/09**, et `tokens.css` le dit lui-même : *« **87 est la CASE du vivier**, et elle reste. Ces deux-ci sont les cotes du **BOUTON À MOT** — deux organes, deux cotes, et le 06/09 les a séparées. »*
+
+    Valeur : `--bouton-petit` **77px** · `--bouton-moyen` **105px** *(`ui/builder/tokens.css:684-685`)* · hauteur `--touch` 44 · Source : Eric, 2026-09-06 · Statut : **ratifié**
 
 ### Le corps du texte d'un bouton { #bouton-corps-du-texte }
 
-⏳ **À trancher.** ⚠️ mais T3 est ratifié pour les portes — voir [C8](a-trancher.md#c8).
-
-**Aucun corps de texte n'est déclaré pour un bouton, donc les largeurs de small et medium ne sont pas calculables.**
-
-⚠️ En contradiction avec [`bouton.gabarit-des-deux-lignes`](#bouton-gabarit-des-deux-lignes) — voir [C8](a-trancher.md#c8).
+**Le texte d'un bouton à mot est en 16 px, graisse 600 — et à `--sp-8`, un petit bouton n'offre que 61 de place utile.**
 
 ??? note "Pourquoi, et depuis quand"
-    *« À T4, `medium` n'a plus que 8 px — un mot un peu large déborde, et le déficit ne se verrait que sur ce gabarit-là. »* T3 est le corps **recommandé**.
+    🗄️ **DEUX ÉTATS ONT PRÉCÉDÉ CELUI-CI, ET LES DEUX TRACES RESTENT.**
+    ① *« Aucun corps de texte n'est déclaré pour un bouton, donc les largeurs de small et medium ne sont pas calculables »* — `.species-done` portait `font: inherit`, et T3 n'était que **recommandé** *(NORMES.md § 6, 26/08)*.
+    ② Puis, le 15/09 au matin : *« `--t3` 14 px, graisse 600 · Statut : mesuré »*. ⛔ **Ce n'était pas une mesure mais une déduction depuis un commentaire de `tokens.css`** — et elle écrasait un écart que `NORMES.md` §6 signalait déjà : *« ET LA FAMILLE NE REND PAS T3… **Non tranché** »*.
 
-    Valeur : `.species-done` porte `font: inherit` · T3 laisse la même marge de 22 px aux deux gabarits · à T4, `medium` n'a plus que **8 px** · Source : NORMES.md § « 6 — Le corps du texte », 2026-08-26 · Statut : à trancher (⚠️ mais T3 est ratifié pour les portes — voir [C8](a-trancher.md#c8))
+    ⚖️ **ERIC A TRANCHÉ LE 2026-09-15 : *« garde 16 et corrige la règle »*.** Sa raison, qui doit survivre : les écrans ont été **regardés, validés et déployés à 16** pendant des semaines ; descendre à 14 aurait rapetissé le texte de tous les boutons du site pour honorer une ligne que personne n'avait jamais appliquée, et dont l'absence n'avait jamais gêné. ⭐ **La règle était en retard sur le code — donc c'est la règle qui se corrige.**
+
+    🗄️ **LA LIGNE T3 EST ABROGÉE, PAS OUBLIÉE** *(Eric, 06/09 : « l'écriture classique en T3, bien » — abrogée le 15/09)*. ⛔ Elle vit encore dans `NORMES.md` §6 `bouton-deux-largeurs` : **qui la relira doit trouver ici la date de son abrogation**, sans quoi elle ressuscitera au premier lot qui « remet le corpus en ordre ».
+
+    📏 **MESURÉ AU NAVIGATEUR LE 2026-09-15** — v621 servie en local, `zoom` exact **1,36533** lu sur `.app` *(⛔ pas déduit d'un `offsetWidth`, qui est entier et porte jusqu'à 1 % d'erreur)*, largeur prise au `Range` de **vrais boutons**, pas d'une sonde.
+
+    ⚠️ **ET CHAQUE LARGEUR PORTE SON CRAN DANS LA MÊME CELLULE.** Sans son réglage, une largeur vraie devient un mensonge au premier changement de corps. C'est le défaut exact de la table medium de `NORMES.md` — `Inheritance` **92,7** · `Equipment` **88,6**, muette sur le sien : elle est **à 14**, donc périmée. À 16 : **102,98** et **98,49** de boîte.
+
+    | le mot | car. | à **16**/600 | à 14/600 *(abrogé)* | reste dans un petit (61 utile) |
+    |---|---:|---:|---:|---|
+    | `DM` | 2 | 26,20 | — | 34,80 |
+    | `Save` | 4 | 37,65 | — | 23,35 |
+    | `Open` | 4 | 41,30 | — | 19,70 |
+    | `Tools` | 5 | 41,37 | — | 19,63 |
+    | `Forget` | 6 | 49,52 | — | 11,48 |
+    | `Cancel` | 6 | **53,40** | 47,01 | 7,60 |
+    | **`Display`** | **7** | **56,60** | 49,90 | **4,40 — le plus serré du site** |
+
+    ✅ **BALAYAGE DES NEUF ÉCRANS, 2026-09-15 : aucun débordement.** Menu · Identity · Species · Inheritance · Destiny · Class · Abilities · Skills · Equipment — **22 boutons à mot, toutes les boîtes à 77 ou 44**, aucune n'a grandi au-delà de sa cote. *(Abilities et Equipment ne portent aujourd'hui aucun bouton de la famille : Abilities a ses `.ability-entry`, l'écran Gear n'a pas encore sa rangée.)* ⚠️ Relevé sur le **document par défaut** : les sous-écrans et les états chargés n'y sont pas.
+
+    ⛔ **`Backpack` N'EST PAS UN TÉMOIN — il ne vit sur aucun bouton.** La version du matin en faisait la preuve que *« 8 caractères ne tiennent pas »* ; il vit dans `b3-disposition.mjs:155` *(lignes d'un dropdown)* et `b3-dressing.mjs:83` *(une boîte du dressing)*. `Wares` et `Send` non plus — étiquettes de croquis SVG, `b3-disposition.mjs:161`. ⭐ C'est la faute que `NORMES.md` a payée le 06/09, *« le témoin d'une cote n'est pas le mot le plus long, c'est le mot le plus large DANS SA PROPRE CLASSE »*, **refaite en la relisant**. ⏳ Eric a demandé le 15/09 que le pied de l'écran R porte `Backpack` en petit bouton : le jour où il y sera, il demandera **75,46** pour **61** — un témoin **de demain**, pas d'aujourd'hui.
+
+    ⚠️ **TROIS CRANS COEXISTENT DANS LA FAMILLE, relevés écran par écran** — et le 16 ratifié est celui de la majorité, pas celui de tous :
+
+    | le cran | les écrans | les mots |
+    |---|---|---|
+    | **16/600** | Menu · Species · Inheritance · Destiny · Class | `Open` `Save` `Forget` `Display` `DM` `Tools` `Cancel` `Next` `Done` |
+    | 14/600 | Identity | `Done` |
+    | 14/400 | Skills | `Reset` `Done` |
+
+    ⏳ **Les deux derniers ne sont pas alignés.** Un relief posé sur les trois ne verrait pas la différence — **le mot, si** : `Cancel` dispose de 7,60 à 16/600 et de 15,10 à 14/400, le double.
+
+    Valeur : **16 px**, graisse **600** · rembourrage `--sp-8` · place utile **61** (petit) et **89** (moyen) · Source : Eric, 2026-09-15, *« garde 16 et corrige la règle »* *(décision reçue par relais de la session du lot 209)* ; mesures au navigateur du 2026-09-15 · Statut : **ratifié**
 
 ### La hauteur d'un bouton { #bouton-hauteur }
 
@@ -501,9 +600,12 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 **Tous les boutons d'une même ligne ont la même largeur, et la rangée se pose en bas de page, centrée.**
 
 ??? note "Pourquoi, et depuis quand"
-    c'est la règle d'Eric « même largeur sur une ligne », celle dont se déduisent les cotes 87 / 135 / 278 : « tout se déduit de la rangée de 278 et de la gouttière de 8 ».
+    c'est la règle d'Eric *« même largeur sur une ligne »* — celle qui, le 26/08, servait à **déduire** les cotes d'alors.
 
-    Source : NORMES.md § « 6 », 2026-08-26 · Statut : ratifié
+    🗄️ **LA RÈGLE TIENT, SON ARGUMENT A CHANGÉ — corrigé le 2026-09-15.** Cette section se justifiait par *« les cotes 87 / 135 / 278 se déduisent de la rangée de 278 et de la gouttière de 8 »*. ⛔ Ces trois cotes n'existent plus *(voir [les deux cotes](#bouton-cotes-extrapolees))* : depuis le 06/09, il y a **77** et **105**, et elles se déduisent d'une dalle de **335**, pas d'une rangée de 278.
+    ⭐ *Une règle peut rester vraie quand le chiffre qui la prouvait a été remplacé* — c'est la raison qui se met à jour, pas la loi.
+
+    Source : NORMES.md § « 6 », Eric 2026-08-26 · Statut : ratifié *(son argument chiffré remplacé le 2026-09-06)*
 
 ### Les boutons `+` et `−` { #bouton-plus-moins }
 
@@ -557,7 +659,11 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 ??? note "Pourquoi, et depuis quand"
     *« C'est la seule famille où la couleur ne dit PAS où on en est — elle dit ce que le bouton FAIT. Un bouton qui défait ne doit jamais pouvoir être appuyé par distraction. ⛔ Un `Cancel` gris, ça s'appuie sans le vouloir. »* Rouge **et** confirmé, jamais l'un sans l'autre.
 
-    Valeur : `Cancel` · `I changed my mind` · « je veux refaire mon perso » · Source : NORMES.md § « LA FAMILLE DÉFAIRE », Eric 2026-08-26 : *« le cancel est rouge »* · *« j'ai changé d'avis est rouge »* · Statut : ratifié
+    Valeur : `Cancel` · « je veux refaire mon perso »
+
+    ✒️ **LE MOT A CHANGÉ LE 05/09, LA LOI N'A PAS BOUGÉ — corrigé le 2026-09-15.** Eric a retiré `I changed my mind` du produit : *« cancel est clair et court »*, puis *« remplace par cancel partout »*. 📏 Vérifié dans `ui/` : sur 38 occurrences, **une seule** est un littéral, et c'est une **citation d'Eric en commentaire** — aucun libellé n'est servi. ⛔ Les citations du 26/08 ci-dessus gardent le mot d'alors : on ne réécrit pas sa parole.
+
+    Source : NORMES.md § « LA FAMILLE DÉFAIRE », Eric 2026-08-26 : *« le cancel est rouge »* · *« j'ai changé d'avis est rouge »* · Statut : ratifié
 
 ### Le critère est le coût du geste { #bouton-critere-du-cout }
 
@@ -570,14 +676,18 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 
 ### Les trois verbes { #bouton-trois-verbes }
 
-**Trois familles, trois verbes, aucun recouvrement : `Back`/`Next` NAVIGUENT (bleu), `Done` VALIDE (vert), `Cancel`/`I changed my mind` DÉFAIT (rouge + popup).**
+**Trois familles, trois verbes, aucun recouvrement : `Back`/`Next` NAVIGUENT (bleu), `Done` VALIDE (vert), `Cancel` DÉFAIT (rouge + popup).**
 
 ⚠️ En contradiction avec [`bouton.done-signe`](#bouton-done-signe) — voir [C16](a-trancher.md#c16).
 
 ??? note "Pourquoi, et depuis quand"
     *« Un bouton qui fait deux de ces choses est un bouton mal nommé — c'est la discipline qu'Eric applique depuis le 17/08 : il ne règle pas le cas ambigu, il sépare les mots. »*
 
-    Source : NORMES.md § « LES TROIS VERBES », Eric 2026-08-26 : *« `Done` valide les choix · `I changed my mind` les annule · `Next` : navigation »* · *« back et next = navigation uniquement »* · *« done = validation »* · Statut : ratifié
+    Source : NORMES.md § « LES TROIS VERBES », Eric 2026-08-26 : *« `Done` valide les choix · `I changed my mind` les annule · `Next` : navigation »* · *« back et next = navigation uniquement »* · *« done = validation »*
+
+    ✒️ **LE MOT A CHANGÉ LE 05/09, LA LOI N'A PAS BOUGÉ — corrigé le 2026-09-15.** Eric a retiré `I changed my mind` du produit : *« cancel est clair et court »*, puis *« remplace par cancel partout »*. 📏 Vérifié dans `ui/` : sur 38 occurrences, **une seule** est un littéral, et c'est une **citation d'Eric en commentaire** — aucun libellé n'est servi. ⛔ Les citations du 26/08 ci-dessus gardent le mot d'alors : on ne réécrit pas sa parole.
+
+    Statut : ratifié
 
 ### `Back` et `Next` n'écrivent jamais { #bouton-back-next-n-ecrivent-jamais }
 
@@ -602,18 +712,28 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 **`Done` et `Next` ne coexistent jamais : c'est le même moment vu avant et après.**
 
 ??? note "Pourquoi, et depuis quand"
-    *« Tant que les choix ne sont pas validés, la rangée offre de VALIDER ; une fois validés, il n'y a plus rien à valider et elle offre de NAVIGUER. »* ⚠️ `I changed my mind` ne bouge pas entre les deux : *« c'est la seule porte ouverte dans tous les états, celle qui défait »*.
+    *« Tant que les choix ne sont pas validés, la rangée offre de VALIDER ; une fois validés, il n'y a plus rien à valider et elle offre de NAVIGUER. »* ⚠️ `Cancel` ne bouge pas entre les deux : *« c'est la seule porte ouverte dans tous les états, celle qui défait »*.
 
-    Valeur : rang R en cours → `I changed my mind` · `Done` · rang R validé → `I changed my mind` · `Next` · sous-menu → `Back` · `Done` · Source : NORMES.md § « LES TROIS VERBES », 2026-08-26 · Statut : ratifié
+    Valeur : rang R en cours → `Cancel` · `Done` · rang R validé → `Cancel` · `Next` · sous-menu → `Back` · `Done`
 
-### `I changed my mind` n'est jamais seul { #bouton-i-changed-my-mind-jamais-seul }
+    ✒️ **LE MOT A CHANGÉ LE 05/09, LA LOI N'A PAS BOUGÉ — corrigé le 2026-09-15.** Eric a retiré `I changed my mind` du produit : *« cancel est clair et court »*, puis *« remplace par cancel partout »*. 📏 Vérifié dans `ui/` : sur 38 occurrences, **une seule** est un littéral, et c'est une **citation d'Eric en commentaire** — aucun libellé n'est servi. ⛔ Les citations du 26/08 ci-dessus gardent le mot d'alors : on ne réécrit pas sa parole.
 
-**`I changed my mind` n'est jamais seul dans sa rangée : `Next` si l'étape est réglée, `Done` sinon.**
+    Source : NORMES.md § « LES TROIS VERBES », 2026-08-26 · Statut : ratifié
+
+### `Cancel` n'est jamais seul { #bouton-i-changed-my-mind-jamais-seul }
+
+**`Cancel` n'est jamais seul dans sa rangée : `Next` si l'étape est réglée, `Done` sinon.**
+
+⚠️ **L'ancre garde son ancien nom** — une adresse ne se renomme pas, les liens qui la citent mourraient. Seuls le titre et la phrase suivent le mot.
 
 ??? note "Pourquoi, et depuis quand"
     ⛔ *« CE QUI MANQUAIT ÉTAIT UN QUATRIÈME ÉTAT, ET IL NE SE VOYAIT PAS »* — le cas `acheve && conclu`, *« celui où le joueur REVIENT sur un chapitre fini »*, ne tombait dans aucune branche : *« La seule porte offerte à qui relit une étape achevée était de la démolir. »* Leçon : *« un `else if` sans `else` ne prévient jamais qu'il ne couvre pas tout. Il rend simplement moins que prévu, et se tait. »*
 
-    Valeur : le garde **refuse le trou** (`if/else` complet), il ne compte pas les boutons · Source : NORMES.md § « I CHANGED MY MIND N'EST JAMAIS SEUL », Eric 2026-08-26 : *« la bonne chose à faire, toujours un Next à côté de I changed my mind »* · Statut : ratifié
+    Valeur : le garde **refuse le trou** (`if/else` complet), il ne compte pas les boutons · Source : NORMES.md § « I CHANGED MY MIND N'EST JAMAIS SEUL », Eric 2026-08-26 : *« la bonne chose à faire, toujours un Next à côté de I changed my mind »*
+
+    ✒️ **LE MOT A CHANGÉ LE 05/09, LA LOI N'A PAS BOUGÉ — corrigé le 2026-09-15.** Eric a retiré `I changed my mind` du produit : *« cancel est clair et court »*, puis *« remplace par cancel partout »*. 📏 Vérifié dans `ui/` : sur 38 occurrences, **une seule** est un littéral, et c'est une **citation d'Eric en commentaire** — aucun libellé n'est servi. ⛔ Les citations du 26/08 ci-dessus gardent le mot d'alors : on ne réécrit pas sa parole.
+
+    Statut : ratifié
 
 ### Un `Done` inachevé est gris { #bouton-done-gris-inacheve }
 
@@ -1172,7 +1292,13 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 ??? note "Pourquoi, et depuis quand"
     *« un glyphe 📖 change de forme selon la police installée et rend une couleur qui n'est pas la nôtre — même raison qu'au pouce de l'interrupteur »*.
 
-    Valeur : cercle 28 px, un livre à couverture et **dos** · Source : NORMES.md § « 7 bis » et § « LES AUTRES ORGANES », 2026-08-26 · Statut : ratifié
+    🗄️ **LE « 28 » DE CETTE SECTION N'ÉTAIT PAS UNE FAUTE : C'ÉTAIT L'ANCIENNE COTE, RESTÉE SEULE.** Le livre a d'abord fait **28**, avant d'être aligné sur le `?` à **22** — et `fiche.css` porte encore la trace du redimensionnement : *« Le livre suit son cercle : **15 × 12 tenaient dans 28**, il en faut **12 × 10 dans 22** — même rapport, même respiration au bord. ⛔ Garder 15 aurait fait toucher le trait au liseré du rond. »* ⭐ **Le dessin a suivi la cote ; c'est la phrase de cette page qui ne l'a pas suivi.**
+
+    📏 **MESURÉ LE 2026-09-15**, sur v621 comme en ligne : la boîte du livre comme celle du `?` vaut **44** *(`--touch`)*, et le disque peint est un `::before` de **22 × 22**. Le `?` porte en plus un `radial-gradient(circle 11px …)` — **la même cote écrite deux fois**, 11 de rayon pour 22 de diamètre.
+
+    ⚠️ **ET LE 12 × 10 EST LE LIVRE LUI-MÊME, PAS UNE PIÈCE POSÉE DESSUS.** Le `::after` fait **12 × 10**, bordé à **1,5** ; le **dos** est la bande centrale de **1,5** peinte par un `linear-gradient` — c'est lui qui distingue le livre d'un simple rectangle, *« sans lui on lit une fenêtre »*. Il n'y a pas de « tranche par-dessus le disque » : il y a **un rond de 22, et un livre de 12 × 10 dedans**.
+
+    Valeur : disque **22** *(`::before`)* · cible `--touch` **44** · le livre **12 × 10**, bord 1,5, dos 1,5 au centre *(`ui/builder/fiche.css:583-599`)* · 🗄️ ancienne cote **28**, avec un livre de 15 × 12 · Source : NORMES.md § « 7 bis » et § « LES AUTRES ORGANES », 2026-08-26 ; cotes remesurées le 2026-09-15 · Statut : **mesuré**
 
 ### Un organe sans texte se nomme { #livre-aria-label }
 
