@@ -430,7 +430,13 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 ??? note "Pourquoi, et depuis quand"
     *« un signal qui se voile cesse d'être un signal »*. Le rouge voilé à 35 % rend `#74493b` de nuit — un brun. ⛔ *« Un bouton ne porte JAMAIS l'habit d'une dalle — c'est ce qui les rendait anonymes. »*
 
-    Valeur : opaque → contraste étiquette **6,07–6,13** jour, **5,59–5,61** nuit ✓ · voilé 50 % → 3,63 / 3,00 ✗ · voilé 35 % → 3,12 / **2,47** ✗ · Source : NORMES.md § « 3. LE BOUTON EST OPAQUE — mesuré, pas préféré », 2026-08-26 · Statut : ratifié (⏳ à remesurer sur une dalle à 50, la mesure datait d'une dalle à 35)
+    🔴 **ET SA PREUVE PORTE SUR UN ORGANE QUI VA DISPARAÎTRE — noté le 2026-09-15, avant que ça ne se perde.** Les contrastes ci-dessous ont été relevés sur un **APLAT COLORÉ** : l'étiquette se lisait contre du rouge ou du vert. ⛔ Le relief d'Eric *(lot 209)* pose une **face graphite commune** et ne garde la couleur que dans un **liseré** — l'encre ne se lira plus contre la couleur, mais contre le graphite. ⭐ **La règle survit peut-être ; sa preuve, non.** Une règle dont la preuve porte sur un organe disparu est une règle **sans preuve**.
+
+    📏 **ET CE N'EST PAS THÉORIQUE — mesuré le 15/09 par le siège du lot 209** : une encre posée au jugé pour le bouton inactif, `#9a9186`, rend **2,61:1** sur le haut de la face graphite *(3,32 contre `#454037`, 4,16 contre `#35312b`)* — **sous 3 là où le mot est centré**. La valeur qui passe est `#c9c0b3`, à **4,50:1** contre le pire fond. ➡️ Une encre qui « allait » sur un aplat coloré **tombe sous le seuil** sur du graphite.
+
+    ⏳ **CE QUI EST DONC À REFAIRE quand le dessin sera arrêté** : remesurer les quatre contrastes d'étiquette **sur la face graphite**, jour et nuit, et remplacer la ligne ci-dessous — ⛔ ne pas la reconduire telle quelle sous prétexte qu'elle est ratifiée.
+
+    Valeur : opaque → contraste étiquette **6,07–6,13** jour, **5,59–5,61** nuit ✓ · voilé 50 % → 3,63 / 3,00 ✗ · voilé 35 % → 3,12 / **2,47** ✗ · Source : NORMES.md § « 3. LE BOUTON EST OPAQUE — mesuré, pas préféré », 2026-08-26 · Statut : **règle ratifiée · ⏳ PREUVE SUSPENDUE** *(relevée sur un aplat coloré, 26/08 ; l'organe change au lot 209 — noté le 15/09)* · ⏳ et la mesure d'origine datait d'une dalle à 35, à refaire sur une dalle à 50
 
 ### Les pans coupés sont nus { #bouton-pans-coupes-nus }
 
