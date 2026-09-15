@@ -470,10 +470,14 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 
     | gabarit | place utile | le témoin | sa largeur | marge |
     |---|---:|---|---:|---:|
-    | **petit** 77 | 61 | **`Display`** *(`.tdc-porte`, Menu)* | **56,60** | **4,40** |
-    | **large** 105 | 89 | **`Equipment`** *(nom de chapitre)* | **82,49** | **6,51** |
-    | *(plafond du large)* | 89 | `Inheritance` | 86,98 | **2,02** ⚠️ |
+    | **petit** 77 | 61 | **`Display`** — ✅ **un vrai bouton de la famille** *(`.parcours-pied button.tdc-porte`, Menu)* | **56,60** | **4,40** |
+    | **large** 105 | 89 | ⏳ **aucun** — `Equipment` est une PROJECTION *(nom de chapitre, pas un bouton)* | *82,49* | *6,51* |
+    | *(plafond du large)* | 89 | ⏳ `Inheritance`, projeté de la même façon | *86,98* | *2,02* ⚠️ |
     | **libre** | — | — | — | il n'en a pas, par définition |
+
+    ⛔ **LE GABARIT `large` N'A AUCUN TÉMOIN RÉEL AUJOURD'HUI, et c'est écrit plutôt que masqué** : `shell.css` dit *« LE GABARIT MOYEN — POSÉ, ET APPLIQUÉ À AUCUN BOUTON »*. Les deux largeurs de sa ligne sont des mots **mesurés au bon corps dans un bouton de la famille cloné** — donc justes, et **projetées**, pas relevées. ⏳ Le jour où Eric désigne un bouton, son témoin devient réel et remplace cette projection.
+
+    🔴 **ET UNE MESURE DEMANDE TROIS LECTURES, PAS DEUX — la règle qui a fait tomber deux sièges le 15/09.** *Déclaré* *(ce que la feuille écrit)* · *rendu* *(ce que le navigateur calcule)* · **et dans quelle FAMILLE** *(quel sélecteur l'atteint)*. ⛔ **Un mot mesuré au bon corps, dans le mauvais organe, donne un chiffre juste qui ne prouve rien.** Payé deux fois le même soir : `Backpack` présenté comme témoin du petit *(il vit dans un dropdown)*, puis `Build a character` et `Expert view` présentés comme débordant d'un gabarit *(ils sont `.tdc-majeur` et `.review-porte`, que le sélecteur n'atteint pas)*. ⭐ **C'est le SÉLECTEUR qui fait foi, jamais le commentaire qui l'entoure** — la famille est courte et se lit en entier : `.sortie-bouton` · `.species-done` · `.parcours-item-porte` · `.card-pied button` · `.fiche-action` · `.parcours-pied button`, moins le livre et le `?`. ⚠️ `.review-porte` **n'est pas** `.parcours-item-porte`.
 
     ⏳ **LE PLAFOND EN CARACTÈRES N'EST PAS ÉCRIT ICI, ET C'EST VOULU** — voir [le gabarit est un compte de caractères](#bouton-gabarit-est-un-compte-de-caracteres) : la mesure montre qu'un compte ne classe pas les mots par largeur, donc un plafond gravé en caractères serait faux le jour où on le vérifierait.
 
