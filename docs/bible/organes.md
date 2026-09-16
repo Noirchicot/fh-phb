@@ -472,7 +472,16 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 
     ⛔ **UN TÉMOIN QUI NE TIENT PAS DANS SA PROPRE COTE EST PIRE QU'AUCUN** : il autorise, sans avoir jamais été vérifié. ⚠️ Et `COMPANIONS` porte un second défaut : **il ne vit sur aucun bouton de la famille.** Il est une **étiquette de croquis** *(`b3-disposition.mjs:161`)* et un **bouton du dressing** — **Équipement › B3** —, déclaré `--t3` en capitales dans une grille à deux colonnes *(`shell.css:8993-8996`)*. ⭐ **Sa largeur lui vient de la GRILLE, pas d'un gabarit** : il tient parce que son cadre est écrit, jamais parce qu'un compte l'autorise.
 
-    🗄️ **UNE AFFIRMATION RETIRÉE LE 2026-09-16, ET LA TRACE RESTE.** Cette page a porté : *« sur l'écran R il est déclaré à `--t1` 10 px/600, où il rend 60,97 pour 69 de place »*, avec une citation attribuée à Eric — *« voir format companions en t1 »*. ⛔ **Reçue d'un siège pair et gravée sans vérification : ni la déclaration, ni la mesure, ni la citation ne se trouvent dans le dépôt.** Et « l'écran R » y employait un **rang** comme nom d'écran, ce que [`socle.quatre-vocabulaires`](socle.md#socle-quatre-vocabulaires) interdit.
+    🗄️ **UNE AFFIRMATION RETIRÉE LE 2026-09-16 — ET SON MOTIF CORRIGÉ LE MÊME JOUR.** Cette page a porté : *« sur l'écran R il est déclaré à `--t1` 10 px/600, où il rend 60,97 pour 69 de place »*, avec une citation attribuée à Eric — *« voir format companions en t1 »*.
+
+    ⛔ **LE PREMIER MOTIF ÉCRIT ALLAIT TROP LOIN** : *« ni la déclaration, ni la mesure, ni la citation ne se trouvent dans le dépôt »*. La phrase était **exacte**, la conclusion **non**. ⭐ **La mesure EXISTE — dans le PLAN, pas dans le dépôt** : `FH-WEB/FHPC/Plan-ecran-R/R_gen.py:197` porte `"Companions": 60.97` sous `MOT["T1/600"]`, et sa ligne 39 pose `COMPANIONS` en `PETIT × 40`.
+
+    ⭐ **LE MOTIF JUSTE : mesurée sur le PLAN, pas sur le dépôt — et son attribution reste invérifiable.** Le dépôt dit ce que le site **rend aujourd'hui** ; le plan dit ce qu'il **rendra**. **Deux objets, deux cotes, et les deux sont vraies.** ⛔ Cette page décrit le rendu : le chiffre n'y revient pas.
+    ⚠️ **La citation, elle, demeure introuvable** — ni dépôt, ni vault, ni `Claude Drop`. ⛔ Une mesure réelle portant une attribution invérifiable reste hors d'un chapitre.
+
+    🔴 **LA RÈGLE QUI EN SORT, et elle a mordu trois sièges la même nuit : un chiffre n'est vrai que pour l'OBJET sur lequel il a été pris.** Le dépôt et le plan sont deux objets ; le *déclaré* et le *rendu* aussi ; la *famille* d'un organe en est un troisième. ⛔ **Et « absent de ma recherche » n'est pas « inexistant »** : nommer **où** l'on a cherché, et ce qu'on n'a **pas** fouillé.
+
+    Et « l'écran R » y employait un **rang** comme nom d'écran, ce que [`socle.quatre-vocabulaires`](socle.md#socle-quatre-vocabulaires) interdit.
 
     ⛔ **ET LE COMMENTAIRE QUI EN FAIT LE MOT-TÉMOIN DU GABARIT PORTE DEUX CHIFFRES MORTS** *(`shell.css:8985-8986`)* : *« c'est le gabarit `medium` du §6, dont le mot-témoin est justement COMPANIONS (**12 caractères, 135 blg**) »*. ⚠️ Il en a **dix**, et **135** est l'extrapolation **abrogée le 06/09** au profit de **105**. ⏳ Le code, pas cette page.
 
@@ -615,12 +624,45 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 
 ### La hauteur d'un bouton { #bouton-hauteur }
 
-**Un bouton fait 44 à un étage, 48 à deux étages en T3, 56 à deux étages en T4.**
+**Le DESSIN d'un bouton fait 40 ; sa CIBLE tactile reste 44 et déborde de 2 au-dessus et au-dessous.**
 
 ??? note "Pourquoi, et depuis quand"
-    *« Le plancher tactile gouverne la hauteur d'un bouton à un étage : la typographie n'y arrive pas. C'est encore « un contrôle ne se laisse jamais dimensionner par un dessin ». »*
+    ⚖️ **Eric, 2026-09-16** : *« passe tous les boutons à hauteur 40 blg — la cible tactile reste à 44, donc dépasse de 2 au-dessus et en dessous »*.
 
-    Valeur : `--touch` 44 (le texte n'en demande que ~33) · Source : NORMES.md § « 6 — La hauteur », 2026-08-26 · Statut : ratifié
+    ⭐ **CE QUE ÇA CHANGE N'EST PAS UN NOMBRE, C'EST UN PRINCIPE : le dessin et la cible CESSENT D'ÊTRE LE MÊME OBJET.** Jusqu'ici la hauteur peinte **était** le plancher tactile — un seul 44 pour les deux. Désormais **deux cotes distinctes se superposent** : un rectangle peint de 40, centré dans une zone sensible de 44 qui le déborde de **2 blg de chaque côté**.
+
+    ⛔ **ET LA LOI QUI GOUVERNE NE BOUGE PAS D'UN MOT — elle s'applique même mieux qu'avant** : *« un contrôle ne se laisse jamais dimensionner par un dessin »*. Le dessin descend à 40, la cible **ne le suit pas**. ⛔ Réduire la zone sensible à 40 « pour l'accorder au dessin » serait exactement la faute que cette loi interdit, et c'est la tentation que ce renversement crée.
+
+    📏 **CE QUE ÇA COÛTE, ET C'EST GRATUIT** : les 2 blg de débord vivent dans le rembourrage vertical, pas dans le flux — une rangée de boutons garde sa hauteur de 44, le dessin y occupe 40. ⚠️ Deux boutons voisins conservent donc **4 blg** de zone sensible entre leurs dessins : ⛔ ne pas les coller, la cible de l'un toucherait celle de l'autre.
+
+    🗄️ **CE QUE ÇA REMPLACE, ET LA TRACE RESTE.** Cette section portait depuis le 2026-08-26 : *« Un bouton fait **44** à un étage, **48** à deux étages en T3, **56** à deux étages en T4 »*, avec pour raison *« le plancher tactile gouverne la hauteur d'un bouton à un étage : la typographie n'y arrive pas »* (`--touch` 44, le texte n'en demandant que ~33).
+
+    ⏳ **ET LES DEUX ÉTAGES NE SONT PAS TRANCHÉS — à Eric.** Sa phrase dit *« tous les boutons »*, mais un bouton à **deux lignes** ne tient pas dans 40 : les cotes 48 (T3) et 56 (T4) décrivaient précisément ce cas. ⛔ **Elles ne sont ni reconduites ni abrogées ici** — les écrire mortes serait inventer, les garder vivantes serait contredire « tous ». **La question est posée, pas résolue.**
+
+    Valeur : **dessin 40** · **cible `--touch` 44** · débord **2** en haut et en bas · 🗄️ anciennement 44 / 48 / 56 (26/08) · Source : Eric, 2026-09-16 · Statut : **ratifié** *(⏳ sauf le cas à deux étages)*
+
+### La table des cotes { #bouton-table-des-cotes }
+
+**Cinq gabarits, cinq cotes, et chacune porte sa largeur ET sa hauteur.**
+
+??? note "Pourquoi, et depuis quand"
+    ⚖️ **Eric, 2026-09-16**, dictée d'un bloc. ⭐ **C'est la première fois que les cotes du bouton sont données en DEUX dimensions** : jusqu'ici la largeur vivait ici *(77 / 105)* et la hauteur ailleurs *(`--touch`)*, et rien ne disait qu'elles appartenaient au même tableau.
+
+    | le gabarit | la cote | ce qu'il porte |
+    |---|---|---|
+    | **petit** | **77 × 40** | `Cancel` · `Next` · `Done` — un libellé court |
+    | **large** | **105 × 40** | un libellé long |
+    | **carré** | **44 × 44** | `Tally` · `Purse` — ⚠️ **le seul qui reste à 44 de haut** |
+    | **`+` / `−`** | **40 × 40** | l'incrément |
+    | **lune** | **40 de diamètre** | ⏳ *(quelle lune — voir ci-dessous)* |
+
+    ⚠️ **LE CARRÉ EST L'EXCEPTION, ET ELLE EST COHÉRENTE** : `Tally` et `Purse` font **44 × 44**, donc leur dessin **épouse** la cible au lieu de s'y inscrire. C'est un bouton **à dessin**, sans mot à cadrer — la même famille que le livre et le `?`, qui valent 44 eux aussi. ⭐ **Un bouton à mot rétrécit son dessin ; un bouton à dessin ne le rétrécit pas**, parce qu'il n'a rien à cadrer dedans.
+
+    ⏳ **LA LUNE N'EST PAS IDENTIFIÉE, ET JE NE DEVINE PAS.** Deux organes ronds portent ce nom dans le dépôt, à deux cotes différentes : **`--onglet-taille` 58** *(les onglets `Menu`/`Sheet`, soleil et lune, `tokens.css:697`)* et **`--belt-cote-dom` 45** *(la dominante du belt, « ET la pleine lune », `tokens.css:734`, posée par le lot 207 le 15/09)*. ⛔ **Aucun des deux ne vaut 40**, et les faire tomber tous les deux à 40 défairait une cote ratifiée la veille. **À Eric de nommer laquelle.**
+
+    ⛔ **CE QUI N'ENTRE PAS DANS CETTE TABLE**, et reste à 44 : le **livre** et le **`?`** — boutons à dessin, cote `--touch`, disque peint 22. Eric ne les a pas nommés ; ⛔ **une absence n'est pas une réponse**, ils gardent donc leur cote.
+
+    Valeur : petit **77 × 40** · large **105 × 40** · carré **44 × 44** · `+`/`−` **40 × 40** · lune **⌀ 40** · Source : Eric, 2026-09-16 · Statut : **ratifié** *(⏳ sauf l'identité de la lune)*
 
 ### Même largeur sur une même ligne { #bouton-meme-largeur-par-ligne }
 
