@@ -665,10 +665,12 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
     | l'organe | sa cote | ce que la norme en dit |
     |---|---:|---|
     | la **mini-lune** | **30** | ⚖️ **c'est elle** — ratifiée le 16/09 |
-    | la **pleine lune** du belt *(`--belt-cote-dom`, `tokens.css:734`)* | **45** | ⛔ **intouchée** — posée par le lot 207 le 15/09 |
+    | la **pleine lune** du belt *(`--belt-cote-dom`, `tokens.css:734`)* | **45** | ⛔ **INTERDITE** — Eric, 16/09 : *« pas touche au belt »* |
     | les **onglets** `Menu`/`Sheet` *(`--onglet-taille`, `tokens.css:697`)* | **58** | ⛔ **intouchés** — organe déclaré à part |
 
-    ⚠️ **Eric n'a nommé que la première.** ⛔ Une absence n'est pas une réponse : les deux autres gardent leur cote, et ⛔ **on ne les aligne pas « par cohérence »** — un mot partagé ne fait pas un organe partagé.
+    ⚠️ **Eric n'a nommé que la première, et il a fermé la deuxième lui-même** — *« pas touche au belt »*, 2026-09-16, quand la question lui a été posée. ⛔ Le belt sort du périmètre de cette norme, **par son mot, pas par déduction**. Les onglets, eux, gardent leur cote faute d'avoir été nommés : ⛔ une absence n'est pas une réponse.
+
+    ⛔ **ET ON NE LES ALIGNE PAS « PAR COHÉRENCE »** — un mot partagé ne fait pas un organe partagé. Trois ronds, trois cotes, trois raisons : c'est l'état voulu, pas un désordre à ranger.
 
     ⛔ **CE QUI N'ENTRE PAS DANS CETTE TABLE**, et reste à 44 : le **livre** et le **`?`** — boutons à dessin, cote `--touch`, disque peint 22. Eric ne les a pas nommés ; ⛔ **une absence n'est pas une réponse**, ils gardent donc leur cote.
 
