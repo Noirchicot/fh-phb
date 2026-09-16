@@ -637,7 +637,11 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 
     🗄️ **CE QUE ÇA REMPLACE, ET LA TRACE RESTE.** Cette section portait depuis le 2026-08-26 : *« Un bouton fait **44** à un étage, **48** à deux étages en T3, **56** à deux étages en T4 »*, avec pour raison *« le plancher tactile gouverne la hauteur d'un bouton à un étage : la typographie n'y arrive pas »* (`--touch` 44, le texte n'en demandant que ~33).
 
-    ⏳ **ET LES DEUX ÉTAGES NE SONT PAS TRANCHÉS — à Eric.** Sa phrase dit *« tous les boutons »*, mais un bouton à **deux lignes** ne tient pas dans 40 : les cotes 48 (T3) et 56 (T4) décrivaient précisément ce cas. ⛔ **Elles ne sont ni reconduites ni abrogées ici** — les écrire mortes serait inventer, les garder vivantes serait contredire « tous ». **La question est posée, pas résolue.**
+    ⏳ **ET LES DEUX ÉTAGES NE SONT PAS TRANCHÉS — à Eric.** Sa phrase dit *« tous les boutons »*, mais un bouton à **deux lignes** ne tient pas dans 40 : les cotes 48 (T3) et 56 (T4) décrivaient précisément ce cas. ⛔ **Elles ne sont ni reconduites ni abrogées ici** — les écrire mortes serait inventer, les garder vivantes serait contredire « tous ».
+
+    📏 **ET LE DOUTE EST CHIFFRÉ, parce qu'un doute sans son chiffre n'est qu'une impression** : ⚖️ **deux lignes rendent 38,82** — il reste donc **1,18** dans une hauteur de **40**, contre **5,18** dans **44**. *(Mesure du siège du lot 209, relayée le 2026-09-16 ; ⛔ prise sur le **plan**, pas relevée par cette page — voir [un chiffre n'est vrai que pour l'objet sur lequel il a été pris](lois.md).)*
+
+    ➡️ **Ce qu'Eric doit trancher n'est donc pas « 40 ou 48 », c'est : un bouton à deux étages est-il encore un bouton au sens de cette norme, ou un organe à part ?** À 1,18 de marge il TIENT — mais il ne respire plus, et c'est exactement la marge dont `Inheritance` dispose dans un large *(2,02)*, là où la Bible a jugé utile d'écrire une réserve. **Deux fois la même finesse, deux fois la même question.**
 
     Valeur : **dessin 40** · **cible `--touch` 44** · débord **2** en haut et en bas · 🗄️ anciennement 44 / 48 / 56 (26/08) · Source : Eric, 2026-09-16 · Statut : **ratifié** *(⏳ sauf le cas à deux étages)*
 
