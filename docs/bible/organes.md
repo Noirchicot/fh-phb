@@ -654,15 +654,25 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
     | **large** | **105 × 40** | un libellé long |
     | **carré** | **44 × 44** | `Tally` · `Purse` — ⚠️ **le seul qui reste à 44 de haut** |
     | **`+` / `−`** | **40 × 40** | l'incrément |
-    | **lune** | **40 de diamètre** | ⏳ *(quelle lune — voir ci-dessous)* |
+    | **lune** | **⌀ 30** | la mini-lune — ⛔ **pas** la pleine lune du belt |
 
     ⚠️ **LE CARRÉ EST L'EXCEPTION, ET ELLE EST COHÉRENTE** : `Tally` et `Purse` font **44 × 44**, donc leur dessin **épouse** la cible au lieu de s'y inscrire. C'est un bouton **à dessin**, sans mot à cadrer — la même famille que le livre et le `?`, qui valent 44 eux aussi. ⭐ **Un bouton à mot rétrécit son dessin ; un bouton à dessin ne le rétrécit pas**, parce qu'il n'a rien à cadrer dedans.
 
-    ⏳ **LA LUNE N'EST PAS IDENTIFIÉE, ET JE NE DEVINE PAS.** Deux organes ronds portent ce nom dans le dépôt, à deux cotes différentes : **`--onglet-taille` 58** *(les onglets `Menu`/`Sheet`, soleil et lune, `tokens.css:697`)* et **`--belt-cote-dom` 45** *(la dominante du belt, « ET la pleine lune », `tokens.css:734`, posée par le lot 207 le 15/09)*. ⛔ **Aucun des deux ne vaut 40**, et les faire tomber tous les deux à 40 défairait une cote ratifiée la veille. **À Eric de nommer laquelle.**
+    ⚖️ **LA LUNE VAUT 30 — Eric, 2026-09-16** : *« la lune c'est 30, pardon »*, en correction du 40 qu'il avait d'abord dicté. ⭐ **Et ce 30 identifie l'organe** : c'est la **mini-lune**, celle que l'artefact dessine et dont le calcul d'écart s'écrit `45 − 30 = 15`.
+
+    ⛔ **TROIS ORGANES RONDS PARTAGENT LE MOT « LUNE », ET ILS NE SE RÉCONCILIENT PAS PAR LE NOMBRE.** La norme n'en touche qu'un :
+
+    | l'organe | sa cote | ce que la norme en dit |
+    |---|---:|---|
+    | la **mini-lune** | **30** | ⚖️ **c'est elle** — ratifiée le 16/09 |
+    | la **pleine lune** du belt *(`--belt-cote-dom`, `tokens.css:734`)* | **45** | ⛔ **intouchée** — posée par le lot 207 le 15/09 |
+    | les **onglets** `Menu`/`Sheet` *(`--onglet-taille`, `tokens.css:697`)* | **58** | ⛔ **intouchés** — organe déclaré à part |
+
+    ⚠️ **Eric n'a nommé que la première.** ⛔ Une absence n'est pas une réponse : les deux autres gardent leur cote, et ⛔ **on ne les aligne pas « par cohérence »** — un mot partagé ne fait pas un organe partagé.
 
     ⛔ **CE QUI N'ENTRE PAS DANS CETTE TABLE**, et reste à 44 : le **livre** et le **`?`** — boutons à dessin, cote `--touch`, disque peint 22. Eric ne les a pas nommés ; ⛔ **une absence n'est pas une réponse**, ils gardent donc leur cote.
 
-    Valeur : petit **77 × 40** · large **105 × 40** · carré **44 × 44** · `+`/`−` **40 × 40** · lune **⌀ 40** · Source : Eric, 2026-09-16 · Statut : **ratifié** *(⏳ sauf l'identité de la lune)*
+    Valeur : petit **77 × 40** · large **105 × 40** · carré **44 × 44** · `+`/`−` **40 × 40** · mini-lune **⌀ 30** · Source : Eric, 2026-09-16 *(la lune corrigée de 40 à 30 le jour même)* · Statut : **ratifié**
 
 ### Même largeur sur une même ligne { #bouton-meme-largeur-par-ligne }
 

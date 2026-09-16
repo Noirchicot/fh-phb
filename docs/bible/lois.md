@@ -48,6 +48,28 @@ Une norme se vérifie sur la PAGE RENDUE, pas dans la source : un test qui lit u
 [`socle.google-headless`](socle.md#socle-google-headless) · [`socle.le-garde-qui-manque`](socle.md#socle-le-garde-qui-manque) · [`budget.deux-marges-qui-s-additionnent`](budget.md#budget-deux-marges-qui-s-additionnent) · [`socle.une-dette-recopiee-n-est-pas-une-dette-verifiee`](socle.md#socle-une-dette-recopiee-n-est-pas-une-dette-verifiee) · [`socle.chrome-headless-ne-fabrique-pas-de-pdf`](socle.md#socle-chrome-headless-ne-fabrique-pas-de-pdf) · [`cadre.prediction-fausse-du-16-08`](cadres.md#cadre-prediction-fausse-du-16-08) · [`liste.quinze-vit-a-deux-endroits`](listes.md#liste-quinze-vit-a-deux-endroits) · [`budget.dette-de-l-abrege-a-62`](budget.md#budget-dette-de-l-abrege-a-62) · [`liste.trois-par-rangee-etait-un-accident`](listes.md#liste-trois-par-rangee-etait-un-accident)
 { .lois-refs }
 
+## Une règle et sa preuve ont deux durées de vie
+
+Une règle peut survivre à l'objet sur lequel sa preuve a été prise. Quand ça arrive, la règle **reste** et sa preuve est **SUSPENDUE** — et la suspension s'écrit dans la section elle-même, avec sa date et le motif, jamais ailleurs.
+
+⛔ **Et elle n'est réelle que si elle INTERDIT EXPLICITEMENT DE RECONDUIRE les chiffres suspendus.** Sans cette clause, le statut « ratifié » les protège : le prochain lot les relit, les trouve validés, et les reporte tels quels. Une preuve suspendue sans interdiction de reconduite est exactement le piège qu'elle prétend fermer.
+
+Le cas d'école est `bouton.opaque` : sa règle — un bouton est opaque à 100 % — tient peut-être, mais elle se prouve par un contraste d'étiquette relevé **sur un aplat coloré**, et le relief du lot 209 remplace l'aplat par une face graphite. Les quatre nombres mesurent un objet qui n'existera plus. La règle garde son statut, ses chiffres portent ⏳, et la section dit en toutes lettres qu'ils sont **à refaire**, pas à recopier.
+
+[`bouton.opaque`](organes.md#bouton-opaque) · [`bouton.hauteur`](organes.md#bouton-hauteur)
+{ .lois-refs }
+
+## Un chiffre n'est vrai que pour l'objet sur lequel il a été pris
+
+Une mesure exacte ne prouve rien si elle a été prise ailleurs que là où on l'invoque. Trois couples se ressemblent assez pour qu'on les confonde, et chacun a mordu un siège dans la même nuit : le **déclaré** et le **rendu** — la feuille dit T3, la page rend 16 ; le **dépôt** et le **plan** — le dépôt dit ce que le site rend aujourd'hui, le plan ce qu'il rendra ; et la **famille** d'un organe — un mot mesuré au bon corps, dans le mauvais organe, donne un chiffre juste qui ne prouve rien.
+
+⛔ **Le sélecteur fait foi, jamais le commentaire qui l'entoure.** Une famille se lit en entier, elle ne se déduit pas d'un nom : `.review-porte` n'est pas `.parcours-item-porte`.
+
+⛔ **Et « absent de ma recherche » n'est pas « inexistant ».** Une recherche qui ne trouve rien nomme **où** elle a cherché et ce qu'elle n'a pas fouillé — sans quoi elle accuse d'invention ce qui vit simplement ailleurs.
+
+[`bouton.trois-gabarits`](organes.md#bouton-trois-gabarits) · [`bouton.gabarit-est-un-compte-de-caracteres`](organes.md#bouton-gabarit-est-un-compte-de-caracteres) · [`bouton.corps-du-texte`](organes.md#bouton-corps-du-texte)
+{ .lois-refs }
+
 ## Une norme est un défaut, pas un mur
 
 Une norme se câble en défaut partagé au socle, avec son garde. Un écran qui en dévie le fait EXPLICITEMENT, et c'est légal : l'exception se nomme, elle se pose à côté de son argument, et elle ne se devine jamais par un `:nth-child`. Mais nommer ne met pas à l'abri, et une norme qui ne vit que dans un document n'existe pas.
