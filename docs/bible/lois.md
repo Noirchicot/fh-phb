@@ -142,7 +142,13 @@ Un FS prend tout : ni ceinture, ni menu latéral. Il doit donc dire par où on s
 
 Un jeton est un rectangle très arrondi, doré, en relief, et sa forme ne change jamais. Il n'y a pas de variantes : un bonus token est un jeton dont le libellé est un nombre, une case du tambour d'Équipement est un jeton, un collecteur fait exactement la taille d'un jeton. Les deux lisent le MÊME jeton de mesure, jamais deux nombres égaux écrits côte à côte.
 
-⏳ Une question reste ouverte ici — voir [C3](a-trancher.md#c3).
+⏳ **DEUX questions restent ouvertes ici, et elles ne se recouvrent pas.**
+
+⏳ **La HAUTEUR** — 44 ou 48 selon l'organe : voir [C3](a-trancher.md#c3).
+
+⏳ **LA NATURE DE LA COTE — signalée le 2026-09-16, et elle n'était couverte par rien.** Ce titre dit **87 × 48, sans variante** ; le dépôt, lui, calcule `min(var(--glisse-case), …)` *(`listes.css:134` et `:247`)* et `tokens.css` avertit en capitales que **`--glisse-case` EST UN PLAFOND, PAS UNE TAILLE**. ⛔ **Une cote impose, un plafond borne — ce n'est pas le même objet.** ❓ Un jeton mesure-t-il 87 **toujours**, ou **au plus** 87 ? Question portée à Eric le 16/09.
+
+⚠️ **ET C'EST POUR ÇA QUE LA SECONDE EST ÉCRITE À PART.** Tant qu'un seul ⏳ pendait ici, il pointait vers C3 — donc vers la hauteur — et **quiconque le lisait croyait le point signalé**. ⭐ **Un signalement qui vise la mauvaise question protège la vraie** : il donne au lecteur la sensation que c'est vu, et referme l'examen. Même forme que la moitié morte d'une règle à moitié vivante.
 
 [`jeton.cote`](organes.md#jeton-cote) · [`jeton.forme`](organes.md#jeton-forme) · [`jeton.habit`](organes.md#jeton-habit) · [`jeton.modele-unique`](organes.md#jeton-modele-unique) · [`jeton.forme-du-craft`](organes.md#jeton-forme-du-craft) · [`collecteur.cote`](organes.md#collecteur-cote) · [`jeton.deux-lecteurs-un-jeton-de-mesure`](organes.md#jeton-deux-lecteurs-un-jeton-de-mesure) · [`jeton.case-de-grille-est-un-jeton`](organes.md#jeton-case-de-grille-est-un-jeton) · [`jeton.case-de-grille-habit-non-tranche`](organes.md#jeton-case-de-grille-habit-non-tranche) · [`jeton.bonus-token`](organes.md#jeton-bonus-token) · [`collecteur.equipement-44`](organes.md#collecteur-equipement-44) · [`jeton.abrege-16`](organes.md#jeton-abrege-16) · [`jeton.standard-d-abreviations`](organes.md#jeton-standard-d-abreviations)
 { .lois-refs }
