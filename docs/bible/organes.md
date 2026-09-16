@@ -413,6 +413,8 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 
     🔧 **ET UNE CONTRAINTE TECHNIQUE QUI APPARTIENT À LA BIBLE, parce qu'elle est structurante** : ⛔ **`clip-path` et `filter` sur le même élément font disparaître l'ombre.** 📏 Mesuré : luminance **255**, aucune ombre — `clip-path` s'applique **après** `filter` et rogne l'ombre portée. ⭐ **C'est pourquoi un bouton est fait de DEUX CALQUES**, et non d'un seul avec une bordure. Un lot qui fusionnerait les deux calques « pour simplifier » perdrait l'ombre sans qu'aucune déclaration ne soit fausse.
 
+    ⚠️ **ET CETTE CONTRAINTE A CESSÉ DE PORTER SUR CETTE FAMILLE LE 2026-09-16.** L'octogone a été [amendé par Eric](#bouton-octogone) en rectangle à angles arrondis : **sans `clip-path`, le piège n'a plus d'objet ici**, et les deux calques ne sont plus une obligation — ils redeviennent un choix de dessin. ⭐ **La mesure reste vraie et reste utile partout ailleurs** *(tout organe qui découpe ET filtre)* : elle n'est ni abrogée ni supprimée, elle **cesse de contraindre un patron**. ⛔ C'est la différence entre une règle fausse et une règle hors de son terrain — seule la première se retire.
+
 
 ### L'octogone à coupe { #bouton-octogone }
 
@@ -421,7 +423,19 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 ??? note "Pourquoi, et depuis quand"
     *« La coupe d'angle appartient au bouton SEUL. C'est ce qui interdit de le confondre avec un jeton, quelle que soit la couleur. »* ⚠️ Mais *« « bouton » ne veut pas dire « octogone » : l'octogone est l'habit des trois gabarits À LIBELLÉ ; un bouton qui porte un glyphe ou un dessin n'a pas de mot à cadrer, donc pas de coupe à porter »*.
 
-    Source : NORMES.md § « 2. LES ORGANES », validé 2026-08-26 sur maquette · Statut : ratifié
+    ⚖️ **AMENDÉ PAR ERIC LE 2026-09-16 — LA FORME N'EST PLUS UN OCTOGONE.** *« essaie un bouton rectangulaire angles légèrement arrondis, un peu de relief, le liseré à 2 blg du bord »*, puis, devant six essais posés côte à côte : *« léger liseré à 2 est celui qui me convient le mieux, on garde celui-ci — donc **tous les boutons standards passent à ce format** »*. Avant cela, sur l'octogone à relief de la v634 : *« ultra moche et hors sujet »*, *« le relief est beaucoup trop marqué »*.
+    *(Décision **reçue par relais** du siège du lot 212, 2026-09-16 ; ⛔ non entendue directement par cette page — voir [un chiffre n'est vrai que pour l'objet sur lequel il a été pris](lois.md).)*
+
+    ⭐ **CE N'EST PAS UNE CONTRADICTION DE LOT, C'EST UN AMENDEMENT D'AUTEUR.** La forme avait été fermée par Eric lui-même le 06/09 — *« garde le gabarit, mais la forme octogone actuelle est la norme »*, et `NORMES.md:3871` ajoute *« elle ne se rediscute plus »*. **C'est le même qui rouvre, dix jours plus tard, en regardant le rendu.** ⛔ Une règle fermée par son auteur ne peut être rouverte que par lui — et elle l'est.
+
+    ⛔ **LE NOUVEAU DESSIN N'EST PAS DÉCRIT ICI, ET C'EST VOULU.** Rectangle, rayon, relief, liseré à 2 : ils appartiennent au **lot 209**, que la frontière de ce chapitre désigne comme le seul à réécrire le dessin. Cette page enregistre **qu'une forme ratifiée est tombée**, pas ce qui la remplace.
+
+    ⚠️ **ET DEUX RÈGLES VOISINES PERDENT LEUR OBJET AVEC ELLE** : [les pans coupés sont nus](#bouton-pans-coupes-nus) — sans pans coupés, plus de pans à laisser nus — et la contrainte des **deux calques**, qui ne tenait que par le `clip-path` de l'octogone.
+
+    🔴 **ET UNE TROISIÈME CONSÉQUENCE, QUE PERSONNE N'A DEMANDÉE : L'ENCRE NE PEUT PLUS BASCULER.** Si la face est **la même de jour comme de nuit**, alors `--on-accent` ne peut plus la porter : `tokens.css:68` le déclare `#ffffff` et l'avertit en toutes lettres — *« ⚠️ JETON QUI BASCULE »* — puis `#14120e` en thème sombre (`:1257`). Il faudrait une encre **fixe**.
+    ⭐ **Et ce ne serait pas la deuxième exception, ce serait la TROISIÈME.** `--astre-encre-lune` *(les astres du belt, 15/09 : « le seul endroit du belt où une couleur ne suit pas le thème »)* et `--bourse-encre` *(`tokens.css:927`, lot 212, Eric le 16/09 : « jaune très proche du blanc », « fixe elle aussi »)*. ⛔ **À trois, ce n'est plus une exception : c'est une famille qui attend sa règle.** ⏳ À nommer au corpus — pas ici.
+
+    Source : NORMES.md § « 2. LES ORGANES », validé 2026-08-26 sur maquette ; 🗄️ fermée le 06/09 *(`bouton-forme-octogone-ratifiee`)* ; **amendée par Eric le 2026-09-16** · Statut : ⛔ **ABROGÉE — la forme est un rectangle à angles arrondis** *(le dessin appartient au lot 209)*
 
 ### Un bouton est opaque { #bouton-opaque }
 
@@ -441,6 +455,8 @@ Cette page décrit les pièces qu'on touche : le jeton et son collecteur, le bou
 ### Les pans coupés sont nus { #bouton-pans-coupes-nus }
 
 **Les quatre pans coupés ne portent pas d'arête, et c'est voulu.**
+
+⛔ **RÈGLE SANS OBJET DEPUIS LE 2026-09-16 — sa RAISON, elle, survit.** L'amendement d'Eric *(voir [l'octogone](#bouton-octogone))* retire les pans coupés : il n'y a plus de pan à laisser nu. ⭐ Mais ce que cette règle a mesuré reste vrai et **se transporte tel quel sur un rayon** : un `linear-gradient` n'éclaire que des bandes **droites**, donc aucune arête ne fait le tour d'une forme courbe — il faut *une arête qui fait le tour complet, pas quatre bandes dans une boîte*. ⏳ **Elle n'est pas supprimée** : une règle dont l'objet disparaît garde sa mesure, parce que c'est la mesure qui resservira.
 
 ??? note "Pourquoi, et depuis quand"
     *« c'est la limite du médium : un `linear-gradient` éclaire des bandes DROITES. La diagonale d'un pan tombe hors des 1,5 px du haut comme des 1,5 px du côté — aucun stop ne peut l'atteindre. »* ⛔ *« AUCUN LOT NE ROUVRE CETTE QUESTION. Un futur siège qui verra les pans nus croira à un défaut : il n'en est pas un. »*
