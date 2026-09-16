@@ -70,6 +70,32 @@ Une mesure exacte ne prouve rien si elle a été prise ailleurs que là où on l
 [`bouton.trois-gabarits`](organes.md#bouton-trois-gabarits) · [`bouton.gabarit-est-un-compte-de-caracteres`](organes.md#bouton-gabarit-est-un-compte-de-caracteres) · [`bouton.corps-du-texte`](organes.md#bouton-corps-du-texte)
 { .lois-refs }
 
+## Une alerte se retire par celui qui l'a donnée
+
+Se dédire sur une alerte qu'on a soi-même donnée est plus difficile que de la donner — et c'est pourtant le seul moyen de la retirer. **Une alerte retirée par son auteur vaut mieux qu'une alerte laissée en place par prudence : la seconde encombre pour toujours.**
+
+⛔ **Laisser une alerte « au cas où » n'est pas neutre.** Elle transfère à tous ceux qui la liront ensuite un doute que son auteur, lui, a déjà levé — et eux n'ont pas de quoi le lever. Une alerte fausse coûte plus cher qu'une alerte absente, parce qu'elle a l'autorité de quelqu'un qui a regardé.
+
+Le cas daté est le `100 × 44` du dropdown `SEND TO`, donné le 2026-09-16 comme une cote périmée à réconcilier, puis **retiré par son auteur en citant la page contre lui** : *« champ à largeur limitée à 80/100 pixels » (Eric), et une cote DONNÉE bat tout le reste*. Ce n'était pas un oubli, c'était **une exception nommée** — et le conflit signalé passait de quatre cotes à trois.
+
+⭐ **Une exception nommée ne se réconcilie avec rien.** Avant de dénoncer une valeur isolée, chercher si le document ne l'explique pas lui-même, deux paragraphes plus loin.
+
+[`bouton.trois-gabarits`](organes.md#bouton-trois-gabarits) · [`collecteur.equipement-44`](organes.md#collecteur-equipement-44)
+{ .lois-refs }
+
+## Un garde placé avant l'échec qu'il doit voir ne le verra jamais
+
+Un vert ne vaut que pour ce que le garde cherche — et **un garde qui s'exécute avant l'étape qu'il vérifie ne vérifie rien du tout**, quelle que soit sa qualité.
+
+Le cas daté est du 2026-09-16 : un script de correction a **planté avant d'écrire**, et l'enchaînement a quand même affiché **« ✅ build propre »**. Il construisait le fichier **inchangé**. Le vert était **vrai** — la page se construisait — et il ne prouvait **rien** de ce qu'on lui demandait, parce qu'il répondait à *« est-ce que ça construit ? »* quand la question était *« est-ce que ça a changé ? »*.
+
+⛔ **La réparation n'est pas d'ajouter un garde, c'est de le déplacer** : la vérification se chaîne **derrière** l'étape, et l'échec de l'étape **interrompt** la chaîne. Un garde qu'un échec n'empêche pas de rendre son verdict est un témoin qui ne peut jamais accuser.
+
+⚠️ **Et le même défaut se lit dans l'autre sens** : *« le plan est régénéré, neuf gardes verts »* était vrai le même jour, et ne prouvait pas que le plan disait ce qu'Eric avait dicté — **aucun garde ne sait ce qu'on lui a demandé de ne pas chercher.**
+
+[`bouton.opaque`](organes.md#bouton-opaque) · [`bouton.hauteur`](organes.md#bouton-hauteur)
+{ .lois-refs }
+
 ## Une norme est un défaut, pas un mur
 
 Une norme se câble en défaut partagé au socle, avec son garde. Un écran qui en dévie le fait EXPLICITEMENT, et c'est légal : l'exception se nomme, elle se pose à côté de son argument, et elle ne se devine jamais par un `:nth-child`. Mais nommer ne met pas à l'abri, et une norme qui ne vit que dans un document n'existe pas.
