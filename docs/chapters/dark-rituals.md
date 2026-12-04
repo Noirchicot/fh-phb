@@ -69,14 +69,14 @@ The sacrifices rise as **ghosts** that guard access to the seals on the material
 ### Repair Seal
 *Level 10 ritual — repairs the seals of a Sealed Prison, **Major** or not*
 
-- **Main caster(s):** of the prison's own tradition — check vs the prison's Main DC (Arcana 22 for a Major prison, 18 for a Minor)
-- **Support caster(s):** as the prison required
-- **Destiny cost:** ⌈ the prison's creation **Destiny** ÷ the number of seals repaired ⌉ — for a Major prison, ⌈10 ÷ seals repaired⌉ (10 to repair a single seal, 3 to repair all four at once)
+- **Main caster(s):** of the prison's own tradition — **Arcana** vs the prison's Main DC (22 for a Major prison, 18 for a Minor)
+- **Support caster(s):** as the prison required — **Survival** vs the same DC
+- **Prerequisites:** at least one seal must still be in place; 1,000 gp per seal; **one sacrifice per seal repaired**, even if its guardian still stands — for a Major prison, a **sentient humanoid** whose soul is intact (never harvested); for a Minor prison, a non-sentient creature
+- **Destiny cost:** 2 per seal repaired
 - **Life cost:** Xd12 necrotic, where X = the number of seals repaired
-- **Prerequisites:** at least one seal must still be in place; 1,000 gp per seal; no sacrifice if the seal's guardian still remains (the **ghost** of a Major prison, the **gargoyle** of a Minor), otherwise one sacrifice of the prison's own kind — a sentient being for a ghost, a non-sentient creature for a gargoyle — to raise a replacement guardian
 - **Failure:** varies
 
-**Effect.** Reforges broken or damaged **seals** — fresh silver-and-ruby disks, each keyed to a new password and bound to the gate — halting the prison's degradation and restoring it toward full endurance. A prison can never bear more seals than it had sacrifices.
+**Effect.** Reforges broken or damaged **seals** — fresh silver-and-ruby disks, each keyed to a new password and bound to the gate — halting the prison's degradation and restoring it toward full endurance. Each sacrifice is bound to its new seal and becomes its guardian (the **ghost** of a Major prison, the **gargoyle** of a Minor). A prison can never bear more seals than it had sacrifices.
 
 ### Conjure Minor Crimson Shroud
 *Level 5 ritual*
