@@ -165,7 +165,7 @@ const GEM_CATALOG = [
   ["Black Sapphire",5000],["Diamond",5000],["Jacinth",5000],["Ruby",5000]
 ];
 const MISHAPS = [
-  "The essence detonates — the forger takes 4d10 necrotic and the essence is lost.",
+  "The essence detonates — the forger takes 1d10 necrotic per PP of the highest Soulgem, and the essence is lost.",
   "A catalyst is destroyed — the item finishes without that power.",
   "The essence is wasted (gem spent), but the body survives — re-infuse to try again.",
   "The item is cursed with a fitting drawback (GM) until remade.",
@@ -174,7 +174,7 @@ const MISHAPS = [
   "Overreach — the forger suffers a Chaos effect.",
   "Brittle work — the item breaks on a natural 1, or sheds a charge unbidden.",
   "The forge demands double — pay the forge cost again now, or lose everything.",
-  "CATASTROPHE — item and all components destroyed; each creature within 10 ft: DC 15 CON save or 6d10 necrotic as the souls burst free."
+  "CATASTROPHE — item and all components destroyed; each creature within 10 ft: CON save (DC 10 + PP) or 3d10 necrotic per PP of the highest catalyst, half on a success, as the souls burst free."
 ];
 const BOONS = [
   "Efficient bind — one catalyst consumes 1 less PP on this item.",
@@ -703,7 +703,8 @@ function burst(color,n=26){
     d20.appendChild(s); setTimeout(()=>s.remove(),1000); }
 }
 /* animated d20 + up to two bonus dice */
-function animateRoll(opts){ /* {rollMode, manual:[n1,n2]|null, bonus, bonusDice, dc, onDone} */
+function animateRoll(opts){
+  if(opts.preset){const o=opts.preset;setTimeout(()=>opts.onDone(o),0);return;} /* a declined reroll goes straight to Mishaps */ /* {rollMode, manual:[n1,n2]|null, bonus, bonusDice, dc, onDone} */
   const ov=$("#diceOverlay"), num=$("#d20num"), msg=$("#diceMsg"), btns=$("#diceBtns");
   ov.classList.add("show"); msg.innerHTML=""; btns.innerHTML="";
   $("#d20").classList.add("rolling");
@@ -723,7 +724,7 @@ function animateRoll(opts){ /* {rollMode, manual:[n1,n2]|null, bonus, bonusDice,
     if(nat===20||margin>=5) kind = margin>=0 ? "boon" : (nat===20?"boon":"mishap"); /* nat20 also needs success? doc: beat by 5+ or nat 20 → boon (on success) */
     if(nat===20&&margin<0) kind="mishap"; /* a nat 20 that still fails: treat as narrow failure */
     if(kind===undefined) kind = margin>=0 ? "success" : (margin<=-5 ? "destroy" : "mishap");
-    if(margin<=-5) kind="destroy";
+    if(margin<=-5) kind=opts.noDestroy?"mishap":"destroy";
     const modeTxt=opts.rollMode==="disadvantage"?"dis.":"adv.";
     const diceTxt=diceRolls.length?` + ${diceRolls.map(r=>`d${r.sides}: ${r.value}`).join(" + ")}`:"";
     const detail = `${n2!=null?`d20: ${n1} / ${n2} (${modeTxt}) → <b>${nat}</b>`:`d20: <b>${nat}</b>`} + ${opts.bonus}${diceTxt} = <b>${total}</b> vs DC <b>${opts.dc}</b>`;
@@ -934,19 +935,29 @@ function applyBoon(it,roll){
   if(roll===2) it.supplyBonus=(it.supplyBonus||0)+1;
   return b;
 }
-/* Life cost — Nd6 necrotic, N = PP of the highest Soulgem. Rolled as one pool once the
-   outcome is known; the leader splits it among the assistants and the attunee (canon). */
+/* Life cost — Nd6 necrotic, N = PP of the highest Soulgem. Before rolling, the Soulforger names
+   who bears it: one person, or two in equal shares (Soulforger, attunee, an assistant). */
 function lifeCostHtml(ctx){
   if(!ctx.life){
     const n=Math.max(1,ctx.lifeDice||1), rolls=Array.from({length:n},()=>d(6));
     ctx.life={n,rolls,total:rolls.reduce((a,b)=>a+b,0)}; /* one casting = one pool, reroll included */
   }
   const lc=ctx.life;
-  return `<div class="warnline" style="margin-top:8px">🩸 <b>Life cost — ${lc.total} necrotic to split</b>
-    <span class="hint">(${lc.n}d6: ${lc.rolls.join(" + ")}) — ${esc(ctx.forger||ctx.char.name)} divides it among the assistants and ${esc(ctx.owner)}.</span></div>`;
+  return `<div class="warnline" style="margin-top:8px">🩸 <b>Life cost — ${lc.total} necrotic</b>
+    <span class="hint">(${lc.n}d6: ${lc.rolls.join(" + ")}) — borne by whoever ${esc(ctx.forger||ctx.char.name)} named before the roll: one person, or two in equal shares.</span></div>`;
+}
+function nearMissPrompt(out,ctx,rerun){
+  /* fail by less than 5: one reroll at +25% forge cost and time, then Mishaps if it fails too */
+  diceResult("mishap",`SO CLOSE — failed by ${Math.abs(out.margin)}`,out.detail,
+    `<p>The bind wavers. You may <b>reroll once</b>, at <b>+25% forge cost and time</b>. If the reroll fails too, roll on Mishaps.</p>`,
+    [["↻ Reroll once (+25% cost and time)","soul",()=>rerun({...ctx,rerolled:true})],
+     ["Accept the failure — roll Mishaps","",()=>rerun({...ctx,rerolled:true,forceMishap:out})],
+     ["Cancel (resolve at the table)","ghost",()=>{closeDice();}]]);
 }
 function runForgeRitual(ctx){
-  animateRoll({rollMode:ctx.rollMode,manual:ctx.manual,bonus:ctx.bonus,bonusDice:ctx.bonusDice,dc:ctx.dc,onDone:async out=>{
+  if(ctx.forceMishap){const out=ctx.forceMishap;delete ctx.forceMishap;const mr=d(10);burst("#d98c3a",30);
+    diceResult("mishap",`MISHAP — failed by ${Math.abs(out.margin)} (d10: ${mr})`,out.detail,`<p>${esc(mishapText(mr,ctx))}</p><p class="hint">${mishapHint(mr,ctx)}</p>${lifeCostHtml(ctx)}`,mishapButtons(mr,ctx,out));return;}
+  animateRoll({rollMode:ctx.rollMode,manual:ctx.manual,bonus:ctx.bonus,bonusDice:ctx.bonusDice,dc:ctx.dc,noDestroy:true,onDone:async out=>{
     if(out.kind==="boon"||out.kind==="success"){
       let boonHtml="", forgeOpts={};
       if(out.kind==="boon"){
@@ -972,16 +983,23 @@ function runForgeRitual(ctx){
         `<p>The bind collapses. <b>Everything is lost</b>: the crafted body, ${ctx.selGems.length} Soulgem${ctx.selGems.length>1?"s":""} and ${ctx.selCats.length} catalyst${ctx.selCats.length>1?"s":""} are consumed by the forge. The gold and time are spent.</p>${lifeCostHtml(ctx)}`,
         [["Accept the loss","danger",()=>{closeDice(); renderAll();}]]);
     }
-    else { /* mishap — fail by less than 5 */
+    else { /* failure: by less than 5 → one reroll first; by 5+ (or after the reroll) → Mishaps */
+      if(out.margin>-5&&!ctx.rerolled){nearMissPrompt(out,ctx,runForgeRitual);return;}
       const mr=d(10);
       burst("#d98c3a",30);
       diceResult("mishap",`MISHAP — failed by ${Math.abs(out.margin)} (d10: ${mr})`,out.detail,
-        `<p>${esc(MISHAPS[mr-1])}</p><p class="hint">${mishapHint(mr)}</p>${lifeCostHtml(ctx)}`,
+        `<p>${esc(mishapText(mr,ctx))}</p><p class="hint">${mishapHint(mr,ctx)}</p>${lifeCostHtml(ctx)}`,
         mishapButtons(mr,ctx,out));
     }
   }});
 }
-function mishapHint(mr){
+function mishapText(mr,ctx){
+  if(mr===1)return `The essence detonates — the forger takes ${Math.max(1,ctx.lifeDice||1)}d10 necrotic (1d10 per PP of the highest Soulgem), and the essence is lost.`;
+  if(mr===10){const pp=Math.max(1,ctx.highest||1);return `CATASTROPHE — item and all components destroyed; each creature within 10 ft: DC ${10+pp} CON save or ${3*pp}d10 necrotic (half on a success) as the souls burst free.`;}
+  return MISHAPS[mr-1];
+}
+function mishapHint(mr,ctx){
+  const pp=Math.max(1,(ctx&&ctx.highest)||1);
   return {
     1:"The essence is lost: one Soulgem is spent. The body and catalysts survive — re-infuse a new Soulgem to try again.",
     2:"One catalyst burns out, but the item can still finish without that power.",
@@ -992,7 +1010,7 @@ function mishapHint(mr){
     7:"The item finishes; the forger suffers a Chaos effect (resolve at the table).",
     8:"The item finishes but brittle — recorded as a flaw.",
     9:"Pay the forge cost again to finish the item — or refuse and lose every component.",
-    10:"Total loss: item and all components destroyed. 10-ft burst, DC 15 CON or 6d10 necrotic."
+    10:`Total loss: item and all components destroyed. 10-ft burst, DC ${10+pp} CON or ${3*pp}d10 necrotic (half on a success).`
   }[mr];
 }
 function mishapButtons(mr,ctx,out){
@@ -1006,13 +1024,12 @@ function mishapButtons(mr,ctx,out){
     }));
     if(!it)return; closeDice(); modal(itemCard(it,true)); renderAll();
   };
-  if(!ctx.rerolled) btns.push(["↻ Reroll once (second chance)","soul",()=>{ runForgeRitual({...ctx,rerolled:true}); }]);
   switch(mr){
     case 1: case 3:
       btns.push(["Lose the Soulgem — keep body & catalysts","",async()=>{
         const ok=await guardedServerAction(()=>consumeServer([ctx.selGems[0]?.id])); if(ok===null)return;
         FORGE_SEL.gems=FORGE_SEL.gems.filter(id=>id!==ctx.selGems[0]?.id); closeDice(); renderAll();
-        modal(`<h3>Essence lost</h3><p>The ${esc(ctx.selGems[0]?.gemName||"gem")} is spent${mr===1?" — and the forger takes <b>4d10 necrotic</b>":""}. Body and catalysts survive — re-infuse and try again.</p>`);
+        modal(`<h3>Essence lost</h3><p>The ${esc(ctx.selGems[0]?.gemName||"gem")} is spent${mr===1?` — and the forger takes <b>${Math.max(1,ctx.lifeDice||1)}d10 necrotic</b>`:""}. Body and catalysts survive — re-infuse and try again.</p>`);
       }]); break;
     case 2:
       btns.push([`Finish without ${esc(ctx.selCats[0]?.name||"the catalyst")}`,"",()=>finishWithFlaw(null,true,false)]); break;
@@ -1175,7 +1192,7 @@ function growRitualUI(host,c,it,cfg){
   };
 }
 function runGrowRitual(ctx){
-  animateRoll({rollMode:ctx.rollMode,manual:ctx.manual,bonus:ctx.bonus,bonusDice:ctx.bonusDice,dc:ctx.dc,onDone:async out=>{
+  animateRoll({rollMode:ctx.rollMode,manual:ctx.manual,bonus:ctx.bonus,bonusDice:ctx.bonusDice,dc:ctx.dc,preset:ctx.forceMishap,onDone:async out=>{
     if(out.kind==="boon"||out.kind==="success"){
       let boonHtml="", br=null;
       if(out.kind==="boon"){ br=d(10); boonHtml=`<div class="okline" style="margin-top:8px">✨ <b>Boon (d10: ${br})</b> — ${esc(BOONS[br-1])}</div>`; burst("#c8a24a",40); }
@@ -1192,9 +1209,9 @@ function runGrowRitual(ctx){
         `<p>The forge devours <b>the parts being moved</b>: ${ctx.cfg.changeParts.map(esc).join(", ")}. The item itself survives, unchanged (its mounted gems and catalysts hold).</p>`,
         [["Accept the loss","danger",()=>{closeDice(); renderAll();}]]);
     } else {
+      if(out.margin>-5&&!ctx.rerolled){nearMissPrompt(out,ctx,runGrowRitual);return;}
       const mr=d(10); burst("#d98c3a",30);
       const btns=[];
-      if(!ctx.rerolled) btns.push(["↻ Reroll once (second chance)","soul",()=>runGrowRitual({...ctx,rerolled:true})]);
       btns.push(["Resolve at the table — no change","ghost",()=>{closeDice(); renderAll();}]);
       if(mr>=4&&mr<=8){ btns.unshift(["Apply anyway + record flaw","",async()=>{
           const fl={4:"Cursed — a fitting drawback (GM) until remade.",5:"Volatile bind — first use each day forces a Chaos roll.",6:"A shred of soul lingers — chooses its bearer (GM).",7:null,8:"Brittle — breaks on a natural 1, or sheds a charge unbidden."}[mr];
