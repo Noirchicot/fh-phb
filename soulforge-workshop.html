@@ -224,7 +224,7 @@ const BOONS=["Efficient bind — one catalyst consumes 1 less PP on this item.",
 const CATS=(window.SF_DATA&&SF_DATA.catalysts||[]).map((c,i)=>({...c,id:i}));
 const crNum=s=>{const [a,b]=String(s).split("/");return b?(+a)/(+b):+a};
 const CRE={};
-for(const c of CATS){const k=c.creature;(CRE[k]=CRE[k]||{name:k,type:c.type,cr:c.cr,crn:crNum(c.cr),pp:c.pp_cap,tier:c.tier,cats:[]}).cats.push(c)}
+for(const c of CATS){const k=c.creature;(CRE[k]=CRE[k]||{name:k,type:c.type,cr:c.cr,crn:crNum(c.cr),pp:Math.max(1,c.pp_cap),tier:c.tier,cats:[]}).cats.push(c)}
 const CREATURES=Object.values(CRE);
 const kDC=c=>12+Math.floor(c.crn);
 const isRider=c=>!!(c&&c.power&&c.power.flat_key==="rider");
@@ -257,13 +257,13 @@ function renderIndex(){
   $("#count").textContent=`${L.length} creature${L.length===1?"":"s"} · ${L.reduce((n,c)=>n+c.cats.length,0)} catalysts`;
   $("#cards").innerHTML=L.slice(0,shown).map(c=>`<button class="card" data-cr="${esc(c.name)}" aria-pressed="${sel===c.name}">
     <span class="nm">${esc(c.name)}</span><span class="meta">${esc(c.type)} · CR ${esc(c.cr)}</span>
-    <span class="row"><span class="pill ess">Essence <b>${c.pp} PP</b></span><span class="pill cat"><b>${c.cats.length}</b> catalyst${c.cats.length>1?"s":""}</span></span></button>`).join("")
+    <span class="row"><span class="pill ess">${c.crn<1?"Rider":`Essence <b>${c.pp} PP</b>`}</span><span class="pill cat"><b>${c.cats.length}</b> catalyst${c.cats.length>1?"s":""}</span></span></button>`).join("")
     +(L.length>shown?`<button class="btn more" id="more">Show ${Math.min(60,L.length-shown)} more</button>`:"")
     +(L.length?"":`<p class="empty">No creature matches. Clear a filter.</p>`);
 }
 function powerLine(p){
   const bits=[p.family];if(p.uses)bits.push(`${p.uses}/rest`);if(p.dice)bits.push(p.dice);if(p.dc)bits.push("DC "+p.dc);if(p.spell)bits.push(p.spell);
-  return `<b>${esc(p.name)}</b> · ${esc(p.pp)} PP · ${esc(bits.join(" · "))}`;
+  return `<b>${esc(p.name)}</b> · ${p.flat_key==="rider"?"rider":esc(p.pp)+" PP"} · ${esc(bits.join(" · "))}`;
 }
 function renderDetail(){
   const c=CRE[sel],d=$("#detail");if(!c){d.innerHTML=`<p class="empty">Pick a creature to see what its body yields.</p>`;return}

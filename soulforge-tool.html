@@ -766,6 +766,10 @@ function renderForge(){
   const selCats=FORGE_SEL.cats.map(id=>inv.parts.find(p=>p.id===id)).map(p=>({...p,pp:p.power.pp,uses:p.power.uses||1,family:p.power.family,name:p.name||p.power.name}));
   const laws = body?checkLaws(body.pp,selGems,selCats,0):null;
   const highest = selCats.reduce((m,x)=>Math.max(m,x.pp),1);
+  /* Riders (0 PP, CR 0–½): one per item, beside at least one real catalyst; +1 DC and +1 day. */
+  const riders=selCats.filter(x=>x.pp===0), realCats=selCats.filter(x=>x.pp>=1);
+  const riderOk=riders.length===0||(riders.length===1&&realCats.length>0);
+  const forgeDC=dcFor(highest)+(riders.length?1:0), forgeTime=timeFor(highest)+(riders.length?" + 1 day (rider)":"");
   FORGE_OWNER=(PARTY.includes(FORGE_OWNER)||FORGE_OWNER===OTHER_ATTUNEE)?FORGE_OWNER:c.name;
   FORGE_LEADER=(PARTY.includes(FORGE_LEADER)||FORGE_LEADER===SMITH)?FORGE_LEADER:c.name;
   const leaderIsSmith=FORGE_LEADER===SMITH, attuneeIsOther=FORGE_OWNER===OTHER_ATTUNEE;
@@ -781,7 +785,7 @@ function renderForge(){
   const provenance = body?[{creature:body.creature,ctype:body.ctype},...selGems.map(g=>({creature:g.creature,ctype:g.ctype})),...selCats.map(x=>({creature:x.creature,ctype:x.ctype}))]:[];
   const bp=bonusPanel("fg",provenance);
   const levelReady=pooledLevel>=requiredLevel;
-  const ready = body&&selGems.length>0&&selCats.length>0&&laws.law1.ok&&laws.law2.ok&&laws.law3.ok&&levelReady;
+  const ready = body&&selGems.length>0&&selCats.length>0&&riderOk&&laws.law1.ok&&laws.law2.ok&&laws.law3.ok&&levelReady;
   box.innerHTML=`
   <div class="card"><h2>Assemble the piece</h2>
     <div class="grid2">
@@ -795,7 +799,7 @@ function renderForge(){
       </div>
       <div>
         <h3>Catalysts</h3>
-        ${cats.length?cats.map(p=>`<label class="chk"><input type="checkbox" data-fgcat="${p.id}" ${FORGE_SEL.cats.includes(p.id)?"checked":""}> <b>${esc(p.power.name)}</b> — ${p.power.pp} PP${p.power.family==="Flat"?" · passive":((p.power.uses||1)>1?` · ${p.power.uses}/rest`:"")} (${esc(p.creature)})</label>`).join("")
+        ${cats.length?cats.map(p=>`<label class="chk"><input type="checkbox" data-fgcat="${p.id}" ${FORGE_SEL.cats.includes(p.id)?"checked":""}> <b>${esc(p.power.name)}</b> — ${p.power.pp===0?"rider":p.power.pp+" PP"}${p.power.family==="Flat"?" · passive":((p.power.uses||1)>1?` · ${p.power.uses}/rest`:"")} (${esc(p.creature)})</label>`).join("")
           :`<div class="empty">No identified catalyst.</div>`}
         ${unid.length?`<div class="warnline">⚠ ${unid.length} unidentified catalyst${unid.length>1?"s":""} in inventory — identify it in Party Inventory before forging.</div>`:""}
       </div>
@@ -806,14 +810,15 @@ function renderForge(){
       <div class="${laws.law3.ok?"ok":"ko"}">${laws.law3.ok?"✓":"✗"} Law 3 · ${laws.law3.txt}</div>
       ${selGems.length?"":'<div class="ko">✗ At least one Soulgem — the item needs a Power Supply</div>'}
       ${selCats.length?"":'<div class="ko">✗ At least one catalyst — the item needs a power</div>'}
+      ${riders.length?`<div class="${riderOk?"ok":"ko"}">${riderOk?"✓":"✗"} Rider · ${riders.length>1?"one rider per item":realCats.length?"one rider beside a real catalyst — Soulforge DC +1, +1 day":"a rider needs at least one real catalyst (1 PP or more)"}</div>`:""}
       <div class="${levelReady?"ok":"ko"}">${levelReady?"✓":"✗"} Ritual level pool ${pooledLevel}/${requiredLevel} — leader, attunee and assistants combined${levelReady?"":" · a lone forger only reaches the lower tiers"}</div>
     </div>`:""}
   </div>
   ${body&&selCats.length?`<div class="card"><h2>The ritual</h2>
     <div class="meter">
-      <div class="stat"><span class="v">${dcFor(highest)}</span><span class="l">Soulforge DC</span></div>
+      <div class="stat"><span class="v">${forgeDC}</span><span class="l">Soulforge DC</span></div>
       <div class="stat"><span class="v">${highest}</span><span class="l">Highest catalyst PP</span></div>
-      <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${timeFor(highest)}</span><span class="l">Casting time</span></div>
+      <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${forgeTime}</span><span class="l">Casting time</span></div>
       <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${gp(costFor(highest))}</span><span class="l">Forge cost</span></div>
       <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${selGems.length?Math.max(...selGems.map(g=>g.pp)):1}d6</span><span class="l">Life cost — split by the leader</span></div>
     </div>
@@ -882,7 +887,7 @@ function renderForge(){
       if(!levelReady&&!confirm(`The level pool is only ${pooledLevel}/${requiredLevel}. Forge anyway?`))return;
       const lifeDice=selGems.length?Math.max(...selGems.map(g=>g.pp)):1;
       runForgeRitual({name,body,selGems,selCats,owner:attunee,forger:FORGE_LEADER,lifeDice,
-        rollMode:mod.mode,bonusDice:mod.dice,bonus,manual,dc:dcFor(highest),highest,char:c,rerolled:false});
+        rollMode:mod.mode,bonusDice:mod.dice,bonus,manual,dc:forgeDC,highest,char:c,rerolled:false});
     };
   }
 }
@@ -1170,7 +1175,7 @@ function growRitualUI(host,c,it,cfg){
     <div class="row"><div><label>Soulforger skill bonus</label><input type="number" id="gwBonus" value="${c.bonus}" readonly style="width:90px"></div>
       <label class="chk"><input type="checkbox" id="gwOverride"> Override</label>
       <div><label>Assistants &amp; leader levels total</label><input type="number" id="gwLevels" min="0" value="${pooledLevel}" style="width:110px"></div>
-      <div class="meter" style="margin:0"><div class="stat"><span class="v">${dcFor(cfg.dcPP)}</span><span class="l">DC</span></div></div></div>
+      <div class="meter" style="margin:0"><div class="stat"><span class="v">${dcFor(cfg.dcPP)+(cfg.dcBonus||0)}</span><span class="l">DC</span></div></div></div>
     <button class="btn" id="gwRoll" ${val.ok?"":"disabled"}>⚒ Make the Soulforging check</button>
     ${val.ok?"":'<div class="badline">Blocked — fix the issues above.</div>'}`);
   wireRollMode(host,"gw");
@@ -1188,7 +1193,7 @@ function growRitualUI(host,c,it,cfg){
       if(needsTwo&&!(n2>=1&&n2<=20)){alert("Enter both natural d20 rolls for advantage/disadvantage.");return;}
       manual=[n1,needsTwo?n2:null];
     }
-    runGrowRitual({c,it,cfg,rollMode:mod.mode,bonusDice:mod.dice,bonus,manual,dc:dcFor(cfg.dcPP),rerolled:false});
+    runGrowRitual({c,it,cfg,rollMode:mod.mode,bonusDice:mod.dice,bonus,manual,dc:dcFor(cfg.dcPP)+(cfg.dcBonus||0),rerolled:false});
   };
 }
 function runGrowRitual(ctx){
@@ -1308,8 +1313,9 @@ function growAction(host,c,it,action){
         desc:`${remC?`removed ${remC.name}`:""}${remC&&addP?", ":""}${addP?`mounted ${addP.power.name}`:""}`,
         provenance:[{creature:it.structure.creature,ctype:it.structure.ctype},...it.soulgems.map(g=>({creature:g.creature,ctype:g.ctype})),...it.catalysts.filter(x=>x!==remC).map(x=>({creature:x.creature,ctype:x.ctype})),...(addP?[{creature:addP.creature,ctype:addP.ctype}]:[])],
         changeParts:[...(addP?[addP.power.name+" (new catalyst)"]:[]),...(remC?[remC.name+" (removed catalyst)"]:[])],
-        dcPP:Math.max(...newCats.map(x=>x.pp),1),
-        validate:()=>({ok:laws.law1.ok&&laws.law3.ok,msgs:[{ok:laws.law1.ok,txt:laws.law1.txt},{ok:laws.law3.ok,txt:laws.law3.txt}]}),
+        dcPP:Math.max(...newCats.map(x=>x.pp),1), dcBonus:addP&&addP.power.pp===0?1:0,
+        validate:()=>{const nr=newCats.filter(x=>x.pp===0).length, rOk=nr<=1&&(nr===0||newCats.some(x=>x.pp>=1));
+          return {ok:laws.law1.ok&&laws.law3.ok&&rOk,msgs:[{ok:laws.law1.ok,txt:laws.law1.txt},{ok:laws.law3.ok,txt:laws.law3.txt},...(nr?[{ok:rOk,txt:rOk?"Rider · one per item, beside a real catalyst (DC +1)":"Rider · one per item, and it needs a real catalyst (1 PP or more)"}]:[])]};},
         apply:item=>{
           if(remC){ item.catalysts=item.catalysts.filter(x=>x.id!==remC.id);
             inv.parts.push({id:uid(),creature:remC.creature||"?",ctype:remC.ctype||item.structure.ctype,cr:"?",role:"Catalyst",pp:remC.pp,identified:true,name:remC.name,power:{name:remC.name,pp:remC.pp,uses:1,family:remC.family,text:remC.text||""}}); }
