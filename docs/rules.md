@@ -16,7 +16,22 @@ hide:
         lien était simplement résolu ailleurs.
      📌 Si cette page change un jour de profondeur, ces `../` changent avec elle. -->
 
-## Rules Reference { #rules-reference .fh-section-title }
+<!-- ⭐ QUATRE PORTES AUTOUR DU TITRE — Eric, 2026-12-07 (croquis : « Character creation »
+     et « Draw a tarot card » à gauche du titre, « Soulforge workshop » et « SRD » à droite).
+     🔴 HTML brut, donc les chemins portent `../` : la page est servie à `/rules/` et MkDocs
+     ne réécrit pas un `href` écrit en HTML (voir le commentaire du haut).
+     ⚠️ Le titre garde son id `rules-reference` : `fh-nav.js` y pointe. -->
+<div class="fh-rules-head">
+  <div class="fh-rules-head__side fh-rules-head__side--left">
+    <a class="fh-rules-door" href="https://noirchicot.github.io/fhpc/ui/builder/" data-fh-widget>Character creation</a>
+    <a class="fh-rules-door" href="../tarot.html">Draw a tarot card</a>
+  </div>
+  <h2 id="rules-reference" class="fh-section-title">Rules Reference</h2>
+  <div class="fh-rules-head__side fh-rules-head__side--right">
+    <a class="fh-rules-door" href="../soulforge-workshop.html">Soulforge workshop</a>
+    <a class="fh-rules-door" href="https://noirchicot.github.io/fh-srd/" target="_blank" rel="noopener">SRD</a>
+  </div>
+</div>
 
 <p class="fh-section-lead">Everything is grouped by the question a player is trying to answer — not by where the rule happens to live.</p>
 

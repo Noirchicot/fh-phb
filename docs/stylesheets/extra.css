@@ -1999,3 +1999,65 @@ body { overflow-x: clip; }
 .md-nav .fh-nav .fh-nav__t2 { font-size: var(--t-micro); opacity: .9; }
 .md-nav .fh-nav .fh-nav__t3 { font-size: var(--t-micro); opacity: .72; }
 .md-nav .fh-nav .fh-nav__t4 { font-size: var(--t-micro); opacity: .6; }
+
+/* ========================================================================== */
+/* 2026-12-07 — Eric : accueil remanié, portes autour du titre des règles     */
+/* ========================================================================== */
+/* La seconde rangée (reprise + Bible) est partie : la grille porte de nouveau
+   seule la marge basse que la rangée lui prenait. */
+.fh-home-actions--six { margin-bottom: 2.4rem; }
+
+/* « Fate's Hand PHB » en plus gros — Eric : « ce bouton est plus gros ».
+   Même tuile, corps et pastille agrandis ; la rangée s'aligne sur elle. */
+/* Chaque tuile vit dans un <p> (attribut `markdown` du bloc) : le <p> devient
+   flex pour que la tuile prenne toute la hauteur de sa rangée — sans quoi la
+   grande tuile dépasse seule et la rangée se lit en escalier. */
+.md-typeset .fh-home-actions > p { display: flex; margin: 0; }
+.md-typeset .fh-home-actions > p > .fh-home-action { flex: 1; }
+.md-typeset .fh-home-action--big { min-height: 5.4rem; border-top-width: 4px; grid-template-columns: 3rem 1fr; }
+.md-typeset .fh-home-action--big .fh-home-action__icon { width: 3rem; height: 3rem; font-size: 1.25rem; }
+.md-typeset .fh-home-action--big b { font-size: 1.08rem; }
+.md-typeset .fh-home-action--big small { font-size: .66rem; }
+
+/* Rules Reference : deux portes de chaque côté du titre, dans la bande entre
+   le filet du h1 et celui du h2. Le filet du h2 passe au conteneur pour
+   courir sur toute la largeur, comme avant. */
+.fh-rules-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: .8rem;
+  margin: .4rem 0 .9rem;
+  padding-bottom: .35rem;
+  border-bottom: 2px solid var(--fh-rule);
+}
+.md-typeset .fh-rules-head h2.fh-section-title { margin: 0; padding: 0; border: 0; }
+.fh-rules-head__side { display: flex; gap: .5rem; }
+.fh-rules-head__side--left { justify-content: flex-start; }
+.fh-rules-head__side--right { justify-content: flex-end; }
+.md-typeset .fh-rules-door {
+  display: grid; place-items: center; text-align: center;
+  min-width: 7.2rem; min-height: 2.6rem; padding: .35rem .7rem;
+  color: var(--md-default-fg-color);
+  border: 1px solid var(--fh-rule); border-top: 3px solid var(--fh-gold); border-radius: 7px;
+  background: linear-gradient(145deg, rgba(156,107,22,.11), rgba(156,107,22,.025));
+  box-shadow: 0 4px 12px rgba(31,20,10,.1);
+  font: 700 .74rem/1.1 "Mr Eaves Small Caps", serif; letter-spacing: .035em;
+  text-decoration: none;
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.md-typeset .fh-rules-door:hover {
+  color: var(--md-default-fg-color); border-color: var(--fh-gold);
+  box-shadow: 0 7px 18px rgba(31,20,10,.18); transform: translateY(-2px);
+}
+@media screen and (max-width: 52em) {
+  .fh-rules-head { grid-template-columns: 1fr 1fr; grid-template-areas: "title title" "left right"; }
+  .md-typeset .fh-rules-head h2.fh-section-title { grid-area: title; }
+  .fh-rules-head__side--left { grid-area: left; }
+  .fh-rules-head__side--right { grid-area: right; }
+  .fh-rules-head__side { flex-direction: column; }
+  .md-typeset .fh-rules-door { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-typeset .fh-rules-door { transition: none; }
+}
