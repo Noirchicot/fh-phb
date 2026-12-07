@@ -139,6 +139,27 @@ table.tb td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:n
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.3s;background:#1d2440;border:1px solid var(--gold-lo);color:var(--parch);padding:10px 18px;border-radius:999px;font-size:15px;z-index:20;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
 footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px}
+/* ── Power Index ── */
+.pi{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:18px;align-items:start}
+.pi .side{position:sticky;top:14px;display:grid;gap:10px;max-height:calc(100vh - 28px);overflow:auto;padding:14px 16px}
+.pi .side h3.t{margin:4px 0 0}
+.pi .pp2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center;border:1px solid var(--gold-lo);border-radius:999px;padding:3px 10px;font-size:14px;background:rgba(233,205,132,.08)}
+.chip:hover{border-color:var(--gold)}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.pc{display:grid;gap:6px;align-content:start;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.pc .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.pc h4{margin:0;font-family:"FH Cinzel",Georgia,serif;color:var(--gold-hi);font-size:16px;line-height:1.2}
+.pc .pp{font-variant-numeric:tabular-nums;color:var(--ember);font-weight:700;white-space:nowrap}
+.pc .pp.rd{color:var(--soul)}
+.pc .sub{font-size:14px;color:var(--muted)}
+.pc .tags{display:flex;flex-wrap:wrap;gap:5px}
+.pc .tags span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:#ddd2b3}
+.pc p{margin:0;font-size:15px;color:#ddd2b3}
+.pc .acts{margin-top:4px}
+@media(max-width:980px){.pi{grid-template-columns:minmax(0,1fr)}.pi .side{position:static;max-height:none;grid-template-columns:repeat(2,minmax(0,1fr))}.pi .side>label:first-child,.pi .side>.pp2,.pi .side>button{grid-column:1/-1}}
+
 @media(max-width:980px){
   .idx,.forge{grid-template-columns:minmax(0,1fr)}
   .detail{position:fixed;inset:auto 0 0 0;max-height:82vh;background:#111833;border-radius:16px 16px 0 0;z-index:15;box-shadow:0 -10px 40px rgba(0,0,0,.6)}
@@ -157,10 +178,10 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px}
   <a class="home" href="./">← Fate's Hand</a>
   <div class="kicker">Fate's Hand · Soulforge Crafting</div>
   <h1>Soulforge Workshop</h1>
-  <p>Look up any creature's parts, then forge a piece step by step — frame, soulgems, catalysts, the ritual. No character sheet needed.</p>
+  <p>Look up any creature's parts, search every catalyst by what it does, then forge a piece step by step — frame, soulgems, catalysts, the ritual. No character sheet needed.</p>
 </header>
 <nav class="tabs"><div class="seg" role="tablist">
-  <a href="#index" id="tabIndex">Creature Index</a><a href="#forge" id="tabForge">The Soulforge</a>
+  <a href="#index" id="tabIndex">Creature Index</a><a href="#powers" id="tabPowers">Power Index</a><a href="#forge" id="tabForge">The Soulforge</a>
 </div></nav>
 <main>
   <section class="view" id="vIndex">
@@ -175,6 +196,29 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px}
     <div class="idx">
       <div class="cards" id="cards"></div>
       <aside class="panel detail hide" id="detail"><p class="empty">Pick a creature to see what its body yields.</p></aside>
+    </div>
+  </section>
+
+  <section class="view" id="vPowers" hidden>
+    <div class="pi">
+      <aside class="panel side" aria-label="Power filters">
+        <label class="f">Search a power, effect or creature<input type="search" id="pq" placeholder="e.g. fire, Stealth, frightened, breath"></label>
+        <label class="f">Power type<select id="pKind"></select></label>
+        <label class="f">Element (dealt or resisted)<select id="pEl"></select></label>
+        <label class="f">Condition (inflicted or resisted)<select id="pCond"></select></label>
+        <label class="f">Skill or tool<select id="pSkill"></select></label>
+        <div class="pp2"><label class="f">PP from<select id="pMin"></select></label><label class="f">PP to<select id="pMax"></select></label></div>
+        <label class="f">Uses<select id="pUse"></select></label>
+        <label class="f">Catalyst slot<select id="pSlot"></select></label>
+        <label class="f">Creature type<select id="pType"></select></label>
+        <label class="f">Sort<select id="pSort"><option value="pp">Cheapest first</option><option value="ppd">Strongest first</option><option value="name">By power name</option><option value="cre">By creature</option></select></label>
+        <button class="btn sm" id="pReset" type="button">Clear all filters</button>
+      </aside>
+      <div>
+        <div class="chips" id="pChips"></div>
+        <p class="count" id="pCount"></p>
+        <div class="pcards" id="pCards"></div>
+      </div>
     </div>
   </section>
 
@@ -488,12 +532,108 @@ $("#stepBody").addEventListener("click",e=>{
   save();renderForge();
 });
 
+
+/* ── Power Index: every catalyst, searched by what it does ── */
+const KIND_OF={edge_save_type:"Defense",edge_save_ability:"Defense",absorb:"Defense",magic_resistance:"Defense",immunity_1:"Defense",immunity_2:"Defense",legendary_resistance:"Defense",
+ darkvision60:"Senses",devils_sight:"Senses",blindsight10:"Senses",tremorsense30:"Senses",blindsight60:"Senses",truesight:"Senses",
+ speed_env:"Movement",climb_swim:"Movement",breathe_water:"Movement",spider_climb:"Movement",burrow:"Movement",earth_glide:"Movement",misty_step_1lr:"Movement",amphibious:"Movement",amphibious_plus:"Movement",fly_sustained:"Movement",
+ weapon_plus1:"Weapon bonus",weapon_plus2:"Weapon bonus",weapon_plus3:"Weapon bonus",rider_1d6:"Weapon bonus",rider_2d6:"Weapon bonus",rider_3d6:"Weapon bonus",rider_4d6:"Weapon bonus",innate_attack:"Weapon bonus",
+ armor_plus1:"Armor bonus",armor_plus2:"Armor bonus",armor_plus3:"Armor bonus",floor_ac16:"Armor bonus",
+ edge_skill:"Skill or tool edge",keen_sense:"Skill or tool edge",rider:"Rider (CR 0–½)",regen_light:"Healing",regen_robust:"Healing",pack_tactics:"Pack Tactics"};
+const KINDS=["Area attack","Single-target attack","Spell","Defense","Senses","Movement","Weapon bonus","Armor bonus","Skill or tool edge","Rider (CR 0–½)","Healing","Pack Tactics","Other"];
+const ELS=["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"];
+const CONDS=["blinded","charmed","frightened","grappled","incapacitated","paralyzed","petrified","poisoned","prone","restrained","slowed","stunned"];
+function tagPower(c){
+  const p=c.power,t=p.text.toLowerCase(),fk=p.flat_key;
+  let kind=p.dice?(p.area==="single"?"Single-target attack":"Area attack"):p.spell?"Spell":(KIND_OF[fk]||"Other");
+  if(kind==="Other"&&/regain .*hit points/.test(t))kind="Healing";
+  const el=new Set();if(p.element)el.add(p.element);
+  const mech=t.slice(t.lastIndexOf(". ",t.search(/(rider —|you |this |\d\/short rest|\d\/long rest|cast |on a hit|for 3 rounds|at the start|once per)/))+1);
+  const typed=!/^(Senses|Movement|Skill or tool edge|Rider)/.test(kind);
+  if(typed)for(const e of ELS)if(new RegExp(`\\b${e}\\b`).test(mech)&&!(p.dice&&e!==p.element))el.add(e);
+  const co=new Set();if(typed)for(const k of CONDS)if(new RegExp(`\\b${k}\\b`).test(mech))co.add(k);
+  const use=p.dice||p.spell?(p.track==="spell"||p.spell||/long rest/.test(mech)?"Per long rest":"Per short rest"):/once per (long rest|day)|for 3 rounds/.test(mech)?"Per long rest":"Always on";
+  return {kind,el:[...el],co:[...co],sk:p.skill||"",use,hay:(c.creature+" "+c.catalyst_name+" "+p.name+" "+p.text+" "+(p.skill||"")+" "+(p.spell||"")).toLowerCase()};
+}
+const PW=CATS.map(c=>({c,t:tagPower(c),crn:crNum(c.cr)}));
+const PF={q:"",kind:"",el:"",co:"",sk:"",fk:"",min:0,max:99,use:"",slot:"",type:"",sort:"pp"};
+const PMAX=Math.max(...CATS.map(c=>c.power.pp));
+function pMatch(x,skip){
+  const f=PF,t=x.t,p=x.c.power;
+  if(f.q&&!f.q.split(/\s+/).every(w=>t.hay.includes(w)))return false;
+  if(skip!=="kind"&&f.kind&&t.kind!==f.kind)return false;
+  if(skip!=="el"&&f.el&&!t.el.includes(f.el))return false;
+  if(skip!=="co"&&f.co&&!t.co.includes(f.co))return false;
+  if(skip!=="sk"&&f.sk&&t.sk!==f.sk)return false;
+  if(f.fk&&p.flat_key!==f.fk)return false;
+  if(p.pp<f.min||p.pp>f.max)return false;
+  if(skip!=="use"&&f.use&&t.use!==f.use)return false;
+  if(skip!=="slot"&&f.slot&&x.c.slot_hint!==f.slot)return false;
+  if(skip!=="type"&&f.type&&x.c.type!==f.type)return false;
+  return true;
+}
+function pOptions(id,key,all,label,get){
+  const base=PW.filter(x=>pMatch(x,key)),n={};
+  for(const x of base)for(const v of [].concat(get(x)))if(v)n[v]=(n[v]||0)+1;
+  const cur=PF[key];
+  $(id).innerHTML=`<option value="">${label} (${base.length})</option>`+all.filter(v=>n[v]||v===cur).map(v=>`<option value="${esc(v)}"${v===cur?" selected":""}>${esc(v)} (${n[v]||0})</option>`).join("");
+}
+let pShown=60;
+function renderPowers(){
+  const skills=[...new Set(PW.map(x=>x.t.sk).filter(Boolean))].sort();
+  pOptions("#pKind","kind",KINDS,"All power types",x=>x.t.kind);
+  pOptions("#pEl","el",ELS,"Any element",x=>x.t.el);
+  pOptions("#pCond","co",CONDS,"Any condition",x=>x.t.co);
+  pOptions("#pSkill","sk",skills,"Any skill or tool",x=>x.t.sk);
+  pOptions("#pUse","use",["Always on","Per short rest","Per long rest"],"Any uses",x=>x.t.use);
+  pOptions("#pSlot","slot",["weapon","armor","wondrous"],"Any slot",x=>x.c.slot_hint);
+  pOptions("#pType","type",Object.keys(TYPES),"Any creature type",x=>x.c.type);
+  const ppo=(v,lab)=>Array.from({length:PMAX+1},(_,i)=>`<option value="${i}"${i===v?" selected":""}>${i===0?"0 (rider)":i+" PP"}</option>`).join("");
+  $("#pMin").innerHTML=ppo(PF.min);$("#pMax").innerHTML=ppo(Math.min(PF.max,PMAX));
+  const L=PW.filter(x=>pMatch(x));
+  const by={pp:(a,b)=>a.c.power.pp-b.c.power.pp||a.c.power.name.localeCompare(b.c.power.name),ppd:(a,b)=>b.c.power.pp-a.c.power.pp||a.c.power.name.localeCompare(b.c.power.name),
+    name:(a,b)=>a.c.power.name.localeCompare(b.c.power.name),cre:(a,b)=>a.c.creature.localeCompare(b.c.creature)||a.c.power.pp-b.c.power.pp}[PF.sort];
+  L.sort(by);
+  const chips=[];
+  for(const [k,lab] of [["q","Search"],["fk","Same power as"],["kind","Type"],["el","Element"],["co","Condition"],["sk","Skill/tool"],["use","Uses"],["slot","Slot"],["type","Creature"]])if(PF[k])chips.push(`<button class="chip" data-clr="${k}">${lab}: ${esc(k==="fk"?PF.fkName||PF.fk:PF[k])} ✕</button>`);
+  if(PF.min>0||PF.max<PMAX)chips.push(`<button class="chip" data-clr="pp">PP ${PF.min}–${Math.min(PF.max,PMAX)} ✕</button>`);
+  $("#pChips").innerHTML=chips.join("");
+  $("#pCount").textContent=`${L.length} catalyst${L.length===1?"":"s"} from ${new Set(L.map(x=>x.c.creature)).size} creatures`;
+  $("#pCards").innerHTML=L.slice(0,pShown).map(x=>{const c=x.c,p=c.power,t=x.t,rd=isRider(c);
+    const tags=[t.kind,...t.el,...t.co,t.sk,t.use,c.slot_hint].filter(Boolean);
+    return `<article class="pc"><div class="top"><h4>${esc(p.name)}</h4><span class="pp${rd?" rd":""}">${rd?"rider":p.pp+" PP"}</span></div>
+     <div class="sub">${esc(c.catalyst_name)} · <b>${esc(c.creature)}</b> (${esc(c.type)}, CR ${esc(c.cr)})${p.dice?` · ${esc(p.dice)}, DC ${p.dc}`:""}</div>
+     <div class="tags">${tags.map(v=>`<span>${esc(v)}</span>`).join("")}</div>
+     <p>${esc(p.text)}</p>
+     <div class="acts"><button class="btn sm" data-padd="${c.id}">Add to the forge</button><button class="btn sm" data-peq="${c.id}">Same power elsewhere</button><button class="btn sm" data-pcre="${esc(c.creature)}">Creature</button></div></article>`}).join("")
+    +(L.length>pShown?`<button class="btn more" id="pMore">Show ${Math.min(60,L.length-pShown)} more</button>`:"")
+    +(L.length?"":`<p class="empty">No catalyst matches. Clear a filter.</p>`);
+}
+const pSet=(k,v)=>{PF[k]=v;pShown=60;renderPowers()};
+$("#pq").addEventListener("input",e=>pSet("q",e.target.value.trim().toLowerCase()));
+for(const [id,k] of [["#pKind","kind"],["#pEl","el"],["#pCond","co"],["#pSkill","sk"],["#pUse","use"],["#pSlot","slot"],["#pType","type"],["#pSort","sort"]])$(id).addEventListener("change",e=>pSet(k,e.target.value));
+$("#pMin").addEventListener("change",e=>{PF.min=+e.target.value;if(PF.max<PF.min)PF.max=PF.min;pShown=60;renderPowers()});
+$("#pMax").addEventListener("change",e=>{PF.max=+e.target.value;if(PF.min>PF.max)PF.min=PF.max;pShown=60;renderPowers()});
+$("#pReset").addEventListener("click",()=>{Object.assign(PF,{q:"",kind:"",el:"",co:"",sk:"",fk:"",min:0,max:99,use:"",slot:"",type:""});$("#pq").value="";pShown=60;renderPowers()});
+$("#pChips").addEventListener("click",e=>{const k=e.target.closest("[data-clr]")?.dataset.clr;if(!k)return;if(k==="pp"){PF.min=0;PF.max=99}else PF[k]="";if(k==="q")$("#pq").value="";pShown=60;renderPowers()});
+$("#pCards").addEventListener("click",e=>{
+  if(e.target.id==="pMore"){pShown+=60;renderPowers();return}
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.padd!=null){const id=+b.dataset.padd;if(S.cats.includes(id))return toast("Already in the forge");S.cats.push(id);save();renderCase();toast("Added to the forge")}
+  if(b.dataset.peq!=null){const x=PW[+b.dataset.peq],t=x.t;
+    const fk=x.c.power.flat_key||"";
+    Object.assign(PF,{q:"",kind:t.kind,el:"",co:"",sk:"",fk:"",min:0,max:99,use:"",slot:"",type:"",sort:"pp"});$("#pq").value="";
+    if(t.sk)PF.sk=t.sk;else if(fk&&fk!=="rider"){PF.fk=fk;PF.fkName=x.c.power.text.split(". ").pop().replace(/\.$/,"")}else if(t.el.length)PF.el=t.el[0];else if(t.co.length)PF.co=t.co[0];
+    pShown=60;renderPowers();scrollTo({top:0,behavior:"smooth"});toast("Every source of this power, cheapest first")}
+  if(b.dataset.pcre!=null){sel=b.dataset.pcre;location.hash="#index";setTimeout(()=>{renderDetail();$("#detail").classList.remove("hide")},0)}
+});
+
 /* ── Routing ── */
 function route(){
-  const f=location.hash==="#forge";
-  $("#vIndex").hidden=f;$("#vForge").hidden=!f;
-  $("#tabIndex").toggleAttribute("aria-current",!f);$("#tabForge").toggleAttribute("aria-current",f);
-  if(f){$("#tabForge").setAttribute("aria-current","page");renderForge()}else{$("#tabIndex").setAttribute("aria-current","page");renderIndex()}
+  const v=location.hash==="#forge"?"forge":location.hash==="#powers"?"powers":"index";
+  $("#vIndex").hidden=v!=="index";$("#vPowers").hidden=v!=="powers";$("#vForge").hidden=v!=="forge";
+  for(const [id,k] of [["#tabIndex","index"],["#tabPowers","powers"],["#tabForge","forge"]]){if(v===k)$(id).setAttribute("aria-current","page");else $(id).removeAttribute("aria-current")}
+  if(v==="forge")renderForge();else if(v==="powers")renderPowers();else renderIndex();
 }
 addEventListener("hashchange",route);
 route();renderCase();
