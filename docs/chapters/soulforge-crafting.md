@@ -60,7 +60,7 @@ Named tiers sit on even PP; the "+" half-tiers are the *between-tier* items (odd
 
 - An ingredient's PP comes from the creature it was harvested from — its CR band above. A CR 9 dragon's scale is a 5-PP Structure; its breath sac carries a catalyst of up to 5 PP.
 - *Artifact* / beyond-Epic essence is never rolled from CR — reserve it for unique sources.
-- **CR 0 to ½ — too little soul for a Soulgem.** These creatures give no Soulgem and no catalyst, only a **rider** (below). Transfer Essence on a rat yields nothing; Soulgems start at **CR 1**.
+- **CR 0 to ½ — too little soul for a Soulgem.** These creatures give no Soulgem and no catalyst, only a **rider** (below). Transfer Essence on a rat yields nothing; Soulgems start at **CR 1**. Their body still gives a **1-PP Structure**: a rat's bone or a wolf's hide frames an item of up to 1 PP.
 
 ### Riders — *the small souls*
 
