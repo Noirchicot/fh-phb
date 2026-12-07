@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fate's Hand — Tarot Draw</title>
+<!-- Fate's Hand — standalone Tarot draw.
+     Mode 1 deals from the 22 Major Arcana: the same deck, art and uniform draw
+     as the builder's Arcane Awakening (fh-player-sheet.js, drawArcana).
+     Mode 2 deals from all 78 cards. The 56 Minor Arcana are generic placeholders:
+     Rider–Waite–Smith 1909 art (Pamela Colman Smith, public domain) composed into
+     the FH frame by tools/tarot/compose_minors.py. Every card shares the FH back. -->
+<style>
+@font-face{font-family:"FH Cinzel";src:url("fonts/Cinzel%20Decorative%20Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{--ink:#0b0f1f;--navy:#141b31;--navy-2:#1d2642;--gold:#e9cd84;--gold-hi:#f6e3a8;--gold-lo:#9c7f3e;--parch:#efe4c6;--muted:#b9ae92;
+  --card-w:min(220px,40vw)}
+*{box-sizing:border-box}
+html{background:#080b17}
+html,body{margin:0;min-height:100vh}
+body{background:radial-gradient(120% 80% at 50% 0%,#233056 0%,#121830 45%,#080b17 100%) fixed;color:var(--parch);
+  font-family:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;-webkit-font-smoothing:antialiased}
+a{color:var(--gold)}
+header{text-align:center;padding:28px 16px 6px}
+header .eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
+header h1{font-family:"FH Cinzel","Iowan Old Style",Georgia,serif;font-weight:700;color:var(--gold);margin:6px 0 4px;
+  font-size:clamp(26px,5vw,42px);letter-spacing:.04em;text-shadow:0 0 18px rgba(233,205,132,.25)}
+header p{margin:0 auto;max-width:560px;color:var(--muted);font-size:15px;line-height:1.5}
+.controls{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;padding:18px 16px 8px}
+.seg{display:inline-flex;border:1px solid var(--gold-lo);border-radius:999px;overflow:hidden;background:rgba(10,14,30,.6)}
+.seg button{all:unset;cursor:pointer;padding:9px 16px;font-size:14px;color:var(--parch);letter-spacing:.03em}
+.seg button+button{border-left:1px solid rgba(156,127,62,.5)}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,#e9cd84,#b8964f);color:#1a1408;font-weight:700}
+.seg button:focus-visible,.draw:focus-visible,.card:focus-visible,label.rev:focus-within{outline:2px solid var(--gold-hi);outline-offset:2px}
+label.rev{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);cursor:pointer}
+label.rev input{accent-color:#c9a85c;width:16px;height:16px}
+.draw{all:unset;cursor:pointer;font-family:"FH Cinzel",Georgia,serif;font-weight:700;letter-spacing:.08em;font-size:16px;color:#1a1408;
+  padding:11px 30px;border-radius:999px;background:linear-gradient(180deg,#f6e3a8,#c9a85c 60%,#a5853f);
+  box-shadow:0 0 0 1px #6f5523,0 6px 18px rgba(0,0,0,.45),0 0 22px rgba(233,205,132,.25)}
+.draw:hover{filter:brightness(1.07)}
+.status{text-align:center;color:var(--muted);font-size:13px;min-height:20px;margin:4px 0 0}
+.table{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(14px,3vw,34px);padding:22px 12px 40px}
+.slot{display:flex;flex-direction:column;align-items:center;width:var(--card-w)}
+.slot .pos{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;min-height:14px}
+.stage{perspective:1100px;width:100%;filter:drop-shadow(0 10px 22px rgba(0,0,0,.55))}
+.card{position:relative;display:block;width:100%;aspect-ratio:480/822;border:0;padding:0;margin:0;background:none;
+  transform-style:preserve-3d;-webkit-transform-style:preserve-3d;cursor:pointer;
+  animation:deal .5s cubic-bezier(.2,.8,.25,1) both}
+.card .face{position:absolute;inset:0;border-radius:4.5% / 2.6%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:0 0 0 1px rgba(233,205,132,.55)}
+.card .face img{width:100%;height:100%;display:block;object-fit:cover}
+.card .front{transform:rotateY(180deg)}
+.card.is-reversed .front img{transform:rotate(180deg)}
+.card.is-flipped{animation:flip .6s cubic-bezier(.3,.1,.25,1) both;cursor:default}
+.card:not(.is-flipped):hover{animation:invite 1.3s ease-in-out infinite}
+@keyframes deal{from{opacity:0;transform:translateY(-40px) rotate(-4deg) scale(.92)}to{opacity:1;transform:none}}
+@keyframes flip{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+@keyframes invite{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.caption{margin-top:14px;text-align:center;width:calc(var(--card-w) + 24px);max-width:94vw;opacity:0;transform:translateY(6px);transition:opacity .4s .35s,transform .4s .35s}
+.slot.is-revealed .caption{opacity:1;transform:none}
+.caption .num{font-size:11px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+.caption h2{font-family:"FH Cinzel",Georgia,serif;font-weight:700;color:var(--gold);font-size:19px;margin:3px 0 6px;letter-spacing:.03em}
+.caption .rev-tag{display:inline-block;font-size:10px;letter-spacing:.2em;color:#f3b4a4;border:1px solid rgba(243,180,164,.5);border-radius:999px;padding:1px 8px;margin-bottom:6px}
+.caption p{margin:0 0 6px;font-size:14px;line-height:1.45;color:var(--parch)}
+.caption p.meaning{font-style:italic;color:#ddd2b3}
+.caption p b{color:var(--gold-hi);font-weight:600}
+.caption .tag{font-size:12px;color:var(--muted)}
+.hint{text-align:center;color:var(--muted);font-size:13px;margin:-18px 0 26px;min-height:18px}
+footer{text-align:center;font-size:12px;color:#7d7660;padding:0 16px 28px;line-height:1.5}
+@media(max-width:620px){:root{--card-w:min(240px,62vw)}.table.is-three{--card-w:min(160px,29vw);gap:10px}.table.is-three .caption{width:31vw}.table.is-three .caption .num{font-size:9px;letter-spacing:.12em}
+  .table.is-three .caption p:not(.meaning){display:none}.table.is-three .caption h2{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.card{animation:none!important}.caption{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Fate's Hand</div>
+  <h1>Tarot Draw</h1>
+  <p>Draw from the 22 Major Arcana, as an Arcane Awakening does, or from the full 78-card deck.</p>
+</header>
+
+<div class="controls" role="group" aria-label="Draw settings">
+  <div class="seg" role="group" aria-label="Deck">
+    <button type="button" data-deck="major" aria-pressed="true">Major Arcana · 22</button>
+    <button type="button" data-deck="full" aria-pressed="false">Full deck · 78</button>
+  </div>
+  <div class="seg" role="group" aria-label="Spread">
+    <button type="button" data-count="1" aria-pressed="true">1 card</button>
+    <button type="button" data-count="3" aria-pressed="false">3 cards</button>
+  </div>
+  <label class="rev"><input type="checkbox" id="reversed"> Reversed cards</label>
+  <button type="button" class="draw" id="draw">Draw</button>
+</div>
+<div class="status" id="status" aria-live="polite"></div>
+<div class="table" id="table"></div>
+<div class="hint" id="hint">Choose a deck, then press Draw.</div>
+
+<footer>Major Arcana: Fate's Hand deck. Minor Arcana: generic placeholder cards, art by Pamela Colman Smith (1909, public domain), set in the Fate's Hand frame.</footer>
+
+<script src="javascripts/arcana.js"></script>
+<script>
+(function(){
+  "use strict";
+  var IMG = {major:function(n){return "assets/img/tarot/major/"+n+".jpg";},minor:function(s){return "assets/img/tarot/minor/"+s+".jpg";},back:"assets/img/tarot/back.jpg"};
+  var MINOR = {
+"wands":["spark, inspiration, a new venture, raw creative energy","planning, a choice of paths, looking beyond the horizon","expansion, foresight, ships coming in","celebration, homecoming, a stable foundation","rivalry, friction, competing wills","victory, recognition, public acclaim","defiance, holding your ground, conviction under pressure","swiftness, momentum, news arriving fast","resilience, the last stand, guarded persistence","burden, overcommitment, carrying too much alone","enthusiasm, a bold message, the explorer's first step","charge, adventure, impulsive daring","confidence, warmth, magnetic determination","vision, leadership, the will that sets fires in others"],
+"cups":["new feeling, an open heart, overflowing love","union, partnership, mutual attraction","friendship, celebration, community","apathy, contemplation, an offer ignored","grief, regret, focusing on what was lost","nostalgia, innocence, gifts from the past","illusion, wishful thinking, too many choices","walking away, seeking deeper meaning","contentment, a wish granted, satisfaction","harmony, family, lasting happiness","a tender message, intuition, a creative offer","romance, charm, following the heart","compassion, emotional depth, calm intuition","emotional mastery, diplomacy, balanced counsel"],
+"swords":["clarity, breakthrough, a truth that cuts","stalemate, a difficult choice, blinded balance","heartbreak, sorrow, painful truth","rest, recovery, retreat before the next fight","conflict, a hollow victory, winning at a cost","transition, leaving troubles behind, passage","deception, strategy, getting away with something","restriction, self-imposed limits, feeling trapped","anxiety, nightmares, sleepless worry","ruin, a painful ending, rock bottom before dawn","curiosity, vigilance, a sharp new idea","haste, ambition, charging into the fray","perception, independence, clear boundaries","intellect, authority, judgement without mercy"],
+"pentacles":["opportunity, prosperity, a seed of wealth","balance, adaptability, juggling priorities","craftsmanship, teamwork, skilled collaboration","security, control, holding on too tightly","hardship, poverty, left out in the cold","generosity, charity, giving and receiving","patience, long-term investment, waiting for the harvest","diligence, mastery, dedicated work","abundance, independence, earned luxury","legacy, inheritance, lasting wealth","study, ambition, a practical plan","method, reliability, steady progress","nurture, practicality, abundant care","wealth, security, the patient builder"]
+};
+  var SUITS = [["wands","Wands"],["cups","Cups"],["swords","Swords"],["pentacles","Pentacles"]];
+  var RANKS = ["Ace","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Page","Knight","Queen","King"];
+  var ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV"];
+  var POSITIONS = ["Past","Present","Future"];
+
+  function majors(){
+    var deck = (window.FH_ARCANA || []);
+    return deck.map(function(c){
+      return {kind:"major", numeral:c.numeral, name:c.name, meaning:c.meaning, power:c.power,
+        ability:c.ability, impact:c.impact, img:IMG.major(c.numeral)};
+    });
+  }
+  function minors(){
+    var out = [];
+    SUITS.forEach(function(s){
+      RANKS.forEach(function(rank, i){
+        var slug = s[0] + "-" + (i < 9 ? "0" : "") + (i + 1);
+        out.push({kind:"minor", numeral:ROMAN[i], name:rank + " of " + s[1], suit:s[1],
+          meaning:MINOR[s[0]][i], img:IMG.minor(slug)});
+      });
+    });
+    return out;
+  }
+  // Uniform and unbiased: crypto when available, rejection sampling, no modulo bias.
+  function randomInt(n){
+    if (window.crypto && window.crypto.getRandomValues){
+      var buf = new Uint32Array(1), limit = Math.floor(4294967296 / n) * n;
+      do { window.crypto.getRandomValues(buf); } while (buf[0] >= limit);
+      return buf[0] % n;
+    }
+    return Math.floor(Math.random() * n);
+  }
+  // A spread never repeats a card: draw without replacement from a fresh deck.
+  function deal(deck, count){
+    var pool = deck.slice(), hand = [];
+    for (var k = 0; k < count && pool.length; k++) hand.push(pool.splice(randomInt(pool.length), 1)[0]);
+    return hand;
+  }
+  function esc(s){return String(s == null ? "" : s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+  function cap(s){s=String(s||"");return s.charAt(0).toUpperCase()+s.slice(1);}
+
+  var state = {deck:"major", count:1};
+  var table = document.getElementById("table"), hint = document.getElementById("hint"), status = document.getElementById("status");
+
+  function preload(list){ list.forEach(function(c){ var i = new Image(); i.src = c.img; }); }
+
+  function captionHTML(card, reversed){
+    var h = "<div class=\"num\">" + (card.kind === "major" ? "Major Arcana · " + esc(card.numeral) : "Minor Arcana · " + esc(card.suit)) + "</div>" +
+      "<h2>" + esc(card.name) + "</h2>" + (reversed ? "<div class=\"rev-tag\">REVERSED</div>" : "") +
+      "<p class=\"meaning\">" + esc(cap(card.meaning)) + "</p>";
+    if (card.kind === "major"){
+      if (card.power) h += "<p><b>Power</b> " + esc(cap(card.power)) + "</p>";
+      if (card.ability) h += "<p class=\"tag\">" + esc(card.ability) + (card.impact ? " " + esc(card.impact) : "") + "</p>";
+    }
+    return h;
+  }
+
+  function draw(){
+    var deck = state.deck === "major" ? majors() : majors().concat(minors());
+    if (!deck.length){ status.textContent = "The Major Arcana list did not load. Reload the page."; return; }
+    var reversedOn = document.getElementById("reversed").checked;
+    var hand = deal(deck, state.count);
+    preload(hand);
+    table.innerHTML = "";
+    table.classList.toggle("is-three", state.count === 3);
+    hand.forEach(function(card, idx){
+      var reversed = reversedOn && randomInt(2) === 1;
+      var slot = document.createElement("div");
+      slot.className = "slot";
+      slot.innerHTML = "<div class=\"pos\">" + (state.count === 3 ? POSITIONS[idx] : "") + "</div>" +
+        "<div class=\"stage\"><button type=\"button\" class=\"card" + (reversed ? " is-reversed" : "") + "\" aria-label=\"Reveal card " + (idx + 1) + "\" style=\"animation-delay:" + (idx * 0.12) + "s\">" +
+        "<span class=\"face back\"><img src=\"" + IMG.back + "\" alt=\"\"></span>" +
+        "<span class=\"face front\"><img src=\"" + esc(card.img) + "\" alt=\"" + esc(card.name) + "\"></span></button></div>" +
+        "<div class=\"caption\">" + captionHTML(card, reversed) + "</div>";
+      var btn = slot.querySelector(".card");
+      btn.addEventListener("click", function(){
+        if (btn.classList.contains("is-flipped")) return;
+        btn.style.animationDelay = "0s";
+        btn.classList.add("is-flipped");
+        btn.setAttribute("aria-label", card.name + (reversed ? ", reversed" : ""));
+        slot.classList.add("is-revealed");
+        updateHint();
+      });
+      table.appendChild(slot);
+    });
+    status.textContent = (state.deck === "major" ? "Drawn from the 22 Major Arcana" : "Drawn from the full 78-card deck") + (reversedOn ? " · reversed cards allowed" : "") + ".";
+    updateHint();
+  }
+  function updateHint(){
+    var left = table.querySelectorAll(".card:not(.is-flipped)").length;
+    hint.textContent = left ? (left === 1 ? "Tap the card to reveal it." : "Tap each card to reveal it.") : "";
+  }
+
+  document.querySelectorAll("[data-deck]").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.deck = b.getAttribute("data-deck");
+      document.querySelectorAll("[data-deck]").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+    });
+  });
+  document.querySelectorAll("[data-count]").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.count = Number(b.getAttribute("data-count"));
+      document.querySelectorAll("[data-count]").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+    });
+  });
+  document.getElementById("draw").addEventListener("click", draw);
+  // ?deck=full&count=3 opens the page already set, so a link can point at a mode.
+  var q = new URLSearchParams(location.search);
+  if (q.get("deck") === "full") document.querySelector("[data-deck=full]").click();
+  if (q.get("count") === "3") document.querySelector("[data-count=\"3\"]").click();
+  var back = new Image(); back.src = IMG.back;
+})();
+</script>
+</body>
+</html>

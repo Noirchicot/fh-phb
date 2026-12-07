@@ -1,0 +1,7 @@
+Fate's Hand — generic Minor Arcana (placeholder, 56 cards).
+Art: Rider-Waite-Smith, 1909, Pamela Colman Smith — public domain scans.
+Composed into the FH frame (vault FH-WEB/Ressources/Tarot/05-Masters-Nymedes/Cadre de carte.png)
+by tools/tarot/compose_minors.py; titles in Cinzel Decorative (SIL OFL).
+Exported 480x822 JPEG q84, same contract as ../major/.
+Named <suit>-<NN>.jpg: wands, cups, swords, pentacles; 01 = Ace ... 10, 11 Page, 12 Knight, 13 Queen, 14 King.
+../back.jpg = vault 05-Masters-Nymedes/Dos de carte.PNG at 480x822.
