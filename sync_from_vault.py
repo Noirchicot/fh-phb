@@ -2207,6 +2207,7 @@ PATH_TO_CHAPTER = {
     "6. Spells & Magic/Fate's Hand Spells.md": ("spells.md",     "Spells"),
     "3. Magic & Soulforging/Soulforge Crafting.md": ("soulforge-crafting.md", "Soulforge Crafting"),
     "8. Tools/Soulforge Ingredients (FH).json": ("soulforge-crafting.md", "Soulforge Crafting"),
+    "3. Tools/Soulforge Ingredients (FH).json": ("soulforge-crafting.md", "Soulforge Crafting"),
 }
 
 
@@ -2906,7 +2907,7 @@ def _construire():
 
 # Soulforge workshop data: bundle the vault JSONs into one JS file the
 # static tool can load without fetch/CORS issues.
-SF_TOOLS = pathlib.Path("/Users/Eric/obsidian-vault/5.RPG/Fate's Hand/8. Tools")
+SF_TOOLS = pathlib.Path("/Users/Eric/obsidian-vault/5.RPG/Fate's Hand/3. Tools")
 SF_CATALYSTS = SF_TOOLS / "LLM Soulforge engine" / "Soulforge Catalysts v3 (FH).json"
 SF_INGREDIENTS = SF_TOOLS / "Soulforge Ingredients (FH).json"
 SF_DATA_DST = ROOT / "docs" / "soulforge-data.js"
