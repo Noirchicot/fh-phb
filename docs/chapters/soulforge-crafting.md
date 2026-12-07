@@ -54,12 +54,27 @@ Named tiers sit on even PP; the "+" half-tiers are the *between-tier* items (odd
 
 **Essence** is set by the creature's CR — a band of 2 CR per PP (`PP = ⌊(CR−1)/2⌋ + 1`):
 
-| Creature CR | 0–2 | 3–4 | 5–6 | 7–8 | 9–10 | 11–12 | 13–14 | 15–16 | 17–18 | 19–20 | 21–22 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| **Essence (PP)** | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+| Creature CR | 0–½ | 1–2 | 3–4 | 5–6 | 7–8 | 9–10 | 11–12 | 13–14 | 15–16 | 17–18 | 19–20 | 21–22 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Essence (PP)** | *rider* | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 
 - An ingredient's PP comes from the creature it was harvested from — its CR band above. A CR 9 dragon's scale is a 5-PP Structure; its breath sac carries a catalyst of up to 5 PP.
 - *Artifact* / beyond-Epic essence is never rolled from CR — reserve it for unique sources.
+- **CR 0 to ½ — too little soul for a Soulgem.** These creatures give no Soulgem and no catalyst, only a **rider** (below). Transfer Essence on a rat yields nothing; Soulgems start at **CR 1**.
+
+### Riders — *the small souls*
+
+A **rider** is what a creature of **CR 0, 1/8, 1/4 or 1/2** leaves behind: an **edge on one skill or one tool, in a narrow context** — the cat's *Stealth in dim light*, the owl's *Hunting at night*, the pony's *Athletics to haul a load*. Nothing else: no sense, no movement, no resistance.
+
+- **One rider per item.** It rides on the item for free: **0 PP**, Consumption doesn't move.
+- **The item needs a real catalyst** (1 PP or more). There is no item made of riders alone.
+- **It makes the forge harder and longer:** **+1 to the Soulforging DC** and **+1 day of work**. At creation it goes into the same roll as everything else.
+- **Added or swapped later** = a change (*Growing an item*): one roll at the item's DC + 1, 1 day, half the forge cost.
+- **A body-forged gem** can carry its rider too.
+- **The context is fixed by the creature** when it is harvested, written on the part, and the GM validates it. A narrow context excludes most scenes — a place (underwater, underground, in a forest, in a city), a time (at night), a state (still, flying, mounted), a target (beasts, undead), a precise gesture (knock prone, slip a grapple, carry a load). *"When I'm in danger"* is not narrow.
+- **No stacking.** A rider's edge counts as the bearer's *individual* synergy, and two riders or catalysts never stack on the same roll — only one edge counts.
+- **Harvest** like a catalyst part. **A summoned or conjured creature leaves nothing** (a familiar vanishes at 0 HP); a shapechanger reverts at 0 HP.
+- **Market** — a rider sells for **10–25 gp**.
 
 > [!note] Souls as essence — tolerated, if the cause is "just"
 > In the **Demon Forest**, beasts carry their essence in the gems crusting their bodies — just take the gem. Reaping an **Aberrant** yields essence equal to its **Destiny Score**, and the **Arcana** it awakened to ([the Deck](fates-hand-mechanic.md#2-the-deck)) becomes its own **catalyst** — a blade reaped from a Devil-touched Eluzi bears the Devil's mark. A gem may also be fused into living flesh (see *Body Forging*, below).
@@ -148,13 +163,13 @@ See **[Soulforge an Item](dark-rituals.md#soulforge-an-item)** for the ritual fr
 - **Static bonus** — Help, Leadership, the assistants' **edge** or anything else the GM rules: **disadvantage** / 0 / +2 / **advantage**.
 - **Dice bonus** — up to two dice (Bardic Inspiration, Destiny, other).
 
-**Life cost.** Nd6 necrotic (N = the PP of the highest Soulgem), rolled as one pool once the outcome is known. The **Soulforger** distributes it as they see fit among the assistants and the attunee.
+**Life cost.** Nd6 necrotic (N = the PP of the highest Soulgem). **Before rolling**, the **Soulforger** decides who will bear it: one person, or **two people in equal shares** — among the Soulforger, the attunee and an assistant.
 
 **Success & failure**
 
 - **Success** → the item gains the bound power, keeping all it had.
-- **Fail by 5 or more** → everything is lost.
-- **Fail by less than 5** → roll on **Mishaps**. You may reroll the Soulforging check once after a Mishap (one second chance per attempt).
+- **Fail by less than 5** → you may **reroll once**, at **+25% forge cost and time**. If the reroll fails too, roll on **Mishaps**.
+- **Fail by 5 or more** → roll on **Mishaps**.
 - **Beat the DC by 5+** *(or a natural 20)* → also roll on **Boons**.
 
 ---
@@ -164,7 +179,7 @@ See **[Soulforge an Item](dark-rituals.md#soulforge-an-item)** for the ritual fr
 > [!danger] Mishaps — *roll d10 on a failed Soulforge check*
 > | d10 | The forge turns on you |
 > |---|---|
-> | 1 | The essence **detonates** — the forger takes 4d10 necrotic and the **essence** is lost. |
+> | 1 | The essence **detonates** — the forger takes **1d10 necrotic per PP** of the highest Soulgem, and the **essence** is lost. |
 > | 2 | A **catalyst is destroyed** — the item finishes without that power. |
 > | 3 | The **essence** is wasted (gem spent), but the body survives — re-infuse to try again. |
 > | 4 | The item is cursed with a fitting drawback *(GM)* until remade. |
@@ -173,7 +188,7 @@ See **[Soulforge an Item](dark-rituals.md#soulforge-an-item)** for the ritual fr
 > | 7 | **Overreach** — the forger suffers a **Chaos** effect ([D&D 5+ Fate’s Hand Mechanic](fates-hand-mechanic.md)). |
 > | 8 | **Brittle work** — the item breaks on a natural 1, or sheds a charge unbidden. |
 > | 9 | The forge **demands double** — pay the forge cost again now, or lose everything. |
-> | 10 | **Catastrophe** — item and all components destroyed; each creature within 10 ft makes a DC 15 CON save or takes 6d10 necrotic as the souls burst free. |
+> | 10 | **Catastrophe** — item and all components destroyed; the souls burst free: each creature within 10 ft makes a **CON save (DC 10 + PP)** and takes **3d10 necrotic per PP** — one d10 each for essence, catalyst and structure — or half on a success. *(PP = the highest catalyst's.)* |
 
 > [!success] Boons — *roll d10 when you beat the DC by 5+ (or a natural 20)*
 > | d10 | The souls sing true |

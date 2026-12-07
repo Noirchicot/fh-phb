@@ -217,7 +217,7 @@ const TYPES={
  Ooze:{ess:"vesicle",str:"membrane",cat:"acid, mucus",skill:"Nature"},
  Plant:{ess:"sap",str:"bark, roots",cat:"spores, seeds, poison gland",skill:"Nature"},
  Undead:{ess:"undying heart",str:"bone, undying flesh",cat:"marrow, ethereal ichor, teeth",skill:"Religion or Medicine"}};
-const MISHAPS=["The essence detonates — the forger takes 4d10 necrotic and the essence is lost.","A catalyst is destroyed — the item finishes without that power.","The essence is wasted (gem spent), but the body survives — re-infuse to try again.","The item is cursed with a fitting drawback (GM) until remade.","Volatile bind — the first use each day forces a Chaos roll.","A shred of soul lingers — the item attunes only to a bearer it deems worthy (GM).","Overreach — the forger suffers a Chaos effect.","Brittle work — the item breaks on a natural 1, or sheds a charge unbidden.","The forge demands double — pay the forge cost again now, or lose everything.","Catastrophe — item and all components destroyed; each creature within 10 ft makes a DC 15 CON save or takes 6d10 necrotic as the souls burst free."];
+const MISHAPS=["The essence detonates — the forger takes 1d10 necrotic per PP of the highest Soulgem, and the essence is lost.","A catalyst is destroyed — the item finishes without that power.","The essence is wasted (gem spent), but the body survives — re-infuse to try again.","The item is cursed with a fitting drawback (GM) until remade.","Volatile bind — the first use each day forces a Chaos roll.","A shred of soul lingers — the item attunes only to a bearer it deems worthy (GM).","Overreach — the forger suffers a Chaos effect.","Brittle work — the item breaks on a natural 1, or sheds a charge unbidden.","The forge demands double — pay the forge cost again now, or lose everything.","Catastrophe — item and all components destroyed; the souls burst free: each creature within 10 ft makes a CON save (DC 10 + PP) and takes 3d10 necrotic per PP of the highest catalyst — one d10 each for essence, catalyst and structure — or half on a success."];
 const BOONS=["Efficient bind — one catalyst consumes 1 less PP on this item.","Overcharged — the item's Power Supply gains +1 PP.","A catalyst is preserved — keep one component, unspent.","Free attunement — the item doesn't count against the attunement limit.","Arcana's blessing — a minor flavour power tied to the soul's Major Arcana.","Thrifty forge — half the forge cost is refunded.","Self-mending — the item repairs minor damage over a long rest.","A second minor property emerges for free (within the item's theme).","Willing soul — once/day the item grants a small Destiny boon (e.g. reroll a 1).","Masterwork — the item's save DC / attack bonus is +1 above normal."];
 
 /* ── Data → creatures ── */
@@ -227,6 +227,12 @@ const CRE={};
 for(const c of CATS){const k=c.creature;(CRE[k]=CRE[k]||{name:k,type:c.type,cr:c.cr,crn:crNum(c.cr),pp:c.pp_cap,tier:c.tier,cats:[]}).cats.push(c)}
 const CREATURES=Object.values(CRE);
 const kDC=c=>12+Math.floor(c.crn);
+const isRider=c=>!!(c&&c.power&&c.power.flat_key==="rider");
+function mishapText(n,k){
+  if(n===1)return `The essence detonates — the forger takes ${k.hiGem}d10 necrotic (1d10 per PP of the highest Soulgem), and the essence is lost.`;
+  if(n===10)return `Catastrophe — item and all components destroyed; the souls burst free: each creature within 10 ft makes a DC ${10+k.hiCat} CON save and takes ${3*k.hiCat}d10 necrotic (3d10 per PP of the highest catalyst), or half on a success.`;
+  return MISHAPS[n-1];
+}
 
 /* ── State ── */
 const blank=()=>({step:0,name:"",form:"weapon",base:"",frame:null,gems:[],cats:[],bonus:5,stat:"0",d1:"",d2:"",craft:0,roll:null,rerolled:false});
@@ -268,12 +274,12 @@ function renderDetail(){
   <dl class="facts">
    <dt>Knowledge</dt><dd>${esc(T.skill)} check, DC ${kDC(c)}</dd>
    <dt>Harvest</dt><dd>Hunting, DC ${kDC(c)} − 1 per HP below 0 · within 1d4 min</dd>
-   <dt>Essence</dt><dd>${esc(T.ess)} → Soulgem of <b>${pp} PP</b> · gem ≥ ${pp<=11?gp(GEM[pp-1]):"unique gem"}</dd>
+   <dt>Essence</dt><dd>${c.crn<1?`too small a soul for a Soulgem (CR 0–½) — it gives a <b>rider</b>`:`${esc(T.ess)} → Soulgem of <b>${pp} PP</b> · gem ≥ ${pp<=11?gp(GEM[pp-1]):"unique gem"}`}</dd>
    <dt>Structure</dt><dd>${esc(T.str)} → frame of <b>${pp} PP</b></dd>
    <dt>Catalyst parts</dt><dd>${esc(T.cat)}</dd>
   </dl>
   ${T.plane?`<p class="small muted">Slain off its home plane (outside a magic circle) it collapses to dust — no essence.</p>`:""}
-  <div class="acts"><button class="btn sm pri" data-use="frame">Use as frame</button><button class="btn sm" data-use="gem">Use for a Soulgem</button></div>
+  <div class="acts"><button class="btn sm pri" data-use="frame">Use as frame</button>${c.crn<1?"":`<button class="btn sm" data-use="gem">Use for a Soulgem</button>`}</div>
   <h3 class="t">Catalysts (${c.cats.length})</h3>
   ${c.cats.map(x=>`<div class="cb"><h4>${esc(x.catalyst_name)}</h4>
    <p class="pw">${powerLine(x.power)} · <span class="muted">${esc(x.slot_hint)}</span></p><p class="tx">${esc(x.power.text)}</p>
@@ -288,7 +294,7 @@ $("#detail").addEventListener("click",e=>{
   const c=CRE[sel];if(e.target.id==="dClose"){$("#detail").classList.add("hide");return}
   const u=e.target.dataset.use,a=e.target.dataset.addcat;
   if(u==="frame"){S.frame=c.name;S.step=0;save();toast(`${c.name} set as the frame`)}
-  if(u==="gem"){if(S.gems.length>=3)return toast("Three gems, no more");S.gems.push(c.name);save();toast(`Soulgem from ${c.name} added`)}
+  if(u==="gem"){if(c.crn<1)return toast("CR 0–½: no Soulgem, only a rider");if(S.gems.length>=3)return toast("Three gems, no more");S.gems.push(c.name);save();toast(`Soulgem from ${c.name} added`)}
   if(a!=null){if(S.cats.includes(+a))return toast("Already in the forge");S.cats.push(+a);save();toast("Catalyst added to the forge")}
   renderCase();
 });
@@ -299,15 +305,17 @@ function calc(){
   const fr=S.frame&&CRE[S.frame],frame=fr?fr.pp:0;
   const gems=S.gems.map(n=>CRE[n]).filter(Boolean),supply=gems.reduce((n,g)=>n+g.pp,0);
   const cats=S.cats.map(i=>CATS[i]).filter(Boolean),cons=cats.reduce((n,c)=>n+c.power.pp,0);
-  const hiCat=cats.reduce((m,c)=>Math.max(m,c.power.pp),0),hiGem=gems.reduce((m,g)=>Math.max(m,g.pp),0);
+  const riders=cats.filter(isRider),real=cats.filter(c=>!isRider(c)&&c.power.pp>=1);
+  const hiCat=real.reduce((m,c)=>Math.max(m,c.power.pp),0),hiGem=gems.reduce((m,g)=>Math.max(m,g.pp),0);
+  const L4=riders.length?(riders.length===1&&real.length>0):null;
   const over=[...gems.map(g=>["Soulgem ("+g.name+")",g.pp]),...cats.map(c=>[c.catalyst_name,c.power.pp])].filter(x=>x[1]>frame);
   const L1=fr?over.length===0:null,L2=gems.length?gems.length<=3:null,L3=gems.length&&cats.length?cons<=supply:null;
   const srcs=[fr,...gems,...cats.map(c=>CRE[c.creature])].filter(Boolean);
   const purity=srcs.length>1&&srcs.every(s=>s.name===srcs[0].name)?4:srcs.length>1&&srcs.every(s=>s.type===srcs[0].type)?2:0;
-  const ok=!!(fr&&gems.length&&cats.length&&L1&&L2&&L3);
-  const dc=hiCat?(hiCat<=11?DC[hiCat-1]:12+2*hiCat):0,cost=hiCat&&hiCat<=11?COST[hiCat-1]:null,time=hiCat&&hiCat<=11?TIME[hiCat-1]:"GM's call";
+  const ok=!!(fr&&gems.length&&real.length&&L1&&L2&&L3&&L4!==false);
+  const dc=hiCat?(hiCat<=11?DC[hiCat-1]:12+2*hiCat)+(riders.length?1:0):0,cost=hiCat&&hiCat<=11?COST[hiCat-1]:null,time=(hiCat&&hiCat<=11?TIME[hiCat-1]:"GM's call")+(riders.length?" + 1 day (rider)":"");
   const gemCost=gems.reduce((n,g)=>n+(g.pp<=11?GEM[g.pp-1]:0),0);
-  return {fr,frame,gems,supply,cats,cons,hiCat,hiGem,over,L1,L2,L3,purity,ok,dc,cost,time,gemCost};
+  return {fr,frame,gems,supply,cats,cons,hiCat,hiGem,over,L1,L2,L3,L4,riders,real,purity,ok,dc,cost,time,gemCost};
 }
 function renderCase(){
   const k=calc(),max=Math.max(k.frame,k.supply,k.cons,4);
@@ -322,8 +330,9 @@ function renderCase(){
    ${law(k.L1,`The frame rules — no part above ${k.frame||"?"} PP${k.over.length?`: <span class="ko">${esc(k.over.map(o=>o[0]+" "+o[1]+" PP").join(", "))}</span>`:""}`)}
    ${law(k.L2,"Three gems, no more")}
    ${law(k.L3,`Supply covers Consumption${k.L3?` — ${k.supply-k.cons} PP spare`:""}`)}
+   ${k.L4!==null?law(k.L4,"One rider per item, on a real catalyst"):""}
   </ul>
-  <div class="parts">${k.cats.length?k.cats.map(c=>`<div>◆ ${esc(c.power.name)} <span>· ${c.power.pp} PP</span></div>`).join(""):`<div><span>No catalyst yet</span></div>`}
+  <div class="parts">${k.cats.length?k.cats.map(c=>`<div>◆ ${esc(c.power.name)} <span>· ${isRider(c)?"rider":c.power.pp+" PP"}</span></div>`).join(""):`<div><span>No catalyst yet</span></div>`}
    ${k.purity?`<div><span>Purity bonus</span> +${k.purity}</div>`:""}</div>`;
 }
 
@@ -347,28 +356,29 @@ function stepHTML(){
     <p class="small muted" style="margin:6px 0 0">Knowledge: ${esc(TYPES[k.fr.type].skill)} DC ${kDC(k.fr)} · Harvest: Hunting DC ${kDC(k.fr)}, 1d4-minute window · the part keeps one month (Gentle Repose every 10 days keeps it indefinitely).</p></div>`
    :`<h3 class="t">Choose the creature that gives the frame</h3><input type="search" id="sq" value="${esc(S._q||"")}" placeholder="Search creatures" style="width:100%">${creatureOptions(()=>true,"frame","Use")}`}`;
   if(S.step===1)return `<h2 class="t">2 · Soulgems</h2>
-   <p class="rule">Within the hour of death, a catalog gem held by the <b>signature organ</b> and <i>Transfer Essence</i> make a Soulgem. Its PP comes from the creature's CR. At most three; together they are the <b>Power Supply</b>.</p>
+   <p class="rule">Within the hour of death, a catalog gem held by the <b>signature organ</b> and <i>Transfer Essence</i> make a Soulgem. Its PP comes from the creature's CR. At most three; together they are the <b>Power Supply</b>. Creatures of CR 0–½ are too small a soul: no Soulgem, only a rider.</p>
    ${k.gems.map((g,i)=>`<div class="slot filled"><div class="hd"><span>Soulgem ${i+1}: <b class="c" style="color:var(--soul)">${esc(g.name)}</b> · ${esc(TYPES[g.type].ess)} · <b>${g.pp} PP</b>${k.frame&&g.pp>k.frame?` <span class="ko" style="color:var(--bad)">above the frame</span>`:""}</span><button class="btn sm" data-rmgem="${i}">Remove</button></div>
     <p class="small muted" style="margin:6px 0 0">Gem worth at least ${g.pp<=11?gp(GEM[g.pp-1]):"— beyond Epic, a unique gem"}.</p></div>`).join("")}
-   ${k.gems.length<3?`<h3 class="t">Add a Soulgem${k.frame?` (up to ${k.frame} PP)`:""}</h3><input type="search" id="sq" value="${esc(S._q||"")}" placeholder="Search creatures" style="width:100%">${creatureOptions(c=>!k.frame||c.pp<=k.frame,"gem","Infuse")}`:`<p class="empty">Three gems, no more.</p>`}`;
+   ${k.gems.length<3?`<h3 class="t">Add a Soulgem${k.frame?` (up to ${k.frame} PP)`:""}</h3><input type="search" id="sq" value="${esc(S._q||"")}" placeholder="Search creatures" style="width:100%">${creatureOptions(c=>c.crn>=1&&(!k.frame||c.pp<=k.frame),"gem","Infuse")}`:`<p class="empty">Three gems, no more.</p>`}`;
   if(S.step===2){
     const q=(S._cq||"").toLowerCase();
     const L=CATS.filter(c=>!S.cats.includes(c.id)&&(!q||(c.creature+" "+c.catalyst_name+" "+c.power.name+" "+c.power.text).toLowerCase().includes(q))&&(!S._fit||!k.frame||c.power.pp<=k.frame)&&(!S._slot||c.slot_hint===S.form))
       .sort((a,b)=>a.power.pp-b.power.pp).slice(0,80);
     return `<h2 class="t">3 · Catalysts</h2>
-   <p class="rule">The power itself, slotted in as is — no check. Only an <i>identify</i> spell reveals what it will do. Their PP together is the <b>Power Consumption</b>.</p>
+   <p class="rule">The power itself, slotted in as is — no check. Only an <i>identify</i> spell reveals what it will do. Their PP together is the <b>Power Consumption</b>. A <b>rider</b> (from a CR 0–½ creature) costs 0 PP: one per item, on top of a real catalyst, for +1 to the Soulforge DC and +1 day of work.</p>
    ${k.cats.map(c=>`<div class="slot filled"><div class="hd"><span><b style="color:var(--ember)">${esc(c.catalyst_name)}</b> <span class="muted small">from ${esc(c.creature)}</span></span><button class="btn sm" data-rmcat="${c.id}">Remove</button></div>
      <p class="small" style="margin:6px 0 0">${powerLine(c.power)}${c.slot_hint!==S.form?` · <span class="muted">made for a ${esc(c.slot_hint)}</span>`:""}</p></div>`).join("")}
    <h3 class="t">Add a catalyst</h3>
    <div class="grid2"><input type="search" id="cq" value="${esc(S._cq||"")}" placeholder="Search catalysts, powers, creatures">
    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:15px"><label><input type="checkbox" id="cfit" ${S._fit?"checked":""}> Fits the frame</label><label><input type="checkbox" id="cslot" ${S._slot?"checked":""}> ${esc(S.form)} only</label></div></div>
-   <div class="pick">${L.map(c=>`<div class="opt"><span class="o1"><b>${esc(c.catalyst_name)}</b> · ${c.power.pp} PP</span><span class="o2">${esc(c.power.name)} · ${esc(c.power.family)} · ${esc(c.slot_hint)} · ${esc(c.creature)}</span><button class="btn sm" data-cat="${c.id}">Add</button></div>`).join("")||`<p class="empty">No catalyst matches.</p>`}</div>`;
+   <div class="pick">${L.map(c=>`<div class="opt"><span class="o1"><b>${esc(c.catalyst_name)}</b> · ${isRider(c)?"rider":c.power.pp+" PP"}</span><span class="o2">${esc(c.power.name)} · ${esc(c.power.family)} · ${esc(c.slot_hint)} · ${esc(c.creature)}</span><button class="btn sm" data-cat="${c.id}">Add</button></div>`).join("")||`<p class="empty">No catalyst matches.</p>`}</div>`;
   }
   if(S.step===3){
     const msgs=[];
     if(!k.fr)msgs.push("No frame yet — go back to step 1.");
     if(!k.gems.length)msgs.push("No Soulgem — the piece has no Power Supply.");
-    if(!k.cats.length)msgs.push("No catalyst — the piece has no power to bind.");
+    if(!k.real.length)msgs.push(k.cats.length?"Only riders — the piece needs a real catalyst (1 PP or more).":"No catalyst — the piece has no power to bind.");
+    if(k.riders.length>1)msgs.push(`One rider per item — ${k.riders.length} are mounted. Keep one.`);
     if(k.L1===false)msgs.push(`The frame rules: ${k.over.map(o=>o[0]+" ("+o[1]+" PP)").join(", ")} exceed the ${k.frame}-PP frame. Re-frame on a stronger creature, or swap the part.`);
     if(k.L3===false)msgs.push(`Consumption ${k.cons} PP exceeds Supply ${k.supply} PP. Add a gem (max 3), use a stronger one, or drop a catalyst.`);
     return `<h2 class="t">4 · Equilibrium</h2><p class="rule">Before you roll, the three laws: frame ≥ every part · max 3 gems · Supply ≥ Consumption.</p>
@@ -384,8 +394,9 @@ function stepHTML(){
     const n=k.hiGem;
     return `<h2 class="t">5 · The ritual</h2>
     <p class="rule">A dark ritual, resolved on one roll: the Soulforger makes a <b>Soulforging Tools (CHA)</b> check. DC, time and cost follow the highest catalyst.</p>
-    <dl class="facts"><dt>Soulforge DC</dt><dd><b>${k.dc||"—"}</b></dd><dt>Time</dt><dd>${esc(k.time)}</dd><dt>Forge cost</dt><dd>${k.cost!=null?gp(k.cost):"GM's call"}</dd>
-    <dt>Life cost</dt><dd>${n?n+"d6 necrotic":"—"}, rolled once the outcome is known, shared out by the Soulforger</dd>
+    <dl class="facts"><dt>Soulforge DC</dt><dd><b>${k.dc||"—"}</b>${k.riders.length?" (includes +1 for the rider)":""}</dd><dt>Time</dt><dd>${esc(k.time)}</dd><dt>Forge cost</dt><dd>${k.cost!=null?gp(k.cost):"GM's call"}</dd>
+    <dt>Life cost</dt><dd>${n?n+"d6 necrotic":"—"} — <b>before rolling</b>, the Soulforger names who bears it: one person, or two in equal shares (Soulforger, attunee, an assistant)</dd>
+    <dt>On a failure</dt><dd>by less than 5 → one reroll at +25% cost and time, then Mishaps if it fails too · by 5 or more → Mishaps</dd>
     <dt>Purity</dt><dd>${k.purity===4?"+4 — every part from one creature":k.purity===2?"+2 — every part from one creature type":"none (parts from mixed types)"}</dd></dl>
     <h3 class="t">Roll modifiers</h3>
     <div class="grid2"><label class="f">Soulforger's Soulforging Tools bonus<input type="number" id="rBonus" value="${S.bonus}"></label>
@@ -400,7 +411,7 @@ function stepHTML(){
   if(S.step===5){
     const r=S.roll,won=r&&r.result==="success";
     return `<h2 class="t">6 · The piece</h2>
-    ${!r?`<p class="empty">Not forged yet — this is the piece as planned.</p>`:won?`<div class="verdict win"><h4>Forged.</h4><p style="margin:0">It leaves the forge already attuned to its maker.${r.boon?` Boon: ${esc(BOONS[r.boon-1])}`:""}</p></div>`:`<div class="verdict lose"><h4>Not forged.</h4><p style="margin:0">${esc(r.text)}</p></div>`}
+    ${!r||r.result==="near"?`<p class="empty">Not forged yet — this is the piece as planned.</p>`:won?`<div class="verdict win"><h4>Forged.</h4><p style="margin:0">It leaves the forge already attuned to its maker.${r.boon?` Boon: ${esc(BOONS[r.boon-1])}`:""}</p></div>`:`<div class="verdict lose"><h4>Not forged.</h4><p style="margin:0">${esc(r.text)}</p></div>`}
     <h3 class="t">${esc(S.name||"Unnamed piece")}</h3><p class="muted" style="margin:0 0 8px">Soulforged ${esc(S.base||S.form)} · ${esc(tierOf(Math.max(k.hiCat,1)))} · requires attunement</p>
     <dl class="facts"><dt>Frame</dt><dd>${k.fr?`${esc(k.fr.name)} ${esc(TYPES[k.fr.type].str.split(",")[0])} · ${k.frame} PP`:"—"}</dd>
     <dt>Soulgems</dt><dd>${k.gems.map(g=>`${esc(g.name)} (${g.pp} PP)`).join(", ")||"—"}</dd>
@@ -418,8 +429,8 @@ function doRoll(k){
   const total=nat+bonus+k.purity+stat+x1+x2,diff=total-k.dc;
   const r={nat,pair:S.stat==="adv"||S.stat==="dis"?[a,b]:null,x1,x2,stat,bonus,purity:k.purity,total,dc:k.dc,life:Array.from({length:k.hiGem},()=>die("d6")).reduce((s,v)=>s+v,0)};
   if(diff>=0||nat===20){r.result="success";if(diff>=5||nat===20)r.boon=1+Math.floor(Math.random()*10)}
-  else if(diff<=-5){r.result="lost";r.text="Failed by 5 or more — everything is lost."}
-  else{r.result="mishap";r.mishap=1+Math.floor(Math.random()*10);r.text="Mishap: "+MISHAPS[r.mishap-1]}
+  else if(diff>-5&&!S.rerolled){r.result="near";r.text=`Failed by ${-diff} — you may reroll once, at +25% forge cost and time.`}
+  else{r.result="mishap";r.mishap=1+Math.floor(Math.random()*10);r.text="Mishap: "+mishapText(r.mishap,k)}
   return r;
 }
 function verdict(r,k){
@@ -427,9 +438,10 @@ function verdict(r,k){
   if(r.purity)parts.push(`purity +${r.purity}`);if(r.stat)parts.push("+2");if(r.x1)parts.push(`${S.d1} ${r.x1}`);if(r.x2)parts.push(`${S.d2} ${r.x2}`);
   const line=`<p class="small muted" style="margin:0 0 6px">${esc(parts.join(" · "))} = <b style="color:var(--parch)">${r.total}</b> vs DC ${r.dc} · life cost ${r.life} necrotic (${k.hiGem}d6)</p>`;
   if(r.result==="success")return `<div class="verdict win"><h4>${r.nat===20?"Natural 20 — the souls sing true":"The bind holds"}</h4>${line}${r.boon?`<p style="margin:0"><b>Boon (d10 = ${r.boon}):</b> ${esc(BOONS[r.boon-1])}</p>`:`<p style="margin:0">The item gains the bound power.</p>`}<div class="acts"><button class="btn pri" data-go="5">See the piece</button></div></div>`;
-  if(r.result==="lost")return `<div class="verdict lose"><h4>The forge takes everything</h4>${line}<p style="margin:0">${esc(r.text)}</p></div>`;
-  return `<div class="verdict mid"><h4>The forge turns on you</h4>${line}<p style="margin:0"><b>Mishap (d10 = ${r.mishap}):</b> ${esc(MISHAPS[r.mishap-1])}</p>
-   ${S.rerolled?`<p class="small muted" style="margin:6px 0 0">The second chance is spent.</p>`:`<div class="acts"><button class="btn fire" id="reroll">Take the second chance — reroll once</button></div>`}</div>`;
+  if(r.result==="near")return `<div class="verdict mid"><h4>So close — the bind wavers</h4>${line}<p style="margin:0">${esc(r.text)}</p>
+   <div class="acts"><button class="btn fire" id="reroll">Reroll once (+25% cost and time)</button></div></div>`;
+  return `<div class="verdict lose"><h4>The forge turns on you</h4>${line}<p style="margin:0"><b>Mishap (d10 = ${r.mishap}):</b> ${esc(mishapText(r.mishap,k))}</p>
+   ${S.rerolled?`<p class="small muted" style="margin:6px 0 0">The reroll is spent (+25% cost and time paid).</p>`:""}</div>`;
 }
 function renderForge(){
   $("#steps").innerHTML=STEPS.map((s,i)=>`<li><button data-step="${i}" ${i===S.step?'aria-current="step"':""} class="${i<S.step?"done":""}"><span class="n">${i+1}</span>${s}</button></li>`).join("");
