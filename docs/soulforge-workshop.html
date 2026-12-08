@@ -31,7 +31,8 @@ a{color:var(--gold)}
 .c{font-family:"FH Cinzel","Iowan Old Style",Georgia,serif;font-weight:700}
 header{text-align:center;padding:26px 16px 4px;position:relative}
 header .home{position:absolute;left:16px;top:14px;font-size:14px;color:var(--muted);text-decoration:none}
-header .home:hover{color:var(--gold)}
+header .home:hover,header .rules:hover{color:var(--gold)}
+header .rules{position:absolute;right:16px;top:14px;font-size:14px;color:var(--gold);text-decoration:none;border:1px solid var(--gold-lo);border-radius:999px;padding:5px 12px;background:rgba(10,14,30,.5)}
 header .kicker{font-size:13px;color:var(--muted)}
 header h1{font-family:"FH Cinzel",Georgia,serif;color:var(--gold);margin:4px 0 6px;font-size:clamp(28px,5vw,44px);line-height:1.05;letter-spacing:.03em;text-shadow:0 0 18px rgba(255,138,61,.28)}
 header p{margin:0 auto;max-width:640px;color:var(--muted);font-size:15px}
@@ -40,6 +41,13 @@ header p{margin:0 auto;max-width:640px;color:var(--muted);font-size:15px}
 .seg a{padding:11px 20px;font-size:16px;color:var(--parch);text-decoration:none}
 .seg a+a{border-left:1px solid rgba(156,127,62,.5)}
 .seg a[aria-current="page"]{background:linear-gradient(180deg,#e9cd84,#b8964f);color:#1a1408;font-weight:700}
+.seg{align-items:center;overflow:visible;padding:0 4px}
+.seg a.forge-tab{font-family:"FH Cinzel",Georgia,serif;letter-spacing:.04em;padding:13px 26px;margin:-6px 4px;border:1px solid #8a3a10;border-radius:999px;color:#ffd9b8;background:radial-gradient(120% 140% at 50% 100%,rgba(255,138,61,.35),rgba(40,18,8,.9) 70%);box-shadow:0 0 22px rgba(255,138,61,.35),inset 0 0 12px rgba(255,138,61,.18)}
+.seg a.forge-tab+a{border-left:0}
+.seg a.forge-tab:hover{box-shadow:0 0 30px rgba(255,138,61,.55),inset 0 0 14px rgba(255,138,61,.25)}
+.seg a.forge-tab[aria-current="page"]{background:linear-gradient(180deg,#ffb27a,#e0682a);color:#1d0b02;border-color:#8a3a10}
+@media(prefers-reduced-motion:no-preference){.seg a.forge-tab:not([aria-current]){animation:ember 3.2s ease-in-out infinite}}
+@keyframes ember{50%{box-shadow:0 0 34px rgba(255,138,61,.55),inset 0 0 16px rgba(255,138,61,.28)}}
 main{max-width:1240px;margin:0 auto;padding:14px clamp(12px,3vw,32px) 30px}
 .view[hidden]{display:none}
 button,select,input{font:inherit;font-size:16px}
@@ -169,19 +177,20 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px}
   .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
   .filters .q{grid-column:1/-1}
 }
-@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.seg a{padding:10px 14px;font-size:15px}header .home{position:static;display:block;margin-bottom:6px}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.seg a{padding:10px 14px;font-size:15px}header .home,header .rules{position:static;display:inline-block;margin:0 6px 8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header>
   <a class="home" href="./">← Fate's Hand</a>
+  <a class="rules" href="chapters/soulforge-crafting/">Soulforging rules →</a>
   <div class="kicker">Fate's Hand · Soulforge Crafting</div>
   <h1>Soulforge Workshop</h1>
   <p>Look up any creature's parts, search every catalyst by what it does, then forge a piece step by step — frame, soulgems, catalysts, the ritual. No character sheet needed.</p>
 </header>
 <nav class="tabs"><div class="seg" role="tablist">
-  <a href="#index" id="tabIndex">Creature Index</a><a href="#powers" id="tabPowers">Power Index</a><a href="#forge" id="tabForge">The Soulforge</a>
+  <a href="#index" id="tabIndex">Creature Index</a><a href="#forge" id="tabForge" class="forge-tab">The Soulforge</a><a href="#powers" id="tabPowers">Power Index</a>
 </div></nav>
 <main>
   <section class="view" id="vIndex">
