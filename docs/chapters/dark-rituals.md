@@ -29,7 +29,7 @@ There were once far more of them. About 150 years ago, Bozetius destroyed every 
 - **The performers** — the dancers. A rite has no maximum: the greater the rite, the more performers it needs. *[Any creature at least **Novice** in Performance may dance.]*
 - **Cost** — the components and their price in gold, gathered before the first step. A circle that abandons the rite loses half of them.
 - **Steps** — the rite advances one step at a time. Each rite gives the length of its step: **1 minute**, **10 minutes**, **1 hour** or **1 day**. *[Nobody in the circle can rest while a rite is under way.]*
-- **Sacrifices** — what some rites demand on top of the components: blood, a creature, or a willing soul. Each entry says which.
+- **Sacrifices** — what some rites demand on top of the components. Each entry names the kind: **death** (a creature is killed in the rite; its soul is not taken), **soul reaping** (the creature's soul is reaped: the rite takes it, and binds or spends it) or **raising** (undead raised beforehand, which the rite drives and wears out).
 
 ## 2. Who can lead a rite
 
@@ -85,9 +85,8 @@ Each entry gives the rite's level, its scroll, the lead's check, the length of a
 
 - **Lead check:** Religion
 - **Step:** 10 minutes
-- **Components:** 2 undead, already raised
-- **Sacrifices:** none
-- **Toll:** at the end of the day, each undead takes the rite's base necrotic damage: 1d10 per level (5d10 at level 5)
+- **Components:** none
+- **Sacrifices — raising:** 2 undead, already raised. At the end of the day, each takes the rite's base necrotic damage: 1d10 per level (5d10 at level 5).
 
 **Effect.** Where druids once walked the living wood by its consent, Imperial magic takes the road by terror. This rite drives 2 undead to march ahead for the duration; within a 10-foot radius of them the forest cowers away, opening a passage the party can follow. When the duration ends — or the undead are destroyed — the wood closes back in.
 
@@ -97,7 +96,7 @@ Each entry gives the rite's level, its scroll, the lead's check, the length of a
 - **Lead check:** Arcana
 - **Step:** 1 hour
 - **Components:** one silver-and-ruby seal per sacrifice, 1,000 gp each
-- **Sacrifices:** 1 non-sentient creature per seal
+- **Sacrifices — death:** 1 non-sentient creature per seal
 
 **Effect.** Transfers a volume of the material plane into a prison demiplane — a cube 30 feet on a side for each sacrifice. The demiplane can be reached only through a **gate**: a disk of **force** that appears where the rite ends, its radius scaling with the prison.
 
@@ -111,7 +110,7 @@ The gate is held shut by **seals** — carved silver disks one foot across, each
 - **Lead check:** Arcana
 - **Step:** 1 hour
 - **Components:** 1,000 gp per seal
-- **Sacrifices:** one per seal, a being of the same nature as the one bound to the seal it replaces — a non-sentient creature for a Sealed Prison, a **sentient being** whose soul is intact (never harvested) for a Major one. Here it is a death: the being need not be willing.
+- **Sacrifices — death:** one per seal, a being of the same nature as the one bound to the seal it replaces — a non-sentient creature for a Sealed Prison, a **sentient being** whose soul is intact (never harvested) for a Major one. Here it is a death: the being need not be willing.
 - **Requires:** at least one seal still in place
 
 *Examples: a Sealed Prison of 1 seal (level 10) → level 5; a Major Sealed Prison of 50 ft (level 20) → level 10.*
@@ -124,7 +123,7 @@ The gate is held shut by **seals** — carved silver disks one foot across, each
 - **Lead check:** Religion
 - **Step:** 10 minutes
 - **Components:** **red sand** by the sack (1 sack = 10 cups = 250 gp): *[one sack per 25 ft of radius]*
-- **Sacrifices:** 1 soul
+- **Sacrifices — soul reaping:** 1 soul
 - **Area:** a 50-ft radius, up to 200 ft
 - **Steering:** the lead may move the bank up to 20 ft per round, at 1d6 necrotic to the lead for each move
 
@@ -140,7 +139,7 @@ The gate is held shut by **seals** — carved silver disks one foot across, each
 - **Lead check:** Religion
 - **Step:** 1 hour
 - **Components:** a silver-and-gold vessel worth 1,000 gp
-- **Sacrifices:** 1 sentient creature
+- **Sacrifices — *[soul reaping]*:** 1 sentient creature
 
 **Effect.** Forges a **[Harvest Chalice](magic-items.md#harvest-chalice)** *(Calice de Moisson)* with a capacity of 10 souls. What the chalice *does* is on the [item](magic-items.md#harvest-chalice).
 
@@ -149,9 +148,9 @@ The gate is held shut by **seals** — carved silver disks one foot across, each
 
 - **Lead check:** Religion
 - **Step:** 10 minutes
-- **Components:** 4 zombies, already raised
-- **Sacrifices:** one sentient creature, by death
-- **Toll:** at the end of the day, each zombie takes the rite's base necrotic damage: 1d10 per level (15d10 at level 15)
+- **Components:** none
+- **Sacrifices — raising:** 4 zombies, already raised. At the end of the day, each takes the rite's base necrotic damage: 1d10 per level (15d10 at level 15).
+- **Sacrifices — death:** one sentient creature
 
 **Effect.** As *Forest Walking, Minor*, but drives 4 zombies and clears a 50-foot radius — a road wide enough for a column, not just a single file.
 
@@ -161,7 +160,7 @@ The gate is held shut by **seals** — carved silver disks one foot across, each
 - **Lead check:** Religion
 - **Step:** 1 day
 - **Components:** a silver-and-gold vessel sized to match: 1 ft of diameter per 1,000 souls of capacity, 1 inch for 100 souls or fewer, 10 ft at 10,000
-- **Sacrifices:** sentient creatures; each grants 25 souls of capacity
+- **Sacrifices — *[soul reaping]*:** sentient creatures; each grants 25 souls of capacity
 - **Soul capacity:** 25 per sacrifice, **10,000 at most**
 
 | Sacrifices | up to 4 | 8 | 16 | 32 | 64 | 128 | 256 | 400 |
@@ -178,7 +177,7 @@ The gate is held shut by **seals** — carved silver disks one foot across, each
 - **Lead check:** Arcana
 - **Step:** 1 day
 - **Components:** 10,000 gp, and one silver-and-ruby seal per sacrifice
-- **Sacrifices:** 1 willing sentient soul, +1 per 25 ft of radius beyond 50 ft
+- **Sacrifices — soul reaping:** 1 willing sentient soul, +1 per 25 ft of radius beyond 50 ft
 
 | Radius | 50 ft | 75 ft | 100 ft | 125 ft | 150 ft | 175 ft | 200 ft |
 | --- | --- | --- | --- | --- | --- | --- | --- |
