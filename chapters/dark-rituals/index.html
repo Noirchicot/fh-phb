@@ -4163,15 +4163,15 @@
 <div class="admonition abstract">
 <p class="admonition-title">Rituals in this chapter</p>
 <ul>
-<li><a href="#conjure-minor-crimson-shroud">Conjure Minor Crimson Shroud</a> <em>(Lvl 5+)</em></li>
-<li><a href="#forest-walking-minor">Forest Walking, Minor</a> <em>(Lvl 5)</em></li>
+<li><a href="#conjure-minor-crimson-shroud">Conjure Minor Crimson Shroud</a> <em>(Lvl 5–10)</em></li>
+<li><a href="#forest-walking-minor">Forest Walking, Minor</a> <em>(Lvl 5–7)</em></li>
 <li><a href="#create-sealed-prison">Create Sealed Prison</a> <em>(Lvl 10+)</em></li>
-<li><a href="#repair-seal">Repair Seal</a> <em>(Lvl 10+)</em></li>
-<li><a href="#conjure-major-crimson-shroud">Conjure Major Crimson Shroud</a> <em>(Lvl 10+)</em></li>
+<li><a href="#repair-seal">Repair Seal</a> <em>(½ the prison's level)</em></li>
+<li><a href="#conjure-major-crimson-shroud">Conjure Major Crimson Shroud</a> <em>(Lvl 10–16)</em></li>
 <li><a href="#create-harvest-chalice">Create Harvest Chalice</a> <em>(Lvl 10)</em></li>
-<li><a href="#forest-walking-major">Forest Walking, Major</a> <em>(Lvl 15)</em></li>
+<li><a href="#forest-walking-major">Forest Walking, Major</a> <em>(Lvl 15–17)</em></li>
 <li><a href="#create-major-harvest-chalice">Create Major Harvest Chalice</a> <em>(Lvl 20+)</em></li>
-<li><a href="#create-major-sealed-prison">Create Major Sealed Prison</a> <em>(Lvl 30+)</em></li>
+<li><a href="#create-major-sealed-prison">Create Major Sealed Prison</a> <em>(Lvl 20+)</em></li>
 <li><a href="#soulforge-an-item">Soulforge an Item</a> <em>(its own frame)</em></li>
 </ul>
 </div>
@@ -4183,7 +4183,7 @@
 <li><strong>The performers</strong> — the dancers. A rite has no maximum: the greater the rite, the more performers it needs. <em>[Any creature at least </em><em>Novice</em><em> in Performance may dance.]</em></li>
 <li><strong>Cost</strong> — the components and their price in gold, gathered before the first step. A circle that abandons the rite loses half of them.</li>
 <li><strong>Steps</strong> — the rite advances one step at a time. Each rite gives the length of its step: <strong>1 minute</strong>, <strong>10 minutes</strong>, <strong>1 hour</strong> or <strong>1 day</strong>. <em>[Nobody in the circle can rest while a rite is under way.]</em></li>
-<li><strong>Sacrifices</strong> — what some rites demand on top of the components: blood, a creature, or a willing soul. Each entry says which.</li>
+<li><strong>Sacrifices</strong> — what some rites demand on top of the components. Each entry names the kind: <strong>death</strong> (a creature is killed in the rite; its soul is not taken), <strong>soul harvesting</strong> (the creature's soul is harvested: the rite takes it, and binds or spends it) or <strong>raising</strong> (undead raised beforehand, which the rite drives and wears out). The price runs from heaviest to lightest: soul harvesting, then death, then the base necrotic damage taken by the lead or the performers.</li>
 </ul>
 <h2 id="2-who-can-lead-a-rite">2. Who can lead a rite<a class="headerlink" href="#2-who-can-lead-a-rite" title="Permanent link">&para;</a></h2>
 <p>The lead must either read the rite from its scroll or know it by heart.</p>
@@ -4212,55 +4212,108 @@
 <h2 id="5-the-rituals">5. The Rituals<a class="headerlink" href="#5-the-rituals" title="Permanent link">&para;</a></h2>
 <p>Each entry gives the rite's level, its scroll, the lead's check, the length of a step, the components and the sacrifices. The level gives the DCs and the necrotic cost of a failed step: the entries never repeat them.</p>
 <h3 id="conjure-minor-crimson-shroud">Conjure Minor Crimson Shroud<a class="headerlink" href="#conjure-minor-crimson-shroud" title="Permanent link">&para;</a></h3>
-<p><em>Level 5, +1 per cup of red sand beyond the first · Scroll: Rare</em></p>
+<p><em>Level 5 for a 5-ft radius, +1 per 5 ft more, up to 30 ft · Scroll: Rare</em></p>
 <ul>
 <li><strong>Lead check:</strong> Religion</li>
 <li><strong>Step:</strong> 1 minute</li>
-<li><strong>Components:</strong> <strong>red sand</strong>, 25 gp per cup</li>
+<li><strong>Components:</strong> <strong>red sand</strong>, 25 gp per cup: one cup per 5 ft of radius</li>
 <li><strong>Sacrifices:</strong> none</li>
-<li><strong>Area:</strong> a 5-ft radius per cup of red sand</li>
+<li><strong>Area:</strong> a 5-ft radius, up to 30 ft</li>
 </ul>
+<table>
+<thead>
+<tr>
+<th>Radius</th>
+<th>5 ft</th>
+<th>10 ft</th>
+<th>15 ft</th>
+<th>20 ft</th>
+<th>25 ft</th>
+<th>30 ft</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Level</strong></td>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+<td>9</td>
+<td>10</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Effect.</strong> Conjures a single small pocket of Crimson Shroud, sized by the red sand spent. It drifts of its own accord toward the nearest living things (20 ft per round) and cannot be steered. The pocket disperses at dawn, or when the rite's hold breaks. For what the mist does, see <strong><a href="../primordial-forces/#part-2-the-crimson-shroud">Effect of the Crimson Shroud</a></strong>.</p>
 <h3 id="forest-walking-minor">Forest Walking, Minor<a class="headerlink" href="#forest-walking-minor" title="Permanent link">&para;</a></h3>
 <p><em>Level 5 for 4 hours, level 7 for 8 hours · Scroll: Rare</em></p>
 <ul>
 <li><strong>Lead check:</strong> Religion</li>
 <li><strong>Step:</strong> 10 minutes</li>
-<li><strong>Components:</strong> 2 corpses to animate</li>
-<li><strong>Sacrifices:</strong> none</li>
+<li><strong>Components:</strong> none</li>
+<li><strong>Sacrifices — raising:</strong> 2 undead, already raised. At the end of the day, each takes the rite's base necrotic damage: 1d10 per level (5d10 at level 5).</li>
 </ul>
-<p><strong>Effect.</strong> Where druids once walked the living wood by its consent, Imperial magic takes the road by terror. This rite raises 2 zombies that march ahead for the duration; within a 10-foot radius of them the forest cowers away, opening a passage the party can follow. When the duration ends — or the zombies are destroyed — the wood closes back in.</p>
+<p><strong>Effect.</strong> Where druids once walked the living wood by its consent, Imperial magic takes the road by terror. This rite drives 2 undead to march ahead for the duration; within a 10-foot radius of them the forest cowers away, opening a passage the party can follow. When the duration ends — or the undead are destroyed — the wood closes back in.</p>
 <h3 id="create-sealed-prison">Create Sealed Prison<a class="headerlink" href="#create-sealed-prison" title="Permanent link">&para;</a></h3>
 <p><em>Level 10, +1 per seal beyond the first · Scroll: Very Rare · Lost in the Empire</em></p>
 <ul>
 <li><strong>Lead check:</strong> Arcana</li>
 <li><strong>Step:</strong> 1 hour</li>
 <li><strong>Components:</strong> one silver-and-ruby seal per sacrifice, 1,000 gp each</li>
-<li><strong>Sacrifices:</strong> 1 non-sentient creature per seal</li>
+<li><strong>Sacrifices — death:</strong> 1 non-sentient creature per seal</li>
 </ul>
 <p><strong>Effect.</strong> Transfers a volume of the material plane into a prison demiplane — a cube 30 feet on a side for each sacrifice. The demiplane can be reached only through a <strong>gate</strong>: a disk of <strong>force</strong> that appears where the rite ends, its radius scaling with the prison.</p>
 <p>The gate is held shut by <strong>seals</strong> — carved silver disks one foot across, each set with an encrusted ruby — one per sacrifice, each bearing a <strong>password</strong> which, spoken, locks or unlocks the gate. The sacrifices leave no ghosts; each seal is watched by a <strong>gargoyle guardian</strong> within a 50-foot radius.</p>
 <p><strong>Endurance &amp; degradation.</strong> A Sealed Prison is not eternal: even with its seals intact, it decays over a span of weeks and must be renewed (see <em>Repair Seal</em>) or it collapses on its own. Broken seals hasten the end. If every seal (or every guardian) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane.</p>
 <h3 id="repair-seal">Repair Seal<a class="headerlink" href="#repair-seal" title="Permanent link">&para;</a></h3>
-<p><em>Level 10 for a Sealed Prison, 20 for a Major one, +1 per seal beyond the first · Scroll: Very Rare · Lost in the Empire</em></p>
+<p><em>Half the level of the rite that made the prison · one seal per rite · Scroll: Very Rare · Lost in the Empire</em></p>
 <ul>
 <li><strong>Lead check:</strong> Arcana</li>
 <li><strong>Step:</strong> 1 hour</li>
 <li><strong>Components:</strong> 1,000 gp per seal</li>
-<li><strong>Sacrifices:</strong> one per seal repaired, even if its guardian still stands — a non-sentient creature for a Sealed Prison; for a Major one, a <strong>sentient humanoid</strong> whose soul is intact (never harvested)</li>
+<li><strong>Sacrifices:</strong> one per seal.</li>
+<li><strong>Seal destroyed:</strong> a sacrifice of the same nature as the one first bound to it — <em>death</em> of a non-sentient creature for a Sealed Prison, <em>soul harvesting</em> of a willing sentient being whose soul is intact (never harvested) for a Major one. It becomes the seal's new guardian.</li>
+<li><strong>Seal damaged:</strong> <em>death</em> of a being of the same nature; the seal's guardian still stands.</li>
 <li><strong>Requires:</strong> at least one seal still in place</li>
 </ul>
-<p><strong>Effect.</strong> Reforges broken or damaged <strong>seals</strong> — fresh silver-and-ruby disks, each keyed to a new password and bound to the gate — halting the prison's degradation and restoring it toward full endurance. Each sacrifice is bound to its new seal and becomes its guardian (the <strong>ghost</strong> of a Major prison, the <strong>gargoyle</strong> of a Sealed one). A prison can never bear more seals than it had sacrifices.</p>
+<p><em>Examples: a Sealed Prison of 1 seal (level 10) → level 5; a Major Sealed Prison of 50 ft (level 20) → level 10.</em></p>
+<p><strong>Effect.</strong> Reforges one broken or damaged <strong>seal</strong> — a fresh silver-and-ruby disk, keyed to a new password and bound to the gate — halting the prison's degradation and restoring it toward full endurance. Seals are repaired one by one: each seal is a rite of its own. For a destroyed seal, the sacrifice is bound to the new seal and becomes its guardian (the <strong>ghost</strong> of a Major prison, the <strong>gargoyle</strong> of a Sealed one). A prison can never bear more seals than it had sacrifices.</p>
 <h3 id="conjure-major-crimson-shroud">Conjure Major Crimson Shroud<a class="headerlink" href="#conjure-major-crimson-shroud" title="Permanent link">&para;</a></h3>
-<p><em>Level 10, +2 per sack of red sand beyond the first (5 sacks at most) · Scroll: Very Rare</em></p>
+<p><em>Level 10 for a 50-ft radius, +1 per 25 ft more, up to 200 ft · Scroll: Very Rare</em></p>
 <ul>
 <li><strong>Lead check:</strong> Religion</li>
 <li><strong>Step:</strong> 10 minutes</li>
-<li><strong>Components:</strong> <strong>red sand</strong> by the sack (1 sack = 10 cups = 250 gp)</li>
-<li><strong>Sacrifices:</strong> none (beyond whatever the mist itself kills)</li>
-<li><strong>Area:</strong> a 20-ft radius per sack, to a maximum of 100 ft</li>
+<li><strong>Components:</strong> <strong>red sand</strong> by the sack (1 sack = 10 cups = 250 gp): one sack per 25 ft of radius</li>
+<li><strong>Sacrifices — soul harvesting:</strong> 1 soul, harvested in the rite or taken from a <a href="../magic-items/#harvest-chalice">Harvest Chalice</a></li>
+<li><strong>Area:</strong> a 50-ft radius, up to 200 ft</li>
 <li><strong>Steering:</strong> the lead may move the bank up to 20 ft per round, at 1d6 necrotic to the lead for each move</li>
 </ul>
+<table>
+<thead>
+<tr>
+<th>Radius</th>
+<th>50 ft</th>
+<th>75 ft</th>
+<th>100 ft</th>
+<th>125 ft</th>
+<th>150 ft</th>
+<th>175 ft</th>
+<th>200 ft</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Level</strong></td>
+<td>10</td>
+<td>11</td>
+<td>12</td>
+<td>13</td>
+<td>14</td>
+<td>15</td>
+<td>16</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Effect.</strong> As <em>Conjure Minor Crimson Shroud</em>, but raised as a larger bank and placed under the lead's control, steered across the field rather than left to wander. See <strong><a href="../primordial-forces/#part-2-the-crimson-shroud">Effect of the Crimson Shroud</a></strong>.</p>
 <h3 id="create-harvest-chalice">Create Harvest Chalice<a class="headerlink" href="#create-harvest-chalice" title="Permanent link">&para;</a></h3>
 <p><em>Level 10 · Scroll: Very Rare</em></p>
@@ -4268,7 +4321,7 @@
 <li><strong>Lead check:</strong> Religion</li>
 <li><strong>Step:</strong> 1 hour</li>
 <li><strong>Components:</strong> a silver-and-gold vessel worth 1,000 gp</li>
-<li><strong>Sacrifices:</strong> 1 sentient creature</li>
+<li><strong>Sacrifices — death:</strong> 1 sentient creature</li>
 </ul>
 <p><strong>Effect.</strong> Forges a <strong><a href="../magic-items/#harvest-chalice">Harvest Chalice</a></strong> <em>(Calice de Moisson)</em> with a capacity of 10 souls. What the chalice <em>does</em> is on the <a href="../magic-items/#harvest-chalice">item</a>.</p>
 <h3 id="forest-walking-major">Forest Walking, Major<a class="headerlink" href="#forest-walking-major" title="Permanent link">&para;</a></h3>
@@ -4276,17 +4329,19 @@
 <ul>
 <li><strong>Lead check:</strong> Religion</li>
 <li><strong>Step:</strong> 10 minutes</li>
-<li><strong>Components:</strong> 4 corpses to animate</li>
-<li><strong>Sacrifices:</strong> none</li>
+<li><strong>Components:</strong> none</li>
+<li><strong>Sacrifices — raising:</strong> 4 zombies, already raised. At the end of the day, each takes the rite's base necrotic damage: 1d10 per level (15d10 at level 15).</li>
+<li><strong>Sacrifices — death:</strong> one sentient creature</li>
 </ul>
-<p><strong>Effect.</strong> As <em>Forest Walking, Minor</em>, but raises 4 zombies and clears a 50-foot radius — a road wide enough for a column, not just a single file.</p>
+<p><strong>Effect.</strong> As <em>Forest Walking, Minor</em>, but drives 4 zombies and clears a 50-foot radius — a road wide enough for a column, not just a single file.</p>
 <h3 id="create-major-harvest-chalice">Create Major Harvest Chalice<a class="headerlink" href="#create-major-harvest-chalice" title="Permanent link">&para;</a></h3>
 <p><em>Level 20 for up to 4 sacrifices, +2 each time their number doubles · Scroll: Legendary</em></p>
 <ul>
 <li><strong>Lead check:</strong> Religion</li>
 <li><strong>Step:</strong> 1 day</li>
-<li><strong>Components:</strong> a silver-and-gold vessel sized to match — 1 ft of diameter per 100 souls (see the <a href="../magic-items/#harvest-chalice">item</a>'s value table)</li>
-<li><strong>Sacrifices:</strong> sentient creatures; each grants 25 souls of capacity, to a hard cap of 10,000</li>
+<li><strong>Components:</strong> a silver-and-gold vessel sized to match: 1 ft of diameter per 1,000 souls of capacity, 1 inch for 100 souls or fewer, 10 ft at 10,000</li>
+<li><strong>Sacrifices — death:</strong> sentient creatures; each grants 25 souls of capacity</li>
+<li><strong>Soul capacity:</strong> 25 per sacrifice, <strong>10,000 at most</strong></li>
 </ul>
 <table>
 <thead>
@@ -4304,6 +4359,28 @@
 </thead>
 <tbody>
 <tr>
+<td><strong>Souls</strong></td>
+<td>100</td>
+<td>200</td>
+<td>400</td>
+<td>800</td>
+<td>1,600</td>
+<td>3,200</td>
+<td>6,400</td>
+<td>10,000</td>
+</tr>
+<tr>
+<td><strong>Diameter</strong></td>
+<td>1 in</td>
+<td>2½ in</td>
+<td>5 in</td>
+<td>10 in</td>
+<td>1 ft 7 in</td>
+<td>3 ft 2 in</td>
+<td>6 ft 5 in</td>
+<td>10 ft</td>
+</tr>
+<tr>
 <td><strong>Level</strong></td>
 <td>20</td>
 <td>22</td>
@@ -4316,18 +4393,54 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Effect.</strong> Forges a <strong>Major <a href="../magic-items/#harvest-chalice">Harvest Chalice</a></strong> — capacity 25 × (sacrifices) souls, up to 10,000 (a 100-foot silver-and-gold sphere, the stuff of the old Ziggurat reservoirs).</p>
+<p><strong>Effect.</strong> Forges a <strong>Major <a href="../magic-items/#harvest-chalice">Harvest Chalice</a></strong> — capacity 25 × (sacrifices) souls, up to 10,000 (a 10-foot silver-and-gold sphere, the stuff of the old Ziggurat reservoirs).</p>
 <h3 id="create-major-sealed-prison">Create Major Sealed Prison<a class="headerlink" href="#create-major-sealed-prison" title="Permanent link">&para;</a></h3>
-<p><em>Level 30 for 4 sacrifices, +2 per sacrifice beyond · Scroll: Legendary · Lost in the Empire</em></p>
+<p><em>Level 20 for a 50-ft radius and 1 willing soul; +2 per 25 ft of radius more, each with 1 more willing soul · Scroll: Legendary · Lost in the Empire</em></p>
 <ul>
 <li><strong>Lead check:</strong> Arcana</li>
 <li><strong>Step:</strong> 1 day</li>
 <li><strong>Components:</strong> 10,000 gp, and one silver-and-ruby seal per sacrifice</li>
-<li><strong>Sacrifices:</strong> 4 or more willing sentient beings</li>
+<li><strong>Sacrifices — soul harvesting:</strong> 1 willing sentient soul, +1 per 25 ft of radius beyond 50 ft</li>
 </ul>
-<p><strong>Effect.</strong> Transfers a volume of the material plane into a prison demiplane — a cube 100 feet on a side for each sacrifice. The demiplane can be reached from the material plane only through a <strong>gate</strong>: a disk of <strong>force</strong> that appears where the rite ends, its radius scaling with the prison (the more sacrifices, the larger the gate).</p>
+<table>
+<thead>
+<tr>
+<th>Radius</th>
+<th>50 ft</th>
+<th>75 ft</th>
+<th>100 ft</th>
+<th>125 ft</th>
+<th>150 ft</th>
+<th>175 ft</th>
+<th>200 ft</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Willing souls</strong></td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+</tr>
+<tr>
+<td><strong>Level</strong></td>
+<td>20</td>
+<td>22</td>
+<td>24</td>
+<td>26</td>
+<td>28</td>
+<td>30</td>
+<td>32</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Effect.</strong> Transfers a sphere of the material plane — 50 feet in radius, +25 feet for each further willing soul — into a prison demiplane. The demiplane can be reached from the material plane only through a <strong>gate</strong>: a disk of <strong>force</strong> that appears where the rite ends, its radius scaling with the prison (the more sacrifices, the larger the gate).</p>
 <p>The gate is held shut by <strong>seals</strong> — carved silver disks one foot across, each set with an encrusted ruby — that adhere to its face. There are as many seals as there were sacrifices, and each bears a <strong>password</strong> which, spoken, locks or unlocks the gate. The sacrifices rise as <strong>ghosts</strong> that guard access to the seals on the material plane, within a 50-foot radius.</p>
-<p><strong>Endurance &amp; degradation.</strong> So long as its seals take no structural damage, a Major Sealed Prison is all but eternal. Break one or more seals and it begins to degrade — and the more seals are broken, the faster it decays. If every seal (or every guardian ghost) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane.</p>
+<p><strong>Endurance &amp; degradation.</strong> So long as its seals take no structural damage, a Major Sealed Prison is all but eternal. Break one or more seals and it begins to degrade — and the more seals are broken, the faster it decays. If every seal (or every guardian ghost) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane. Broken seals are mended one at a time by <em>Repair Seal</em>.</p>
 <h3 id="soulforge-an-item">Soulforge an Item<a class="headerlink" href="#soulforge-an-item" title="Permanent link">&para;</a></h3>
 <p><em>Its own frame — tier Common to Legendary</em></p>
 <p>The rite that binds power into a crafted body — the ritual face of <strong><a href="../soulforge-crafting/">Soulforge Crafting</a></strong>. It is a Dark Ritual, but it does not follow §3: there is no dance, and the forge has its own DC, times and mishaps.</p>
