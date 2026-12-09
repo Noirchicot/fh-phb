@@ -51,6 +51,8 @@
     
       <link rel="stylesheet" href="stylesheets/companion-tarot.css">
     
+      <link rel="stylesheet" href="stylesheets/fh-home-night.css">
+    
     <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -75,8 +77,6 @@
   
   
     
-    
-      
     
     
     
@@ -129,33 +129,7 @@
     </div>
     
       
-        <form class="md-header__option" data-md-component="palette">
-  
     
-    
-    
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="amber" data-md-color-accent="amber"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_0">
-    
-      <label class="md-header__button md-icon" title="Light mode" for="__palette_1" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
-      </label>
-    
-  
-    
-    
-    
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="brown" data-md-color-accent="amber"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_1">
-    
-      <label class="md-header__button md-icon" title="Dark mode" for="__palette_0" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
-      </label>
-    
-  
-</form>
-      
-    
-    
-      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
     
     
     
@@ -3680,10 +3654,19 @@
      📌 Ça remet la page sur son propre croquis : `croquis/2026-08-31-home-page-portes.jpg`
      plaçait déjà ce bloc AU-DESSUS des six portes. La page avait dérivé, pas le plan.
      ⛔ La classe `fh-home-intro` reste dans la feuille : `docs/dm.md` s'en sert. -->
-<section class="fh-difference" aria-labelledby="fh-difference-title">
-  <p class="fh-difference-kicker">THE 5+ LAYER</p>
+<!-- ⭐ LA NUIT DU TAROT ET DU SOULFORGE — Eric, 2026-12-09 : « refait cette page avec
+     les boutons de taille équivalente et avec la typo et design de “draw a tarot card”
+     ou “soulforging”. Fait un gros effort sur l'esthétique. »
+     • Les six portes ont TOUTES la même taille : fini `--big` (PHB) et `--gold` (Create).
+     • Habillage : `stylesheets/fh-home-night.css`, accroché à `.fhn` — rien hors de
+       l'accueil ne change. Couleurs, Cinzel Decorative et Palatino repris à l'identique
+       de `tarot.html` / `soulforge-workshop.html`. -->
+<div class="fhn">
+
+<section class="fhn-diff" aria-labelledby="fh-difference-title">
+  <p class="fhn-kicker">The 5+ layer</p>
   <h2 id="fh-difference-title">What makes Fate's Hand different?</h2>
-  <div class="fh-difference-grid">
+  <div class="fhn-diff-grid">
     <div><b>More ways to be skilled</b><span>Expanded skills, tools, expertise and synergies.</span></div>
     <div><b>Destiny matters</b><span>Spend, recover and risk Destiny when the moment turns.</span></div>
     <div><b>Arcana shape characters</b><span>A Major Arcana gives every hero a distinct thread of fate.</span></div>
@@ -3691,40 +3674,50 @@
   </div>
 </section>
 
-<div class="fh-home-actions fh-home-actions--six">
-<p><a class="fh-home-action fh-home-action--gold" href="https://noirchicot.github.io/fhpc/ui/builder/" data-fh-widget>
-  <span class="fh-home-action__icon">✦</span>
-  <span><b>Create a character</b><small>Guided level 1 builder</small></span>
-</a></p>
-<!-- ⭐ LA PORTE DU LIVRE EN PLUS GROS — Eric, 2026-12-07 : « ce bouton est plus gros ». -->
-<p><a class="fh-home-action fh-home-action--big" href="rules/">
-  <span class="fh-home-action__icon">📖</span>
-  <span><b>Fate's Hand PHB</b><small>Every rule, by the question it answers</small></span>
-</a></p>
-<p><a class="fh-home-action" href="chapters/primordial-forces/">
-  <span class="fh-home-action__icon">🜂</span>
-  <span><b>The lore of the world</b><small>Primordial forces · cosmology</small></span>
-</a></p>
-<!-- ⭐ LA PORTE « YOUR CHARACTERS » DEVIENT LE TIRAGE — Eric, 2026-12-07 : « l'accès
-     via le bouton entouré en rouge ». La place était un « Coming » inerte ; elle
-     ouvre maintenant `tarot.html`, l'Éveil arcanique (§7) hors du builder.
-     ⚠️ `tarot.html` est CONSTRUIT par `tools/tarot/build_tarot.py`, jamais à la main. -->
-<p><a class="fh-home-action" href="tarot.html">
-  <span class="fh-home-action__icon"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="color:#8a6a2c"><rect x="6" y="2.5" width="12" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5l1.3 3.2 3.2 1.3-3.2 1.3-1.3 3.2-1.3-3.2-3.2-1.3 3.2-1.3z" fill="currentColor"/></svg></span>
-  <span><b>Draw a tarot card</b><small>Arcane Awakening · Major Arcana or full deck</small></span>
-</a></p>
-<p><a class="fh-home-action" href="https://noirchicot.github.io/fh-srd/" target="_blank" rel="noopener">
-  <span class="fh-home-action__icon">⚖</span>
-  <span><b>SRD rules</b><small>The base layer, EN &amp; FR</small></span>
-</a></p>
-<!-- ⭐ LA SERRURE DU MJ CÈDE SA PLACE AU SOULFORGE WORKSHOP — Eric, 2026-12-07 (croquis :
-     « The DM's table » barré, « Soulforge workshop » à sa place). La page `dm/` reste en
-     ligne ; on n'y entre plus depuis l'accueil. -->
-<p><a class="fh-home-action" href="soulforge-workshop.html">
-  <span class="fh-home-action__icon">⚒</span>
-  <span><b>Soulforge workshop</b><small>Creature index · forge a piece step by step</small></span>
-</a></p>
+<div class="fhn-rule" aria-hidden="true"><span></span><i></i><span></span></div>
+
+<nav class="fhn-doors" aria-label="Where to go">
+
+<a class="fhn-door" href="https://noirchicot.github.io/fhpc/ui/builder/" data-fh-widget>
+  <span class="fhn-sigil"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l3.2 12.8L40 22l-12.8 3.2L24 38l-3.2-12.8L8 22l12.8-3.2z"/><path d="M37 7l1 3.5 3.5 1-3.5 1-1 3.5-1-3.5-3.5-1 3.5-1z" class="f"/><circle cx="11" cy="38" r="1.6" class="f"/></svg></span>
+  <b>Create a character</b>
+  <small>Guided level 1 builder</small>
+</a>
+
+<a class="fhn-door" href="rules/">
+  <span class="fhn-sigil"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 13c-4-3-10-4-16-3v25c6-1 12 0 16 3 4-3 10-4 16-3V10c-6-1-12 0-16 3z"/><path d="M24 13v25"/><path d="M12 17c3-.4 6 0 8 1M12 22c3-.4 6 0 8 1M12 27c3-.4 6 0 8 1M28 18c2-1 5-1.4 8-1M28 23c2-1 5-1.4 8-1M28 28c2-1 5-1.4 8-1" class="t"/></svg></span>
+  <b>Fate's Hand PHB</b>
+  <small>Every rule, by the question it answers</small>
+</a>
+
+<a class="fhn-door" href="chapters/primordial-forces/">
+  <span class="fhn-sigil"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15"/><path d="M24 9l13 22.5H11z"/><circle cx="24" cy="24" r="4.5" class="f"/><path d="M24 4v3M24 41v3M4 24h3M41 24h3" class="t"/></svg></span>
+  <b>The lore of the world</b>
+  <small>Primordial forces · cosmology</small>
+</a>
+
+<a class="fhn-door" href="tarot.html">
+  <span class="fhn-sigil"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="6" width="20" height="36" rx="2.5"/><rect x="17" y="9" width="14" height="30" rx="1" class="t"/><path d="M24 15l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z" class="f"/></svg></span>
+  <b>Draw a tarot card</b>
+  <small>Arcane Awakening · Major Arcana or full deck</small>
+</a>
+
+<a class="fhn-door" href="https://noirchicot.github.io/fh-srd/" target="_blank" rel="noopener">
+  <span class="fhn-sigil"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7v33M15 41h18M10 13h28"/><circle cx="24" cy="9" r="2" class="f"/><path d="M10 13l-5 12h10zM38 13l-5 12h10z"/><path d="M5 25c0 3 2.2 5 5 5s5-2 5-5M33 25c0 3 2.2 5 5 5s5-2 5-5"/></svg></span>
+  <b>SRD rules</b>
+  <small>The base layer, EN &amp; FR</small>
+</a>
+
+<a class="fhn-door" href="soulforge-workshop.html">
+  <span class="fhn-sigil"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 26h28c0 4-3 6-7 7v3h4v4H15v-4h4v-3c-6-1-11-3-11-7z"/><path d="M36 26c2-2 5-2 7-2-1 2-3 4-7 4"/><path d="M27 9l-8 11M21 6l9 6" /><path d="M14 17c-1-3 1-5 1-7 2 2 3 4 2 7" class="f"/></svg></span>
+  <b>Soulforge workshop</b>
+  <small>Creature index · forge a piece step by step</small>
+</a>
+
+</nav>
+
 </div>
+
 <!-- ⛔ LA SECONDE RANGÉE A ÉTÉ RETIRÉE — Eric, 2026-12-07 : « Finish building your
      character » et « The Interface Bible » barrés sur le croquis. `bible/lois.md` reste
      en ligne, sans porte depuis l'accueil. -->

@@ -1,0 +1,307 @@
+/* ==========================================================================
+   L'ACCUEIL À LA NUIT DU TAROT — Eric, 2026-12-09 : « refait cette page avec
+   les boutons de taille équivalente et avec la typo et design de “draw a tarot
+   card” ou “soulforging”. Fait un gros effort sur l'esthétique. »
+
+   VOICE   le seuil d'un grimoire : six portes égales, la nuit, l'or, une braise
+   COLOUR  repris À L'IDENTIQUE de tarot.html / soulforge-workshop.html :
+           nuit #080b17 → #121830 → #2a2346, or #e9cd84 / #f6e3a8 / #9c7f3e,
+           parchemin #efe4c6, muet #b9ae92, braise #ff8a3d
+   TYPE    Cinzel Decorative (titres) · Iowan / Palatino (texte) — comme là-bas
+
+   ⛔ Tout est accroché à `body:has(.fhn)` : seule la page qui porte `.fhn`
+      (docs/index.md) change. Les chapitres gardent leur cuir.
+   ========================================================================== */
+
+body:has(.fhn) {
+  --n-gold: #e9cd84;
+  --n-gold-hi: #f6e3a8;
+  --n-gold-lo: #9c7f3e;
+  --n-parch: #efe4c6;
+  --n-muted: #b9ae92;
+  --n-line: rgba(233,205,132,.22);
+  --n-ember: #ff8a3d;
+  --n-serif: "Iowan Old Style", Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --n-cinzel: "Cinzel Decorative", "Iowan Old Style", Georgia, serif;
+  --md-default-bg-color: #0b0f1f;
+  --md-default-fg-color: var(--n-parch);
+  background: radial-gradient(120% 70% at 50% 0%, #2a2346 0%, #121830 42%, #080b17 100%) fixed, #080b17;
+}
+body:has(.fhn) .md-container,
+body:has(.fhn) .md-main { background: transparent; }
+
+/* ---- la barre du haut : la nuit, un filet d'or, le titre en Cinzel ---- */
+body:has(.fhn) .md-header {
+  background: rgba(8,11,23,.78);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  border-bottom: 1px solid rgba(233,205,132,.28);
+  box-shadow: 0 1px 0 rgba(0,0,0,.5), 0 10px 30px rgba(0,0,0,.25);
+  color: var(--n-gold);
+}
+body:has(.fhn) .md-header__title {
+  font-family: var(--n-cinzel);
+  font-size: .78rem;
+  letter-spacing: .06em;
+  color: var(--n-gold);
+}
+body:has(.fhn) .md-search__form { background: rgba(18,26,51,.85); border: 1px solid rgba(156,127,62,.55); border-radius: 999px; }
+body:has(.fhn) .md-search__input { color: var(--n-parch); font-family: var(--n-serif); }
+body:has(.fhn) .md-search__input::placeholder { color: var(--n-muted); }
+body:has(.fhn) .md-search__icon { color: var(--n-gold); }
+body:has(.fhn) .md-top { background: #121830; color: var(--n-gold); border: 1px solid var(--n-gold-lo); }
+
+/* ---- le bandeau : il fond dans la nuit au lieu de s'arrêter sur un filet ---- */
+body:has(.fhn) .md-main__inner { margin-top: 0; }
+body:has(.fhn) .md-content__inner { padding-top: 0; margin-top: 0; }
+body:has(.fhn) .md-content__inner::before { display: none; }
+body:has(.fhn) .md-typeset .fh-cover { margin-bottom: 0; }
+body:has(.fhn) .md-typeset .fh-cover .fh-banner {
+  border: 0;
+  box-shadow: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, rgba(0,0,0,.55) 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 70%, rgba(0,0,0,.55) 86%, transparent 100%);
+}
+
+.fhn {
+  position: relative;
+  max-width: 1100px;
+  margin: -2.2rem auto 0;
+  font-family: var(--n-serif);
+  color: var(--n-parch);
+  font-size: 16px;               /* les mesures de la nuit sont en px, comme tarot.html */
+  line-height: 1.55;
+}
+.md-typeset .fhn p { max-width: none; }
+
+/* ---- « What makes Fate's Hand different? » : un en-tête de grimoire ---- */
+.fhn-diff { text-align: center; padding: 0 8px; }
+.md-typeset .fhn-kicker {
+  margin: 0;
+  font: 12.5px/1.4 var(--n-serif);
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--n-muted);
+}
+.md-typeset .fhn-diff h2 {
+  margin: 6px 0 26px;
+  padding: 0;
+  border: 0;
+  font-family: var(--n-cinzel);
+  font-weight: 700;
+  font-size: clamp(24px, 3.4vw, 36px);
+  line-height: 1.1;
+  letter-spacing: .03em;
+  color: var(--n-gold);
+  text-shadow: 0 0 22px rgba(255,138,61,.25);
+}
+.md-typeset .fhn-diff h2::after { content: none; }
+.fhn-diff-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  text-align: left;
+  border-top: 1px solid var(--n-line);
+  border-bottom: 1px solid var(--n-line);
+}
+.fhn-diff-grid > div { position: relative; padding: 18px 18px 18px; }
+.fhn-diff-grid > div + div { border-left: 1px solid var(--n-line); }
+.fhn-diff-grid > div::before {         /* le losange d'or des onglets du Soulforge */
+  content: "";
+  position: absolute; top: -4px; left: 18px;
+  width: 7px; height: 7px;
+  background: var(--n-gold-lo);
+  transform: rotate(45deg);
+}
+.fhn-diff-grid b, .fhn-diff-grid span { display: block; }
+.fhn-diff-grid b {
+  font-family: var(--n-cinzel);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.2;
+  letter-spacing: .02em;
+  color: var(--n-gold-hi);
+}
+.fhn-diff-grid span { margin-top: 6px; font-size: 14.5px; line-height: 1.45; color: var(--n-muted); }
+
+/* ---- le filet entre les deux : or, losange, or ---- */
+.fhn-rule {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+  max-width: 520px;
+  margin: 40px auto 30px;
+}
+.fhn-rule span { height: 1px; background: linear-gradient(90deg, transparent, var(--n-gold-lo)); }
+.fhn-rule span:last-child { background: linear-gradient(270deg, transparent, var(--n-gold-lo)); }
+.fhn-rule i {
+  width: 9px; height: 9px;
+  transform: rotate(45deg);
+  border: 1px solid var(--n-gold);
+  box-shadow: 0 0 10px rgba(255,138,61,.5);
+}
+
+/* ---- les six portes : TOUTES la même taille ---- */
+.fhn-doors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;                 /* même hauteur pour les deux rangées */
+  gap: 22px;
+  margin: 0 0 56px;
+}
+.md-typeset .fhn-door {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  padding: 26px 22px 24px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--n-parch);
+  border: 1px solid var(--n-gold-lo);
+  border-radius: 8px;
+  background:
+    radial-gradient(90% 70% at 50% 118%, rgba(255,138,61,.16), rgba(255,138,61,0) 70%),
+    linear-gradient(180deg, rgba(26,32,62,.92), rgba(11,15,31,.94));
+  /* le double cadre du bouton « The Soulforge » */
+  box-shadow:
+    0 0 0 4px rgba(8,11,23,.92),
+    0 0 0 5px rgba(233,205,132,.22),
+    0 14px 34px rgba(0,0,0,.45);
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background .25s ease;
+}
+/* les quatre coins gravés, comme un cadre de carte */
+.md-typeset .fhn-door::before {
+  content: "";
+  position: absolute; inset: 8px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 4px;
+  background:
+    linear-gradient(var(--n-gold-lo), var(--n-gold-lo)) left top / 14px 1px no-repeat,
+    linear-gradient(var(--n-gold-lo), var(--n-gold-lo)) left top / 1px 14px no-repeat,
+    linear-gradient(var(--n-gold-lo), var(--n-gold-lo)) right top / 14px 1px no-repeat,
+    linear-gradient(var(--n-gold-lo), var(--n-gold-lo)) right top / 1px 14px no-repeat,
+    linear-gradient(var(--n-gold-lo), var(--n-gold-lo)) left bottom / 14px 1px no-repeat,
+    linear-gradient(var(--n-gold-lo), var(--n-gold-lo)) left bottom / 1px 14px no-repeat,
+    linear-gradient(var(--n-gold-lo), var(--n-gold-lo)) right bottom / 14px 1px no-repeat,
+    linear-gradient(var(--n-gold-lo), var(--n-gold-lo)) right bottom / 1px 14px no-repeat;
+  opacity: .8;
+}
+.md-typeset .fhn-door:hover,
+.md-typeset .fhn-door:focus-visible {
+  color: var(--n-parch);
+  border-color: var(--n-gold);
+  transform: translateY(-3px);
+  background:
+    radial-gradient(100% 80% at 50% 118%, rgba(255,150,70,.36), rgba(255,138,61,.06) 70%),
+    linear-gradient(180deg, rgba(30,36,70,.95), rgba(12,16,33,.96));
+  box-shadow:
+    0 0 0 4px rgba(8,11,23,.92),
+    0 0 0 5px rgba(233,205,132,.55),
+    0 18px 44px rgba(255,138,61,.22);
+  outline: none;
+}
+
+/* le sceau : un cercle d'or, une icône au trait, une braise derrière */
+.fhn-sigil {
+  display: grid;
+  place-items: center;
+  width: 74px; height: 74px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--n-gold-lo);
+  background: radial-gradient(circle at 50% 60%, rgba(255,138,61,.20), rgba(18,24,48,.0) 70%), #0c1022;
+  box-shadow: 0 0 0 4px rgba(8,11,23,.9), 0 0 0 5px rgba(233,205,132,.25), 0 0 26px rgba(255,138,61,.18);
+  transition: box-shadow .25s ease, border-color .25s ease;
+}
+.fhn-sigil svg {
+  width: 40px; height: 40px;
+  fill: none;
+  stroke: var(--n-gold);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgba(255,138,61,.35));
+}
+.fhn-sigil svg .f { fill: var(--n-gold); stroke: none; }
+.fhn-sigil svg .t { stroke-width: 1.1; opacity: .7; }
+.md-typeset .fhn-door:hover .fhn-sigil {
+  border-color: var(--n-gold);
+  box-shadow: 0 0 0 4px rgba(8,11,23,.9), 0 0 0 5px rgba(233,205,132,.55), 0 0 36px rgba(255,138,61,.45);
+}
+.md-typeset .fhn-door:hover .fhn-sigil svg { stroke: var(--n-gold-hi); }
+
+.md-typeset .fhn-door b {
+  display: block;
+  font-family: var(--n-cinzel);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.15;
+  letter-spacing: .03em;
+  color: var(--n-gold);
+  text-shadow: 0 0 14px rgba(255,138,61,.22);
+}
+.md-typeset .fhn-door:hover b { color: var(--n-gold-hi); }
+.md-typeset .fhn-door small {
+  display: block;
+  margin-top: 9px;
+  font-family: var(--n-serif);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--n-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .md-typeset .fhn-door:not(:hover) .fhn-sigil { animation: fhn-ember 4.2s ease-in-out infinite; }
+  .md-typeset .fhn-door:nth-child(2) .fhn-sigil { animation-delay: -.7s; }
+  .md-typeset .fhn-door:nth-child(3) .fhn-sigil { animation-delay: -1.4s; }
+  .md-typeset .fhn-door:nth-child(4) .fhn-sigil { animation-delay: -2.1s; }
+  .md-typeset .fhn-door:nth-child(5) .fhn-sigil { animation-delay: -2.8s; }
+  .md-typeset .fhn-door:nth-child(6) .fhn-sigil { animation-delay: -3.5s; }
+}
+@keyframes fhn-ember {
+  50% { box-shadow: 0 0 0 4px rgba(8,11,23,.9), 0 0 0 5px rgba(233,205,132,.34), 0 0 34px rgba(255,138,61,.34); }
+}
+
+/* ---- le pied de page : la même nuit, plus bas ---- */
+body:has(.fhn) .md-footer,
+body:has(.fhn) .md-footer-meta { background: #070a14; }
+body:has(.fhn) .md-footer-meta { border-top: 1px solid var(--n-line); }
+body:has(.fhn) .md-footer-copyright,
+body:has(.fhn) .md-copyright { font-family: var(--n-serif); color: rgba(185,174,146,.75); font-size: 12px; line-height: 1.5; }
+body:has(.fhn) .md-footer-meta a { color: var(--n-gold); }
+
+/* ---- iPad portrait et moins : deux colonnes ---- */
+@media screen and (max-width: 62em) {
+  .fhn-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .fhn-diff-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fhn-diff-grid > div:nth-child(3) { border-left: 0; }
+  .fhn-diff-grid > div:nth-child(n+3) { border-top: 1px solid var(--n-line); }
+}
+/* ---- téléphone : une colonne, portes en bandeau (sceau à gauche) ---- */
+@media screen and (max-width: 36em) {
+  .fhn { margin-top: -1rem; }
+  .fhn-diff-grid { grid-template-columns: 1fr; }
+  .fhn-diff-grid > div + div { border-left: 0; border-top: 1px solid var(--n-line); }
+  .fhn-doors { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 16px; }
+  .md-typeset .fhn-door {
+    display: grid;
+    grid-template-columns: 58px 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 16px;
+    align-items: center;
+    min-height: 104px;
+    padding: 18px 18px;
+    text-align: left;
+  }
+  .fhn-sigil { grid-row: 1 / 3; width: 56px; height: 56px; margin: 0; }
+  .fhn-sigil svg { width: 30px; height: 30px; }
+  .md-typeset .fhn-door b { font-size: 17px; align-self: end; }
+  .md-typeset .fhn-door small { margin-top: 3px; font-size: 14px; align-self: start; }
+  .fhn-rule { margin: 28px auto 22px; }
+}
