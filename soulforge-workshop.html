@@ -267,12 +267,12 @@ const tierOf=pp=>pp<=11?TIERS[pp-1]:"Beyond Epic";
 const TYPES={
  Aberration:{ess:"main eye",str:"bone, chitin",cat:"brain, tentacle, blood",skill:"Arcana"},
  Beast:{ess:"heart",str:"bone, pelt, horn",cat:"claws, teeth, poison gland",skill:"Nature"},
- Celestial:{ess:"soul",str:"bone, skin",cat:"heart, blood, feathers",skill:"Religion",plane:1},
+ Celestial:{ess:"divine spark",str:"bone, skin",cat:"heart, blood, feathers",skill:"Religion",plane:1},
  Construct:{ess:"lifespark",str:"plating, gears",cat:"heart, oil, runes",skill:"Investigation"},
  Dragon:{ess:"heart",str:"bone, scales",cat:"breath sac, claws, blood",skill:"History"},
  Elemental:{ess:"elemental core",str:"bone",cat:"primordial dust, volatile mote",skill:"Arcana"},
  Fey:{ess:"psyche",str:"bone, pelt",cat:"tongue, poison gland, hair",skill:"History"},
- Fiend:{ess:"soul",str:"horn, skin",cat:"heart, claws, dust",skill:"Religion",plane:1},
+ Fiend:{ess:"infernal spark",str:"horn, skin",cat:"heart, claws, dust",skill:"Religion",plane:1},
  Giant:{ess:"marrow",str:"bone, skin",cat:"heart, blood, tooth",skill:"Medicine"},
  Humanoid:{ess:"eye",str:"bone, skin",cat:"brain, heart, blood",skill:"Medicine or History"},
  Monstrosity:{ess:"heart",str:"bone, chitin, scales",cat:"claws, stinger, tentacle",skill:"Investigation"},
@@ -456,8 +456,8 @@ function stepHTML(){
     const n=k.hiGem;
     return `<h2 class="t">5 · The ritual</h2>
     <p class="rule">A dark ritual, resolved on one roll: the Soulforger makes a <b>Soulforging Tools (CHA)</b> check. DC, time and cost follow the highest catalyst.</p>
-    <dl class="facts"><dt>Soulforge DC</dt><dd><b>${k.dc||"—"}</b>${k.riders.length?" (includes +1 for the rider)":""}</dd><dt>Time</dt><dd>${esc(k.time)}</dd><dt>Forge cost</dt><dd>${k.cost!=null?gp(k.cost):"GM's call"}</dd>
-    <dt>Life cost</dt><dd>${n?n+"d6 necrotic":"—"} — <b>before rolling</b>, the Soulforger names who bears it: one person, or two in equal shares (Soulforger, attunee, an assistant)</dd>
+    <dl class="facts"><dt>Soulforge DC</dt><dd><b>${k.dc||"—"}</b>${k.riders.length?" (includes +1 for the rider)":""}</dd><dt>Maturation</dt><dd>${esc(k.time)} (1 day of work at the forge, then the item matures, watched by the forge's keeper)</dd><dt>Forge cost</dt><dd>${k.cost!=null?gp(k.cost):"GM's call"}</dd>
+    <dt>Life cost</dt><dd>${n?n+"d10 necrotic":"—"} (1d10 per PP of the highest Soulgem) — the circle absorbs it, split as the Soulforger decides</dd>
     <dt>On a failure</dt><dd>by less than 5 → one reroll at +25% cost and time, then Mishaps if it fails too · by 5 or more → Mishaps</dd>
     <dt>Purity</dt><dd>${k.purity===4?"+4 — every part from one creature":k.purity===2?"+2 — every part from one creature type":"none (parts from mixed types)"}</dd></dl>
     <h3 class="t">Roll modifiers</h3>
@@ -489,7 +489,7 @@ function doRoll(k){
   const nat=S.stat==="adv"?Math.max(a,b):S.stat==="dis"?Math.min(a,b):a;
   const x1=die(S.d1),x2=die(S.d2),stat=S.stat==="2"?2:0,bonus=+S.bonus||0;
   const total=nat+bonus+k.purity+stat+x1+x2,diff=total-k.dc;
-  const r={nat,pair:S.stat==="adv"||S.stat==="dis"?[a,b]:null,x1,x2,stat,bonus,purity:k.purity,total,dc:k.dc,life:Array.from({length:k.hiGem},()=>die("d6")).reduce((s,v)=>s+v,0)};
+  const r={nat,pair:S.stat==="adv"||S.stat==="dis"?[a,b]:null,x1,x2,stat,bonus,purity:k.purity,total,dc:k.dc,life:Array.from({length:k.hiGem},()=>die("d10")).reduce((s,v)=>s+v,0)};
   if(diff>=0||nat===20){r.result="success";if(diff>=5||nat===20)r.boon=1+Math.floor(Math.random()*10)}
   else if(diff>-5&&!S.rerolled){r.result="near";r.text=`Failed by ${-diff} — you may reroll once, at +25% forge cost and time.`}
   else{r.result="mishap";r.mishap=1+Math.floor(Math.random()*10);r.text="Mishap: "+mishapText(r.mishap,k)}
@@ -498,7 +498,7 @@ function doRoll(k){
 function verdict(r,k){
   const parts=[`d20 ${r.pair?`(${r.pair.join(" / ")}) `:""}${r.nat}`,`tools ${r.bonus>=0?"+":""}${r.bonus}`];
   if(r.purity)parts.push(`purity +${r.purity}`);if(r.stat)parts.push("+2");if(r.x1)parts.push(`${S.d1} ${r.x1}`);if(r.x2)parts.push(`${S.d2} ${r.x2}`);
-  const line=`<p class="small muted" style="margin:0 0 6px">${esc(parts.join(" · "))} = <b style="color:var(--parch)">${r.total}</b> vs DC ${r.dc} · life cost ${r.life} necrotic (${k.hiGem}d6)</p>`;
+  const line=`<p class="small muted" style="margin:0 0 6px">${esc(parts.join(" · "))} = <b style="color:var(--parch)">${r.total}</b> vs DC ${r.dc} · life cost ${r.life} necrotic (${k.hiGem}d10)</p>`;
   if(r.result==="success")return `<div class="verdict win"><h4>${r.nat===20?"Natural 20 — the souls sing true":"The bind holds"}</h4>${line}${r.boon?`<p style="margin:0"><b>Boon (d10 = ${r.boon}):</b> ${esc(BOONS[r.boon-1])}</p>`:`<p style="margin:0">The item gains the bound power.</p>`}<div class="acts"><button class="btn pri" data-go="5">See the piece</button></div></div>`;
   if(r.result==="near")return `<div class="verdict mid"><h4>So close — the bind wavers</h4>${line}<p style="margin:0">${esc(r.text)}</p>
    <div class="acts"><button class="btn fire" id="reroll">Reroll once (+25% cost and time)</button></div></div>`;

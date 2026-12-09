@@ -154,7 +154,7 @@ const TIMES  = ["a few hours","1 day","2 days","3 days","5 days","1 week","2 wee
 const COSTS  = [20,200,650,2000,6500,20000,65000,200000,650000,2000000,6500000];
 const GEMMIN = [50,100,250,500,750,1000,2500,5000,10000,25000,50000];
 const TYPES  = ["Aberration","Beast","Celestial","Construct","Dragon","Elemental","Fey","Fiend","Giant","Humanoid","Monstrosity","Ooze","Plant","Undead"];
-const ORGANS = {Aberration:"main eye",Beast:"heart",Celestial:"soul",Construct:"lifespark",Dragon:"heart",Elemental:"elemental core",Fey:"psyche",Fiend:"soul",Giant:"marrow",Humanoid:"eye",Monstrosity:"heart",Ooze:"vesicle",Plant:"sap",Undead:"undying heart"};
+const ORGANS = {Aberration:"main eye",Beast:"heart",Celestial:"divine spark",Construct:"lifespark",Dragon:"heart",Elemental:"elemental core",Fey:"psyche",Fiend:"infernal spark",Giant:"marrow",Humanoid:"eye",Monstrosity:"heart",Ooze:"vesicle",Plant:"sap",Undead:"undying heart"};
 const CRS = ["0","1/8","1/4","1/2","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"];
 const GEM_CATALOG = [
   ["Azurite",10],["Banded Agate",10],["Blue Quartz",10],["Eye Agate",10],["Hematite",10],["Lapis Lazuli",10],["Malachite",10],["Moss Agate",10],["Obsidian",10],["Rhodochrosite",10],["Tiger Eye",10],["Turquoise",10],
@@ -784,7 +784,7 @@ function renderForge(){
   const pooledLevel=Math.max(0,+FORGE_LEVELS||0);
   const provenance = body?[{creature:body.creature,ctype:body.ctype},...selGems.map(g=>({creature:g.creature,ctype:g.ctype})),...selCats.map(x=>({creature:x.creature,ctype:x.ctype}))]:[];
   const bp=bonusPanel("fg",provenance);
-  const levelReady=pooledLevel>=requiredLevel;
+  const levelReady=true; /* Eric 2026-12-10: no more pooled levels in the forge circle */
   const ready = body&&selGems.length>0&&selCats.length>0&&riderOk&&laws.law1.ok&&laws.law2.ok&&laws.law3.ok&&levelReady;
   box.innerHTML=`
   <div class="card"><h2>Assemble the piece</h2>
@@ -811,18 +811,17 @@ function renderForge(){
       ${selGems.length?"":'<div class="ko">✗ At least one Soulgem — the item needs a Power Supply</div>'}
       ${selCats.length?"":'<div class="ko">✗ At least one catalyst — the item needs a power</div>'}
       ${riders.length?`<div class="${riderOk?"ok":"ko"}">${riderOk?"✓":"✗"} Rider · ${riders.length>1?"one rider per item":realCats.length?"one rider beside a real catalyst — Soulforge DC +1, +1 day":"a rider needs at least one real catalyst (1 PP or more)"}</div>`:""}
-      <div class="${levelReady?"ok":"ko"}">${levelReady?"✓":"✗"} Ritual level pool ${pooledLevel}/${requiredLevel} — leader, attunee and assistants combined${levelReady?"":" · a lone forger only reaches the lower tiers"}</div>
     </div>`:""}
   </div>
   ${body&&selCats.length?`<div class="card"><h2>The ritual</h2>
     <div class="meter">
       <div class="stat"><span class="v">${forgeDC}</span><span class="l">Soulforge DC</span></div>
       <div class="stat"><span class="v">${highest}</span><span class="l">Highest catalyst PP</span></div>
-      <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${forgeTime}</span><span class="l">Casting time</span></div>
+      <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${forgeTime}</span><span class="l">Maturation (1 day of work)</span></div>
       <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${gp(costFor(highest))}</span><span class="l">Forge cost</span></div>
-      <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${selGems.length?Math.max(...selGems.map(g=>g.pp)):1}d6</span><span class="l">Life cost — split by the leader</span></div>
+      <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${selGems.length?Math.max(...selGems.map(g=>g.pp)):1}d10</span><span class="l">Life cost — the circle absorbs it</span></div>
     </div>
-    <p class="hint">Dark ritual — <b>one roll</b>. The <b>Soulforge leader</b> makes the check and may keep the item themselves. Everyone lending their level must be proficient with Soulforging Tools — <b>the attunee alone may be exempt</b>. The Life cost is rolled once the outcome is known, and the leader splits it as they see fit.</p>
+    <p class="hint">Dark ritual — <b>one roll</b>. The <b>Soulforge leader</b> makes the check and may keep the item themselves. Everyone in the circle must be at least Novice with Soulforging Tools — <b>the attunee alone may be exempt</b>. The Life cost (1d10 per PP of the highest Soulgem) is rolled once the outcome is known, and the circle absorbs it as the leader decides.</p>
     <h3>Who forges</h3>
     <div class="row">
       <div><label>Soulforge leader <span class="hint">(makes the roll)</span></label><select id="fgLeader">${[...PARTY,SMITH].map(p=>`<option value="${esc(p)}" ${p===FORGE_LEADER?"selected":""}>${esc(p===SMITH?SMITH_LABEL:p)}</option>`).join("")}</select></div>
@@ -830,8 +829,6 @@ function renderForge(){
       ${leaderIsSmith?`<div class="hint" style="align-self:end">The Smith is an NPC — type their bonus.</div>`:`<label class="chk"><input type="checkbox" id="fgOverride"> Override</label>`}
     </div>
     <div class="row">
-      <div><label>Assistants &amp; leader levels total <span class="hint">(the circle, NPCs included)</span></label><input type="number" id="fgLevels" min="0" value="${pooledLevel}" style="width:110px"></div>
-      <div class="meter" style="margin:0"><div class="stat"><span class="v">${pooledLevel}/${requiredLevel}</span><span class="l">Level pool</span></div></div>
       <div><label>Soulforge attunee <span class="hint">(may be the leader)</span></label><select id="fgOwner">${[...PARTY,OTHER_ATTUNEE].map(p=>`<option value="${esc(p)}" ${p===FORGE_OWNER?"selected":""}>${esc(p===OTHER_ATTUNEE?OTHER_LABEL:p)}</option>`).join("")}</select></div>
       ${attuneeIsOther?`<div><label>Attunee name</label><input type="text" id="fgOwnerName" value="${esc(FORGE_OWNER_NAME)}" placeholder="e.g. Sister Vell" maxlength="40"></div>`:""}
     </div>
@@ -854,8 +851,6 @@ function renderForge(){
     box.querySelector("#fgOverride")?.addEventListener("change",e=>{ box.querySelector("#fgBonus").readOnly=!e.target.checked; updateFormula(); });
     box.querySelector("#fgBonus").oninput=e=>{ if(leaderIsSmith) FORGE_SMITH_BONUS=+e.target.value||0; updateFormula(); };
     /* The typed pool is the table's word — only re-suggested when a participant changes. */
-    box.querySelector("#fgLevels").oninput=e=>{ FORGE_LEVELS=+e.target.value||0; FORGE_LEVELS_SET=true; };
-    box.querySelector("#fgLevels").onchange=()=>renderForge();
     box.querySelector("#fgOwnerName")?.addEventListener("input",e=>{ FORGE_OWNER_NAME=e.target.value; });
     box.querySelector("#fgLeader").onchange=async e=>{
       FORGE_LEADER=e.target.value; if(!FORGE_LEVELS_SET)FORGE_LEVELS=null;
@@ -884,7 +879,6 @@ function renderForge(){
       /* Mirror the Worker's clean(): anything else is silently dropped server-side. */
       if(attuneeIsOther&&!/^[\p{L}\p{N} _-]{1,40}$/u.test(attunee)){
         alert("The attunee's name may only use letters, digits, spaces, hyphens and underscores (40 max).");return;}
-      if(!levelReady&&!confirm(`The level pool is only ${pooledLevel}/${requiredLevel}. Forge anyway?`))return;
       const lifeDice=selGems.length?Math.max(...selGems.map(g=>g.pp)):1;
       runForgeRitual({name,body,selGems,selCats,owner:attunee,forger:FORGE_LEADER,lifeDice,
         rollMode:mod.mode,bonusDice:mod.dice,bonus,manual,dc:forgeDC,highest,char:c,rerolled:false});
@@ -940,16 +934,16 @@ function applyBoon(it,roll){
   if(roll===2) it.supplyBonus=(it.supplyBonus||0)+1;
   return b;
 }
-/* Life cost — Nd6 necrotic, N = PP of the highest Soulgem. Before rolling, the Soulforger names
-   who bears it: one person, or two in equal shares (Soulforger, attunee, an assistant). */
+/* Life cost — 1d10 necrotic per PP of the highest Soulgem. The circle absorbs it, split as the
+   Soulforger decides (Eric 2026-12-10). */
 function lifeCostHtml(ctx){
   if(!ctx.life){
-    const n=Math.max(1,ctx.lifeDice||1), rolls=Array.from({length:n},()=>d(6));
+    const n=Math.max(1,ctx.lifeDice||1), rolls=Array.from({length:n},()=>d(10));
     ctx.life={n,rolls,total:rolls.reduce((a,b)=>a+b,0)}; /* one casting = one pool, reroll included */
   }
   const lc=ctx.life;
   return `<div class="warnline" style="margin-top:8px">🩸 <b>Life cost — ${lc.total} necrotic</b>
-    <span class="hint">(${lc.n}d6: ${lc.rolls.join(" + ")}) — borne by whoever ${esc(ctx.forger||ctx.char.name)} named before the roll: one person, or two in equal shares.</span></div>`;
+    <span class="hint">(${lc.n}d10: ${lc.rolls.join(" + ")}) — the circle absorbs it, split as ${esc(ctx.forger||ctx.char.name)} decides.</span></div>`;
 }
 function nearMissPrompt(out,ctx,rerun){
   /* fail by less than 5: one reroll at +25% forge cost and time, then Mishaps if it fails too */
@@ -1164,8 +1158,7 @@ function growRitualUI(host,c,it,cfg){
   const suggested=(c.score?.level||1)+(it.attunedTo&&it.attunedTo!==c.name?(ownerScore?.level||0):0);
   if(GROW_LEVELS===null) GROW_LEVELS=suggested;
   const pooledLevel=Math.max(0,+GROW_LEVELS||0);
-  const requiredLevel=ritualLevelFor(cfg.dcPP), levelReady=pooledLevel>=requiredLevel;
-  val.msgs.push({ok:levelReady,txt:`Ritual level pool ${pooledLevel}/${requiredLevel} — leader, attunee and assistants combined`});
+  const requiredLevel=ritualLevelFor(cfg.dcPP), levelReady=true;
   val.ok=val.ok&&levelReady;
   const bp=bonusPanel("gw",cfg.provenance);
   host.insertAdjacentHTML("beforeend",`
@@ -1174,7 +1167,6 @@ function growRitualUI(host,c,it,cfg){
     ${bp.html}${rollPanel("gw")}
     <div class="row"><div><label>Soulforger skill bonus</label><input type="number" id="gwBonus" value="${c.bonus}" readonly style="width:90px"></div>
       <label class="chk"><input type="checkbox" id="gwOverride"> Override</label>
-      <div><label>Assistants &amp; leader levels total</label><input type="number" id="gwLevels" min="0" value="${pooledLevel}" style="width:110px"></div>
       <div class="meter" style="margin:0"><div class="stat"><span class="v">${dcFor(cfg.dcPP)+(cfg.dcBonus||0)}</span><span class="l">DC</span></div></div></div>
     <button class="btn" id="gwRoll" ${val.ok?"":"disabled"}>⚒ Make the Soulforging check</button>
     ${val.ok?"":'<div class="badline">Blocked — fix the issues above.</div>'}`);
@@ -1182,7 +1174,6 @@ function growRitualUI(host,c,it,cfg){
   const updateFormula=wireModifierPanel(host,"gw",()=>+host.querySelector("#gwBonus").value||0,bp.same);
   host.querySelector("#gwOverride").onchange=e=>{host.querySelector("#gwBonus").readOnly=!e.target.checked;updateFormula();};
   host.querySelector("#gwBonus").oninput=updateFormula;
-  host.querySelector("#gwLevels").oninput=e=>{ GROW_LEVELS=+e.target.value||0; };
   host.querySelector("#gwRoll").onclick=()=>{
     const mod=readModifiers(host,"gw");
     const bonus=(+host.querySelector("#gwBonus").value||0)+bp.same+mod.fixed;
