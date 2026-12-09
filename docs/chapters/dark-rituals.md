@@ -157,7 +157,7 @@ The gate is held shut by **seals** — carved silver disks one foot across, each
 **Effect.** As *Forest Walking, Minor*, but drives 4 zombies and clears a 50-foot radius — a road wide enough for a column, not just a single file.
 
 ### Create Major Harvest Chalice
-*Level 20 for up to 4 sacrifices, +2 each time their number doubles · Scroll: Legendary*
+*Level 20 for a soul capacity of up to 100 (4 sacrifices), +2 each time it doubles · Scroll: Legendary*
 
 - **Lead check:** Religion
 - **Step:** 1 day
@@ -165,9 +165,9 @@ The gate is held shut by **seals** — carved silver disks one foot across, each
 - **Sacrifices — death:** sentient creatures; each grants 25 souls of capacity
 - **Soul capacity:** 25 per sacrifice, **10,000 at most**
 
-| Sacrifices | up to 4 | 8 | 16 | 32 | 64 | 128 | 256 | 400 |
+| Soul capacity | up to 100 | 200 | 400 | 800 | 1,600 | 3,200 | 6,400 | 10,000 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Souls** | 100 | 200 | 400 | 800 | 1,600 | 3,200 | 6,400 | 10,000 |
+| **Sacrifices** | 4 | 8 | 16 | 32 | 64 | 128 | 256 | 400 |
 | **Diameter** | 1 in | 2½ in | 5 in | 10 in | 1 ft 7 in | 3 ft 2 in | 6 ft 5 in | 10 ft |
 | **Level** | 20 | 22 | 24 | 26 | 28 | 30 | 32 | 34 |
 
