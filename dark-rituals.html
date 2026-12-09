@@ -174,6 +174,27 @@ ul.sacs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:
 .treatise .src{display:block;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
 .rit .treatise p{font-style:italic;color:#e6dcc0;font-size:15px;margin:0 0 8px}
 .rit .treatise p:last-child{margin:0}
+.rit .what{margin:2px 0 0;font-size:16px;font-style:italic;color:#e6dcc0}
+.rit .amb{margin:2px 0 0;padding-left:14px;border-left:2px solid var(--gold-lo);font-style:italic;color:#cbbf9f;font-size:15px}
+.rit b.k,dl.terms b.k{color:var(--gold-hi)}
+.rit dl.facts.sub{border-top:0;padding-top:0}
+dl.terms{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px 20px;margin:12px 0 0;font-size:15.5px}
+dl.terms dt{font-family:"FH Cinzel",Georgia,serif;color:var(--gold-hi);font-size:15.5px;padding-top:1px}
+dl.terms dd{margin:0}
+dl.terms ul{margin:6px 0 0;padding-left:20px;display:grid;gap:3px}
+dl.terms .sub{margin:8px 0 0;color:#ddd2b3}
+dl.terms+p,ol.walk+p{margin-top:14px}
+.box{margin-top:16px;padding:14px 18px;border:1px dashed var(--gold-lo);border-radius:12px;background:rgba(40,26,20,.28)}
+.box h3{font-family:"FH Cinzel",Georgia,serif;color:var(--gold);font-size:16.5px;margin:0 0 6px}
+.box p{font-size:15px;margin:0 0 8px}.box p:last-child{margin:0}
+.box h3+p{color:var(--muted);font-style:italic}
+.pick{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(10,14,30,.45)}
+.pick label{font-size:14px;color:var(--muted)}
+.pick select{color:var(--parch);background:#121a33;border:1px solid var(--gold-lo);border-radius:8px;padding:6px 10px;min-height:40px;max-width:100%;justify-self:start}
+.pick .out{grid-column:1/-1}
+.pick .out .dcs{margin:0}
+.pick .out .x{margin:4px 0 0;font-size:15px;color:#ddd2b3}
+@media(max-width:600px){dl.terms{grid-template-columns:minmax(0,1fr);gap:2px}dl.terms dd{margin-bottom:10px}.pick{grid-template-columns:minmax(0,1fr)}}
 .rit.forge{background:linear-gradient(180deg,rgba(40,26,20,.55),rgba(14,19,38,.85));border-color:var(--gold-lo)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;font-size:15px;border:1px solid var(--gold-lo);color:var(--parch);background:rgba(10,14,30,.6);text-decoration:none}
@@ -278,124 +299,44 @@ ul.as li{margin:0 0 6px}
  <div class="read">
   <div class="panel lore">
    <span class="fr">Rituels Noirs · la magie impériale</span>
-   <p><b>Dark Rituals</b> are large, collaborative workings that reach past the spell list. They are the province of <b>Imperial magic</b>, rooted in the <b>Moisson</b> of Karagall: the trade of souls and lives for power. A rite is led by one caster and carried by a circle of performers who dance it into the world. It costs gold, time and often blood, and every faltering step is paid in life.</p>
-   <p>There were once far more of them. About 150 years ago, Bozetius destroyed every rite that demanded a harvest or extra sacrifices, and burned the archives that held them. What survives is written on a handful of ritual scrolls, most of them kept under guard in the libraries of the Thleili.</p>
+   <p><b>Dark Rituals</b> are Imperial magic, born of the harvest of Karagall: souls and lives traded for power. They reach past the spell list. One caster leads, a circle of performers dances the rite into the world, and every failed step is paid in blood.</p><p>About 150 years ago, Bozetius destroyed every rite that demanded a harvest or extra sacrifices, and burned their archives. What survives sits in a few grimoires, most of them guarded in the libraries of the Thleili.</p>
   </div>
 
   <section class="panel" id="1-what-every-rite-is-made-of">
    <h2 class="t"><span class="num"><span>I</span></span>What every rite is made of</h2>
-   <div class="parts">
-    <div class="part"><h3>Level</h3><p>How hard the rite is. It sets every DC and the necrotic cost of each failed step. Some rites grow in level as you ask more of them.</p></div>
-    <div class="part"><h3>The lead</h3><p>One caster who <a href="#2-who-can-lead-a-rite">reads or knows the rite</a> and conducts it. The lead makes the rite's check.</p></div>
-    <div class="part"><h3>The performers</h3><p>The dancers. A rite has no maximum: the greater the rite, the more performers it needs. <span class="tbd" title="Proposed, not yet decided">Any creature at least Novice in Performance may dance.</span></p></div>
-    <div class="part"><h3>Cost</h3><p>The components and their price in gold, gathered before the first step. A circle that abandons the rite loses half of them.</p></div>
-    <div class="part"><h3>Steps</h3><p>The rite advances one step at a time; each rite gives the length of its step. <span class="tbd" title="Proposed, not yet decided">Nobody in the circle can rest while a rite is under way.</span></p><div class="chips"><span>1 minute</span><span>10 minutes</span><span>1 hour</span><span>1 day</span></div></div>
-    <div class="part"><h3>Sacrifices</h3><p>What some rites demand on top of the components. Each entry names the kind:</p><ul class="sacs"><li><span class="sac death">Death</span> a creature is killed in the rite; its soul is not taken.</li><li><span class="sac soul">Soul harvesting</span> the creature's soul is harvested: the rite takes it, and binds or spends it.</li><li><span class="sac raise">Raising</span> undead raised beforehand, which the rite drives and wears out.</li></ul><p style="margin-top:8px">Sacrifices are always resolved at the end of the rite. The price runs from heaviest to lightest: soul harvesting, then death, then the base necrotic damage taken by the lead or the performers.</p></div>
-   </div>
+   <p>A rite is a long working carried by a whole circle. The lead holds the words, the performers hold the rhythm, and the rite takes its price in gold, in time, and sometimes in lives. Every rite on this page is described with the same few words:</p>
+   <dl class="terms">
+    <dt>Level</dt><dd>How hard the rite is. It sets the DCs and the damage of each failed step. Some rites rise in level as you ask more of them.</dd><dt>Lead</dt><dd>One caster who reads the rite from its grimoire, or has studied it (<a href="#2-who-can-lead-a-rite">II</a>). The lead makes the rite's check.</dd><dt>Performers</dt><dd>The dancers. There is no maximum: the bigger the rite, the more it needs. <span class="tbd" title="Proposed, not yet decided">Any creature at least Novice in Performance can dance.</span></dd><dt>Components</dt><dd>Paid in gold before the first step. If the circle stops before the end, half are lost.</dd><dt>Step</dt><dd>The rite's unit of time: 1 minute, 10 minutes, 1 hour or 1 day. <span class="tbd" title="Proposed, not yet decided">No one in the circle can rest during a rite.</span></dd>
+    <dt>Sacrifices</dt><dd>What some rites demand on top of the components, always paid at the end of the rite. There are three kinds:
+     <ul><li><b class="k">Soul harvesting:</b> the rite takes the creature's soul.</li><li><b class="k">Death:</b> the creature dies, but its soul is not taken.</li><li><b class="k">Raising:</b> undead raised beforehand, which the rite drives and wears out.</li></ul>
+     <p class="sub">From the heaviest price to the lightest: soul harvesting, then death, then the rite's base necrotic damage (1d10 per level) taken by the lead or the performers.</p></dd>
+   </dl>
   </section>
 
   <section class="panel" id="2-who-can-lead-a-rite">
    <h2 class="t"><span class="num"><span>II</span></span>Who can lead a rite</h2>
-   <p>The lead must either read the rite from its scroll or know it by heart.</p>
-   <div class="two">
-    <div class="part"><h3>Born to it</h3><p><span class="tbd" title="Proposed, not yet decided">Two subclasses, yet to be named,</span> can lead any rite while reading its scroll, without having learned it. Without the scroll, they lead only the rites they have learned.</p></div>
-    <div class="part"><h3>Learned</h3><p>Any spellcaster of level 4 or higher who has the scroll in hand can learn its rite as a <a href="chapters/trainings/">training</a>, by spending free points. Learning is immediate and needs no check. A learned rite needs no scroll.</p></div>
-   </div>
-   <div class="scroll" style="margin-top:14px">
-    <table class="tb">
-     <thead><tr><th>Rite level</th><th>Ritual scroll</th><th>To learn the rite</th></tr></thead>
-     <tbody>
-      <tr><td>5 to 9</td><td><span class="pill rare"><b>Rare</b></span></td><td><span class="tbd" title="Proposed, not yet decided">2 free points</span></td></tr>
-      <tr><td>10 to 19</td><td><span class="pill vrare"><b>Very Rare</b></span></td><td><span class="tbd" title="Proposed, not yet decided">3 free points</span></td></tr>
-      <tr><td>20 and up</td><td><span class="pill leg"><b>Legendary</b></span></td><td><span class="tbd" title="Proposed, not yet decided">4 free points</span></td></tr>
-     </tbody>
-    </table>
-   </div>
-   <p class="rule"><b>Ritual scrolls</b> are magic items. Neither a rite nor learning ever consumes one. Only someone who has learned the rite can copy its scroll, at the cost and time of crafting a magic item of that rarity. Most surviving scrolls are kept in the libraries of the Thleili, where those admitted learn the rite on the spot. Some rites survive in a single scroll; some no longer exist anywhere in the Empire.</p>
+   <p>The lead must read the rite from its grimoire, or have studied it. Each rite names its readers.</p>
+   <dl class="terms"><dt>Readers</dt><dd>Some subclasses understand grimoires so well that they only need to read one to lead its rite. Which subclasses depends on the rite: each entry lists its readers.</dd><dt>Studied</dt><dd>Everyone else must have studied the rite, and so must a reader with no grimoire at hand. Any spellcaster of level 4 or higher with the grimoire in hand can study it, as a <a href="chapters/trainings/">training</a> that costs <span class="tbd" title="Proposed, not yet decided">1 free point</span>. A studied rite needs no grimoire. It cannot be passed from one person to another: everyone studies it from a grimoire.</dd></dl>
+   <p>A grimoire's rarity follows the rite's level: <b>Rare</b> for levels 5 to 9, <b>Very Rare</b> for 10 to 19, <b>Legendary</b> for 20 and up. Only someone who has studied the rite can copy its grimoire, at the cost and time of a magic item of that rarity.</p><p>Those admitted to the Thleili libraries study the rites on the spot. Some rites survive in a single grimoire; some are lost.</p>
    <p class="tbdnote">Words with a <i>dotted underline</i> are proposals that are not final yet.</p>
   </section>
 
   <section class="panel" id="3-how-a-rite-resolves">
    <h2 class="t"><span class="num"><span>III</span></span>How a rite resolves</h2>
+   <p>A rite is played step by step. In each step, the performers dance, then the lead tries to close the rite. Every performer who holds the dance makes the lead's task easier. Every time the lead fails, the rite bites back, and the circle chooses whether to try again.</p>
    <div class="formulas">
     <a class="formula" href="#how-the-dcs-are-built" style="text-decoration:none"><span>Dance DC</span><b>8 + half the level</b></a>
     <a class="formula" href="#how-the-dcs-are-built" style="text-decoration:none"><span>Lead DC</span><b>12 + the level</b></a>
-    <a class="formula blood" href="#how-the-dcs-are-built" style="text-decoration:none"><span>Each failed step</span><b>1d10 necrotic per level</b></a>
+    <a class="formula" href="#how-the-dcs-are-built" style="text-decoration:none"><span>Each failed step</span><b>1d10 necrotic per level</b></a>
    </div>
-   <p>A rite is played out step by step. Each step runs in this order:</p>
-   <ol class="walk">
-    <li><div><b class="h">The performers dance.</b> Each performer who has not yet succeeded makes a <a href="#how-a-check-is-built">Performance check</a> against the <a href="#how-the-dcs-are-built">dance DC</a>: <b>8 + half the rite's level</b>. A performer who succeeds lowers the lead's DC by <b>2</b>, keeps dancing without rolling again, and holds that −2 for the rest of the rite. A performer who fails may try again on the next step. A performer's −2 never stacks: four performers lower the DC by 8 at most.</div></li>
-    <li><div><b class="h">The lead conducts.</b> The lead makes an <a href="#how-a-check-is-built">Arcana or Religion check</a> (as the rite says) against the <a href="#how-the-dcs-are-built">lead DC</a>: <b>12 + the rite's level</b>, minus 2 for each performer holding the dance and minus 2 for each step already failed.</div></li>
-    <li class="ok"><div><b class="h">Success.</b> The rite is complete. Nobody takes damage.</div></li>
-    <li class="bl"><div><b class="h">Failure.</b> The rite bites back. Roll <b>1d10 necrotic per level of the rite</b>. The lead divides that damage as they choose among the participants, themselves included. Each participant makes a <b>Constitution saving throw</b> against the dance DC and takes half on a success.</div></li>
-    <li><div><b class="h">Go on, or stop.</b> The circle may begin the next step, with the lead's DC 2 lower. Or it stops: the rite ends unfinished and half its components are lost.</div></li>
-   </ol>
-
-   <figure class="flow">
-    <svg class="wide" viewBox="0 62 760 360" role="img" aria-label="One step of a Dark Ritual: the dance, then the lead rolls; every failure is paid in blood" font-size="13">
-     <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e9cd84"/></marker></defs>
-     <g fill="none" stroke="#e9cd84" stroke-width="1.25">
-      <path d="M216 120H232" marker-end="url(#arr)"/><path d="M440 120H456" marker-end="url(#arr)"/><path d="M576 120H604" marker-end="url(#arr)"/><path d="M516 160V234" marker-end="url(#arr)"/><path d="M398 270H350" marker-end="url(#arr)"/><path d="M230 270H120V156" marker-end="url(#arr)"/><path d="M290 310V352" marker-end="url(#arr)"/>
-     </g>
-     <g stroke="#9c7f3e" stroke-width="1.25" fill="rgba(10,14,30,.9)">
-      <rect x="24" y="84" width="192" height="72" rx="8"/><rect x="232" y="84" width="208" height="72" rx="8"/>
-      <polygon points="456,120 516,80 576,120 516,160"/><polygon points="230,270 290,230 350,270 290,310"/>
-     </g>
-     <rect x="398" y="234" width="236" height="72" rx="8" fill="rgba(255,107,107,.1)" stroke="#ff6b6b" stroke-width="1.5"/>
-     <rect x="604" y="92" width="132" height="56" rx="8" fill="rgba(155,227,143,.1)" stroke="#9be38f" stroke-width="1.5"/>
-     <rect x="180" y="352" width="220" height="56" rx="8" fill="rgba(255,138,61,.1)" stroke="#ff8a3d" stroke-width="1.5"/>
-     <g fill="#efe4c6" text-anchor="middle">
-      <text x="120" y="108" font-weight="700" fill="#f6e3a8">Performers dance</text><text x="120" y="124" font-size="11.5" fill="#b9ae92">Performance vs 8 + half level</text><text x="120" y="140" font-size="11.5" fill="#b9ae92">success: −2 held, no reroll</text>
-      <text x="336" y="108" font-weight="700" fill="#f6e3a8">The lead conducts</text><text x="336" y="124" font-size="11.5" fill="#b9ae92">Arcana or Religion</text><text x="336" y="140" font-size="11.5" fill="#b9ae92">vs 12 + level, minus the −2s</text>
-      <text x="516" y="124" fill="#f6e3a8">Success?</text>
-      <text x="670" y="116" font-weight="700" fill="#9be38f">Rite complete</text><text x="670" y="132" font-size="11.5" fill="#b9ae92">no damage</text>
-      <text x="516" y="258" font-weight="700" fill="#ff9d9d">Necrotic backlash</text><text x="516" y="274" font-size="11.5" fill="#b9ae92">1d10 per level, the lead divides it</text><text x="516" y="290" font-size="11.5" fill="#b9ae92">CON save vs dance DC for half</text>
-      <text x="290" y="274" fill="#f6e3a8">Go on?</text>
-      <text x="290" y="376" font-weight="700" fill="#ffb27a">Rite abandoned</text><text x="290" y="392" font-size="11.5" fill="#b9ae92">half the components lost</text>
-     </g>
-     <g fill="#b9ae92" font-size="11.5">
-      <text x="590" y="110" text-anchor="middle">yes</text><text x="526" y="204">no</text><text x="128" y="212">yes: next step,</text><text x="128" y="228">lead DC −2 more</text><text x="300" y="336">no</text>
-     </g>
-    </svg>
-    <svg class="tall" viewBox="0 0 340 560" role="img" aria-label="One step of a Dark Ritual: the dance, then the lead rolls; every failure is paid in blood" font-size="13">
-     <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e9cd84"/></marker></defs>
-     <g fill="none" stroke="#e9cd84" stroke-width="1.25">
-      <path d="M170 80V100" marker-end="url(#arr2)"/><path d="M170 170V188" marker-end="url(#arr2)"/><path d="M226 226H244" marker-end="url(#arr2)"/><path d="M170 264V290" marker-end="url(#arr2)"/><path d="M170 366V386" marker-end="url(#arr2)"/><path d="M114 424H18V45H60" marker-end="url(#arr2)"/><path d="M170 462V490" marker-end="url(#arr2)"/>
-     </g>
-     <g stroke="#9c7f3e" stroke-width="1.25" fill="rgba(10,14,30,.9)">
-      <rect x="60" y="10" width="220" height="70" rx="8"/><rect x="60" y="100" width="220" height="70" rx="8"/>
-      <polygon points="114,226 170,188 226,226 170,264"/><polygon points="114,424 170,386 226,424 170,462"/>
-     </g>
-     <rect x="244" y="200" width="92" height="52" rx="8" fill="rgba(155,227,143,.1)" stroke="#9be38f" stroke-width="1.5"/>
-     <rect x="40" y="290" width="260" height="76" rx="8" fill="rgba(255,107,107,.1)" stroke="#ff6b6b" stroke-width="1.5"/>
-     <rect x="60" y="490" width="220" height="60" rx="8" fill="rgba(255,138,61,.1)" stroke="#ff8a3d" stroke-width="1.5"/>
-     <g fill="#efe4c6" text-anchor="middle">
-      <text x="170" y="36" font-weight="700" fill="#f6e3a8">Performers dance</text><text x="170" y="53" font-size="11.5" fill="#b9ae92">Performance vs 8 + half level</text><text x="170" y="69" font-size="11.5" fill="#b9ae92">success: −2 held, no reroll</text>
-      <text x="170" y="126" font-weight="700" fill="#f6e3a8">The lead conducts</text><text x="170" y="143" font-size="11.5" fill="#b9ae92">Arcana or Religion</text><text x="170" y="159" font-size="11.5" fill="#b9ae92">vs 12 + level, minus the −2s</text>
-      <text x="170" y="230" fill="#f6e3a8">Success?</text>
-      <text x="290" y="223" font-weight="700" font-size="12" fill="#9be38f">Rite</text><text x="290" y="238" font-weight="700" font-size="12" fill="#9be38f">complete</text>
-      <text x="170" y="316" font-weight="700" fill="#ff9d9d">Necrotic backlash</text><text x="170" y="334" font-size="11.5" fill="#b9ae92">1d10 per level, the lead divides it</text><text x="170" y="350" font-size="11.5" fill="#b9ae92">CON save vs dance DC for half</text>
-      <text x="170" y="428" fill="#f6e3a8">Go on?</text>
-      <text x="170" y="516" font-weight="700" fill="#ffb27a">Rite abandoned</text><text x="170" y="534" font-size="11.5" fill="#b9ae92">half the components lost</text>
-     </g>
-     <g fill="#b9ae92" font-size="11">
-      <text x="234" y="218" text-anchor="middle">yes</text><text x="178" y="282">no</text><text x="178" y="482">no</text>
-      <text x="26" y="442">yes: next step,</text><text x="26" y="456">lead DC −2 more</text>
-     </g>
-    </svg>
-    <figcaption>Each step: the dance, then the lead rolls. Every failure is paid in blood.</figcaption>
-   </figure>
-
-   <p style="margin-top:14px">A rite ends when the lead succeeds, when the circle stops, or when it can no longer stand. Reaching too high is paid in blood.</p>
-   <p class="rule blood"><b>What to expect.</b> A circle of the rite's own level usually finishes in one step. At twice its level, it needs two or three steps and pays for each. A rite of level 30 calls for a large circle and a leader to drive it. <a href="#odds">The odds: how the DCs are built, and how often a circle succeeds →</a></p>
-  </section>
-
-  <section class="panel" id="4-leading-the-dance-helping-the-lead">
-   <h2 class="t"><span class="num"><span>IV</span></span>Leading the dance, helping the lead</h2>
-   <div class="two">
-    <div class="part"><h3>A dance leader</h3><p>One performer who is <b>Expert in Performance</b> and has the <a href="chapters/skills-and-tools/#leadership">Leadership</a> skill can direct the others. Each step, they make a Leadership check (DC 12; 1 performer at 12, +1 for every 2 points above). Every performer they reach gains <b>+2</b> on that step's dance. Expertise lets them give the order as a bonus action and still dance. Reaching more than one performer costs 1 Destiny point each step, as Leadership always does.</p></div>
-    <div class="part"><h3>Help for the lead</h3><p>One participant at least <b>Novice</b> in the lead's skill, who is not dancing, may take the Help action each step: the lead gains an <a href="chapters/skills-synergies/#what-an-edge-is">edge</a> (+2) on the check.</p></div>
-   </div>
+   <p>Each step runs in this order:</p>
+   <ol class="walk"><li><div><b class="h">The dance.</b> Each performer who has not yet succeeded rolls <a href="#how-a-check-is-built">Performance</a> against the dance DC. A success lowers the lead's DC by 2 for the rest of the rite, and that performer rolls no more. A failure can try again on the next step. Each performer gives −2 once, not once per step.</div></li><li><div><b class="h">The lead.</b> The lead rolls <a href="#how-a-check-is-built">Arcana or Religion</a> (as the rite says) against the lead DC, minus 2 per performer holding the dance and minus 2 per step already failed.</div></li><li><div><b class="h">Success:</b> the rite is done. No one takes damage.</div></li><li><div><b class="h">Failure:</b> the rite deals 1d10 necrotic per level. The lead splits it as they choose among the participants, themselves included. Each makes a Constitution save against the dance DC, for half.</div></li><li><div><b class="h">Then</b> the circle goes on to the next step, with the lead's DC 2 lower, or it stops: the rite fails and half the components are lost.</div></li></ol>
+   <p>A circle of the rite's own level usually succeeds on the first step. At twice its level, it takes two or three steps and pays for each. <a href="#odds">The odds →</a></p>
+   <aside class="box" id="4-leading-the-dance-helping-the-lead">
+    <h3>Going further: leading the dance, helping the lead</h3>
+    <p>You don't need this to run a rite. It helps a circle that reaches high.</p>
+    <p><b>A dance leader.</b> A performer who is Expert in Performance and has the <a href="chapters/skills-and-tools/#leadership">Leadership</a> skill can drive the others. Each step, they make a Leadership check, DC 12. They reach 1 performer, plus 1 for every 2 points above 12, and each performer reached gets +2 on that step's dance. The order is a bonus action, so the leader still dances. Reaching more than one performer costs 1 Destiny point per step.</p><p><b>Help for the lead.</b> A participant who is not dancing and is at least Novice in the lead's skill can take the Help action each step: the lead gets an <a href="chapters/skills-synergies/#what-an-edge-is">edge</a> (+2).</p>
+   </aside>
   </section>
  </div>
 </section>
@@ -406,107 +347,101 @@ ul.as li{margin:0 0 6px}
   <aside class="panel ritnav" aria-label="Rituals on this page">
    <h3>The Rituals</h3>
    <div id="ritnav"></div>
-   <div class="lg"><span><span class="pill rare"><b>Rare</b></span> <span class="pill vrare"><b>Very Rare</b></span> <span class="pill leg"><b>Legendary</b></span> scroll</span><span><span class="pill lost">Lost in the Empire</span> no scroll left</span></div>
   </aside>
   <div class="rits">
-   <div class="panel ritintro"><p>Each entry gives the rite's level, its scroll, the lead's check, the length of a step, the components and the sacrifices. Under each one, the DCs and the backlash at its base level are worked out for you, from <a href="#3-how-a-rite-resolves">How a rite resolves</a>.</p></div>
-
-   <article class="panel rit" id="conjure-minor-crimson-shroud" data-level="5" data-nav="Lvl 5–10">
-    <div class="hd"><div><h3>Conjure Minor Crimson Shroud</h3><p class="lvl">Level 5 for a 5-ft radius, +1 per 5 ft more, up to 30 ft</p></div><div class="seal"><small>Level</small><b>5</b></div></div>
-    <div class="row"><span class="pill rare">Scroll <b>Rare</b></span></div>
-    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>1 minute</dd><dt>Components</dt><dd><b>Red sand</b>, 25 gp per cup: one cup per 5 ft of radius</dd><dt>Sacrifices</dt><dd>None</dd><dt>Area</dt><dd>A 5-ft radius, up to 30 ft</dd></dl>
-    <div class="scroll"><table class="tb lv"><thead><tr><th>Radius</th><th>5 ft</th><th>10 ft</th><th>15 ft</th><th>20 ft</th><th>25 ft</th><th>30 ft</th></tr></thead><tbody><tr><td><b>Level</b></td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr></tbody></table></div>
-    <div class="dcs"></div>
-    <p class="eff"><b>Effect.</b> Conjures a single small pocket of Crimson Shroud, sized by the red sand spent. It drifts of its own accord toward the nearest living things (20 ft per round) and cannot be steered. The pocket disperses at dawn, or when the rite's hold breaks. For what the mist does, see <a href="chapters/primordial-forces/#part-2-the-crimson-shroud">Effect of the Crimson Shroud</a>.</p>
-   </article>
-
-   <article class="panel rit" id="forest-walking-minor" data-level="5" data-nav="Lvl 5–7">
-    <div class="hd"><div><h3>Forest Walking, Minor</h3><p class="lvl">Level 5 for 4 hours, level 7 for 8 hours</p></div><div class="seal"><small>Level</small><b>5</b></div></div>
-    <div class="row"><span class="pill rare">Scroll <b>Rare</b></span></div>
-    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>10 minutes</dd><dt>Components</dt><dd>None</dd><dt>Sacrifices</dt><dd><span class="sac raise">Raising</span> 2 undead, already raised. At the end of the day, the rite's base necrotic damage, 1d10 per level (5d10 at level 5), is divided among them.</dd><dt>Passage</dt><dd>A rectangle 10 ft wide and 90 ft long, moving with the undead</dd><dt>Column</dt><dd>Up to 10 walkers, 2 abreast and 5 ranks deep (the undead not counted); 30 ft clear ahead and behind</dd><dt>March</dt><dd>30 km in a day through forest, instead of 20</dd></dl>
-    <div class="dcs"></div>
-    <p class="eff"><b>Effect.</b> Where druids once walked the living wood by its consent, Imperial magic takes the road by terror. This rite drives 2 undead to march ahead for the duration, and the forest cowers away from them: a rectangle 10 feet wide and 90 feet long opens with them at its head and moves through the wood with them. The undead walk in its first 30 feet; behind them come up to 10 walkers, 2 abreast and 5 ranks deep, then 30 feet of clear ground at the rear. Farther back, the wood has already closed. When the duration ends — or the undead are destroyed — the wood closes back in.</p>
-    <blockquote class="treatise"><span class="src">The Order of the March · Imperial field manual · Book III, Of the Wood</span><p>The wood is not cut; it is frightened. Let the priests set the risen at the head of the column, in the first thirty feet, where no living man may walk, for the trees give way before the dead and not before us. Behind that space the column forms, and it forms by the book.</p><p>A patrol marches two abreast and five ranks deep: ten men, no more, in a lane ten feet wide and ninety feet long. A century marches six abreast, each man a yard of front and a full pace between ranks, seventeen ranks deep: a hundred men, no more, in a road twenty feet wide and a hundred and fifty feet long. The risen are not counted in either number.</p><p>Thirty feet of clear ground are kept at the rear as at the head, for the wood closes behind the column as water closes behind a keel, and the man who falls back past the rearguard belongs to the wood. The lane does not wait for him. It is a box that moves, and the column moves inside it, closed up, at the pace of the dead.</p><p>So drawn, a column goes thirty kilometers through the forest between dawn and dusk, where a column that must cut its own road goes twenty. It neither hews, nor climbs, nor seeks its way.</p></blockquote>
-   </article>
-
-   <article class="panel rit" id="create-sealed-prison" data-level="10" data-nav="Lvl 10+">
-    <div class="hd"><div><h3>Create Sealed Prison</h3><p class="lvl">Level 10, +1 per seal beyond the first</p></div><div class="seal hot"><small>Level</small><b>10</b></div></div>
-    <div class="row"><span class="pill vrare">Scroll <b>Very Rare</b></span><span class="pill lost">Lost in the Empire</span></div>
-    <dl class="facts"><dt>Lead check</dt><dd>Arcana</dd><dt>Step</dt><dd>1 hour</dd><dt>Components</dt><dd>One silver-and-ruby seal per sacrifice, 1,000 gp each</dd><dt>Sacrifices</dt><dd><span class="sac death">Death</span> 1 non-sentient creature per seal</dd></dl>
-    <div class="dcs"></div>
-    <p class="eff"><b>Effect.</b> Transfers a volume of the material plane into a prison demiplane — a cube 30 feet on a side for each sacrifice. The demiplane can be reached only through a <b>gate</b>: a disk of <b>force</b> that appears where the rite ends, its radius scaling with the prison.</p>
-    <p>The gate is held shut by <b>seals</b> — carved silver disks one foot across, each set with an encrusted ruby — one per sacrifice, each bearing a <b>password</b> which, spoken, locks or unlocks the gate. The sacrifices leave no ghosts; each seal is watched by a <b>gargoyle guardian</b> within a 50-foot radius.</p>
-    <p><b>Endurance &amp; degradation.</b> A Sealed Prison is not eternal: even with its seals intact, it decays within a year and must be renewed (see <a href="#repair-seal"><i>Repair Seal</i></a>) or it collapses on its own. Broken seals hasten the end. If every seal (or every guardian) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane.</p>
-   </article>
-
-   <article class="panel rit" id="repair-seal" data-nav="Lvl ½">
-    <div class="hd"><div><h3>Repair Seal</h3><p class="lvl">Half the level of the rite that made the prison · one seal per rite</p></div><div class="seal hot"><small>Level</small><b>½</b></div></div>
-    <div class="row"><span class="pill vrare">Scroll <b>Very Rare</b></span><span class="pill lost">Lost in the Empire</span></div>
-    <dl class="facts"><dt>Lead check</dt><dd>Arcana</dd><dt>Step</dt><dd>1 hour</dd><dt>Components</dt><dd>1,000 gp per seal</dd><dt>Sacrifices</dt><dd><div class="sl"><b>Seal destroyed:</b> a sacrifice of the same nature as the one first bound to it — <span class="sac death">Death</span> a non-sentient creature for a Sealed Prison, <span class="sac soul">Soul harvesting</span> a willing sentient being whose soul is intact (never harvested) for a Major one. It becomes the seal's new guardian.</div><div class="sl"><b>Seal damaged:</b> <span class="sac death">Death</span> a being of the same nature; the seal's guardian still stands.</div></dd><dt>Requires</dt><dd>At least one seal still in place</dd></dl>
-    <div class="dcs"><span>Sealed Prison, 1 seal (level 10) → <b>level 5</b>:</span><span>lead DC <b>17</b></span><span>dance DC <b>10</b></span><span class="bk">each failed step <b>5d10</b> necrotic (avg 28)</span></div>
-    <div class="dcs"><span>Major Sealed Prison, 50 ft (level 20) → <b>level 10</b>:</span><span>lead DC <b>22</b></span><span>dance DC <b>13</b></span><span class="bk">each failed step <b>10d10</b> necrotic (avg 55)</span></div>
-    <p class="eff"><b>Effect.</b> Reforges one broken or damaged <b>seal</b> — a fresh silver-and-ruby disk, keyed to a new password and bound to the gate — halting the prison's degradation and restoring it toward full endurance. Seals are repaired one by one: each seal is a rite of its own. For a destroyed seal, the sacrifice is bound to the new seal and becomes its guardian (the <b>ghost</b> of a Major prison, the <b>gargoyle</b> of a Sealed one). A prison can never bear more seals than it had sacrifices.</p>
-   </article>
+   <div class="panel ritintro"><p>The rites are listed in alphabetical order. Each one says what it does, then gives its numbers. When a rite grows with its size or duration, pick the size in its menu: the page works out the level, the DCs and the cost. The rules for rolling are in <a href="#3-how-a-rite-resolves">How a rite resolves</a>, and the full odds in <a href="#odds">The Odds</a>.</p></div>
 
    <article class="panel rit" id="conjure-major-crimson-shroud" data-level="10" data-nav="Lvl 10–16">
-    <div class="hd"><div><h3>Conjure Major Crimson Shroud</h3><p class="lvl">Level 10 for a 50-ft radius, +1 per 25 ft more, up to 200 ft</p></div><div class="seal hot"><small>Level</small><b>10</b></div></div>
-    <div class="row"><span class="pill vrare">Scroll <b>Very Rare</b></span></div>
-    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>10 minutes</dd><dt>Components</dt><dd><b>Red sand</b> by the sack (1 sack = 10 cups = 250 gp): one sack per 25 ft of radius</dd><dt>Sacrifices</dt><dd><span class="sac soul">Soul harvesting</span> 1 soul, harvested in the rite or taken from a <a href="chapters/magic-items/#harvest-chalice">Harvest Chalice</a></dd><dt>Area</dt><dd>A 50-ft radius, up to 200 ft</dd><dt>Steering</dt><dd>The lead may move the bank up to 20 ft per round, at 1d6 necrotic to the lead for each move</dd></dl>
-    <div class="scroll"><table class="tb lv"><thead><tr><th>Radius</th><th>50 ft</th><th>75 ft</th><th>100 ft</th><th>125 ft</th><th>150 ft</th><th>175 ft</th><th>200 ft</th></tr></thead><tbody><tr><td><b>Level</b></td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td></tr></tbody></table></div>
-    <div class="dcs"></div>
-    <p class="eff"><b>Effect.</b> As <a href="#conjure-minor-crimson-shroud"><i>Conjure Minor Crimson Shroud</i></a>, but raised as a larger bank and placed under the lead's control, steered across the field rather than left to wander. See <a href="chapters/primordial-forces/#part-2-the-crimson-shroud">Effect of the Crimson Shroud</a>.</p>
+    <h3>Conjure Major Crimson Shroud</h3>
+    <p class="what">Calls up a wide bank of Crimson Shroud that the lead steers.</p>
+    <dl class="facts"><dt>Level</dt><dd>10 for a 50-ft radius, +1 per 25 ft more, up to 200 ft</dd><dt>Grimoire</dt><dd>Very Rare</dd><dt>Readers</dt><dd>Necromancer wizard, Cleric of Karagall</dd><dt>Lead check</dt><dd>Religion, steps of 10 minutes</dd><dt>Components</dt><dd>Red sand: one sack (10 cups, 250 gp) per 25 ft of radius</dd><dt>Sacrifices</dt><dd><b class="k">Soul harvesting:</b> 1 soul, taken in the rite or from a <a href="chapters/magic-items/#harvest-chalice">Harvest Chalice</a></dd><dt>Steering</dt><dd>The lead moves the bank up to 20 ft per round and takes 1d6 necrotic per move</dd></dl>
+    <div class="pick"></div>
+    <p class="eff"><b>Effect.</b> As the <a href="#conjure-minor-crimson-shroud"><i>Minor Shroud</i></a>, but a whole bank of mist, and it goes where the lead sends it instead of drifting. What the mist does: <a href="chapters/primordial-forces/#part-2-the-crimson-shroud">Effect of the Crimson Shroud</a>.</p>
+    <p class="amb">The Imperial legions never needed banners. Their enemies saw the red mist rise over the hills and knew who was coming, and how many of them would not see the dawn.</p>
+   </article>
+
+   <article class="panel rit" id="conjure-minor-crimson-shroud" data-level="5" data-nav="Lvl 5–10">
+    <h3>Conjure Minor Crimson Shroud</h3>
+    <p class="what">Calls up a small pocket of Crimson Shroud that drifts toward the living.</p>
+    <dl class="facts"><dt>Level</dt><dd>5 for a 5-ft radius, +1 per 5 ft more, up to 30 ft</dd><dt>Grimoire</dt><dd>Rare</dd><dt>Readers</dt><dd>Necromancer wizard, Cleric of Karagall</dd><dt>Lead check</dt><dd>Religion, steps of 1 minute</dd><dt>Components</dt><dd>Red sand: one cup (25 gp) per 5 ft of radius</dd><dt>Sacrifices</dt><dd>None</dd></dl>
+    <div class="pick"></div>
+    <p class="eff"><b>Effect.</b> The red sand becomes a single pocket of Crimson Shroud. It drifts on its own toward the nearest living creatures, 20 ft per round, and no one can steer it. It fades at dawn, or when the rite's hold breaks. What the mist does: <a href="chapters/primordial-forces/#part-2-the-crimson-shroud">Effect of the Crimson Shroud</a>.</p>
+    <p class="amb">A cup of red sand, a name whispered over it, and the mist goes looking for the living. It does not care whose side they are on.</p>
    </article>
 
    <article class="panel rit" id="create-harvest-chalice" data-level="10">
-    <div class="hd"><div><h3>Create Harvest Chalice</h3><p class="lvl">Level 10</p></div><div class="seal hot"><small>Level</small><b>10</b></div></div>
-    <div class="row"><span class="pill vrare">Scroll <b>Very Rare</b></span></div>
-    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>1 hour</dd><dt>Components</dt><dd>A silver-and-gold vessel worth 1,000 gp</dd><dt>Sacrifices</dt><dd><span class="sac death">Death</span> 1 sentient creature</dd></dl>
+    <h3>Create Harvest Chalice</h3>
+    <p class="what">Forges a Harvest Chalice that holds 10 souls.</p>
+    <dl class="facts"><dt>Level</dt><dd>10</dd><dt>Grimoire</dt><dd>Very Rare</dd><dt>Readers</dt><dd>Necromancer wizard, Cleric of Karagall</dd><dt>Lead check</dt><dd>Religion, steps of 1 hour</dd><dt>Components</dt><dd>A silver-and-gold vessel worth 1,000 gp</dd><dt>Sacrifices</dt><dd><b class="k">Death:</b> 1 sentient creature</dd></dl>
     <div class="dcs"></div>
-    <p class="eff"><b>Effect.</b> Forges a <a href="chapters/magic-items/#harvest-chalice">Harvest Chalice</a> <i>(Calice de Moisson)</i> with a capacity of 10 souls. What the chalice <i>does</i> is on the <a href="chapters/magic-items/#harvest-chalice">item</a>.</p>
-   </article>
-
-   <article class="panel rit" id="forest-walking-major" data-level="15" data-nav="Lvl 15–17">
-    <div class="hd"><div><h3>Forest Walking, Major</h3><p class="lvl">Level 15 for 4 hours, level 17 for 8 hours</p></div><div class="seal hot"><small>Level</small><b>15</b></div></div>
-    <div class="row"><span class="pill vrare">Scroll <b>Very Rare</b></span></div>
-    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>10 minutes</dd><dt>Components</dt><dd>None</dd><dt>Sacrifices</dt><dd><div class="sl"><span class="sac raise">Raising</span> 4 zombies, already raised. At the end of the day, the rite's base necrotic damage, 1d10 per level (15d10 at level 15), is divided among them.</div><div class="sl"><span class="sac death">Death</span> one sentient creature</div></dd><dt>Passage</dt><dd>A rectangle 20 ft wide and 150 ft long, moving with the zombies</dd><dt>Column</dt><dd>About 100 walkers, 6 abreast and 17 ranks deep (the zombies not counted); 30 ft clear ahead and behind</dd><dt>March</dt><dd>30 km in a day through forest, instead of 20</dd></dl>
-    <div class="dcs"></div>
-    <p class="eff"><b>Effect.</b> As <a href="#forest-walking-minor"><i>Forest Walking, Minor</i></a>, but drives 4 zombies and opens a rectangle 20 feet wide and 150 feet long: a road for a column of about 100 walkers, 6 abreast and 17 ranks deep, not just a single file.</p>
+    <p class="eff"><b>Effect.</b> The sacrifice's death consecrates the vessel. What the chalice does is on the item: <a href="chapters/magic-items/#harvest-chalice">Harvest Chalice</a>.</p>
+    <p class="amb">Silver for the vessel, gold for the rim, and one life to make it thirsty. After that, it is never quite full.</p>
    </article>
 
    <article class="panel rit" id="create-major-harvest-chalice" data-level="20" data-nav="Lvl 20+">
-    <div class="hd"><div><h3>Create Major Harvest Chalice</h3><p class="lvl">Level 20 for a soul capacity of up to 100 (4 sacrifices), +2 each time it doubles</p></div><div class="seal dread"><small>Level</small><b>20</b></div></div>
-    <div class="row"><span class="pill leg">Scroll <b>Legendary</b></span></div>
-    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>1 day</dd><dt>Components</dt><dd>A silver-and-gold vessel sized to match: 1 ft of diameter per 1,000 souls of capacity, 1 inch for 100 souls or fewer, 10 ft at 10,000</dd><dt>Sacrifices</dt><dd><span class="sac death">Death</span> sentient creatures; each grants 25 souls of capacity</dd><dt>Soul capacity</dt><dd>25 per sacrifice, <b>10,000 at most</b></dd></dl>
-    <div class="scroll"><table class="tb lv"><thead><tr><th>Soul capacity</th><th>up to 100</th><th>200</th><th>400</th><th>800</th><th>1,600</th><th>3,200</th><th>6,400</th><th>10,000</th></tr></thead><tbody><tr><td><b>Sacrifices</b></td><td>4</td><td>8</td><td>16</td><td>32</td><td>64</td><td>128</td><td>256</td><td>400</td></tr><tr><td><b>Diameter</b></td><td>1 in</td><td>2½ in</td><td>5 in</td><td>10 in</td><td>1 ft 7 in</td><td>3 ft 2 in</td><td>6 ft 5 in</td><td>10 ft</td></tr><tr><td><b>Level</b></td><td>20</td><td>22</td><td>24</td><td>26</td><td>28</td><td>30</td><td>32</td><td>34</td></tr></tbody></table></div>
-    <div class="dcs"></div>
-    <p class="eff"><b>Effect.</b> Forges a <b>Major <a href="chapters/magic-items/#harvest-chalice">Harvest Chalice</a></b> — capacity 25 × (sacrifices) souls, up to 10,000 (a 10-foot silver-and-gold sphere, the stuff of the old Ziggurat reservoirs).</p>
+    <h3>Create Major Harvest Chalice</h3>
+    <p class="what">Forges a great Harvest Chalice: 25 souls per sacrifice, up to 10,000.</p>
+    <dl class="facts"><dt>Level</dt><dd>20 for up to 100 souls, +2 each time the capacity doubles</dd><dt>Grimoire</dt><dd>Legendary</dd><dt>Readers</dt><dd>High Priest of Karagall</dd><dt>Lead check</dt><dd>Religion, steps of 1 day</dd><dt>Components</dt><dd>A silver-and-gold vessel, 1 ft across per 1,000 souls (1 inch up to 100 souls)</dd><dt>Sacrifices</dt><dd><b class="k">Death:</b> sentient creatures, 25 souls of capacity each</dd></dl>
+    <div class="pick"></div>
+    <p class="eff"><b>Effect.</b> Forges a Major <a href="chapters/magic-items/#harvest-chalice">Harvest Chalice</a>. A full one, holding 10,000 souls, is a silver-and-gold sphere 10 ft across, like the reservoirs of the old Ziggurats.</p>
+    <p class="amb">The reservoirs of the old Ziggurats were spheres of silver and gold taller than a man. The priests who tended them spoke softly, so as not to wake what was inside.</p>
    </article>
 
    <article class="panel rit" id="create-major-sealed-prison" data-level="20" data-nav="Lvl 20+">
-    <div class="hd"><div><h3>Create Major Sealed Prison</h3><p class="lvl">Level 20 for a 50-ft radius and 1 willing soul; +2 per 25 ft of radius more, each with 1 more willing soul</p></div><div class="seal dread"><small>Level</small><b>20</b></div></div>
-    <div class="row"><span class="pill leg">Scroll <b>Legendary</b></span><span class="pill lost">Lost in the Empire</span></div>
-    <dl class="facts"><dt>Lead check</dt><dd>Arcana</dd><dt>Step</dt><dd>1 day</dd><dt>Components</dt><dd>10,000 gp, and one silver-and-ruby seal per sacrifice</dd><dt>Sacrifices</dt><dd><span class="sac soul">Soul harvesting</span> 1 willing sentient soul, +1 per 25 ft of radius beyond 50 ft</dd></dl>
-    <div class="scroll"><table class="tb lv"><thead><tr><th>Radius</th><th>50 ft</th><th>75 ft</th><th>100 ft</th><th>125 ft</th><th>150 ft</th><th>175 ft</th><th>200 ft</th></tr></thead><tbody><tr><td><b>Willing souls</b></td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><td><b>Level</b></td><td>20</td><td>22</td><td>24</td><td>26</td><td>28</td><td>30</td><td>32</td></tr></tbody></table></div>
+    <h3>Create Major Sealed Prison</h3>
+    <p class="what">Shuts a sphere of the world away for good, behind a gate guarded by ghosts.</p>
+    <dl class="facts"><dt>Level</dt><dd>20 for a 50-ft radius, +2 per 25 ft more, up to 200 ft</dd><dt>Grimoire</dt><dd>Legendary, lost in the Empire</dd><dt>Readers</dt><dd><a href="chapters/moonkeeper/">Moonkeeper</a> sorcerer, Circle of the Land druid</dd><dt>Lead check</dt><dd>Arcana, steps of 1 day</dd><dt>Components</dt><dd>10,000 gp, and one silver-and-ruby seal per sacrifice</dd><dt>Sacrifices</dt><dd><b class="k">Soul harvesting:</b> 1 willing sentient creature, +1 per 25 ft of radius beyond 50 ft</dd></dl>
+    <div class="pick"></div>
+    <p class="eff"><b>Effect.</b> The rite cuts a sphere of the world away and folds it into a prison demiplane. The willing souls stay behind as its guardians. As long as its seals hold, nothing comes out.</p>
+    <dl class="facts sub"><dt>Gate</dt><dd>A disk of force where the rite ended, larger with more sacrifices. The only way in.</dd><dt>Seals</dt><dd>One per sacrifice, fixed to the gate, each with its password</dd><dt>Guardians</dt><dd>The sacrifices rise as ghosts and guard the seals, within 50 ft</dd><dt>Duration</dt><dd>All but eternal while its seals hold. Each broken seal starts its decay, and the more seals broken, the faster. <a href="#repair-seal"><i>Repair Seal</i></a> mends them one at a time.</dd><dt>Collapse</dt><dd>If every seal or every ghost is destroyed, the demiplane collapses and its contents return to the world.</dd></dl>
+    <p class="amb">The willing give themselves first, singing. Their names are carved nowhere, but their ghosts keep the gate for as long as the seals hold.</p>
+   </article>
+
+   <article class="panel rit" id="create-sealed-prison" data-level="10" data-nav="Lvl 10+">
+    <h3>Create Sealed Prison</h3>
+    <p class="what">Shuts a piece of the world away in a demiplane, behind a sealed gate. It lasts about a year.</p>
+    <dl class="facts"><dt>Level</dt><dd>10, +1 per seal beyond the first</dd><dt>Grimoire</dt><dd>Very Rare, lost in the Empire</dd><dt>Readers</dt><dd><a href="chapters/moonkeeper/">Moonkeeper</a> sorcerer, Circle of the Land druid</dd><dt>Lead check</dt><dd>Arcana, steps of 1 hour</dd><dt>Components</dt><dd>One silver-and-ruby seal per sacrifice, 1,000 gp each</dd><dt>Sacrifices</dt><dd><b class="k">Death:</b> 1 non-sentient creature per seal</dd></dl>
+    <div class="pick"></div>
+    <p class="eff"><b>Effect.</b> The rite cuts a 30-ft cube of the world away for each sacrifice and folds it into a prison demiplane. Whatever was inside stays there, cut off, until someone opens the gate or the prison collapses.</p>
+    <dl class="facts sub"><dt>Gate</dt><dd>A disk of force where the rite ended, sized to the prison. The only way in.</dd><dt>Seals</dt><dd>One per sacrifice: a silver disk 1 ft across, set with a ruby, fixed to the gate. Each has a password that locks or unlocks it.</dd><dt>Guardians</dt><dd>A gargoyle watches each seal, within 50 ft. The sacrifices leave no ghosts.</dd><dt>Duration</dt><dd>It decays within a year, even with its seals whole, and faster if seals break. Renew it with <a href="#repair-seal"><i>Repair Seal</i></a>, or it collapses.</dd><dt>Collapse</dt><dd>If every seal or every guardian is destroyed, the demiplane collapses and its contents return to the world.</dd></dl>
+    <p class="amb">What cannot be killed can still be put away. The gargoyles do not sleep, and they never ask what lies behind the gate.</p>
+   </article>
+
+   <article class="panel rit" id="forest-walking-major" data-level="17" data-nav="Lvl 17">
+    <h3>Forest Walking, Major</h3>
+    <p class="what">Opens a moving road through the forest for about 100 walkers.</p>
+    <dl class="facts"><dt>Level</dt><dd>17</dd><dt>Grimoire</dt><dd>Very Rare</dd><dt>Readers</dt><dd>None: the lead must have studied it</dd><dt>Lead check</dt><dd>Religion, steps of 10 minutes</dd><dt>Components</dt><dd>None</dd><dt>Sacrifices</dt><dd><div class="sl"><b class="k">Raising:</b> 4 zombies, already raised. At the end of the day, they share the rite's base necrotic damage (17d10).</div><div class="sl"><b class="k">Death:</b> 1 sentient creature</div></dd><dt>Passage</dt><dd>20 ft wide, 150 ft long, moving with the zombies</dd><dt>Column</dt><dd>About 100 walkers, 6 abreast, 17 ranks. The first 30 ft are for the zombies, the last 30 ft stay clear.</dd><dt>Duration</dt><dd>8 hours of march, with a 1-hour halt in the middle</dd><dt>March</dt><dd>30 km a day through forest, instead of 20</dd></dl>
     <div class="dcs"></div>
-    <p class="eff"><b>Effect.</b> Transfers a sphere of the material plane — 50 feet in radius, +25 feet for each further willing soul — into a prison demiplane. The demiplane can be reached from the material plane only through a <b>gate</b>: a disk of <b>force</b> that appears where the rite ends, its radius scaling with the prison (the more sacrifices, the larger the gate).</p>
-    <p>The gate is held shut by <b>seals</b> — carved silver disks one foot across, each set with an encrusted ruby — that adhere to its face. There are as many seals as there were sacrifices, and each bears a <b>password</b> which, spoken, locks or unlocks the gate. The sacrifices rise as <b>ghosts</b> that guard access to the seals on the material plane, within a 50-foot radius.</p>
-    <p><b>Endurance &amp; degradation.</b> So long as its seals take no structural damage, a Major Sealed Prison is all but eternal. Break one or more seals and it begins to degrade — and the more seals are broken, the faster it decays. If every seal (or every guardian ghost) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane. Broken seals are mended one at a time by <a href="#repair-seal"><i>Repair Seal</i></a>.</p>
+    <p class="eff"><b>Effect.</b> As <a href="#forest-walking-minor"><i>Forest Walking, Minor</i></a>, but the road is wide enough for a whole century: an Imperial column marches through the wood instead of around it.</p>
+    <p class="amb">Where a patrol slips through the wood, a century passes like a blade. The trees remember both, and forgive neither.</p>
+   </article>
+
+   <article class="panel rit" id="forest-walking-minor" data-level="7" data-nav="Lvl 7">
+    <h3>Forest Walking, Minor</h3>
+    <p class="what">Opens a moving road through the forest for up to 10 walkers.</p>
+    <dl class="facts"><dt>Level</dt><dd>7</dd><dt>Grimoire</dt><dd>Rare</dd><dt>Readers</dt><dd>None: the lead must have studied it</dd><dt>Lead check</dt><dd>Religion, steps of 10 minutes</dd><dt>Components</dt><dd>None</dd><dt>Sacrifices</dt><dd><b class="k">Raising:</b> 2 undead, already raised. At the end of the day, they share the rite's base necrotic damage (7d10).</dd><dt>Passage</dt><dd>10 ft wide, 90 ft long, moving with the undead</dd><dt>Column</dt><dd>10 walkers, 2 abreast, 5 ranks. The first 30 ft are for the undead, the last 30 ft stay clear.</dd><dt>Duration</dt><dd>8 hours of march, with a 1-hour halt in the middle</dd><dt>March</dt><dd>30 km a day through forest, instead of 20</dd></dl>
+    <div class="dcs"></div>
+    <p class="eff"><b>Effect.</b> The forest shrinks away from the undead and opens around the column as it moves. Behind it, the wood closes again. When the rite ends or the undead are destroyed, the passage closes.</p>
+    <p class="amb">Where druids once walked the living wood by its consent, Imperial magic takes the road by terror.</p>
+    <blockquote class="treatise"><span class="src">The Order of the March · Imperial field manual · Book III, Of the Wood</span><p>The wood is not cut; it is frightened. Let the priests set the risen at the head of the column, in the first thirty feet, where no living man may walk, for the trees give way before the dead and not before us. Behind that space the column forms, and it forms by the book.</p><p>A patrol marches two abreast and five ranks deep: ten men, no more, in a lane ten feet wide and ninety feet long. A century marches six abreast, each man a yard of front and a full pace between ranks, seventeen ranks deep: a hundred men, no more, in a road twenty feet wide and a hundred and fifty feet long. The risen are not counted in either number.</p><p>Thirty feet of clear ground are kept at the rear as at the head, for the wood closes behind the column as water closes behind a keel, and the man who falls back past the rearguard belongs to the wood. The lane does not wait for him. It is a box that moves, and the column moves inside it, closed up, at the pace of the dead.</p><p>So drawn, a column goes thirty kilometers through the forest between dawn and dusk, where a column that must cut its own road goes twenty. It neither hews, nor climbs, nor seeks its way.</p></blockquote>
+   </article>
+
+   <article class="panel rit" id="repair-seal" data-nav="Lvl ½">
+    <h3>Repair Seal</h3>
+    <p class="what">Reforges one broken or damaged seal of a prison and halts its decay.</p>
+    <dl class="facts"><dt>Level</dt><dd>Half the level of the rite that made the prison, rounded down</dd><dt>Grimoire</dt><dd>Very Rare, lost in the Empire</dd><dt>Readers</dt><dd>The readers of the prison it repairs</dd><dt>Lead check</dt><dd>Arcana, steps of 1 hour</dd><dt>Components</dt><dd>1,000 gp per seal</dd><dt>Sacrifices</dt><dd><div class="sl"><b>Seal destroyed:</b> the same kind as the seal's first sacrifice. For a Sealed Prison, <b class="k">Death</b> of a non-sentient creature. For a Major one, <b class="k">Soul harvesting</b> of a willing sentient creature whose soul was never harvested. It becomes the seal's new guardian.</div><div class="sl"><b>Seal damaged:</b> <b class="k">Death</b> of a creature of the same kind. The guardian stays.</div></dd><dt>Requires</dt><dd>At least one seal still in place</dd></dl>
+    <div class="pick"></div>
+    <p class="eff"><b>Effect.</b> Each rite repairs one seal: a new silver disk with a new password, bound to the gate. A prison never has more seals than it had sacrifices.</p>
+    <p class="amb">A cracked seal hums before it breaks. The wardens who know that sound do not sleep until it stops.</p>
    </article>
 
    <article class="panel rit forge" id="soulforge-an-item" data-own="1">
-    <div class="hd"><div><h3>Soulforge an Item</h3><p class="lvl">Its own frame — tier Common to Legendary</p></div><div class="seal own"><small>Its own</small><b>frame</b></div></div>
-    <div class="row"><span class="pill own">No dance · the forge's own DC</span></div>
-    <p>The rite that binds power into a crafted body — the ritual face of <a href="chapters/soulforge-crafting/">Soulforge Crafting</a>. It is a Dark Ritual, but it does not follow <a href="#3-how-a-rite-resolves">How a rite resolves</a>: there is no dance, and the forge has its own DC, times and mishaps.</p>
-    <dl class="facts">
-     <dt>Lead</dt><dd>The <b>Soulforger</b> (anyone trained in the Forge) makes the single check — <b>Soulforging Tools (CHA)</b> vs the item's Soulforge DC (DC ≈ 12 + 2·PP of the highest catalyst — 13 Common to 34 Epic+).</dd>
-     <dt>The attunee</dt><dd>The one the finished item attunes to is present for the whole rite and may be the Soulforger. If they are not the one rolling and are at least <b>Novice</b> with <b>Soulforging Tools</b>, they may take the <b>Help</b> action (an edge on the forger's check). <i>(The base body must already be crafted — Artisan's Tools, DMG 2024 price — see <a href="chapters/soulforge-crafting/">Soulforge Crafting</a> phase 3.)</i></dd>
-     <dt>The circle</dt><dd>Every other participant must be at least <b>Novice</b> with <b>Soulforging Tools</b> — the attunee alone may be exempt. The <b>Soulsmith</b> (the forge's owner) may lead the rite, assist it, or stay outside it entirely if the parties agree.</dd>
-     <dt>Cost</dt><dd>The gold forge cost + the Soulgem(s) (<a href="chapters/soulforge-crafting/">Soulforge Crafting</a>).</dd>
-     <dt>Life cost</dt><dd>The forge feeds on its makers — Nd6 necrotic, where N = the PP of the item's highest Soulgem (1 Common → 11 Epic+). <b>Before rolling</b>, the Soulforger decides who bears it: one person, or two in equal shares — among the Soulforger, the attunee and an assistant.</dd>
-     <dt>Casting time</dt><dd>The item's creation time (a few hours → 1 month, by tier).</dd>
-     <dt>Failure</dt><dd>Fail by less than 5 → one reroll at +25% cost and time, then the <a href="chapters/soulforge-crafting/#soulforge-mishaps-boons">Soulforge mishaps</a> table if it fails too; fail by 5 or more → the mishaps table.</dd>
-    </dl>
-    <p class="eff"><b>Effect.</b> Completes — or grows, never replaces — a <b>soulforged item</b>: the crafted body (Structure) receives the <b>Soulgems</b> (its Power Supply) and the <b>catalysts</b> slotted in raw, each granting a property within the <a href="chapters/soulforge-crafting/#the-three-laws-of-equilibrium">three laws of equilibrium</a>. A check that beats the DC by 5+ (or a natural 20) also rolls a <b>boon</b>.</p>
+    <h3>Soulforge an Item</h3>
+    <p class="what">Binds Soulgems and catalysts into a crafted item. It has its own rules: no dance, and the forge's own DC.</p>
+    <p>The rite that binds power into a crafted body: the ritual face of <a href="chapters/soulforge-crafting/">Soulforge Crafting</a>. It is a Dark Ritual, but it does not follow <a href="#3-how-a-rite-resolves">How a rite resolves</a>.</p>
+    <dl class="facts"><dt>Lead</dt><dd>The <b>Soulforger</b> (a Necromancer wizard, a Cleric of Karagall, or anyone trained in the Forge) rolls <b>Soulforging Tools (CHA)</b> against the item's Soulforge DC: about 12 + 2 × the PP of its highest catalyst (13 for Common, 34 for Epic+).</dd><dt>Attunee</dt><dd>Present for the whole rite, and may be the Soulforger. If not, and at least Novice with Soulforging Tools, they may take the Help action (an edge). The item's body must already be crafted (Artisan's Tools, DMG 2024 price, <a href="chapters/soulforge-crafting/">Soulforge Crafting</a> phase 3).</dd><dt>Circle</dt><dd>Everyone else must be at least Novice with Soulforging Tools; only the attunee may be exempt. The Soulsmith who owns the forge may lead, assist or stay out, as agreed.</dd><dt>Cost</dt><dd>The forge's gold cost, plus the Soulgems</dd><dt>Life cost</dt><dd>Nd6 necrotic, where N is the PP of the highest Soulgem (1 for Common, 11 for Epic+). Before the roll, the Soulforger picks who pays: one person, or two in equal shares, among the Soulforger, the attunee and an assistant.</dd><dt>Time</dt><dd>The item's creation time, from a few hours to a month by tier</dd><dt>Failure</dt><dd>By less than 5: one reroll at +25% cost and time, then the <a href="chapters/soulforge-crafting/#soulforge-mishaps-boons">mishaps table</a> if it fails again. By 5 or more: the mishaps table.</dd></dl>
+    <p class="eff"><b>Effect.</b> Completes or grows a <b>soulforged item</b>, never replaces it: the Soulgems and catalysts go into the crafted body, within the <a href="chapters/soulforge-crafting/#the-three-laws-of-equilibrium">three laws of equilibrium</a>. Beat the DC by 5, or roll a natural 20, and also roll a <b>boon</b>.</p>
+    <p class="amb">Every soulforged blade remembers the creature it was made from. The best ones remember it fondly.</p>
     <div class="acts"><a class="btn fire" href="soulforge-workshop.html#forge">Open the Soulforge</a><a class="btn" href="chapters/soulforge-crafting/">Soulforging rules</a></div>
    </article>
   </div>
@@ -629,10 +564,27 @@ $("#ritnav").innerHTML=$$("article.rit").map(a=>{
   const L=a.dataset.level, nm=a.querySelector("h3").textContent, lab=a.dataset.nav||(L?"Lvl "+L:"forge");
   const cls=a.id==="repair-seal"?"hot":L?heat(+L):"";
   return `<a href="#${a.id}"><span>${nm}</span><b class="${cls}">${lab}</b></a>`}).join("");
-for(const a of $$("article.rit[data-level]")){
-  const L=+a.dataset.level;
-  a.querySelector(".dcs").innerHTML=`<span>At level ${L}:</span><span>lead DC <b>${dcLead(L)}</b></span><span>dance DC <b>${dcDance(L)}</b></span><span class="bk">each failed step <b>${L}d10</b> necrotic (avg ${avg(L)})</span>`;
+const dcLine=L=>`<span>lead DC <b>${dcLead(L)}</b></span><span>dance DC <b>${dcDance(L)}</b></span><span class="bk">each failed step <b>${L}d10</b> necrotic (avg ${avg(L)})</span>`;
+for(const a of $$("article.rit[data-level]")){const d=a.querySelector(".dcs");if(d)d.innerHTML=`<span>At level ${a.dataset.level}:</span>`+dcLine(+a.dataset.level)}
+
+/* ── the rituals' menus: pick a size, read the level, the DCs and the cost ── */
+const gp=n=>n.toLocaleString("en")+" gp", pl=(n,w,p)=>`${n} ${n===1?w:(p||w+"s")}`;
+const PICKS={
+ "conjure-major-crimson-shroud":{label:"Radius",opts:[50,75,100,125,150,175,200].map(r=>({t:r+" ft",L:10+(r-50)/25,x:`${pl(r/25,"sack")} of red sand (${gp(r*10)}) · 1 soul · steering: 1d6 necrotic to the lead per move`}))},
+ "conjure-minor-crimson-shroud":{label:"Radius",opts:[5,10,15,20,25,30].map(r=>({t:r+" ft",L:4+r/5,x:`${pl(r/5,"cup")} of red sand (${gp(r*5)})`}))},
+ "create-major-harvest-chalice":{label:"Soul capacity",opts:[[100,"1 in"],[200,"2½ in"],[400,"5 in"],[800,"10 in"],[1600,"1 ft 7 in"],[3200,"3 ft 2 in"],[6400,"6 ft 5 in"],[10000,"10 ft"]].map(([c,d],k)=>({t:(c===100?"up to ":"")+c.toLocaleString("en")+" souls",L:20+2*k,x:`${pl(Math.ceil(c/25),"death")} · a vessel ${d} across`}))},
+ "create-major-sealed-prison":{label:"Radius",opts:[50,75,100,125,150,175,200].map(r=>{const n=1+(r-50)/25;return {t:r+" ft",L:20+2*(n-1),x:`${pl(n,"willing soul")} · ${pl(n,"seal")} · 10,000 gp + ${gp(n*1000)} of seals`}})},
+ "create-sealed-prison":{label:"Seals",opts:[1,2,3,4,5,6,7,8].map(n=>({t:String(n),L:9+n,x:`${pl(n,"cube")} of 30 ft · ${pl(n,"seal")} (${gp(n*1000)}) · ${pl(n,"death")}`}))},
+ "repair-seal":{label:"The prison",opts:[...[1,2,3,4,5,6,7,8].map(n=>({t:`Sealed Prison, ${pl(n,"seal")} (level ${9+n})`,L:Math.floor((9+n)/2),x:"1,000 gp for the seal"})),...[50,75,100,125,150,175,200].map(r=>{const P=20+2*(r-50)/25;return {t:`Major Sealed Prison, ${r} ft (level ${P})`,L:P/2,x:"1,000 gp for the seal"}})]}
+};
+function pickUI(box,label,opts,show){
+  const id="p"+Math.random().toString(36).slice(2,8);
+  box.innerHTML=`<label for="${id}">${label}</label><select id="${id}">${opts.map((o,k)=>`<option value="${k}">${o.t}</option>`).join("")}</select><div class="out" aria-live="polite"></div>`;
+  const sel=box.querySelector("select"),out=box.querySelector(".out");
+  const up=()=>{out.innerHTML=show(opts[+sel.value])};sel.addEventListener("change",up);up();
+  return sel;
 }
+for(const [id,p] of Object.entries(PICKS)){const box=document.querySelector(`#${id} .pick`);if(box)pickUI(box,p.label,p.opts,o=>`<div class="dcs"><span>Level <b>${o.L}</b>:</span>${dcLine(o.L)}</div><p class="x">${o.x}</p>`)}
 
 /* ── the odds: DC table and the three tables (from final.py / many.py, 100–200k rites per cell) ── */
 $("#dcTable").innerHTML=[5,10,15,20,30].map(L=>`<tr><td class="num">${L}</td><td class="num">${dcLead(L)}</td><td class="num">${dcDance(L)}</td><td>${L}d10 (avg ${avg(L)})</td></tr>`).join("");
