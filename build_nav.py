@@ -23,6 +23,8 @@
 
 📐 LES RANGS SONT CEUX D'ERIC : `R` la racine (les quatre menus), `B` la page,
    `SB` une page-fille (le dossier frère d'une page-menu), `SSB` un titre dedans.
+   `SB2` une sous-classe, rangée SOUS sa classe (Eric, 2026-12-09 : « range
+   chaque subclass sous la classe, un lvl d'arborescence en dessous »).
    ⛔ Un rang n'est pas un nom de page : il dit la profondeur, rien d'autre.
 """
 import json, pathlib, re, sys
@@ -123,6 +125,42 @@ def _page(chemin_md, nom):
     return noeud
 
 
+# ⭐ LA SOUS-CLASSE DIT ELLE-MÊME SA CLASSE. Chaque page de sous-classe FH ouvre
+#    sur `*A Fate's Hand Sorcerer subclass — …*` : c'est cette ligne, lue par le
+#    joueur, qui range la page. Rien n'est recopié dans un tableau à part.
+_SOUS_CLASSE = re.compile(r"^\*A Fate's Hand (\w+) subclass\b", re.M)
+
+
+def _ranger_sous_classes(pages):
+    """Retire du rang B les pages de sous-classe et les accroche sous leur classe.
+
+    ⛔ Une sous-classe dont la classe est introuvable ARRÊTE la passe : la laisser
+       au rang B en silence referait exactement le défaut qu'on corrige ici."""
+    classes = {}
+    for p in pages:
+        for f in p.get("filles", []):
+            classes[f["titre"].strip().lower()] = (p, f)
+    gardees = []
+    for p in pages:
+        md = DOCS / (p["url"].rstrip("/") + ".md") if p["url"] else None
+        m = _SOUS_CLASSE.search(md.read_text(encoding="utf-8")) if md and md.exists() else None
+        if not m:
+            gardees.append(p)
+            continue
+        cle = m.group(1).lower()
+        if cle not in classes:
+            sys.exit(f"  !!  {p['url']} se dit sous-classe de « {m.group(1)} », "
+                     f"classe absente du menu")
+        menu, classe = classes[cle]
+        classe.setdefault("filles", []).append(
+            {"rang": "SB2", "titre": p["titre"], "url": p["url"], "titres": p["titres"]})
+        # Le sommaire de la page-menu nomme aussi la sous-classe (un `###` sous
+        # sa classe) : même règle que pour les classes, la page l'emporte.
+        menu["titres"] = [t for t in menu["titres"]
+                          if t["titre"].strip().lower() != p["titre"].strip().lower()]
+    return gardees
+
+
 def main():
     conf = yaml.load((ROOT / "mkdocs.yml").read_text(encoding="utf-8"), Loader=_Loader)
     arbre = []
@@ -137,6 +175,7 @@ def main():
             (n2, v2), = sous.items()
             if isinstance(v2, str):
                 pages.append(_page(v2, n2))
+        pages = _ranger_sous_classes(pages)
         arbre.append({"rang": "R", "titre": nom, "url": pages[0]["url"] if pages else "",
                       "pages": pages})
 
@@ -152,10 +191,11 @@ def main():
     r = sum(1 for _ in arbre)
     b = sum(len(x["pages"]) for x in arbre)
     sb = sum(len(p.get("filles", [])) for x in arbre for p in x["pages"])
+    sb2 = sum(len(f.get("filles", [])) for x in arbre for p in x["pages"] for f in p.get("filles", []))
     t = sum(len(p["titres"]) for x in arbre for p in x["pages"]) \
       + sum(len(f["titres"]) for x in arbre for p in x["pages"] for f in p.get("filles", []))
     print(f"  ok  fh-nav.js              <- mkdocs.yml + docs/  "
-          f"({r} R · {b} B · {sb} SB · {t} titres)")
+          f"({r} R · {b} B · {sb} SB · {sb2} SB2 · {t} titres)")
 
 
 if __name__ == "__main__":

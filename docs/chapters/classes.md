@@ -66,6 +66,12 @@ A bard bets a song can do what a sword can't, and wins more than skeptics expect
 
 [Read the full entry →](classes/bard.md)
 
+### College of Banners
+
+*Fate's Hand subclass.* The voice that turns a group of fighters into a line.
+
+[Read the subclass →](college-of-banners.md)
+
 ## Cleric
 
 ![Cleric](../assets/img/class-cleric.webp){ .fh-thumb }
@@ -122,6 +128,18 @@ A rogue doesn't overpower a fight, they end it early—one clean opening turns a
 
 [Read the full entry →](classes/rogue.md)
 
+### Silent Blade
+
+*Fate's Hand subclass.* The one who ends it before it is a fight.
+
+[Read the subclass →](silent-blade.md)
+
+### Spell Rigger
+
+*Fate's Hand subclass.* The break-in, rigged with spellwork.
+
+[Read the subclass →](spell-rigger.md)
+
 ## Sorcerer
 
 ![Sorcerer](../assets/img/class-sorcerer.webp){ .fh-thumb }
@@ -129,6 +147,12 @@ A rogue doesn't overpower a fight, they end it early—one clean opening turns a
 A sorcerer's magic showed up before any teacher could claim credit—inherited, inborn, or triggered by something that only happened once. It answers to instinct more than study: faster to reach for than a wizard's spell, harder to leash even after years of aiming it. Ask how it works and watch them shrug: it just does.
 
 [Read the full entry →](classes/sorcerer.md)
+
+### Moonkeeper
+
+*Fate's Hand subclass.* The Lunar Sorcery tradition: your magic waxes and wanes with the moons.
+
+[Read the subclass →](moonkeeper.md)
 
 ## Warlock
 
