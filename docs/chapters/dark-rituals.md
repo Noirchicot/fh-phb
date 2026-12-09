@@ -253,7 +253,7 @@ A circle of the rite's own level usually succeeds on the first step. At twice it
 - **Readers:** The readers of the vault it repairs
 - **Lead check:** Arcana, steps of 1 hour
 - **Components:** 1,000 gp per seal
-- **Sacrifices:** **Seal destroyed:** the same kind as the seal's first sacrifice. For a Vault, **Death** of a non-sentient creature. For a Major one, **Soul harvesting** of a willing sentient creature whose soul was never harvested. It turns into the seal's new gargoyle. **Seal damaged:** **Death** of a creature of the same kind. The guardian stays.
+- **Sacrifices:** **Seal destroyed:** the same kind as the seal's first sacrifice. For a Vault, **Death** of a non-sentient creature. For a Major one, **Soul harvesting** of a willing sentient creature whose soul was never harvested. It turns into the seal's new gargoyle. **Seal damaged:** **Death** of a creature of the same kind. The gargoyle stays.
 - **Requires:** At least one seal still in place
 
 *Examples: a Vault of 1 seal (level 10) → level 5; a Major Vault of 3 seals (level 20) → level 10.*
