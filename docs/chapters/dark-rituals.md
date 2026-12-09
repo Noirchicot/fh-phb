@@ -87,8 +87,21 @@ Each entry gives the rite's level, its scroll, the lead's check, the length of a
 - **Step:** 10 minutes
 - **Components:** none
 - **Sacrifices — raising:** 2 undead, already raised. At the end of the day, the rite's base necrotic damage, 1d10 per level (5d10 at level 5), is divided among them.
+- **Passage:** a rectangle 10 ft wide and 90 ft long, moving with the undead
+- **Column:** up to 10 walkers, 2 abreast and 5 ranks deep (the undead not counted); 30 ft clear ahead and behind
+- **March:** 30 km in a day through forest, instead of 20
 
-**Effect.** Where druids once walked the living wood by its consent, Imperial magic takes the road by terror. This rite drives 2 undead to march ahead for the duration; within a 10-foot radius of them the forest cowers away, opening a passage the party can follow. When the duration ends — or the undead are destroyed — the wood closes back in.
+**Effect.** Where druids once walked the living wood by its consent, Imperial magic takes the road by terror. This rite drives 2 undead to march ahead for the duration, and the forest cowers away from them: a rectangle 10 feet wide and 90 feet long opens with them at its head and moves through the wood with them. The undead walk in its first 30 feet; behind them come up to 10 walkers, 2 abreast and 5 ranks deep, then 30 feet of clear ground at the rear. Farther back, the wood has already closed. When the duration ends — or the undead are destroyed — the wood closes back in.
+
+> *The Order of the March · Imperial field manual · Book III, Of the Wood*
+>
+> The wood is not cut; it is frightened. Let the priests set the risen at the head of the column, in the first thirty feet, where no living man may walk, for the trees give way before the dead and not before us. Behind that space the column forms, and it forms by the book.
+>
+> A patrol marches two abreast and five ranks deep: ten men, no more, in a lane ten feet wide and ninety feet long. A century marches six abreast, each man a yard of front and a full pace between ranks, seventeen ranks deep: a hundred men, no more, in a road twenty feet wide and a hundred and fifty feet long. The risen are not counted in either number.
+>
+> Thirty feet of clear ground are kept at the rear as at the head, for the wood closes behind the column as water closes behind a keel, and the man who falls back past the rearguard belongs to the wood. The lane does not wait for him. It is a box that moves, and the column moves inside it, closed up, at the pace of the dead.
+>
+> So drawn, a column goes thirty kilometers through the forest between dawn and dusk, where a column that must cut its own road goes twenty. It neither hews, nor climbs, nor seeks its way.
 
 ### Create Sealed Prison
 *Level 10, +1 per seal beyond the first · Scroll: Very Rare · Lost in the Empire*
@@ -102,7 +115,7 @@ Each entry gives the rite's level, its scroll, the lead's check, the length of a
 
 The gate is held shut by **seals** — carved silver disks one foot across, each set with an encrusted ruby — one per sacrifice, each bearing a **password** which, spoken, locks or unlocks the gate. The sacrifices leave no ghosts; each seal is watched by a **gargoyle guardian** within a 50-foot radius.
 
-**Endurance & degradation.** A Sealed Prison is not eternal: even with its seals intact, it decays over a span of weeks and must be renewed (see *Repair Seal*) or it collapses on its own. Broken seals hasten the end. If every seal (or every guardian) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane.
+**Endurance & degradation.** A Sealed Prison is not eternal: even with its seals intact, it decays within a year and must be renewed (see *Repair Seal*) or it collapses on its own. Broken seals hasten the end. If every seal (or every guardian) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane.
 
 ### Repair Seal
 *Half the level of the rite that made the prison · one seal per rite · Scroll: Very Rare · Lost in the Empire*
@@ -153,8 +166,11 @@ The gate is held shut by **seals** — carved silver disks one foot across, each
 - **Components:** none
 - **Sacrifices — raising:** 4 zombies, already raised. At the end of the day, the rite's base necrotic damage, 1d10 per level (15d10 at level 15), is divided among them.
 - **Sacrifices — death:** one sentient creature
+- **Passage:** a rectangle 20 ft wide and 150 ft long, moving with the zombies
+- **Column:** about 100 walkers, 6 abreast and 17 ranks deep (the zombies not counted); 30 ft clear ahead and behind
+- **March:** 30 km in a day through forest, instead of 20
 
-**Effect.** As *Forest Walking, Minor*, but drives 4 zombies and clears a 50-foot radius — a road wide enough for a column, not just a single file.
+**Effect.** As *Forest Walking, Minor*, but drives 4 zombies and opens a rectangle 20 feet wide and 150 feet long: a road for a column of about 100 walkers, 6 abreast and 17 ranks deep, not just a single file.
 
 ### Create Major Harvest Chalice
 *Level 20 for a soul capacity of up to 100 (4 sacrifices), +2 each time it doubles · Scroll: Legendary*
