@@ -29,7 +29,7 @@ There were once far more of them. About 150 years ago, Bozetius destroyed every 
 - **The performers** — the dancers. A rite has no maximum: the greater the rite, the more performers it needs. *[Any creature at least **Novice** in Performance may dance.]*
 - **Cost** — the components and their price in gold, gathered before the first step. A circle that abandons the rite loses half of them.
 - **Steps** — the rite advances one step at a time. Each rite gives the length of its step: **1 minute**, **10 minutes**, **1 hour** or **1 day**. *[Nobody in the circle can rest while a rite is under way.]*
-- **Sacrifices** — what some rites demand on top of the components. Each entry names the kind: **death** (a creature is killed in the rite; its soul is not taken), **soul harvesting** (the creature's soul is harvested: the rite takes it, and binds or spends it) or **raising** (undead raised beforehand, which the rite drives and wears out). The price runs from heaviest to lightest: soul harvesting, then death, then the base necrotic damage taken by the lead or the performers.
+- **Sacrifices** — what some rites demand on top of the components. Each entry names the kind: **death** (a creature is killed in the rite; its soul is not taken), **soul harvesting** (the creature's soul is harvested: the rite takes it, and binds or spends it) or **raising** (undead raised beforehand, which the rite drives and wears out). Sacrifices are always resolved at the end of the rite. The price runs from heaviest to lightest: soul harvesting, then death, then the base necrotic damage taken by the lead or the performers.
 
 ## 2. Who can lead a rite
 
