@@ -20,7 +20,8 @@
       zéro introuvable.
 
    📐 LES RANGS SONT CEUX D'ERIC (2026-09-04) : `R` un menu racine, `B` une page,
-      `SB` une page-fille, et les titres d'une page en dessous. ⛔ Un rang dit une
+      `SB` une page-fille, `SB2` une sous-classe sous sa classe (2026-12-09),
+      et les titres d'une page en dessous. ⛔ Un rang dit une
       PROFONDEUR, jamais le nom d'une page.
 
    ⭐ CE QU'ON VOIT AU PREMIER COUP D'ŒIL : les menus racine, repliés. Seul celui
@@ -52,12 +53,20 @@
     var trouve = null;
     NAV.forEach(function (r) {
       r.pages.forEach(function (p) {
-        if (p.url && path.indexOf("/" + p.url) !== -1)
+        if (p.url && path.indexOf("/" + p.url) !== -1 && !(trouve && trouve.force))
           if (!trouve || p.url.length > trouve.page.url.length) trouve = {racine: r, page: p, fille: null};
         (p.filles || []).forEach(function (sb) {
           if (sb.url && path.indexOf("/" + sb.url) !== -1)
             if (!trouve || sb.url.length > (trouve.fille ? trouve.fille.url.length : trouve.page.url.length))
               trouve = {racine: r, page: p, fille: sb};
+          /* `SB2` : une sous-classe, rangée sous sa classe. Sa page vit hors du
+             dossier de la classe (`chapters/moonkeeper/`), donc la règle « la
+             plus longue gagne » ne suffit pas : une URL de sous-classe qui
+             correspond l'emporte toujours, elle est la plus précise. */
+          (sb.filles || []).forEach(function (sb2) {
+            if (sb2.url && path.indexOf("/" + sb2.url) !== -1)
+              trouve = {racine: r, page: p, fille: sb, petite: sb2, force: true};
+          });
         });
       });
     });
@@ -139,9 +148,28 @@
                 var aSB = elt("a", "md-nav__link fh-nav__lien" + (estFille ? " fh-group__h1--current" : ""), sb.titre);
                 aSB.href = base() + sb.url;
                 liSB.appendChild(aSB);
-                if (estFille) {
+                if (estFille && !ici.petite) {
                   var ts = listeTitres(sb.url, sb.titres, 4);
                   if (ts) liSB.appendChild(ts);
+                }
+                /* Les sous-classes FH, un rang sous leur classe, TOUJOURS
+                   rendues : Eric (2026-12-09) veut les voir rangées dans le
+                   menu, pas seulement quand on est déjà sur la classe. */
+                if (sb.filles && sb.filles.length) {
+                  var ulSB2 = elt("ul", "md-nav__list fh-group__subs");
+                  sb.filles.forEach(function (sb2) {
+                    var estPetite = (ici.petite === sb2);
+                    var liSB2 = elt("li", "md-nav__item fh-nav__sb2" + (estPetite ? " fh-nav__b--ici" : ""));
+                    var aSB2 = elt("a", "md-nav__link fh-nav__lien" + (estPetite ? " fh-group__h1--current" : ""), sb2.titre);
+                    aSB2.href = base() + sb2.url;
+                    liSB2.appendChild(aSB2);
+                    if (estPetite) {
+                      var ts2 = listeTitres(sb2.url, sb2.titres, 3);
+                      if (ts2) liSB2.appendChild(ts2);
+                    }
+                    ulSB2.appendChild(liSB2);
+                  });
+                  liSB.appendChild(ulSB2);
                 }
                 ulSB.appendChild(liSB);
               });
