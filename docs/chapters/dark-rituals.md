@@ -9,15 +9,15 @@
 There were once far more of them. About 150 years ago, Bozetius destroyed every rite that demanded a harvest or extra sacrifices, and burned the archives that held them. What survives is written on a handful of ritual scrolls, most of them kept under guard in the libraries of the Thleili.
 
 > [!abstract] Rituals in this chapter
-> - [Conjure Minor Crimson Shroud](#conjure-minor-crimson-shroud) *(Lvl 5+)*
-> - [Forest Walking, Minor](#forest-walking-minor) *(Lvl 5)*
+> - [Conjure Minor Crimson Shroud](#conjure-minor-crimson-shroud) *(Lvl 5–10)*
+> - [Forest Walking, Minor](#forest-walking-minor) *(Lvl 5–7)*
 > - [Create Sealed Prison](#create-sealed-prison) *(Lvl 10+)*
-> - [Repair Seal](#repair-seal) *(Lvl 10+)*
-> - [Conjure Major Crimson Shroud](#conjure-major-crimson-shroud) *(Lvl 10+)*
+> - [Repair Seal](#repair-seal) *(½ the prison's level)*
+> - [Conjure Major Crimson Shroud](#conjure-major-crimson-shroud) *(Lvl 10–16)*
 > - [Create Harvest Chalice](#create-harvest-chalice) *(Lvl 10)*
-> - [Forest Walking, Major](#forest-walking-major) *(Lvl 15)*
+> - [Forest Walking, Major](#forest-walking-major) *(Lvl 15–17)*
 > - [Create Major Harvest Chalice](#create-major-harvest-chalice) *(Lvl 20+)*
-> - [Create Major Sealed Prison](#create-major-sealed-prison) *(Lvl 30+)*
+> - [Create Major Sealed Prison](#create-major-sealed-prison) *(Lvl 20+)*
 > - [Soulforge an Item](#soulforge-an-item) *(its own frame)*
 
 ---
@@ -66,13 +66,17 @@ A rite ends when the lead succeeds, when the circle stops, or when it can no lon
 Each entry gives the rite's level, its scroll, the lead's check, the length of a step, the components and the sacrifices. The level gives the DCs and the necrotic cost of a failed step: the entries never repeat them.
 
 ### Conjure Minor Crimson Shroud
-*Level 5, +1 per cup of red sand beyond the first · Scroll: Rare*
+*Level 5 for a 5-ft radius, +1 per 5 ft more, up to 30 ft · Scroll: Rare*
 
 - **Lead check:** Religion
 - **Step:** 1 minute
-- **Components:** **red sand**, 25 gp per cup
+- **Components:** **red sand**, 25 gp per cup: one cup per 5 ft of radius
 - **Sacrifices:** none
-- **Area:** a 5-ft radius per cup of red sand
+- **Area:** a 5-ft radius, up to 30 ft
+
+| Radius | 5 ft | 10 ft | 15 ft | 20 ft | 25 ft | 30 ft |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Level** | 5 | 6 | 7 | 8 | 9 | 10 |
 
 **Effect.** Conjures a single small pocket of Crimson Shroud, sized by the red sand spent. It drifts of its own accord toward the nearest living things (20 ft per round) and cannot be steered. The pocket disperses at dawn, or when the rite's hold breaks. For what the mist does, see **[Effect of the Crimson Shroud](primordial-forces.md#part-2-the-crimson-shroud)**.
 
@@ -81,10 +85,11 @@ Each entry gives the rite's level, its scroll, the lead's check, the length of a
 
 - **Lead check:** Religion
 - **Step:** 10 minutes
-- **Components:** 2 corpses to animate
+- **Components:** 2 undead, already raised
 - **Sacrifices:** none
+- **Toll:** at the end of the day, each undead takes the rite's base necrotic damage: 1d10 per level (5d10 at level 5)
 
-**Effect.** Where druids once walked the living wood by its consent, Imperial magic takes the road by terror. This rite raises 2 zombies that march ahead for the duration; within a 10-foot radius of them the forest cowers away, opening a passage the party can follow. When the duration ends — or the zombies are destroyed — the wood closes back in.
+**Effect.** Where druids once walked the living wood by its consent, Imperial magic takes the road by terror. This rite drives 2 undead to march ahead for the duration; within a 10-foot radius of them the forest cowers away, opening a passage the party can follow. When the duration ends — or the undead are destroyed — the wood closes back in.
 
 ### Create Sealed Prison
 *Level 10, +1 per seal beyond the first · Scroll: Very Rare · Lost in the Empire*
@@ -101,25 +106,31 @@ The gate is held shut by **seals** — carved silver disks one foot across, each
 **Endurance & degradation.** A Sealed Prison is not eternal: even with its seals intact, it decays over a span of weeks and must be renewed (see *Repair Seal*) or it collapses on its own. Broken seals hasten the end. If every seal (or every guardian) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane.
 
 ### Repair Seal
-*Level 10 for a Sealed Prison, 20 for a Major one, +1 per seal beyond the first · Scroll: Very Rare · Lost in the Empire*
+*Half the level of the rite that made the prison · one seal per rite · Scroll: Very Rare · Lost in the Empire*
 
 - **Lead check:** Arcana
 - **Step:** 1 hour
 - **Components:** 1,000 gp per seal
-- **Sacrifices:** one per seal repaired, even if its guardian still stands — a non-sentient creature for a Sealed Prison; for a Major one, a **sentient humanoid** whose soul is intact (never harvested)
+- **Sacrifices:** one per seal, a being of the same nature as the one bound to the seal it replaces — a non-sentient creature for a Sealed Prison, a **sentient being** whose soul is intact (never harvested) for a Major one. Here it is a death: the being need not be willing.
 - **Requires:** at least one seal still in place
 
-**Effect.** Reforges broken or damaged **seals** — fresh silver-and-ruby disks, each keyed to a new password and bound to the gate — halting the prison's degradation and restoring it toward full endurance. Each sacrifice is bound to its new seal and becomes its guardian (the **ghost** of a Major prison, the **gargoyle** of a Sealed one). A prison can never bear more seals than it had sacrifices.
+*Examples: a Sealed Prison of 1 seal (level 10) → level 5; a Major Sealed Prison of 50 ft (level 20) → level 10.*
+
+**Effect.** Reforges one broken or damaged **seal** — a fresh silver-and-ruby disk, keyed to a new password and bound to the gate — halting the prison's degradation and restoring it toward full endurance. Seals are repaired one by one: each seal is a rite of its own. The sacrifice is bound to the new seal and becomes its guardian (the **ghost** of a Major prison, the **gargoyle** of a Sealed one). A prison can never bear more seals than it had sacrifices.
 
 ### Conjure Major Crimson Shroud
-*Level 10, +2 per sack of red sand beyond the first (5 sacks at most) · Scroll: Very Rare*
+*Level 10 for a 50-ft radius, +1 per 25 ft more, up to 200 ft · Scroll: Very Rare*
 
 - **Lead check:** Religion
 - **Step:** 10 minutes
-- **Components:** **red sand** by the sack (1 sack = 10 cups = 250 gp)
-- **Sacrifices:** none (beyond whatever the mist itself kills)
-- **Area:** a 20-ft radius per sack, to a maximum of 100 ft
+- **Components:** **red sand** by the sack (1 sack = 10 cups = 250 gp): *[one sack per 25 ft of radius]*
+- **Sacrifices:** 1 soul
+- **Area:** a 50-ft radius, up to 200 ft
 - **Steering:** the lead may move the bank up to 20 ft per round, at 1d6 necrotic to the lead for each move
+
+| Radius | 50 ft | 75 ft | 100 ft | 125 ft | 150 ft | 175 ft | 200 ft |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Level** | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
 
 **Effect.** As *Conjure Minor Crimson Shroud*, but raised as a larger bank and placed under the lead's control, steered across the field rather than left to wander. See **[Effect of the Crimson Shroud](primordial-forces.md#part-2-the-crimson-shroud)**.
 
@@ -138,38 +149,47 @@ The gate is held shut by **seals** — carved silver disks one foot across, each
 
 - **Lead check:** Religion
 - **Step:** 10 minutes
-- **Components:** 4 corpses to animate
-- **Sacrifices:** none
+- **Components:** 4 zombies, already raised
+- **Sacrifices:** one sentient creature, by death
+- **Toll:** at the end of the day, each zombie takes the rite's base necrotic damage: 1d10 per level (15d10 at level 15)
 
-**Effect.** As *Forest Walking, Minor*, but raises 4 zombies and clears a 50-foot radius — a road wide enough for a column, not just a single file.
+**Effect.** As *Forest Walking, Minor*, but drives 4 zombies and clears a 50-foot radius — a road wide enough for a column, not just a single file.
 
 ### Create Major Harvest Chalice
 *Level 20 for up to 4 sacrifices, +2 each time their number doubles · Scroll: Legendary*
 
 - **Lead check:** Religion
 - **Step:** 1 day
-- **Components:** a silver-and-gold vessel sized to match — 1 ft of diameter per 100 souls (see the [item](magic-items.md#harvest-chalice)'s value table)
-- **Sacrifices:** sentient creatures; each grants 25 souls of capacity, to a hard cap of 10,000
+- **Components:** a silver-and-gold vessel sized to match: 1 ft of diameter per 1,000 souls of capacity, 1 inch for 100 souls or fewer, 10 ft at 10,000
+- **Sacrifices:** sentient creatures; each grants 25 souls of capacity
+- **Soul capacity:** 25 per sacrifice, **10,000 at most**
 
 | Sacrifices | up to 4 | 8 | 16 | 32 | 64 | 128 | 256 | 400 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Souls** | 100 | 200 | 400 | 800 | 1,600 | 3,200 | 6,400 | 10,000 |
+| **Diameter** | 1 in | 2½ in | 5 in | 10 in | 1 ft 7 in | 3 ft 2 in | 6 ft 5 in | 10 ft |
 | **Level** | 20 | 22 | 24 | 26 | 28 | 30 | 32 | 34 |
 
-**Effect.** Forges a **Major [Harvest Chalice](magic-items.md#harvest-chalice)** — capacity 25 × (sacrifices) souls, up to 10,000 (a 100-foot silver-and-gold sphere, the stuff of the old Ziggurat reservoirs).
+**Effect.** Forges a **Major [Harvest Chalice](magic-items.md#harvest-chalice)** — capacity 25 × (sacrifices) souls, up to 10,000 (a 10-foot silver-and-gold sphere, the stuff of the old Ziggurat reservoirs).
 
 ### Create Major Sealed Prison
-*Level 30 for 4 sacrifices, +2 per sacrifice beyond · Scroll: Legendary · Lost in the Empire*
+*Level 20 for a 50-ft radius and 1 willing soul; +2 per 25 ft of radius more, each with 1 more willing soul · Scroll: Legendary · Lost in the Empire*
 
 - **Lead check:** Arcana
 - **Step:** 1 day
 - **Components:** 10,000 gp, and one silver-and-ruby seal per sacrifice
-- **Sacrifices:** 4 or more willing sentient beings
+- **Sacrifices:** 1 willing sentient soul, +1 per 25 ft of radius beyond 50 ft
 
-**Effect.** Transfers a volume of the material plane into a prison demiplane — a cube 100 feet on a side for each sacrifice. The demiplane can be reached from the material plane only through a **gate**: a disk of **force** that appears where the rite ends, its radius scaling with the prison (the more sacrifices, the larger the gate).
+| Radius | 50 ft | 75 ft | 100 ft | 125 ft | 150 ft | 175 ft | 200 ft |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Willing souls** | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| **Level** | 20 | 22 | 24 | 26 | 28 | 30 | 32 |
+
+**Effect.** Transfers a sphere of the material plane — 50 feet in radius, +25 feet for each further willing soul — into a prison demiplane. The demiplane can be reached from the material plane only through a **gate**: a disk of **force** that appears where the rite ends, its radius scaling with the prison (the more sacrifices, the larger the gate).
 
 The gate is held shut by **seals** — carved silver disks one foot across, each set with an encrusted ruby — that adhere to its face. There are as many seals as there were sacrifices, and each bears a **password** which, spoken, locks or unlocks the gate. The sacrifices rise as **ghosts** that guard access to the seals on the material plane, within a 50-foot radius.
 
-**Endurance & degradation.** So long as its seals take no structural damage, a Major Sealed Prison is all but eternal. Break one or more seals and it begins to degrade — and the more seals are broken, the faster it decays. If every seal (or every guardian ghost) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane.
+**Endurance & degradation.** So long as its seals take no structural damage, a Major Sealed Prison is all but eternal. Break one or more seals and it begins to degrade — and the more seals are broken, the faster it decays. If every seal (or every guardian ghost) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane. Broken seals are mended one at a time by *Repair Seal*.
 
 ### Soulforge an Item
 *Its own frame — tier Common to Legendary*

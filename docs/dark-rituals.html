@@ -401,23 +401,24 @@ ul.as li{margin:0 0 6px}
   <div class="rits">
    <div class="panel ritintro"><p>Each entry gives the rite's level, its scroll, the lead's check, the length of a step, the components and the sacrifices. Under each one, the DCs and the backlash at its base level are worked out for you, from <a href="#3-how-a-rite-resolves">How a rite resolves</a>.</p></div>
 
-   <article class="panel rit" id="conjure-minor-crimson-shroud" data-level="5">
-    <div class="hd"><div><h3>Conjure Minor Crimson Shroud</h3><p class="lvl">Level 5, +1 per cup of red sand beyond the first</p></div><div class="seal"><small>Level</small><b>5</b></div></div>
+   <article class="panel rit" id="conjure-minor-crimson-shroud" data-level="5" data-nav="Lvl 5–10">
+    <div class="hd"><div><h3>Conjure Minor Crimson Shroud</h3><p class="lvl">Level 5 for a 5-ft radius, +1 per 5 ft more, up to 30 ft</p></div><div class="seal"><small>Level</small><b>5</b></div></div>
     <div class="row"><span class="pill rare">Scroll <b>Rare</b></span></div>
-    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>1 minute</dd><dt>Components</dt><dd><b>Red sand</b>, 25 gp per cup</dd><dt>Sacrifices</dt><dd>None</dd><dt>Area</dt><dd>A 5-ft radius per cup of red sand</dd></dl>
+    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>1 minute</dd><dt>Components</dt><dd><b>Red sand</b>, 25 gp per cup: one cup per 5 ft of radius</dd><dt>Sacrifices</dt><dd>None</dd><dt>Area</dt><dd>A 5-ft radius, up to 30 ft</dd></dl>
+    <div class="scroll"><table class="tb lv"><thead><tr><th>Radius</th><th>5 ft</th><th>10 ft</th><th>15 ft</th><th>20 ft</th><th>25 ft</th><th>30 ft</th></tr></thead><tbody><tr><td><b>Level</b></td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td></tr></tbody></table></div>
     <div class="dcs"></div>
     <p class="eff"><b>Effect.</b> Conjures a single small pocket of Crimson Shroud, sized by the red sand spent. It drifts of its own accord toward the nearest living things (20 ft per round) and cannot be steered. The pocket disperses at dawn, or when the rite's hold breaks. For what the mist does, see <a href="chapters/primordial-forces/#part-2-the-crimson-shroud">Effect of the Crimson Shroud</a>.</p>
    </article>
 
-   <article class="panel rit" id="forest-walking-minor" data-level="5">
+   <article class="panel rit" id="forest-walking-minor" data-level="5" data-nav="Lvl 5–7">
     <div class="hd"><div><h3>Forest Walking, Minor</h3><p class="lvl">Level 5 for 4 hours, level 7 for 8 hours</p></div><div class="seal"><small>Level</small><b>5</b></div></div>
     <div class="row"><span class="pill rare">Scroll <b>Rare</b></span></div>
-    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>10 minutes</dd><dt>Components</dt><dd>2 corpses to animate</dd><dt>Sacrifices</dt><dd>None</dd></dl>
+    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>10 minutes</dd><dt>Components</dt><dd>2 undead, already raised</dd><dt>Sacrifices</dt><dd>None</dd><dt>Toll</dt><dd>At the end of the day, each undead takes the rite's base necrotic damage: 1d10 per level (5d10 at level 5)</dd></dl>
     <div class="dcs"></div>
-    <p class="eff"><b>Effect.</b> Where druids once walked the living wood by its consent, Imperial magic takes the road by terror. This rite raises 2 zombies that march ahead for the duration; within a 10-foot radius of them the forest cowers away, opening a passage the party can follow. When the duration ends — or the zombies are destroyed — the wood closes back in.</p>
+    <p class="eff"><b>Effect.</b> Where druids once walked the living wood by its consent, Imperial magic takes the road by terror. This rite drives 2 undead to march ahead for the duration; within a 10-foot radius of them the forest cowers away, opening a passage the party can follow. When the duration ends — or the undead are destroyed — the wood closes back in.</p>
    </article>
 
-   <article class="panel rit" id="create-sealed-prison" data-level="10">
+   <article class="panel rit" id="create-sealed-prison" data-level="10" data-nav="Lvl 10+">
     <div class="hd"><div><h3>Create Sealed Prison</h3><p class="lvl">Level 10, +1 per seal beyond the first</p></div><div class="seal hot"><small>Level</small><b>10</b></div></div>
     <div class="row"><span class="pill vrare">Scroll <b>Very Rare</b></span><span class="pill lost">Lost in the Empire</span></div>
     <dl class="facts"><dt>Lead check</dt><dd>Arcana</dd><dt>Step</dt><dd>1 hour</dd><dt>Components</dt><dd>One silver-and-ruby seal per sacrifice, 1,000 gp each</dd><dt>Sacrifices</dt><dd>1 non-sentient creature per seal</dd></dl>
@@ -427,18 +428,20 @@ ul.as li{margin:0 0 6px}
     <p><b>Endurance &amp; degradation.</b> A Sealed Prison is not eternal: even with its seals intact, it decays over a span of weeks and must be renewed (see <a href="#repair-seal"><i>Repair Seal</i></a>) or it collapses on its own. Broken seals hasten the end. If every seal (or every guardian) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane.</p>
    </article>
 
-   <article class="panel rit" id="repair-seal" data-level="10">
-    <div class="hd"><div><h3>Repair Seal</h3><p class="lvl">Level 10 for a Sealed Prison, 20 for a Major one, +1 per seal beyond the first</p></div><div class="seal hot"><small>Level</small><b>10</b></div></div>
+   <article class="panel rit" id="repair-seal" data-nav="Lvl ½">
+    <div class="hd"><div><h3>Repair Seal</h3><p class="lvl">Half the level of the rite that made the prison · one seal per rite</p></div><div class="seal hot"><small>Level</small><b>½</b></div></div>
     <div class="row"><span class="pill vrare">Scroll <b>Very Rare</b></span><span class="pill lost">Lost in the Empire</span></div>
-    <dl class="facts"><dt>Lead check</dt><dd>Arcana</dd><dt>Step</dt><dd>1 hour</dd><dt>Components</dt><dd>1,000 gp per seal</dd><dt>Sacrifices</dt><dd>One per seal repaired, even if its guardian still stands — a non-sentient creature for a Sealed Prison; for a Major one, a <b>sentient humanoid</b> whose soul is intact (never harvested)</dd><dt>Requires</dt><dd>At least one seal still in place</dd></dl>
-    <div class="dcs"></div>
-    <p class="eff"><b>Effect.</b> Reforges broken or damaged <b>seals</b> — fresh silver-and-ruby disks, each keyed to a new password and bound to the gate — halting the prison's degradation and restoring it toward full endurance. Each sacrifice is bound to its new seal and becomes its guardian (the <b>ghost</b> of a Major prison, the <b>gargoyle</b> of a Sealed one). A prison can never bear more seals than it had sacrifices.</p>
+    <dl class="facts"><dt>Lead check</dt><dd>Arcana</dd><dt>Step</dt><dd>1 hour</dd><dt>Components</dt><dd>1,000 gp per seal</dd><dt>Sacrifices</dt><dd>One per seal, a being of the same nature as the one bound to the seal it replaces — a non-sentient creature for a Sealed Prison, a <b>sentient being</b> whose soul is intact (never harvested) for a Major one. Here it is a death: the being need not be willing.</dd><dt>Requires</dt><dd>At least one seal still in place</dd></dl>
+    <div class="dcs"><span>Sealed Prison, 1 seal (level 10) → <b>level 5</b>:</span><span>lead DC <b>17</b></span><span>dance DC <b>10</b></span><span class="bk">each failed step <b>5d10</b> necrotic (avg 28)</span></div>
+    <div class="dcs"><span>Major Sealed Prison, 50 ft (level 20) → <b>level 10</b>:</span><span>lead DC <b>22</b></span><span>dance DC <b>13</b></span><span class="bk">each failed step <b>10d10</b> necrotic (avg 55)</span></div>
+    <p class="eff"><b>Effect.</b> Reforges one broken or damaged <b>seal</b> — a fresh silver-and-ruby disk, keyed to a new password and bound to the gate — halting the prison's degradation and restoring it toward full endurance. Seals are repaired one by one: each seal is a rite of its own. The sacrifice is bound to the new seal and becomes its guardian (the <b>ghost</b> of a Major prison, the <b>gargoyle</b> of a Sealed one). A prison can never bear more seals than it had sacrifices.</p>
    </article>
 
-   <article class="panel rit" id="conjure-major-crimson-shroud" data-level="10">
-    <div class="hd"><div><h3>Conjure Major Crimson Shroud</h3><p class="lvl">Level 10, +2 per sack of red sand beyond the first (5 sacks at most)</p></div><div class="seal hot"><small>Level</small><b>10</b></div></div>
+   <article class="panel rit" id="conjure-major-crimson-shroud" data-level="10" data-nav="Lvl 10–16">
+    <div class="hd"><div><h3>Conjure Major Crimson Shroud</h3><p class="lvl">Level 10 for a 50-ft radius, +1 per 25 ft more, up to 200 ft</p></div><div class="seal hot"><small>Level</small><b>10</b></div></div>
     <div class="row"><span class="pill vrare">Scroll <b>Very Rare</b></span></div>
-    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>10 minutes</dd><dt>Components</dt><dd><b>Red sand</b> by the sack (1 sack = 10 cups = 250 gp)</dd><dt>Sacrifices</dt><dd>None (beyond whatever the mist itself kills)</dd><dt>Area</dt><dd>A 20-ft radius per sack, to a maximum of 100 ft</dd><dt>Steering</dt><dd>The lead may move the bank up to 20 ft per round, at 1d6 necrotic to the lead for each move</dd></dl>
+    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>10 minutes</dd><dt>Components</dt><dd><b>Red sand</b> by the sack (1 sack = 10 cups = 250 gp): <span class="tbd" title="Proposed, not yet decided">one sack per 25 ft of radius</span></dd><dt>Sacrifices</dt><dd>1 soul</dd><dt>Area</dt><dd>A 50-ft radius, up to 200 ft</dd><dt>Steering</dt><dd>The lead may move the bank up to 20 ft per round, at 1d6 necrotic to the lead for each move</dd></dl>
+    <div class="scroll"><table class="tb lv"><thead><tr><th>Radius</th><th>50 ft</th><th>75 ft</th><th>100 ft</th><th>125 ft</th><th>150 ft</th><th>175 ft</th><th>200 ft</th></tr></thead><tbody><tr><td><b>Level</b></td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td></tr></tbody></table></div>
     <div class="dcs"></div>
     <p class="eff"><b>Effect.</b> As <a href="#conjure-minor-crimson-shroud"><i>Conjure Minor Crimson Shroud</i></a>, but raised as a larger bank and placed under the lead's control, steered across the field rather than left to wander. See <a href="chapters/primordial-forces/#part-2-the-crimson-shroud">Effect of the Crimson Shroud</a>.</p>
    </article>
@@ -451,31 +454,32 @@ ul.as li{margin:0 0 6px}
     <p class="eff"><b>Effect.</b> Forges a <a href="chapters/magic-items/#harvest-chalice">Harvest Chalice</a> <i>(Calice de Moisson)</i> with a capacity of 10 souls. What the chalice <i>does</i> is on the <a href="chapters/magic-items/#harvest-chalice">item</a>.</p>
    </article>
 
-   <article class="panel rit" id="forest-walking-major" data-level="15">
+   <article class="panel rit" id="forest-walking-major" data-level="15" data-nav="Lvl 15–17">
     <div class="hd"><div><h3>Forest Walking, Major</h3><p class="lvl">Level 15 for 4 hours, level 17 for 8 hours</p></div><div class="seal hot"><small>Level</small><b>15</b></div></div>
     <div class="row"><span class="pill vrare">Scroll <b>Very Rare</b></span></div>
-    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>10 minutes</dd><dt>Components</dt><dd>4 corpses to animate</dd><dt>Sacrifices</dt><dd>None</dd></dl>
+    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>10 minutes</dd><dt>Components</dt><dd>4 zombies, already raised</dd><dt>Sacrifices</dt><dd>One sentient creature, by death</dd><dt>Toll</dt><dd>At the end of the day, each zombie takes the rite's base necrotic damage: 1d10 per level (15d10 at level 15)</dd></dl>
     <div class="dcs"></div>
-    <p class="eff"><b>Effect.</b> As <a href="#forest-walking-minor"><i>Forest Walking, Minor</i></a>, but raises 4 zombies and clears a 50-foot radius — a road wide enough for a column, not just a single file.</p>
+    <p class="eff"><b>Effect.</b> As <a href="#forest-walking-minor"><i>Forest Walking, Minor</i></a>, but drives 4 zombies and clears a 50-foot radius — a road wide enough for a column, not just a single file.</p>
    </article>
 
-   <article class="panel rit" id="create-major-harvest-chalice" data-level="20">
+   <article class="panel rit" id="create-major-harvest-chalice" data-level="20" data-nav="Lvl 20+">
     <div class="hd"><div><h3>Create Major Harvest Chalice</h3><p class="lvl">Level 20 for up to 4 sacrifices, +2 each time their number doubles</p></div><div class="seal dread"><small>Level</small><b>20</b></div></div>
     <div class="row"><span class="pill leg">Scroll <b>Legendary</b></span></div>
-    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>1 day</dd><dt>Components</dt><dd>A silver-and-gold vessel sized to match — 1 ft of diameter per 100 souls (see the <a href="chapters/magic-items/#harvest-chalice">item</a>'s value table)</dd><dt>Sacrifices</dt><dd>Sentient creatures; each grants 25 souls of capacity, to a hard cap of 10,000</dd></dl>
-    <div class="scroll"><table class="tb lv"><thead><tr><th>Sacrifices</th><th>up to 4</th><th>8</th><th>16</th><th>32</th><th>64</th><th>128</th><th>256</th><th>400</th></tr></thead><tbody><tr><td><b>Level</b></td><td>20</td><td>22</td><td>24</td><td>26</td><td>28</td><td>30</td><td>32</td><td>34</td></tr></tbody></table></div>
+    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>1 day</dd><dt>Components</dt><dd>A silver-and-gold vessel sized to match: 1 ft of diameter per 1,000 souls of capacity, 1 inch for 100 souls or fewer, 10 ft at 10,000</dd><dt>Sacrifices</dt><dd>Sentient creatures; each grants 25 souls of capacity</dd><dt>Soul capacity</dt><dd>25 per sacrifice, <b>10,000 at most</b></dd></dl>
+    <div class="scroll"><table class="tb lv"><thead><tr><th>Sacrifices</th><th>up to 4</th><th>8</th><th>16</th><th>32</th><th>64</th><th>128</th><th>256</th><th>400</th></tr></thead><tbody><tr><td><b>Souls</b></td><td>100</td><td>200</td><td>400</td><td>800</td><td>1,600</td><td>3,200</td><td>6,400</td><td>10,000</td></tr><tr><td><b>Diameter</b></td><td>1 in</td><td>2½ in</td><td>5 in</td><td>10 in</td><td>1 ft 7 in</td><td>3 ft 2 in</td><td>6 ft 5 in</td><td>10 ft</td></tr><tr><td><b>Level</b></td><td>20</td><td>22</td><td>24</td><td>26</td><td>28</td><td>30</td><td>32</td><td>34</td></tr></tbody></table></div>
     <div class="dcs"></div>
-    <p class="eff"><b>Effect.</b> Forges a <b>Major <a href="chapters/magic-items/#harvest-chalice">Harvest Chalice</a></b> — capacity 25 × (sacrifices) souls, up to 10,000 (a 100-foot silver-and-gold sphere, the stuff of the old Ziggurat reservoirs).</p>
+    <p class="eff"><b>Effect.</b> Forges a <b>Major <a href="chapters/magic-items/#harvest-chalice">Harvest Chalice</a></b> — capacity 25 × (sacrifices) souls, up to 10,000 (a 10-foot silver-and-gold sphere, the stuff of the old Ziggurat reservoirs).</p>
    </article>
 
-   <article class="panel rit" id="create-major-sealed-prison" data-level="30">
-    <div class="hd"><div><h3>Create Major Sealed Prison</h3><p class="lvl">Level 30 for 4 sacrifices, +2 per sacrifice beyond</p></div><div class="seal dread"><small>Level</small><b>30</b></div></div>
+   <article class="panel rit" id="create-major-sealed-prison" data-level="20" data-nav="Lvl 20+">
+    <div class="hd"><div><h3>Create Major Sealed Prison</h3><p class="lvl">Level 20 for a 50-ft radius and 1 willing soul; +2 per 25 ft of radius more, each with 1 more willing soul</p></div><div class="seal dread"><small>Level</small><b>20</b></div></div>
     <div class="row"><span class="pill leg">Scroll <b>Legendary</b></span><span class="pill lost">Lost in the Empire</span></div>
-    <dl class="facts"><dt>Lead check</dt><dd>Arcana</dd><dt>Step</dt><dd>1 day</dd><dt>Components</dt><dd>10,000 gp, and one silver-and-ruby seal per sacrifice</dd><dt>Sacrifices</dt><dd>4 or more willing sentient beings</dd></dl>
+    <dl class="facts"><dt>Lead check</dt><dd>Arcana</dd><dt>Step</dt><dd>1 day</dd><dt>Components</dt><dd>10,000 gp, and one silver-and-ruby seal per sacrifice</dd><dt>Sacrifices</dt><dd>1 willing sentient soul, +1 per 25 ft of radius beyond 50 ft</dd></dl>
+    <div class="scroll"><table class="tb lv"><thead><tr><th>Radius</th><th>50 ft</th><th>75 ft</th><th>100 ft</th><th>125 ft</th><th>150 ft</th><th>175 ft</th><th>200 ft</th></tr></thead><tbody><tr><td><b>Willing souls</b></td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr><tr><td><b>Level</b></td><td>20</td><td>22</td><td>24</td><td>26</td><td>28</td><td>30</td><td>32</td></tr></tbody></table></div>
     <div class="dcs"></div>
-    <p class="eff"><b>Effect.</b> Transfers a volume of the material plane into a prison demiplane — a cube 100 feet on a side for each sacrifice. The demiplane can be reached from the material plane only through a <b>gate</b>: a disk of <b>force</b> that appears where the rite ends, its radius scaling with the prison (the more sacrifices, the larger the gate).</p>
+    <p class="eff"><b>Effect.</b> Transfers a sphere of the material plane — 50 feet in radius, +25 feet for each further willing soul — into a prison demiplane. The demiplane can be reached from the material plane only through a <b>gate</b>: a disk of <b>force</b> that appears where the rite ends, its radius scaling with the prison (the more sacrifices, the larger the gate).</p>
     <p>The gate is held shut by <b>seals</b> — carved silver disks one foot across, each set with an encrusted ruby — that adhere to its face. There are as many seals as there were sacrifices, and each bears a <b>password</b> which, spoken, locks or unlocks the gate. The sacrifices rise as <b>ghosts</b> that guard access to the seals on the material plane, within a 50-foot radius.</p>
-    <p><b>Endurance &amp; degradation.</b> So long as its seals take no structural damage, a Major Sealed Prison is all but eternal. Break one or more seals and it begins to degrade — and the more seals are broken, the faster it decays. If every seal (or every guardian ghost) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane.</p>
+    <p><b>Endurance &amp; degradation.</b> So long as its seals take no structural damage, a Major Sealed Prison is all but eternal. Break one or more seals and it begins to degrade — and the more seals are broken, the faster it decays. If every seal (or every guardian ghost) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane. Broken seals are mended one at a time by <a href="#repair-seal"><i>Repair Seal</i></a>.</p>
    </article>
 
    <article class="panel rit forge" id="soulforge-an-item" data-own="1">
@@ -611,8 +615,9 @@ function route(){
 /* ── the rituals: side list and the DCs at base level ── */
 function heat(L){return L>=20?"dread":L>=10?"hot":""}
 $("#ritnav").innerHTML=$$("article.rit").map(a=>{
-  const L=a.dataset.level, nm=a.querySelector("h3").textContent;
-  return `<a href="#${a.id}"><span>${nm}</span><b class="${L?heat(+L):""}">${L?"Lvl "+L:"forge"}</b></a>`}).join("");
+  const L=a.dataset.level, nm=a.querySelector("h3").textContent, lab=a.dataset.nav||(L?"Lvl "+L:"forge");
+  const cls=a.id==="repair-seal"?"hot":L?heat(+L):"";
+  return `<a href="#${a.id}"><span>${nm}</span><b class="${cls}">${lab}</b></a>`}).join("");
 for(const a of $$("article.rit[data-level]")){
   const L=+a.dataset.level;
   a.querySelector(".dcs").innerHTML=`<span>At level ${L}:</span><span>lead DC <b>${dcLead(L)}</b></span><span>dance DC <b>${dcDance(L)}</b></span><span class="bk">each failed step <b>${L}d10</b> necrotic (avg ${avg(L)})</span>`;
