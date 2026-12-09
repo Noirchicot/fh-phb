@@ -25,6 +25,7 @@ found it.
 |---|---|---|
 | **A language** | 1 point | Free at level 1 *inside your species*. Any language learned afterwards is bought like anything else. |
 | **The Garrot** | 1 point | Free for a [Silent Blade](silent-blade.md) at level 3 — a class feature, so the level-4 gate does not apply. |
+| **A dark rite** | 1 point | Studied from its grimoire. Unlike other trainings, it can be bought from level 1, at character creation. See [Dark Rituals](dark-rituals.md). |
 | **Certain exotic weapons** | — | ⏳ Announced, not yet in the inventory. |
 
 A training is not a tool. Thieves' tools are a *tool*: you have a tier in them and you
@@ -39,10 +40,9 @@ It is not a tool with a tier. No Novice, no Adept, no Expert. There is nothing t
 It is not an ability check. A training may *permit* a check — the Garrot lets you attempt
 a Strangle — but the check belongs to the skill or the tool, never to the training.
 
-A dark ritual is not a training. A rite is performed, not known: it is gated by the
-*combined* level of everyone casting it, it demands the right classes at the table, and it is
-paid for in Destiny, in necrotic damage and in components — never in points. See
-**Dark Rituals**.
+It is not the rite itself. Studying a dark rite is a training: it lets you lead the rite
+without its grimoire. Performing it still takes a circle of performers, components and a price
+in necrotic damage, never points. See **Dark Rituals**.
 
 And there is no such thing as an artisan training. Fate's Hand makes no distinction
 between artisan's tools, instruments, gaming sets and kits: they are all tools, and none of

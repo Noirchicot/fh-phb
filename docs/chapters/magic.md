@@ -19,15 +19,14 @@ never leaves the page to check a range.
 ## Dark Rituals — the one that is ours
 
 Fate's Hand's own, and it works nothing like a spell. A rite is not cast by a character:
-it is performed by a circle. It is gated by the combined level of everyone taking part
-and by their classes, and it is paid for in **Destiny**, in necrotic damage, in gold and in
-sacrifices — never in spell slots.
+it is performed by a circle. One caster leads, reading the rite from its grimoire or having
+studied it, and the performers dance it into the world. It is paid for in necrotic damage, in
+components and in sacrifices — never in spell slots.
 
-A rite is performed, not known. That single sentence is the difference: you do not learn
-a dark ritual and carry it, you assemble the people, the price and the components, and you
-perform it.
+Studying a rite is a training, and it can be bought at character creation. Even then, no one
+performs a rite alone: you assemble the people, the price and the components.
 
-→ **Dark Rituals** holds the ten rites, each fully costed.
+→ **Dark Rituals** holds the nine rites, each fully costed.
 
 ## Soulforging — magic you make with your hands
 

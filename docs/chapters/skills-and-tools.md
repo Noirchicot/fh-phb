@@ -215,15 +215,13 @@ Granted at level 1 or 2, and they are the whole list today:
 | ***Thieves' Cant*** **+ one language** | Rogue | 1 |
 | **two languages** | Ranger — *Deft Explorer* | 2 |
 
-**What can be bought:** a further language (1 point) · the **Garrot** (1 point) · some
-exotic weapons *(⏳ not inventoried yet)*.
+**What can be bought:** a further language (1 point) · the **Garrot** (1 point) · a
+**dark rite** you study (1 point, from level 1) · some exotic weapons *(⏳ not inventoried yet)*.
 
-> Dark rituals are NOT trainings, and this line used to say they were. Corrected
-> 2026-08-18, on measurement: [Dark Rituals](dark-rituals.md) gates a rite by the combined level of its
-> casters and by their spellcasting class, and prices it in **Destiny points** and necrotic
-> damage — never in free points, and nowhere does it say a character *learns* one. A rite is
-> performed, not known. If a later ruling makes some of them learnable, that is a rule the
-> [Dark Rituals](dark-rituals.md) chapter states first, and this table follows it.
+> Studying a dark rite is a training. Unlike the others, it can be bought from level 1, at
+> character creation; later, it needs the rite's grimoire in hand. The rite itself is still
+> performed by a circle and paid in necrotic damage and components, never in points. See
+> [Dark Rituals](dark-rituals.md).
 
 ### Retraining — swapping points
 - A swap moves one free point: take it out of one skill or tool, put it in another.

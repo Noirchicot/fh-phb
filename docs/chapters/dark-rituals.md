@@ -43,7 +43,7 @@ From the heaviest price to the lightest: soul harvesting, then death, then the r
 The lead must read the rite from its grimoire, or have studied it. Each rite names its readers.
 
 - **Readers.** Some subclasses understand grimoires so well that they only need to read one to lead its rite. Which subclasses depends on the rite: each entry lists its readers.
-- **Studied.** Everyone else must have studied the rite, and so must a reader with no grimoire at hand. Any spellcaster of level 4 or higher with the grimoire in hand can study it, as a [training](trainings.md) that costs *[1 free point]*. A studied rite needs no grimoire. It cannot be passed from one person to another: everyone studies it from a grimoire.
+- **Studied.** Everyone else must have studied the rite, and so must a reader with no grimoire at hand. Studying a rite is a [training](trainings.md) that costs *[1 free point]*. Unlike other trainings, it can be bought from level 1, at character creation; later, it needs the grimoire in hand. A studied rite needs no grimoire. It cannot be passed from one person to another: everyone studies it from a grimoire.
 
 A grimoire's rarity follows the rite's level: **Rare** for levels 5 to 9, **Very Rare** for 10 to 19, **Legendary** for 20 and up. Only someone who has studied the rite can copy its grimoire, at the cost and time of a magic item of that rarity.
 
