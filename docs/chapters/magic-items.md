@@ -64,6 +64,8 @@ The scepter of Bozetius, who destroyed the rites that demanded a harvest.
 
 **A lighter price.** The scepter lowers the costs of a [Dark Ritual](dark-rituals.md#1-what-every-rite-is-made-of) by one increment, down the rite's order of payment: **soul harvesting** becomes a **death**, and a **death** becomes the base necrotic damage (1d10 per level of the rite), taken by the lead or the performers.
 
+**Necrotic resistance.** The bearer has resistance to necrotic damage.
+
 ## Every magic item
 
 What Fate's Hand adds is above. The rest of what a party can find is below — two hundred
