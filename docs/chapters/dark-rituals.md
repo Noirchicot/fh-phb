@@ -86,7 +86,7 @@ Each entry gives the rite's level, its scroll, the lead's check, the length of a
 - **Lead check:** Religion
 - **Step:** 10 minutes
 - **Components:** none
-- **Sacrifices — raising:** 2 undead, already raised. At the end of the day, each takes the rite's base necrotic damage: 1d10 per level (5d10 at level 5).
+- **Sacrifices — raising:** 2 undead, already raised. At the end of the day, the rite's base necrotic damage, 1d10 per level (5d10 at level 5), is divided among them.
 
 **Effect.** Where druids once walked the living wood by its consent, Imperial magic takes the road by terror. This rite drives 2 undead to march ahead for the duration; within a 10-foot radius of them the forest cowers away, opening a passage the party can follow. When the duration ends — or the undead are destroyed — the wood closes back in.
 
@@ -151,7 +151,7 @@ The gate is held shut by **seals** — carved silver disks one foot across, each
 - **Lead check:** Religion
 - **Step:** 10 minutes
 - **Components:** none
-- **Sacrifices — raising:** 4 zombies, already raised. At the end of the day, each takes the rite's base necrotic damage: 1d10 per level (15d10 at level 15).
+- **Sacrifices — raising:** 4 zombies, already raised. At the end of the day, the rite's base necrotic damage, 1d10 per level (15d10 at level 15), is divided among them.
 - **Sacrifices — death:** one sentient creature
 
 **Effect.** As *Forest Walking, Minor*, but drives 4 zombies and clears a 50-foot radius — a road wide enough for a column, not just a single file.
