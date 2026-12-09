@@ -24,21 +24,13 @@ theme:
   icon:
     logo: material/dice-d20
   font: false   # use self-hosted PHB-clone fonts from extra.css
+  # ⭐ PLUS DE BASCULE JOUR / NUIT — Eric, 2026-12-09 : « Plus besoin du jour nuit du
+  #    coup » (l'accueil passe à la nuit du tarot). Le site est toujours en `slate` ;
+  #    les règles `[data-md-color-scheme="default"]` d'extra.css ne servent plus.
   palette:
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      primary: amber
-      accent: amber
-      toggle:
-        icon: material/weather-sunny
-        name: Light mode
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: brown
-      accent: amber
-      toggle:
-        icon: material/weather-night
-        name: Dark mode
+    scheme: slate
+    primary: amber
+    accent: amber
   features:
     - navigation.sections
     - navigation.expand
@@ -53,6 +45,7 @@ extra_css:
   - stylesheets/extra.css
   - stylesheets/companion-dock.css
   - stylesheets/companion-tarot.css
+  - stylesheets/fh-home-night.css
 
 extra_javascript:
   - javascripts/fh-widget.js
