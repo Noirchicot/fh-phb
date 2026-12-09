@@ -3,7 +3,7 @@
 
 The **Soulforge** presses power into matter, binding monster parts to the soul-stuff of the slain. What it produces is always a **soulforged item**.
 
-Kin to the Moisson and the [Calice de Moisson](magic-items.md#harvest-chalice). Among the Ghost Tribe, **Calendir** keeps a gentler form — his nightly soul-cleansing rite (see Personnages de la Tribu Fantôme).
+Kin to soul harvesting and the [Harvest Chalice](magic-items.md#harvest-chalice), but it takes a creature's Essence, never its soul. Among the Ghost Tribe, **Calendir** keeps a gentler form — his nightly soul-cleansing rite (see Personnages de la Tribu Fantôme).
 
 > [!important] Items evolve — they are never replaced
 > A Soulforge item is grown across a campaign — new parts, stronger essence, fresh craft — keeping every power it has while gaining more.
@@ -68,7 +68,7 @@ A **rider** is what a creature of **CR 0, 1/8, 1/4 or 1/2** leaves behind: an **
 
 - **One rider per item.** It rides on the item for free: **0 PP**, Consumption doesn't move.
 - **The item needs a real catalyst** (1 PP or more). There is no item made of riders alone.
-- **It makes the forge harder and longer:** **+1 to the Soulforging DC** and **+1 day of work**. At creation it goes into the same roll as everything else.
+- **It makes the forge harder and longer:** **+1 to the Soulforging DC** and **+1 day of maturation**. At creation it goes into the same roll as everything else.
 - **Added or swapped later** = a change (*Growing an item*): one roll at the item's DC + 1, 1 day, half the forge cost.
 - **A body-forged gem** can carry its rider too.
 - **The context is fixed by the creature** when it is harvested, written on the part, and the GM validates it. A narrow context excludes most scenes — a place (underwater, underground, in a forest, in a city), a time (at night), a state (still, flying, mounted), a target (beasts, undead), a precise gesture (knock prone, slip a grapple, carry a load). *"When I'm in danger"* is not narrow.
@@ -76,8 +76,13 @@ A **rider** is what a creature of **CR 0, 1/8, 1/4 or 1/2** leaves behind: an **
 - **Harvest** like a catalyst part. **A summoned or conjured creature leaves nothing** (a familiar vanishes at 0 HP); a shapechanger reverts at 0 HP.
 - **Market** — a rider sells for **10–25 gp**.
 
-> [!note] Souls as essence — tolerated, if the cause is "just"
-> In the **Demon Forest**, beasts carry their essence in the gems crusting their bodies — just take the gem. Reaping an **Aberrant** yields essence equal to its **Destiny Score**, and the **Arcana** it awakened to ([the Deck](fates-hand-mechanic.md#2-the-deck)) becomes its own **catalyst** — a blade reaped from a Devil-touched Eluzi bears the Devil's mark. A gem may also be fused into living flesh (see *Body Forging*, below).
+> [!note] Special essences
+> In the **Demon Forest**, beasts carry their essence in the gems crusting their bodies — just take the gem. Taking the Essence of an **Aberrant** yields essence equal to its **Destiny Score**, and the **Arcana** it awakened to ([the Deck](fates-hand-mechanic.md#2-the-deck)) becomes its own **catalyst** — a blade forged from a Devil-touched Eluzi bears the Devil's mark. A gem may also be fused into living flesh (see *Body Forging*, below).
+
+### Essence is not the soul
+
+- **Essence** is the power a creature's body held. [Transfer Essence](spells.md#transfer-essence) draws it into a gem; the soul goes its own way. The creature can still be raised, and a [Harvest Chalice](magic-items.md#harvest-chalice) can still claim its soul in the first 1d4 rounds: one creature can give its soul to a chalice and its Essence to a Soulgem.
+- **A soul in a Soulgem.** A soul kept in a Harvest Chalice can fill a gem as that creature's Essence would (PP by its CR). It is an evil act: the soul is imprisoned in the item for as long as the item lasts.
 
 ---
 
@@ -144,15 +149,17 @@ One **Soulforging Tools (CHA)** check against the Soulforge DC finishes a piece 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Tier | Com | Unc | Unc+ | Rare | Rare+ | VR | VR+ | Leg | Leg+ | Epic | Epic+ |
 | **DC** | 13 | 16 | 18 | 20 | 22 | 24 | 26 | 28 | 30 | 32 | 34 |
-| **Time** | hours | 1 day | 2 days | 3 days | 5 days | 1 wk | 2 wk | 1 mo | 6 wk | 2 mo | 3 mo |
+| **Maturation** | hours | 1 day | 2 days | 3 days | 5 days | 1 wk | 2 wk | 1 mo | 6 wk | 2 mo | 3 mo |
 | **Forge cost** | 20 | 200 | 650 | 2k | 6.5k | 20k | 65k | 200k | 650k | 2M | 6.5M gp |
+
+**Work and maturation.** The work at the forge takes one day. The item then matures for the time in the table (3 months means 3 months), watched over by whoever keeps the Soulforge.
 
 > **Before you roll** — check the **[three laws of equilibrium](#the-three-laws-of-equilibrium)**: frame ≥ every part · max 3 gems · Supply ≥ Consumption.
 
-**Who forges.** Soulforging is a **dark ritual**. A lone forger handles the lower tiers; the higher ones call for a circle pooling its levels. Unlike other Dark Rituals it resolves on a single roll: the **Soulforger** who leads the rite makes the check — **Soulforging Tools (CHA)** vs the Soulforge DC.
+**Who forges.** Soulforging is an art, and a **dark ritual** that is the declared exception of the [Dark Rituals](dark-rituals.md#2-who-can-lead-a-rite): it is learned with a tool, not studied as a rite. Every Soulforge keeps its grimoire; anyone at least **Novice** with **Soulforging Tools** can forge there, and grows better as they progress in the tool. Unlike other Dark Rituals it resolves on a single roll: the **Soulforger** who leads the rite makes the check — **Soulforging Tools (CHA)** vs the Soulforge DC.
 
-- The **attunee** is the one the finished item binds to. They lend their level to the pool and may be the **Soulforger** themselves — a forger is free to keep what they make.
-- Everyone else in the circle must be at least **Novice** with **Soulforging Tools**. The **attunee** alone may be exempt: they are there to receive the bind, not to work it. If the attunee is not the one rolling and *is* at least Novice, they may **Help** for **advantage**.
+- The **attunee** is the one the finished item binds to. They may be the **Soulforger** themselves — a forger is free to keep what they make.
+- Everyone else in the circle must be at least **Novice** with **Soulforging Tools**. The **attunee** alone may be exempt: they are there to receive the bind, not to work it. If the attunee is not the one rolling and *is* at least Novice, they may **Help**: **+2** to the Soulforger's check.
 - The **Soulsmith** — the forge's owner — may lead the rite, assist it, or stay outside it entirely if the parties agree.
 
 See **[Soulforge an Item](dark-rituals.md#soulforge-an-item)** for the ritual frame (Life cost, casting time).
@@ -163,7 +170,7 @@ See **[Soulforge an Item](dark-rituals.md#soulforge-an-item)** for the ritual fr
 - **Static bonus** — Help, Leadership, the assistants' **edge** or anything else the GM rules: **disadvantage** / 0 / +2 / **advantage**.
 - **Dice bonus** — up to two dice (Bardic Inspiration, Destiny, other).
 
-**Life cost.** Nd6 necrotic (N = the PP of the highest Soulgem). **Before rolling**, the **Soulforger** decides who will bear it: one person, or **two people in equal shares** — among the Soulforger, the attunee and an assistant.
+**Life cost.** 1d10 necrotic per PP of the highest Soulgem. The circle absorbs it, split as the **Soulforger** decides, themselves included. The [Scepter of Bozetius](magic-items.md#scepter-of-bozetius) halves it.
 
 **Success & failure**
 
@@ -267,12 +274,12 @@ Each creature type gives one signature **Essence** organ (the soul-carrier you i
 |---|---|---|---|
 | **Aberration** | main eye | bone, chitin | brain, tentacle, blood |
 | **Beast** | heart | bone, pelt, horn | claws, teeth, poison gland |
-| **Celestial** | soul | bone, skin | heart, blood, feathers |
+| **Celestial** | divine spark | bone, skin | heart, blood, feathers |
 | **Construct** | lifespark | plating, gears | heart, oil, runes |
 | **Dragon** | heart | bone, scales | breath sac, claws, blood |
 | **Elemental** | elemental core | bone | primordial dust, volatile mote |
 | **Fey** | psyche | bone, pelt | tongue, poison gland, hair |
-| **Fiend** | soul | horn, skin | heart, claws, dust |
+| **Fiend** | infernal spark | horn, skin | heart, claws, dust |
 | **Giant** | marrow | bone, skin | heart, blood, tooth |
 | **Humanoid** | eye | bone, skin | brain, heart, blood |
 | **Monstrosity** | heart | bone, chitin, scales | claws, stinger, tentacle |

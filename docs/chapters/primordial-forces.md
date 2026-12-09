@@ -31,12 +31,12 @@ Karagall's soul-devouring mist — the physical body of the Reaper (Arcane XV, T
 > [!warning] Effect of the Crimson Shroud — *identical at every potency, conjured or spontaneous*
 > - **Limits.** It works only by night (22:00–05:00), cannot enter inhabited or warded places, and drifts toward the living — a small spontaneous pocket wanders on its own (20 ft/round); a conjured *Major* bank is steered by the casters. The mist is **heavily obscured** terrain.
 > - **The harvest.** A creature that starts its turn in the mist — or enters it for the first time on a turn — makes a **Constitution** saving throw (DC 15). On a failure: 4d6 necrotic damage, and its hit point maximum is reduced by the amount taken until it finishes a long rest. On a success: half damage, no reduction. A sleeping or unconscious creature fails automatically — the mist comes for sleepers first.
-> - **Soul-harvest.** A creature that drops to 0 hit points inside the mist dies instantly, its soul devoured by the Moisson: it cannot be raised, reincarnated, or resurrected by any means — the soul is simply gone.
+> - **Soul-harvest.** A creature that drops to 0 hit points inside the mist dies instantly, its soul devoured by the Shroud: it cannot be raised, reincarnated, or resurrected by any means — the soul is simply gone.
 
-**Souls for power.** The main casters may recover 1 **Destiny point** per soul harvested — but only for an ordinary (un-Awakened) soul. The soul of an **Awakened (Aberrant)** is not spent for raw Destiny; its power can only be taken by drinking it from a [Harvest Chalice](magic-items.md#harvest-chalice) (see *Drinking an Awakened soul* there).
+**Souls for power.** The lead of the rite that raised the mist may recover 1 **Destiny point** per soul harvested — but only for an ordinary (un-Awakened) soul. The soul of an **Awakened (Aberrant)** is not spent for raw Destiny; its power can only be taken by drinking it from a [Harvest Chalice](magic-items.md#harvest-chalice) (see *Drinking an Awakened soul* there).
 
 > [!note] Stealing souls from the mist
-> A [Harvest Chalice](magic-items.md#harvest-chalice) *(Calice de Moisson)* lets its bearer claim the souls of the dying inside the Crimson Shroud — seizing them before the Moisson devours them, to be banked and later drunk.
+> A [Harvest Chalice](magic-items.md#harvest-chalice) *(Calice de Moisson)* lets its bearer claim the souls of the dying inside the Crimson Shroud — seizing them before the Shroud devours them, to be banked and later drunk.
 
 ---
 

@@ -6,7 +6,7 @@
 
 **Dark Rituals** are Imperial magic, born of the harvest of Karagall: souls and lives traded for power. They reach past the spell list. One caster leads, a circle of performers dances the rite into the world, and every failed step is paid in blood.
 
-About 150 years ago, Bozetius destroyed every rite that demanded a harvest or extra sacrifices, and burned their archives. What survives sits in a few grimoires, most of them guarded in the libraries of the Thleili.
+About 100 years ago, Bozetius tried to destroy every rite that demanded a harvest or extra sacrifices, and burned the archives of Huitzlika. He did not get them all: what survives sits in a few grimoires, most of them guarded in the libraries of the Thleili.
 
 > [!abstract] Rituals in this chapter
 > - [Conjure Major Crimson Shroud](#conjure-major-crimson-shroud) *(Lvl 10–16)*
@@ -32,7 +32,7 @@ A rite is a long working carried by a whole circle. The lead holds the words, th
 - **Components** — Paid in gold before the first step. If the circle stops before the end, half are lost.
 - **Step** — The rite's unit of time: 1 minute, 10 minutes, 1 hour or 1 day. If the rite is interrupted, it cannot go on: it fails, as if the circle had stopped.
 - **Sacrifices** — What some rites demand on top of the components, always paid at the end of the rite. There are three kinds:
-  - **Soul harvesting:** the rite takes the creature's soul.
+  - **Soul harvesting:** the rite takes the creature's soul. A soul from a [Harvest Chalice](magic-items.md#harvest-chalice) can pay it, unless the rite asks for a willing creature: the chalice does not work then.
   - **Death:** the creature dies, but its soul is not taken.
   - **Raising:** undead raised beforehand, which the rite drives and wears out.
 
@@ -44,6 +44,7 @@ The lead must read the rite from its grimoire, or have studied it. Each rite nam
 
 - **Readers.** Some subclasses understand grimoires so well that they only need to read one to lead its rite. Which subclasses depends on the rite: each entry lists its readers.
 - **Studied.** Everyone else must have studied the rite, and so must a reader with no grimoire at hand. Studying a rite is a [training](trainings.md) that costs *[1 free point]*. Unlike other trainings, it can be bought from level 1, at character creation; later, it needs the grimoire in hand. A studied rite needs no grimoire. It cannot be passed from one person to another: everyone studies it from a grimoire.
+- **Soulforging.** The exception. [Soulforge an Item](#soulforge-an-item) is an art, learned with a tool and not studied as a rite: every Soulforge keeps its grimoire, anyone at least Novice with Soulforging Tools can lead it there, and they grow better as they progress in the tool.
 
 A grimoire's rarity follows the rite's level: **Rare** for levels 5 to 9, **Very Rare** for 10 to 19, **Legendary** for 20 and up. Only someone who has studied the rite can copy its grimoire, at the cost and time of a magic item of that rarity.
 
@@ -267,12 +268,12 @@ A circle of the rite's own level usually succeeds on the first step. At twice it
 
 The rite that binds power into a crafted body: the ritual face of [Soulforge Crafting](soulforge-crafting.md). It is a Dark Ritual, but it does not follow [How a rite resolves](#3-how-a-rite-resolves).
 
-- **Lead:** the **Soulforger** (a Necromancer wizard, a Cleric of Karagall, or anyone trained in the Forge) rolls **Soulforging Tools (CHA)** against the item's Soulforge DC: about 12 + 2 × the PP of its highest catalyst (13 for Common, 34 for Epic+).
-- **Attunee:** present for the whole rite, and may be the Soulforger. If not, and at least Novice with Soulforging Tools, they may take the Help action (an edge). The item's body must already be crafted (Artisan's Tools, DMG 2024 price, [Soulforge Crafting](soulforge-crafting.md) phase 3).
+- **Lead:** the **Soulforger**: anyone at least Novice with Soulforging Tools, working from the grimoire every Soulforge keeps. They roll **Soulforging Tools (CHA)** against the item's Soulforge DC: about 12 + 2 × the PP of its highest catalyst (13 for Common, 34 for Epic+).
+- **Attunee:** present for the whole rite, and may be the Soulforger. If not, and at least Novice with Soulforging Tools, they may take the Help action: +2. The item's body must already be crafted (Artisan's Tools, DMG 2024 price, [Soulforge Crafting](soulforge-crafting.md) phase 3).
 - **Circle:** everyone else must be at least Novice with Soulforging Tools; only the attunee may be exempt. The Soulsmith who owns the forge may lead, assist or stay out, as agreed.
 - **Cost:** the forge's gold cost, plus the Soulgems
-- **Life cost:** Nd6 necrotic, where N is the PP of the highest Soulgem (1 for Common, 11 for Epic+). Before the roll, the Soulforger picks who pays: one person, or two in equal shares, among the Soulforger, the attunee and an assistant.
-- **Time:** the item's creation time, from a few hours to a month by tier
+- **Life cost:** 1d10 necrotic per PP of the highest Soulgem (1d10 for Common, 11d10 for Epic+). The circle absorbs it, split as the Soulforger decides, themselves included. The Scepter of Bozetius halves it.
+- **Time:** one day of work at the forge. The item then matures for its creation time, from a few hours to three months by tier, watched over by whoever keeps the Soulforge.
 - **Failure:** by less than 5, one reroll at +25% cost and time, then the [mishaps table](soulforge-crafting.md#soulforge-mishaps-boons) if it fails again. By 5 or more, the mishaps table.
 
 **Effect.** Completes or grows a **soulforged item**, never replaces it: the Soulgems and catalysts go into the crafted body, within the [three laws of equilibrium](soulforge-crafting.md#the-three-laws-of-equilibrium). Beat the DC by 5, or roll a natural 20, and also roll a **boon**.

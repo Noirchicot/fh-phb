@@ -38,7 +38,9 @@ A vessel of silver and gold that banks the souls of the dying. The small ones ar
 
 ### Powers — *the same no matter the chalice's size*
 
-**Reap.** While you hold a Harvest Chalice, you can claim the soul of any creature that drops to 0 hit points within 20 feet of you — even inside the **Crimson Shroud** (see [Dark Rituals](dark-rituals.md)), seizing the soul before the Moisson devours it. A soul must be claimed within 1d4 rounds of the creature falling (the GM rolls, ideally in secret); after that it is lost to you. A claimed soul is stored, up to the chalice's capacity.
+**Harvest.** While you hold a Harvest Chalice, you can claim the soul of any creature that drops to 0 hit points within 20 feet of you — even inside the **Crimson Shroud** (see [Dark Rituals](dark-rituals.md)), seizing the soul before the Shroud devours it. A soul must be claimed within 1d4 rounds of the creature falling (the GM rolls, ideally in secret); after that it is lost to you. A claimed soul is stored, up to the chalice's capacity.
+
+**What a banked soul can pay.** A soul in a chalice can pay a Dark Ritual's soul harvesting, unless the rite asks for a willing creature: then the chalice does not work. It can also fill a Soulgem, an evil act that imprisons the soul in the item (see [Soulforge Crafting](soulforge-crafting.md#essence-is-not-the-soul)).
 
 **Transfer.** By spending 1 **Destiny** point, you may pour souls from one chalice into another (up to the receiving chalice's capacity).
 
@@ -60,9 +62,13 @@ A vessel of silver and gold that banks the souls of the dying. The small ones ar
 ## Scepter of Bozetius
 *(Sceptre de Bozetius)* — wondrous item · very rare (requires attunement)
 
-The scepter of Bozetius, who destroyed the rites that demanded a harvest.
+The white scepter of Bozetius, who tried to destroy every rite that demanded a harvest. A powerful object, bound to the Dark Rituals alone.
 
 **A lighter price.** The scepter lowers the costs of a [Dark Ritual](dark-rituals.md#1-what-every-rite-is-made-of) by one increment, down the rite's order of payment: **soul harvesting** becomes a **death**, and a **death** becomes the rite's base necrotic damage (1d10 per level of the rite), paid by the bearer at the end of the rite instead of a victim. The bearer's necrotic resistance applies to it. The price never falls below that base necrotic damage: a rite always costs at least that.
+
+**The forge.** In [Soulforge an Item](dark-rituals.md#soulforge-an-item), the scepter halves the life cost.
+
+**A rite that lasts.** A [Forest Walking](dark-rituals.md#forest-walking-minor) does not end while the scepter stays within its effect: the road stays open for as long as the scepter is in it.
 
 **Necrotic resistance.** The bearer has resistance to necrotic damage.
 
