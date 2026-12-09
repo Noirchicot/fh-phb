@@ -58,11 +58,11 @@ A vessel of silver and gold that banks the souls of the dying. The small ones ar
 **Somatic Ascension.** Drink 100,000 souls — a feat only a handful of Eluzi have reached — and you shed the flesh's limits entirely, becoming pure energy held in a corporeal shell (Karagall's own path). By the drinking rule, the road there is ~274 years of cumulative torpor (see L'Éveil & Ascension des Eluzi).
 
 ## Scepter of Bozetius
-*(Sceptre de Bozetius)* — wondrous item · *[rarity and attunement to be set]*
+*(Sceptre de Bozetius)* — wondrous item · very rare (requires attunement)
 
 The scepter of Bozetius, who destroyed the rites that demanded a harvest.
 
-**A lighter price.** The scepter lowers the costs of a [Dark Ritual](dark-rituals.md#1-what-every-rite-is-made-of) by one increment, down the rite's order of payment: **soul harvesting** becomes a **death**, and a **death** becomes the base necrotic damage (1d10 per level of the rite), taken by the lead or the performers.
+**A lighter price.** The scepter lowers the costs of a [Dark Ritual](dark-rituals.md#1-what-every-rite-is-made-of) by one increment, down the rite's order of payment: **soul harvesting** becomes a **death**, and a **death** becomes the base necrotic damage (1d10 per level of the rite), taken by the lead or the performers. The price never falls below that base necrotic damage: a rite always costs at least that.
 
 **Necrotic resistance.** The bearer has resistance to necrotic damage.
 
