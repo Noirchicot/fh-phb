@@ -2071,6 +2071,24 @@ MAP = {
 # vault note name (stem) -> published chapter file, for cross-note wikilinks
 NOTE_TO_CHAPTER = {pathlib.Path(rel).stem: dest for dest, (rel, _) in MAP.items()}
 
+# 🕯️ CHAPITRES PUBLIÉS EN PAGE AUTONOME — Eric, 2026-12-09 : « Je veux que
+#    l'esthétique de la nouvelle version soit celle utilisée pour le Soulforging ».
+#    La page lue est `docs/dark-rituals.html` (même nuit que le Soulforge
+#    Workshop). Le chapitre reste GÉNÉRÉ ICI depuis le vault — la recherche du
+#    site l'indexe, et le vault reste la seule vérité — mais il renvoie aussitôt
+#    vers la page autonome, en gardant l'ancre (#create-sealed-prison…), que la
+#    page sait ouvrir dans le bon onglet.
+#    ⚠️ La page autonome recopie les règles de la note : si la note change,
+#    changer la page le même jour.
+PAGES_AUTONOMES = {"dark-rituals.md": "../../dark-rituals.html"}
+
+
+def renvoi_page_autonome(cible):
+    return ('<script>window.location.replace("%s" + window.location.search + '
+            'window.location.hash);</script>\n'
+            '<noscript><meta http-equiv="refresh" content="0; url=%s"></noscript>\n\n'
+            % (cible, cible))
+
 
 def slug(text: str) -> str:
     """Replicate MkDocs' default toc slugify (ascii, lowercase, hyphen)."""
@@ -2877,6 +2895,8 @@ def _construire():
                 "   Un secret ne se publie pas. Mets-le dans un callout marqué "
                 "(> [!info]+ CANONICAL — … ne jamais publier), ou retire-le de la source.\n"
                 % (dest, "\n     ".join(l[:150] for l in fuite[:3])))
+        if dest in PAGES_AUTONOMES:
+            body = renvoi_page_autonome(PAGES_AUTONOMES[dest]) + body
         (DOCS / dest).write_text(body, encoding="utf-8")
         print(f"  ok  {dest:24s} <- {rel}")
     for src, dst, body_class, self_link in TOOL_PAGES:

@@ -1,3 +1,6 @@
+<script>window.location.replace("../../dark-rituals.html" + window.location.search + window.location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0; url=../../dark-rituals.html"></noscript>
+
 # Dark Rituals
 *(Rituels Noirs — la magie impériale)*
 
@@ -32,7 +35,7 @@ There were once far more of them. About 150 years ago, Bozetius destroyed every 
 
 The lead must either read the rite from its scroll or know it by heart.
 
-- **Born to it.** The *[Subclass A]* and the *[Subclass B]* can lead any rite while reading its scroll, without having learned it. Without the scroll, they lead only the rites they have learned.
+- **Born to it.** *[Two subclasses, to be named]* can lead any rite while reading its scroll, without having learned it. Without the scroll, they lead only the rites they have learned.
 - **Learned.** Any spellcaster of level 4 or higher who has the scroll in hand can learn its rite as a **[training](trainings.md)**, by spending free points: *[2]* for a rite of level 5 to 9, *[3]* for level 10 to 19, *[4]* for level 20 and up. Learning is immediate and needs no check. A learned rite needs no scroll.
 
 **Ritual scrolls** are magic items: **Rare** for a rite of level 5 to 9, **Very Rare** for level 10 to 19, **Legendary** for level 20 and up. Neither a rite nor learning ever consumes one. Only someone who has learned the rite can copy its scroll, at the cost and time of crafting a magic item of that rarity. Most surviving scrolls are kept in the libraries of the Thleili, where those admitted learn the rite on the spot. Some rites survive in a single scroll; some no longer exist anywhere in the Empire.
@@ -41,40 +44,15 @@ The lead must either read the rite from its scroll or know it by heart.
 
 A rite is played out step by step. Each step runs in this order:
 
-1. **The performers dance.** Each performer who has not yet succeeded makes a **[Performance check](dark-rituals-odds.md#how-a-check-is-built)** against the **[dance DC](dark-rituals-odds.md#how-the-dcs-are-built): 8 + half the rite's level**. A performer who succeeds lowers the lead's DC by **2**, keeps dancing without rolling again, and holds that −2 for the rest of the rite. A performer who fails may try again on the next step. A performer's −2 never stacks: four performers lower the DC by 8 at most.
-2. **The lead conducts.** The lead makes an **[Arcana or Religion check](dark-rituals-odds.md#how-a-check-is-built)** (as the rite says) against the **[lead DC](dark-rituals-odds.md#how-the-dcs-are-built): 12 + the rite's level**, minus 2 for each performer holding the dance and minus 2 for each step already failed.
+1. **The performers dance.** Each performer who has not yet succeeded makes a **[Performance check](#how-a-check-is-built)** against the **[dance DC](#how-the-dcs-are-built): 8 + half the rite's level**. A performer who succeeds lowers the lead's DC by **2**, keeps dancing without rolling again, and holds that −2 for the rest of the rite. A performer who fails may try again on the next step. A performer's −2 never stacks: four performers lower the DC by 8 at most.
+2. **The lead conducts.** The lead makes an **[Arcana or Religion check](#how-a-check-is-built)** (as the rite says) against the **[lead DC](#how-the-dcs-are-built): 12 + the rite's level**, minus 2 for each performer holding the dance and minus 2 for each step already failed.
 3. **Success.** The rite is complete. Nobody takes damage.
 4. **Failure.** The rite bites back. Roll **1d10 necrotic per level of the rite**. The lead divides that damage as they choose among the participants, themselves included. Each participant makes a **Constitution saving throw** against the dance DC and takes half on a success.
 5. **Go on, or stop.** The circle may begin the next step, with the lead's DC 2 lower. Or it stops: the rite ends unfinished and half its components are lost.
 
-<figure class="fh-rite-flow" style="width:100%;max-width:760px;margin:1.5em auto">
-<svg viewBox="0 0 760 436" role="img" aria-label="One step of a Dark Ritual: the dance, then the lead rolls; every failure is paid in blood" style="width:100%;height:auto;font-family:inherit" font-size="13">
-<defs><marker id="rite-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fh-gold)"/></marker></defs>
-<text x="24" y="34" font-size="15" font-weight="600" fill="currentColor">Each step: the dance, then the lead rolls. Every failure is paid in blood.</text>
-<g fill="none" stroke="var(--fh-gold)" stroke-width="1.25">
-<path d="M216 120H232" marker-end="url(#rite-arrow)"/><path d="M440 120H456" marker-end="url(#rite-arrow)"/><path d="M576 120H604" marker-end="url(#rite-arrow)"/><path d="M516 160V234" marker-end="url(#rite-arrow)"/><path d="M398 270H350" marker-end="url(#rite-arrow)"/><path d="M230 270H120V156" marker-end="url(#rite-arrow)"/><path d="M290 310V352" marker-end="url(#rite-arrow)"/>
-<rect x="24" y="84" width="192" height="72" rx="8"/><rect x="232" y="84" width="208" height="72" rx="8"/><polygon points="456,120 516,80 576,120 516,160"/><rect x="398" y="234" width="236" height="72" rx="8"/><polygon points="230,270 290,230 350,270 290,310"/>
-</g>
-<rect x="604" y="92" width="132" height="56" rx="8" fill="var(--fh-gold)" fill-opacity=".14" stroke="var(--fh-gold)" stroke-width="2"/>
-<rect x="180" y="352" width="220" height="56" rx="8" fill="var(--fh-red)" fill-opacity=".12" stroke="var(--fh-red)" stroke-width="2"/>
-<g fill="currentColor" text-anchor="middle">
-<text x="120" y="108" font-weight="600">Performers dance</text><text x="120" y="124" font-size="11.5" opacity=".75">Performance vs 8 + half level</text><text x="120" y="140" font-size="11.5" opacity=".75">success: −2 held, no reroll</text>
-<text x="336" y="108" font-weight="600">The lead conducts</text><text x="336" y="124" font-size="11.5" opacity=".75">Arcana or Religion</text><text x="336" y="140" font-size="11.5" opacity=".75">vs 12 + level, minus the −2s</text>
-<text x="516" y="124">Success?</text>
-<text x="670" y="116" font-weight="600">Rite complete</text><text x="670" y="132" font-size="11.5" opacity=".75">no damage</text>
-<text x="516" y="258" font-weight="600">Necrotic backlash</text><text x="516" y="274" font-size="11.5" opacity=".75">1d10 per level, the lead divides it</text><text x="516" y="290" font-size="11.5" opacity=".75">CON save vs dance DC for half</text>
-<text x="290" y="274">Go on?</text>
-<text x="290" y="376" font-weight="600">Rite abandoned</text><text x="290" y="392" font-size="11.5" opacity=".75">half the components lost</text>
-</g>
-<g fill="currentColor" font-size="11.5" opacity=".75">
-<text x="590" y="110" text-anchor="middle">yes</text><text x="526" y="204">no</text><text x="128" y="212">yes: next step,</text><text x="128" y="228">lead DC −2 more</text><text x="300" y="336">no</text>
-</g>
-</svg>
-</figure>
-
 A rite ends when the lead succeeds, when the circle stops, or when it can no longer stand. Reaching too high is paid in blood.
 
-**What to expect.** A circle of the rite's own level usually finishes in one step. At twice its level, it needs two or three steps and pays for each. A rite of level 30 calls for a large circle and a leader to drive it. → **[The odds: how the DCs are built, and how often a circle succeeds](dark-rituals-odds.md)**
+**What to expect.** A circle of the rite's own level usually finishes in one step. At twice its level, it needs two or three steps and pays for each. A rite of level 30 calls for a large circle and a leader to drive it. See [6. The odds](#6-the-odds).
 
 ## 4. Leading the dance, helping the lead
 
@@ -207,6 +185,89 @@ The rite that binds power into a crafted body — the ritual face of **[Soulforg
 - **Failure:** fail by less than 5 → one reroll at +25% cost and time, then the **[Soulforge mishaps](soulforge-crafting.md#soulforge-mishaps-boons)** table if it fails too; fail by 5 or more → the mishaps table.
 
 **Effect.** Completes — or grows, never replaces — a **soulforged item**: the crafted body (Structure) receives the **Soulgems** (its Power Supply) and the **catalysts** slotted in raw, each granting a property within the [three laws of equilibrium](soulforge-crafting.md#the-three-laws-of-equilibrium). A check that beats the DC by 5+ (or a natural 20) also rolls a **boon**. Full rules: [Soulforge Crafting](soulforge-crafting.md).
+
+---
+
+## 6. The odds
+
+How each roll is built, where the DCs come from, and how often a circle succeeds. A circle of four characters of the rite's own level usually finishes in one step. At twice their level, it needs two or three steps and pays for each. A rite of level 30 needs a large circle and a leader to drive it.
+
+### How a check is built
+
+Every roll of a rite is an ordinary d20 check:
+
+> **d20 + ability modifier + your tier in the skill**
+
+| Tier | Bonus |
+| --- | --- |
+| Novice | half your proficiency bonus, rounded down |
+| Adept | your proficiency bonus |
+| Expert | double your proficiency bonus |
+
+The tiers and how you buy them: [Skills & Tools](skills-and-tools.md#1-the-quick-version). An [edge](skills-synergies.md#what-an-edge-is) (Help, Leadership) adds +2; two edges are Advantage.
+
+| Roll | Skill | Ability |
+| --- | --- | --- |
+| The dance | Performance | Charisma |
+| The lead's check | Arcana or Religion, as the rite says | Intelligence or Wisdom |
+| The backlash | Constitution saving throw | Constitution |
+
+**Two examples at level 10** (proficiency bonus +4). A wizard with Intelligence +5 and **Expert** in Arcana leads at **+13**. A performer with Charisma +3 and **Novice** in Performance dances at **+5**.
+
+### How the DCs are built
+
+> **Lead DC** = 12 + the rite's level
+>
+> **Dance DC** = 8 + half the rite's level (rounded down), also the DC of the Constitution save
+
+The rite's level measures the rite, not the circle. The lead's DC climbs one point per level, while a character's bonus climbs far slower. The performers close that gap: each held dance takes 2 off, and each failed step another 2. A greedy circle pays for the difference in necrotic damage.
+
+| Rite level | Lead DC | Dance DC | Necrotic per failed step (average) |
+| --- | --- | --- | --- |
+| 5 | 17 | 10 | 5d10 (28) |
+| 10 | 22 | 13 | 10d10 (55) |
+| 15 | 27 | 15 | 15d10 (83) |
+| 20 | 32 | 18 | 20d10 (110) |
+| 30 | 42 | 23 | 30d10 (165) |
+
+### Odds of success
+
+A lead and three performers, all of the same level. Each cell is the chance the rite is complete by the end of that step. *Unaided*: no Leadership, no Help. *Aided*: one performer leads the dance and the lead receives Help.
+
+**A rite of the characters' own level**
+
+| Characters | Rite | Unaided: step 1 / 2 / 3 | Aided: step 1 / 2 / 3 |
+| --- | --- | --- | --- |
+| level 3 | 3 | 87 / 100 / 100 % | 98 / 100 / 100 % |
+| level 5 | 5 | 91 / 100 / 100 % | 99 / 100 / 100 % |
+| level 7 | 7 | 80 / 99 / 100 % | 94 / 100 / 100 % |
+| level 10 | 10 | 80 / 99 / 100 % | 95 / 100 / 100 % |
+| level 12 | 12 | 68 / 95 / 100 % | 84 / 100 / 100 % |
+| level 15 | 15 | 62 / 91 / 99 % | 78 / 98 / 100 % |
+
+**A rite of twice the characters' level**
+
+| Characters | Rite | Unaided: step 1 / 2 / 3 | Aided: step 1 / 2 / 3 |
+| --- | --- | --- | --- |
+| level 3 | 6 | 69 / 96 / 100 % | 83 / 100 / 100 % |
+| level 5 | 10 | 62 / 92 / 99 % | 77 / 98 / 100 % |
+| level 7 | 14 | 38 / 72 / 91 % | 53 / 86 / 97 % |
+| level 10 | 20 | 22 / 52 / 77 % | 38 / 71 / 90 % |
+| level 12 | 24 | 2 / 17 / 41 % | 15 / 41 / 67 % |
+| level 15 | 30 | 0 / 0 / 4 % | 0 / 8 / 26 % |
+
+**A rite of level 30: more performers**
+
+| Characters | Performers | Unaided: step 1 / 2 / 3 | Aided: step 1 / 2 / 3 |
+| --- | --- | --- | --- |
+| level 10 | 3 | 0 / 0 / 1 % | 0 / 1 / 11 % |
+| level 10 | 6 | 0 / 1 / 7 % | 1 / 10 / 32 % |
+| level 10 | 9 | 0 / 3 / 18 % | 2 / 20 / 50 % |
+| level 15 | 3 | 0 / 0 / 4 % | 0 / 8 / 27 % |
+| level 15 | 6 | 0 / 3 / 16 % | 3 / 21 / 49 % |
+| level 15 | 9 | 0 / 8 / 30 % | 7 / 33 / 66 % |
+
+**Assumptions.** The lead is **Expert** in Arcana; the performers are **Novice** in Performance. Ability modifiers +3, +4 from level 4, +5 from level 8 (performers +2, then +3). *Aided*: the dance leader is Expert in Performance and Adept in Leadership, and reaches as many performers as the roll allows; the lead gains +2 from Help. A performer who fails dances again on the next step. 100,000 to 200,000 simulated rites per cell. Damage is not counted in these tables. The site page also has a circle simulator.
 
 ---
 

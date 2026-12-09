@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fate's Hand — Dark Rituals</title>
+<!-- Fate's Hand — Dark Rituals, standalone page (Eric, 2026-12-09: « Je veux que
+     l'esthétique de la nouvelle version soit celle utilisée pour le Soulforging »).
+     Same night, gold and ember as soulforge-workshop.html. Three views:
+       #rite     The Rite      how a rite is made, led and resolved (centre tab)
+       #rituals  The Rituals   every surviving rite
+       #odds     The Odds      how a roll and the DCs are built, the odds, a circle simulator
+     Any heading id of the old chapter (chapters/dark-rituals/#…) opens the right view:
+     the chapter redirects here and keeps its hash.
+     Source of truth: the vault note "3. Magic & Soulforging/Dark Rituals.md".
+     If the rules change there, change them here too. -->
+<style>
+/* VOICE  dark, ceremonial — the same night as the Soulforge Workshop
+   IDEA   a circle around a lit centre: the rite is the hearth, the grimoire and the odds sit beside it
+   COLOUR night navy ground, FH gold, ember for the rite's fire, red only for blood paid
+   TYPE   Cinzel Decorative for titles, Palatino/Iowan for text — as on the FH site */
+@font-face{font-family:"FH Cinzel";src:url("fonts/Cinzel%20Decorative%20Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:dark;--gold:#e9cd84;--gold-hi:#f6e3a8;--gold-lo:#9c7f3e;--parch:#efe4c6;--muted:#b9ae92;--line:rgba(233,205,132,.22);
+  --panel:rgba(14,19,38,.74);--ember:#ff8a3d;--soul:#8fd3ff;--bad:#ff6b6b;--good:#9be38f;--vrare:#c9a2ff}
+*{box-sizing:border-box;min-width:0}
+html{background:#080b17;scroll-padding-top:20px}
+html,body{margin:0;min-height:100vh}
+body{background:radial-gradient(120% 70% at 50% 0%,#2a2346 0%,#121830 42%,#080b17 100%) fixed;color:var(--parch);
+  font:16px/1.55 "Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--gold)}
+a:hover{color:var(--gold-hi)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1240px;margin:0 auto;padding:14px clamp(14px,3vw,32px) 0}
+.topbar a{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;padding:6px 0;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.topbar .home{color:var(--muted)}
+.topbar .rules{color:var(--gold)}
+.topbar a:hover{color:var(--gold-hi);border-bottom-color:var(--gold-lo)}
+header{text-align:center;padding:10px 16px 0}
+header .kicker{font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+header h1{font-family:"FH Cinzel",Georgia,serif;color:var(--gold);margin:6px 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.05;letter-spacing:.03em;text-shadow:0 0 18px rgba(255,138,61,.28)}
+header p{margin:0 auto;max-width:640px;color:var(--muted);font-size:15px}
+/* tabs: two quiet side tabs on a gold rule, the Rite as the lit hearth in the middle */
+.tabs{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;column-gap:clamp(10px,2.4vw,26px);max-width:900px;margin:22px auto 8px;padding:0 16px}
+.tabs .tline{height:1px;background:linear-gradient(90deg,transparent,var(--gold-lo));position:relative}
+.tabs .tline.r{background:linear-gradient(270deg,transparent,var(--gold-lo))}
+.tabs .tline::after{content:"";position:absolute;right:-4px;top:-3px;width:7px;height:7px;transform:rotate(45deg);background:var(--gold-lo)}
+.tabs .tline.r::after{right:auto;left:-4px}
+.tabs a{position:relative;text-decoration:none;text-align:center;white-space:nowrap}
+.tabs .side{font-size:13.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:10px 4px;transition:color .2s}
+.tabs .side:hover{color:var(--parch)}
+.tabs .side[aria-current="page"]{color:var(--gold-hi)}
+.tabs a::after{content:"";position:absolute;left:50%;bottom:-6px;width:6px;height:6px;margin-left:-3px;transform:rotate(45deg) scale(0);background:var(--gold);transition:transform .2s}
+.tabs .side[aria-current="page"]::after{transform:rotate(45deg) scale(1)}
+.tabs .tforge{font-family:"FH Cinzel",Georgia,serif;font-size:19px;letter-spacing:.06em;color:var(--gold-hi);padding:15px 32px 14px;border-radius:6px;border:1px solid var(--gold-lo);
+  background:radial-gradient(90% 120% at 50% 115%,rgba(255,138,61,.42),rgba(255,138,61,.08) 55%,rgba(10,13,28,.92) 80%),#0c1022;
+  box-shadow:0 0 0 4px rgba(8,11,23,.9),0 0 0 5px rgba(233,205,132,.28),0 8px 34px rgba(255,138,61,.22);transition:box-shadow .25s,color .25s,border-color .25s;text-shadow:0 0 12px rgba(255,138,61,.45)}
+.tabs .tforge:hover{border-color:var(--gold);box-shadow:0 0 0 4px rgba(8,11,23,.9),0 0 0 5px rgba(233,205,132,.5),0 8px 40px rgba(255,138,61,.4)}
+.tabs .tforge[aria-current="page"]{color:#fff3dc;border-color:var(--gold);background:radial-gradient(100% 130% at 50% 115%,rgba(255,150,70,.75),rgba(255,138,61,.22) 55%,rgba(14,14,28,.95) 85%),#120e1a;
+  box-shadow:0 0 0 4px rgba(8,11,23,.9),0 0 0 5px rgba(233,205,132,.6),0 10px 44px rgba(255,138,61,.45)}
+.tabs .tforge::after{bottom:-14px}
+.tabs .tforge[aria-current="page"]::after{transform:rotate(45deg) scale(1)}
+@media(prefers-reduced-motion:no-preference){.tabs .tforge:not([aria-current]){animation:ember 3.6s ease-in-out infinite}}
+@keyframes ember{50%{box-shadow:0 0 0 4px rgba(8,11,23,.9),0 0 0 5px rgba(233,205,132,.4),0 8px 44px rgba(255,138,61,.42)}}
+main{max-width:1240px;margin:0 auto;padding:14px clamp(12px,3vw,32px) 30px}
+.view[hidden]{display:none}
+input,select,button{font:inherit;font-size:16px}
+a:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+input[type=number]{color:var(--parch);background:#121a33;border:1px solid var(--gold-lo);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+label.chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px;cursor:pointer}
+label.chk input{width:20px;height:20px;accent-color:#e9cd84}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+h2.t{font-family:"FH Cinzel",Georgia,serif;color:var(--gold);font-size:clamp(21px,2.6vw,26px);line-height:1.15;margin:0 0 12px;display:flex;align-items:center;gap:12px}
+h3.t{font-family:"FH Cinzel",Georgia,serif;color:var(--gold);font-size:17px;line-height:1.2;margin:0 0 8px}
+h2.t .num{flex:none;margin-left:6px;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--gold-lo);transform:rotate(45deg);border-radius:4px;background:rgba(233,205,132,.06)}
+h2.t .num span{transform:rotate(-45deg);font-size:13px;color:var(--gold-hi)}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}.small{font-size:14px}
+.pill{display:inline-flex;align-items:baseline;gap:5px;border:1px solid var(--gold-lo);background:rgba(233,205,132,.08);border-radius:999px;padding:2px 10px;font-size:14px;white-space:nowrap}
+.pill b{color:var(--gold-hi)}
+.pill.rare{border-color:rgba(143,211,255,.55);background:rgba(143,211,255,.08)}.pill.rare b{color:var(--soul)}
+.pill.vrare{border-color:rgba(201,162,255,.55);background:rgba(201,162,255,.08)}.pill.vrare b{color:var(--vrare)}
+.pill.leg{border-color:rgba(255,138,61,.6);background:rgba(255,138,61,.09)}.pill.leg b{color:var(--ember)}
+.pill.lost{border-color:rgba(255,107,107,.55);background:rgba(255,107,107,.07);color:#ffb3b3}
+.pill.own{border-color:rgba(255,138,61,.6);background:rgba(255,138,61,.09)}
+.rule{margin:12px 0 0;padding:10px 14px;border-left:3px solid var(--gold);background:rgba(233,205,132,.07);border-radius:0 8px 8px 0;font-size:15px}
+.rule.blood{border-left-color:var(--bad);background:rgba(255,107,107,.06)}
+/* a proposal not yet decided by Eric: dotted ember underline */
+.tbd{text-decoration:underline dotted rgba(255,138,61,.85);text-underline-offset:4px;text-decoration-thickness:1.5px;cursor:help}
+.tbdnote{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+.tbdnote i{font-style:normal;text-decoration:underline dotted rgba(255,138,61,.85);text-underline-offset:4px;text-decoration-thickness:1.5px}
+table.tb{width:100%;border-collapse:collapse;font-size:15px}
+table.tb th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);padding:4px 10px 6px 0}
+table.tb td{border-bottom:1px solid rgba(233,205,132,.1);padding:7px 10px 7px 0;vertical-align:top}
+table.tb td.num,table.tb th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px}
+
+/* ── The Rite ── */
+.read{max-width:1040px;margin:0 auto;display:grid;gap:18px}
+.lore{position:relative;padding:22px 26px;background:linear-gradient(180deg,rgba(40,26,20,.5),rgba(14,19,38,.8));border-color:var(--gold-lo)}
+.lore p{font-size:16.5px;color:#e6dcc0}
+.lore p:last-child{margin:0}
+.lore p:first-child::first-letter{font-family:"FH Cinzel",Georgia,serif;float:left;font-size:3.2em;line-height:.86;color:var(--gold);padding:5px 10px 0 0;text-shadow:0 0 14px rgba(255,138,61,.35)}
+.lore .fr{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.part{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(10,14,30,.45)}
+.part h3{font-family:"FH Cinzel",Georgia,serif;color:var(--gold-hi);font-size:15.5px;margin:0 0 4px}
+.part p{margin:0;font-size:15px;color:#ddd2b3}
+.part .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.part .chips span{font-size:12.5px;border:1px solid var(--gold-lo);border-radius:999px;padding:1px 9px;color:var(--gold-hi)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.formulas{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.formula{flex:1 1 220px;display:grid;gap:2px;padding:10px 14px;border:1px solid var(--gold-lo);border-radius:10px;background:rgba(10,14,30,.55)}
+.formula span{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.formula b{font-family:"FH Cinzel",Georgia,serif;font-size:19px;color:var(--gold-hi);font-weight:700}
+.formula.blood b{color:#ffb0a0}
+ol.walk{list-style:none;counter-reset:w;margin:0;padding:0;display:grid;gap:10px}
+ol.walk li{counter-increment:w;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;font-size:15.5px}
+ol.walk li::before{content:counter(w);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--gold-lo);font-family:"FH Cinzel",Georgia,serif;font-size:14px;color:var(--gold);background:rgba(233,205,132,.06)}
+ol.walk li.bl::before{border-color:rgba(255,107,107,.7);color:#ffb3b3;background:rgba(255,107,107,.08)}
+ol.walk li.ok::before{border-color:rgba(155,227,143,.6);color:var(--good)}
+ol.walk b.h{color:var(--gold-hi)}
+figure.flow{margin:16px auto 0;color:var(--parch)}
+figure.flow svg{display:block;width:100%;height:auto;font-family:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif}
+figure.flow .wide{max-width:780px;margin:0 auto}
+figure.flow .tall{display:none;max-width:360px;margin:0 auto}
+figure.flow figcaption{text-align:center;font-size:14px;color:var(--muted);margin-top:8px;font-style:italic}
+
+/* ── The Rituals ── */
+.ritlay{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:18px;align-items:start;max-width:1180px;margin:0 auto}
+.ritnav{position:sticky;top:14px;padding:14px 12px;max-height:calc(100vh - 28px);overflow:auto}
+.ritnav h3{font-family:"FH Cinzel",Georgia,serif;color:var(--gold);font-size:15px;margin:2px 6px 8px}
+.ritnav a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;text-decoration:none;color:var(--parch);font-size:15px;padding:7px 8px;border-radius:8px;border:1px solid transparent}
+.ritnav a:hover{border-color:var(--line);background:rgba(233,205,132,.05)}
+.ritnav a[aria-current="true"]{border-color:var(--gold-lo);background:rgba(233,205,132,.08)}
+.ritnav a b{font-family:"FH Cinzel",Georgia,serif;font-size:12.5px;color:var(--gold);min-width:30px;text-align:right}
+.ritnav a b.hot{color:var(--ember)}.ritnav a b.dread{color:var(--bad)}
+.ritnav .lg{margin:10px 6px 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:grid;gap:6px}
+.rits{display:grid;gap:14px}
+.ritintro{padding:14px 18px}
+.ritintro p{margin:0;font-size:15px;color:#ddd2b3}
+article.rit{display:grid;gap:10px;scroll-margin-top:16px}
+.rit .hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}
+.rit h3{font-family:"FH Cinzel",Georgia,serif;color:var(--gold-hi);font-size:clamp(19px,2.2vw,22px);line-height:1.15;margin:0}
+.rit .lvl{font-size:14.5px;color:var(--muted);margin:4px 0 0}
+.rit .row{display:flex;flex-wrap:wrap;gap:6px}
+.seal{width:58px;height:58px;display:grid;place-items:center;align-content:center;border-radius:50%;border:1px solid var(--gold-lo);
+  background:radial-gradient(80% 80% at 50% 110%,rgba(255,138,61,.28),rgba(10,13,28,.9) 75%);box-shadow:0 0 0 3px rgba(8,11,23,.9),0 0 0 4px rgba(233,205,132,.25);text-align:center}
+.seal small{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);line-height:1}
+.seal b{font-family:"FH Cinzel",Georgia,serif;font-size:21px;color:var(--gold-hi);line-height:1.05}
+.seal.hot{border-color:rgba(255,138,61,.7);box-shadow:0 0 0 3px rgba(8,11,23,.9),0 0 0 4px rgba(255,138,61,.35),0 0 24px rgba(255,138,61,.25)}
+.seal.dread{border-color:rgba(255,107,107,.75);background:radial-gradient(80% 80% at 50% 110%,rgba(255,80,80,.35),rgba(10,13,28,.9) 75%);box-shadow:0 0 0 3px rgba(8,11,23,.9),0 0 0 4px rgba(255,107,107,.4),0 0 28px rgba(255,90,90,.28)}
+.seal.own{border-style:dashed}
+.seal.own b{font-size:13px}.seal.own small{font-size:8.5px;letter-spacing:.1em}
+dl.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0;font-size:15px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+dl.facts dt{color:var(--muted);font-size:14px;padding-top:1px}
+dl.facts dd{margin:0}
+.dcs{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted)}
+.dcs b{color:var(--parch);font-variant-numeric:tabular-nums}
+.dcs .bk b{color:#ffb0a0}
+.rit .eff{margin:0;font-size:15.5px}
+.rit .eff+p,.rit p+p{margin-top:0}
+.rit p{font-size:15.5px}
+.rit p:last-child{margin-bottom:0}
+.rit .lv{width:100%;font-size:14.5px}
+.rit .lv td,.rit .lv th{text-align:center;padding:5px 4px}
+.rit.forge{background:linear-gradient(180deg,rgba(40,26,20,.55),rgba(14,19,38,.85));border-color:var(--gold-lo)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;font-size:15px;border:1px solid var(--gold-lo);color:var(--parch);background:rgba(10,14,30,.6);text-decoration:none}
+.btn:hover{filter:brightness(1.15);color:var(--parch)}
+.btn.fire{background:linear-gradient(180deg,#ffb27a,#e0682a);color:#1d0b02;font-weight:700;border-color:#8a3a10;box-shadow:0 0 22px rgba(255,138,61,.3)}
+.btn.fire:hover{color:#1d0b02}
+
+/* ── The Odds ── */
+.odds{max-width:1100px;margin:0 auto;display:grid;gap:18px}
+.formula-big{margin:4px 0 12px;padding:12px 16px;border:1px solid var(--gold-lo);border-radius:10px;background:rgba(10,14,30,.55);font-family:"FH Cinzel",Georgia,serif;color:var(--gold-hi);font-size:17px;text-align:center}
+.ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.ex div{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14.5px;background:rgba(10,14,30,.4)}
+.ex b{color:var(--gold-hi)}
+table.od{min-width:560px}
+table.od th.g{text-align:center;color:var(--gold);border-bottom:0;padding-bottom:0;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase}
+table.od td.p{text-align:center;font-variant-numeric:tabular-nums;padding:6px 2px;width:11.5%}
+table.od td.num,table.od th.num{width:8%;padding-right:14px}
+table.od td.p span{display:inline-block;min-width:44px;padding:3px 6px;border-radius:6px}
+table.od th.s{text-align:center;font-size:12px}
+.lead{font-size:15px;color:#ddd2b3;margin:0 0 10px}
+table.odc{display:none;width:100%;border-collapse:collapse;font-size:14px}
+table.odc th{font-weight:600;color:var(--muted);font-size:12.5px;text-align:left;padding:4px 6px 6px 0;border-bottom:1px solid var(--line)}
+table.odc th.c{text-align:center;color:var(--gold)}
+table.odc th small,table.odc td small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+table.odc td{padding:6px 6px 6px 0;border-bottom:1px solid rgba(233,205,132,.1);vertical-align:middle}
+table.odc td.g3{text-align:center;white-space:nowrap}
+table.odc td.g3 span{display:inline-block;min-width:33px;margin:0 1px;padding:2px 3px;border-radius:5px;font-variant-numeric:tabular-nums;font-size:13px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:18px;align-items:start}
+.calc .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+.calc .in .wide{grid-column:1/-1}
+.calc fieldset.one{grid-template-columns:minmax(0,1fr)}
+.calc fieldset{align-content:start;align-items:start}
+.calc fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.calc legend{font-family:"FH Cinzel",Georgia,serif;color:var(--gold);font-size:14.5px;padding:0 6px}
+.calc fieldset .full{grid-column:1/-1}
+.calc .dim{opacity:.45}
+.case{background:linear-gradient(180deg,rgba(40,26,20,.55),rgba(14,19,38,.85));border:1px solid var(--gold-lo);border-radius:16px;padding:16px 18px;box-shadow:0 0 40px rgba(255,138,61,.08) inset}
+.case .name{font-family:"FH Cinzel",Georgia,serif;color:var(--gold);font-size:19px;line-height:1.15;margin:0 0 10px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.kv div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center;background:rgba(10,14,30,.45)}
+.kv span{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.kv b{font-family:"FH Cinzel",Georgia,serif;font-size:20px;color:var(--gold-hi)}
+.kv .bk b{color:#ffb0a0;font-size:17px}
+.gauge{margin:0 0 11px}
+.gauge .lb{display:flex;justify-content:space-between;gap:8px;font-size:14.5px;color:var(--muted)}
+.gauge .lb b{color:var(--parch);font-variant-numeric:tabular-nums}
+.bar{position:relative;height:12px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:4px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,#9c7f3e,#e9cd84);transition:width .4s ease}
+.gauge .cost{font-size:13.5px;color:#ffb0a0;margin-top:3px}
+.case .note{font-size:13.5px;color:var(--muted);margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.case .verd{margin:0 0 12px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(10,14,30,.5);font-size:15px}
+.case .verd.win{border-color:rgba(155,227,143,.6)}.case .verd.mid{border-color:rgba(255,138,61,.6)}.case .verd.lose{border-color:rgba(255,107,107,.6)}
+.case .verd b{font-family:"FH Cinzel",Georgia,serif}
+.case .verd.win b{color:var(--good)}.case .verd.mid b{color:var(--ember)}.case .verd.lose b{color:var(--bad)}
+ul.as{margin:0;padding-left:20px;font-size:15px;color:#ddd2b3}
+ul.as li{margin:0 0 6px}
+
+@media(max-width:980px){
+  .ritlay,.calc{grid-template-columns:minmax(0,1fr)}
+  .ritnav{position:static;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
+  .ritnav h3,.ritnav .lg{grid-column:1/-1}
+  .parts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .tabs{grid-template-columns:1fr 1fr;grid-template-areas:"forge forge" "a b";row-gap:14px;margin-top:18px}
+  .tabs .tline{display:none}
+  .tabs .tforge{grid-area:forge;justify-self:center;font-size:18px;padding:14px 30px 13px}
+  #tabRituals{grid-area:a}#tabOdds{grid-area:b}
+  .tabs .side{font-size:12.5px;letter-spacing:.12em;border:1px solid var(--line);border-radius:6px;padding:9px 6px}
+  .tabs .side[aria-current="page"]{border-color:var(--gold-lo);background:rgba(233,205,132,.06)}
+  .tabs .side::after{bottom:-4px}
+  .topbar a{font-size:11.5px;letter-spacing:.1em}
+  .panel{padding:16px 15px}
+  .lore{padding:18px 16px}
+  .parts,.two,.ex{grid-template-columns:minmax(0,1fr)}
+  .ritnav{grid-template-columns:minmax(0,1fr)}
+  figure.flow .wide{display:none}
+  figure.flow .tall{display:block}
+  dl.facts{grid-template-columns:minmax(0,1fr);gap:0}
+  dl.facts dt{margin-top:6px}
+  dl.facts dt:first-child{margin-top:0}
+  .calc fieldset,.calc .in{grid-template-columns:minmax(0,1fr)}
+  .scroll.odw{display:none}
+  table.odc{display:table}
+  .kv b{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="topbar"><a class="home" href="./">← Fate's Hand</a><a class="rules" href="rules/">Rules Reference →</a></div>
+<header>
+  <div class="kicker">Fate's Hand · Imperial magic</div>
+  <h1>Dark Rituals</h1>
+  <p>One caster leads, a circle dances the rite into the world. It costs gold, time and often blood, and every faltering step is paid in life.</p>
+</header>
+<nav class="tabs" aria-label="Dark Rituals sections"><span class="tline"></span><a href="#rituals" id="tabRituals" class="side">The Rituals</a><a href="#rite" id="tabRite" class="tforge">The Rite</a><a href="#odds" id="tabOdds" class="side">The Odds</a><span class="tline r"></span></nav>
+<main>
+
+<!-- ═══════════════ THE RITE ═══════════════ -->
+<section class="view" id="vRite">
+ <div class="read">
+  <div class="panel lore">
+   <span class="fr">Rituels Noirs · la magie impériale</span>
+   <p><b>Dark Rituals</b> are large, collaborative workings that reach past the spell list. They are the province of <b>Imperial magic</b>, rooted in the <b>Moisson</b> of Karagall: the trade of souls and lives for power. A rite is led by one caster and carried by a circle of performers who dance it into the world. It costs gold, time and often blood, and every faltering step is paid in life.</p>
+   <p>There were once far more of them. About 150 years ago, Bozetius destroyed every rite that demanded a harvest or extra sacrifices, and burned the archives that held them. What survives is written on a handful of ritual scrolls, most of them kept under guard in the libraries of the Thleili.</p>
+  </div>
+
+  <section class="panel" id="1-what-every-rite-is-made-of">
+   <h2 class="t"><span class="num"><span>I</span></span>What every rite is made of</h2>
+   <div class="parts">
+    <div class="part"><h3>Level</h3><p>How hard the rite is. It sets every DC and the necrotic cost of each failed step. Some rites grow in level as you ask more of them.</p></div>
+    <div class="part"><h3>The lead</h3><p>One caster who <a href="#2-who-can-lead-a-rite">reads or knows the rite</a> and conducts it. The lead makes the rite's check.</p></div>
+    <div class="part"><h3>The performers</h3><p>The dancers. A rite has no maximum: the greater the rite, the more performers it needs. <span class="tbd" title="Proposed, not yet decided">Any creature at least Novice in Performance may dance.</span></p></div>
+    <div class="part"><h3>Cost</h3><p>The components and their price in gold, gathered before the first step. A circle that abandons the rite loses half of them.</p></div>
+    <div class="part"><h3>Steps</h3><p>The rite advances one step at a time; each rite gives the length of its step. <span class="tbd" title="Proposed, not yet decided">Nobody in the circle can rest while a rite is under way.</span></p><div class="chips"><span>1 minute</span><span>10 minutes</span><span>1 hour</span><span>1 day</span></div></div>
+    <div class="part"><h3>Sacrifices</h3><p>What some rites demand on top of the components: blood, a creature, or a willing soul. Each entry says which.</p></div>
+   </div>
+  </section>
+
+  <section class="panel" id="2-who-can-lead-a-rite">
+   <h2 class="t"><span class="num"><span>II</span></span>Who can lead a rite</h2>
+   <p>The lead must either read the rite from its scroll or know it by heart.</p>
+   <div class="two">
+    <div class="part"><h3>Born to it</h3><p><span class="tbd" title="Proposed, not yet decided">Two subclasses, yet to be named,</span> can lead any rite while reading its scroll, without having learned it. Without the scroll, they lead only the rites they have learned.</p></div>
+    <div class="part"><h3>Learned</h3><p>Any spellcaster of level 4 or higher who has the scroll in hand can learn its rite as a <a href="chapters/trainings/">training</a>, by spending free points. Learning is immediate and needs no check. A learned rite needs no scroll.</p></div>
+   </div>
+   <div class="scroll" style="margin-top:14px">
+    <table class="tb">
+     <thead><tr><th>Rite level</th><th>Ritual scroll</th><th>To learn the rite</th></tr></thead>
+     <tbody>
+      <tr><td>5 to 9</td><td><span class="pill rare"><b>Rare</b></span></td><td><span class="tbd" title="Proposed, not yet decided">2 free points</span></td></tr>
+      <tr><td>10 to 19</td><td><span class="pill vrare"><b>Very Rare</b></span></td><td><span class="tbd" title="Proposed, not yet decided">3 free points</span></td></tr>
+      <tr><td>20 and up</td><td><span class="pill leg"><b>Legendary</b></span></td><td><span class="tbd" title="Proposed, not yet decided">4 free points</span></td></tr>
+     </tbody>
+    </table>
+   </div>
+   <p class="rule"><b>Ritual scrolls</b> are magic items. Neither a rite nor learning ever consumes one. Only someone who has learned the rite can copy its scroll, at the cost and time of crafting a magic item of that rarity. Most surviving scrolls are kept in the libraries of the Thleili, where those admitted learn the rite on the spot. Some rites survive in a single scroll; some no longer exist anywhere in the Empire.</p>
+   <p class="tbdnote">Words with a <i>dotted underline</i> are proposals that are not final yet.</p>
+  </section>
+
+  <section class="panel" id="3-how-a-rite-resolves">
+   <h2 class="t"><span class="num"><span>III</span></span>How a rite resolves</h2>
+   <div class="formulas">
+    <a class="formula" href="#how-the-dcs-are-built" style="text-decoration:none"><span>Dance DC</span><b>8 + half the level</b></a>
+    <a class="formula" href="#how-the-dcs-are-built" style="text-decoration:none"><span>Lead DC</span><b>12 + the level</b></a>
+    <a class="formula blood" href="#how-the-dcs-are-built" style="text-decoration:none"><span>Each failed step</span><b>1d10 necrotic per level</b></a>
+   </div>
+   <p>A rite is played out step by step. Each step runs in this order:</p>
+   <ol class="walk">
+    <li><div><b class="h">The performers dance.</b> Each performer who has not yet succeeded makes a <a href="#how-a-check-is-built">Performance check</a> against the <a href="#how-the-dcs-are-built">dance DC</a>: <b>8 + half the rite's level</b>. A performer who succeeds lowers the lead's DC by <b>2</b>, keeps dancing without rolling again, and holds that −2 for the rest of the rite. A performer who fails may try again on the next step. A performer's −2 never stacks: four performers lower the DC by 8 at most.</div></li>
+    <li><div><b class="h">The lead conducts.</b> The lead makes an <a href="#how-a-check-is-built">Arcana or Religion check</a> (as the rite says) against the <a href="#how-the-dcs-are-built">lead DC</a>: <b>12 + the rite's level</b>, minus 2 for each performer holding the dance and minus 2 for each step already failed.</div></li>
+    <li class="ok"><div><b class="h">Success.</b> The rite is complete. Nobody takes damage.</div></li>
+    <li class="bl"><div><b class="h">Failure.</b> The rite bites back. Roll <b>1d10 necrotic per level of the rite</b>. The lead divides that damage as they choose among the participants, themselves included. Each participant makes a <b>Constitution saving throw</b> against the dance DC and takes half on a success.</div></li>
+    <li><div><b class="h">Go on, or stop.</b> The circle may begin the next step, with the lead's DC 2 lower. Or it stops: the rite ends unfinished and half its components are lost.</div></li>
+   </ol>
+
+   <figure class="flow">
+    <svg class="wide" viewBox="0 62 760 360" role="img" aria-label="One step of a Dark Ritual: the dance, then the lead rolls; every failure is paid in blood" font-size="13">
+     <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e9cd84"/></marker></defs>
+     <g fill="none" stroke="#e9cd84" stroke-width="1.25">
+      <path d="M216 120H232" marker-end="url(#arr)"/><path d="M440 120H456" marker-end="url(#arr)"/><path d="M576 120H604" marker-end="url(#arr)"/><path d="M516 160V234" marker-end="url(#arr)"/><path d="M398 270H350" marker-end="url(#arr)"/><path d="M230 270H120V156" marker-end="url(#arr)"/><path d="M290 310V352" marker-end="url(#arr)"/>
+     </g>
+     <g stroke="#9c7f3e" stroke-width="1.25" fill="rgba(10,14,30,.9)">
+      <rect x="24" y="84" width="192" height="72" rx="8"/><rect x="232" y="84" width="208" height="72" rx="8"/>
+      <polygon points="456,120 516,80 576,120 516,160"/><polygon points="230,270 290,230 350,270 290,310"/>
+     </g>
+     <rect x="398" y="234" width="236" height="72" rx="8" fill="rgba(255,107,107,.1)" stroke="#ff6b6b" stroke-width="1.5"/>
+     <rect x="604" y="92" width="132" height="56" rx="8" fill="rgba(155,227,143,.1)" stroke="#9be38f" stroke-width="1.5"/>
+     <rect x="180" y="352" width="220" height="56" rx="8" fill="rgba(255,138,61,.1)" stroke="#ff8a3d" stroke-width="1.5"/>
+     <g fill="#efe4c6" text-anchor="middle">
+      <text x="120" y="108" font-weight="700" fill="#f6e3a8">Performers dance</text><text x="120" y="124" font-size="11.5" fill="#b9ae92">Performance vs 8 + half level</text><text x="120" y="140" font-size="11.5" fill="#b9ae92">success: −2 held, no reroll</text>
+      <text x="336" y="108" font-weight="700" fill="#f6e3a8">The lead conducts</text><text x="336" y="124" font-size="11.5" fill="#b9ae92">Arcana or Religion</text><text x="336" y="140" font-size="11.5" fill="#b9ae92">vs 12 + level, minus the −2s</text>
+      <text x="516" y="124" fill="#f6e3a8">Success?</text>
+      <text x="670" y="116" font-weight="700" fill="#9be38f">Rite complete</text><text x="670" y="132" font-size="11.5" fill="#b9ae92">no damage</text>
+      <text x="516" y="258" font-weight="700" fill="#ff9d9d">Necrotic backlash</text><text x="516" y="274" font-size="11.5" fill="#b9ae92">1d10 per level, the lead divides it</text><text x="516" y="290" font-size="11.5" fill="#b9ae92">CON save vs dance DC for half</text>
+      <text x="290" y="274" fill="#f6e3a8">Go on?</text>
+      <text x="290" y="376" font-weight="700" fill="#ffb27a">Rite abandoned</text><text x="290" y="392" font-size="11.5" fill="#b9ae92">half the components lost</text>
+     </g>
+     <g fill="#b9ae92" font-size="11.5">
+      <text x="590" y="110" text-anchor="middle">yes</text><text x="526" y="204">no</text><text x="128" y="212">yes: next step,</text><text x="128" y="228">lead DC −2 more</text><text x="300" y="336">no</text>
+     </g>
+    </svg>
+    <svg class="tall" viewBox="0 0 340 560" role="img" aria-label="One step of a Dark Ritual: the dance, then the lead rolls; every failure is paid in blood" font-size="13">
+     <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e9cd84"/></marker></defs>
+     <g fill="none" stroke="#e9cd84" stroke-width="1.25">
+      <path d="M170 80V100" marker-end="url(#arr2)"/><path d="M170 170V188" marker-end="url(#arr2)"/><path d="M226 226H244" marker-end="url(#arr2)"/><path d="M170 264V290" marker-end="url(#arr2)"/><path d="M170 366V386" marker-end="url(#arr2)"/><path d="M114 424H18V45H60" marker-end="url(#arr2)"/><path d="M170 462V490" marker-end="url(#arr2)"/>
+     </g>
+     <g stroke="#9c7f3e" stroke-width="1.25" fill="rgba(10,14,30,.9)">
+      <rect x="60" y="10" width="220" height="70" rx="8"/><rect x="60" y="100" width="220" height="70" rx="8"/>
+      <polygon points="114,226 170,188 226,226 170,264"/><polygon points="114,424 170,386 226,424 170,462"/>
+     </g>
+     <rect x="244" y="200" width="92" height="52" rx="8" fill="rgba(155,227,143,.1)" stroke="#9be38f" stroke-width="1.5"/>
+     <rect x="40" y="290" width="260" height="76" rx="8" fill="rgba(255,107,107,.1)" stroke="#ff6b6b" stroke-width="1.5"/>
+     <rect x="60" y="490" width="220" height="60" rx="8" fill="rgba(255,138,61,.1)" stroke="#ff8a3d" stroke-width="1.5"/>
+     <g fill="#efe4c6" text-anchor="middle">
+      <text x="170" y="36" font-weight="700" fill="#f6e3a8">Performers dance</text><text x="170" y="53" font-size="11.5" fill="#b9ae92">Performance vs 8 + half level</text><text x="170" y="69" font-size="11.5" fill="#b9ae92">success: −2 held, no reroll</text>
+      <text x="170" y="126" font-weight="700" fill="#f6e3a8">The lead conducts</text><text x="170" y="143" font-size="11.5" fill="#b9ae92">Arcana or Religion</text><text x="170" y="159" font-size="11.5" fill="#b9ae92">vs 12 + level, minus the −2s</text>
+      <text x="170" y="230" fill="#f6e3a8">Success?</text>
+      <text x="290" y="223" font-weight="700" font-size="12" fill="#9be38f">Rite</text><text x="290" y="238" font-weight="700" font-size="12" fill="#9be38f">complete</text>
+      <text x="170" y="316" font-weight="700" fill="#ff9d9d">Necrotic backlash</text><text x="170" y="334" font-size="11.5" fill="#b9ae92">1d10 per level, the lead divides it</text><text x="170" y="350" font-size="11.5" fill="#b9ae92">CON save vs dance DC for half</text>
+      <text x="170" y="428" fill="#f6e3a8">Go on?</text>
+      <text x="170" y="516" font-weight="700" fill="#ffb27a">Rite abandoned</text><text x="170" y="534" font-size="11.5" fill="#b9ae92">half the components lost</text>
+     </g>
+     <g fill="#b9ae92" font-size="11">
+      <text x="234" y="218" text-anchor="middle">yes</text><text x="178" y="282">no</text><text x="178" y="482">no</text>
+      <text x="26" y="442">yes: next step,</text><text x="26" y="456">lead DC −2 more</text>
+     </g>
+    </svg>
+    <figcaption>Each step: the dance, then the lead rolls. Every failure is paid in blood.</figcaption>
+   </figure>
+
+   <p style="margin-top:14px">A rite ends when the lead succeeds, when the circle stops, or when it can no longer stand. Reaching too high is paid in blood.</p>
+   <p class="rule blood"><b>What to expect.</b> A circle of the rite's own level usually finishes in one step. At twice its level, it needs two or three steps and pays for each. A rite of level 30 calls for a large circle and a leader to drive it. <a href="#odds">The odds: how the DCs are built, and how often a circle succeeds →</a></p>
+  </section>
+
+  <section class="panel" id="4-leading-the-dance-helping-the-lead">
+   <h2 class="t"><span class="num"><span>IV</span></span>Leading the dance, helping the lead</h2>
+   <div class="two">
+    <div class="part"><h3>A dance leader</h3><p>One performer who is <b>Expert in Performance</b> and has the <a href="chapters/skills-and-tools/#leadership">Leadership</a> skill can direct the others. Each step, they make a Leadership check (DC 12; 1 performer at 12, +1 for every 2 points above). Every performer they reach gains <b>+2</b> on that step's dance. Expertise lets them give the order as a bonus action and still dance. Reaching more than one performer costs 1 Destiny point each step, as Leadership always does.</p></div>
+    <div class="part"><h3>Help for the lead</h3><p>One participant at least <b>Novice</b> in the lead's skill, who is not dancing, may take the Help action each step: the lead gains an <a href="chapters/skills-synergies/#what-an-edge-is">edge</a> (+2) on the check.</p></div>
+   </div>
+  </section>
+ </div>
+</section>
+
+<!-- ═══════════════ THE RITUALS ═══════════════ -->
+<section class="view" id="vRituals" hidden>
+ <div class="ritlay" id="5-the-rituals">
+  <aside class="panel ritnav" aria-label="Rituals on this page">
+   <h3>The Rituals</h3>
+   <div id="ritnav"></div>
+   <div class="lg"><span><span class="pill rare"><b>Rare</b></span> <span class="pill vrare"><b>Very Rare</b></span> <span class="pill leg"><b>Legendary</b></span> scroll</span><span><span class="pill lost">Lost in the Empire</span> no scroll left</span></div>
+  </aside>
+  <div class="rits">
+   <div class="panel ritintro"><p>Each entry gives the rite's level, its scroll, the lead's check, the length of a step, the components and the sacrifices. Under each one, the DCs and the backlash at its base level are worked out for you, from <a href="#3-how-a-rite-resolves">How a rite resolves</a>.</p></div>
+
+   <article class="panel rit" id="conjure-minor-crimson-shroud" data-level="5">
+    <div class="hd"><div><h3>Conjure Minor Crimson Shroud</h3><p class="lvl">Level 5, +1 per cup of red sand beyond the first</p></div><div class="seal"><small>Level</small><b>5</b></div></div>
+    <div class="row"><span class="pill rare">Scroll <b>Rare</b></span></div>
+    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>1 minute</dd><dt>Components</dt><dd><b>Red sand</b>, 25 gp per cup</dd><dt>Sacrifices</dt><dd>None</dd><dt>Area</dt><dd>A 5-ft radius per cup of red sand</dd></dl>
+    <div class="dcs"></div>
+    <p class="eff"><b>Effect.</b> Conjures a single small pocket of Crimson Shroud, sized by the red sand spent. It drifts of its own accord toward the nearest living things (20 ft per round) and cannot be steered. The pocket disperses at dawn, or when the rite's hold breaks. For what the mist does, see <a href="chapters/primordial-forces/#part-2-the-crimson-shroud">Effect of the Crimson Shroud</a>.</p>
+   </article>
+
+   <article class="panel rit" id="forest-walking-minor" data-level="5">
+    <div class="hd"><div><h3>Forest Walking, Minor</h3><p class="lvl">Level 5 for 4 hours, level 7 for 8 hours</p></div><div class="seal"><small>Level</small><b>5</b></div></div>
+    <div class="row"><span class="pill rare">Scroll <b>Rare</b></span></div>
+    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>10 minutes</dd><dt>Components</dt><dd>2 corpses to animate</dd><dt>Sacrifices</dt><dd>None</dd></dl>
+    <div class="dcs"></div>
+    <p class="eff"><b>Effect.</b> Where druids once walked the living wood by its consent, Imperial magic takes the road by terror. This rite raises 2 zombies that march ahead for the duration; within a 10-foot radius of them the forest cowers away, opening a passage the party can follow. When the duration ends — or the zombies are destroyed — the wood closes back in.</p>
+   </article>
+
+   <article class="panel rit" id="create-sealed-prison" data-level="10">
+    <div class="hd"><div><h3>Create Sealed Prison</h3><p class="lvl">Level 10, +1 per seal beyond the first</p></div><div class="seal hot"><small>Level</small><b>10</b></div></div>
+    <div class="row"><span class="pill vrare">Scroll <b>Very Rare</b></span><span class="pill lost">Lost in the Empire</span></div>
+    <dl class="facts"><dt>Lead check</dt><dd>Arcana</dd><dt>Step</dt><dd>1 hour</dd><dt>Components</dt><dd>One silver-and-ruby seal per sacrifice, 1,000 gp each</dd><dt>Sacrifices</dt><dd>1 non-sentient creature per seal</dd></dl>
+    <div class="dcs"></div>
+    <p class="eff"><b>Effect.</b> Transfers a volume of the material plane into a prison demiplane — a cube 30 feet on a side for each sacrifice. The demiplane can be reached only through a <b>gate</b>: a disk of <b>force</b> that appears where the rite ends, its radius scaling with the prison.</p>
+    <p>The gate is held shut by <b>seals</b> — carved silver disks one foot across, each set with an encrusted ruby — one per sacrifice, each bearing a <b>password</b> which, spoken, locks or unlocks the gate. The sacrifices leave no ghosts; each seal is watched by a <b>gargoyle guardian</b> within a 50-foot radius.</p>
+    <p><b>Endurance &amp; degradation.</b> A Sealed Prison is not eternal: even with its seals intact, it decays over a span of weeks and must be renewed (see <a href="#repair-seal"><i>Repair Seal</i></a>) or it collapses on its own. Broken seals hasten the end. If every seal (or every guardian) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane.</p>
+   </article>
+
+   <article class="panel rit" id="repair-seal" data-level="10">
+    <div class="hd"><div><h3>Repair Seal</h3><p class="lvl">Level 10 for a Sealed Prison, 20 for a Major one, +1 per seal beyond the first</p></div><div class="seal hot"><small>Level</small><b>10</b></div></div>
+    <div class="row"><span class="pill vrare">Scroll <b>Very Rare</b></span><span class="pill lost">Lost in the Empire</span></div>
+    <dl class="facts"><dt>Lead check</dt><dd>Arcana</dd><dt>Step</dt><dd>1 hour</dd><dt>Components</dt><dd>1,000 gp per seal</dd><dt>Sacrifices</dt><dd>One per seal repaired, even if its guardian still stands — a non-sentient creature for a Sealed Prison; for a Major one, a <b>sentient humanoid</b> whose soul is intact (never harvested)</dd><dt>Requires</dt><dd>At least one seal still in place</dd></dl>
+    <div class="dcs"></div>
+    <p class="eff"><b>Effect.</b> Reforges broken or damaged <b>seals</b> — fresh silver-and-ruby disks, each keyed to a new password and bound to the gate — halting the prison's degradation and restoring it toward full endurance. Each sacrifice is bound to its new seal and becomes its guardian (the <b>ghost</b> of a Major prison, the <b>gargoyle</b> of a Sealed one). A prison can never bear more seals than it had sacrifices.</p>
+   </article>
+
+   <article class="panel rit" id="conjure-major-crimson-shroud" data-level="10">
+    <div class="hd"><div><h3>Conjure Major Crimson Shroud</h3><p class="lvl">Level 10, +2 per sack of red sand beyond the first (5 sacks at most)</p></div><div class="seal hot"><small>Level</small><b>10</b></div></div>
+    <div class="row"><span class="pill vrare">Scroll <b>Very Rare</b></span></div>
+    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>10 minutes</dd><dt>Components</dt><dd><b>Red sand</b> by the sack (1 sack = 10 cups = 250 gp)</dd><dt>Sacrifices</dt><dd>None (beyond whatever the mist itself kills)</dd><dt>Area</dt><dd>A 20-ft radius per sack, to a maximum of 100 ft</dd><dt>Steering</dt><dd>The lead may move the bank up to 20 ft per round, at 1d6 necrotic to the lead for each move</dd></dl>
+    <div class="dcs"></div>
+    <p class="eff"><b>Effect.</b> As <a href="#conjure-minor-crimson-shroud"><i>Conjure Minor Crimson Shroud</i></a>, but raised as a larger bank and placed under the lead's control, steered across the field rather than left to wander. See <a href="chapters/primordial-forces/#part-2-the-crimson-shroud">Effect of the Crimson Shroud</a>.</p>
+   </article>
+
+   <article class="panel rit" id="create-harvest-chalice" data-level="10">
+    <div class="hd"><div><h3>Create Harvest Chalice</h3><p class="lvl">Level 10</p></div><div class="seal hot"><small>Level</small><b>10</b></div></div>
+    <div class="row"><span class="pill vrare">Scroll <b>Very Rare</b></span></div>
+    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>1 hour</dd><dt>Components</dt><dd>A silver-and-gold vessel worth 1,000 gp</dd><dt>Sacrifices</dt><dd>1 sentient creature</dd></dl>
+    <div class="dcs"></div>
+    <p class="eff"><b>Effect.</b> Forges a <a href="chapters/magic-items/#harvest-chalice">Harvest Chalice</a> <i>(Calice de Moisson)</i> with a capacity of 10 souls. What the chalice <i>does</i> is on the <a href="chapters/magic-items/#harvest-chalice">item</a>.</p>
+   </article>
+
+   <article class="panel rit" id="forest-walking-major" data-level="15">
+    <div class="hd"><div><h3>Forest Walking, Major</h3><p class="lvl">Level 15 for 4 hours, level 17 for 8 hours</p></div><div class="seal hot"><small>Level</small><b>15</b></div></div>
+    <div class="row"><span class="pill vrare">Scroll <b>Very Rare</b></span></div>
+    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>10 minutes</dd><dt>Components</dt><dd>4 corpses to animate</dd><dt>Sacrifices</dt><dd>None</dd></dl>
+    <div class="dcs"></div>
+    <p class="eff"><b>Effect.</b> As <a href="#forest-walking-minor"><i>Forest Walking, Minor</i></a>, but raises 4 zombies and clears a 50-foot radius — a road wide enough for a column, not just a single file.</p>
+   </article>
+
+   <article class="panel rit" id="create-major-harvest-chalice" data-level="20">
+    <div class="hd"><div><h3>Create Major Harvest Chalice</h3><p class="lvl">Level 20 for up to 4 sacrifices, +2 each time their number doubles</p></div><div class="seal dread"><small>Level</small><b>20</b></div></div>
+    <div class="row"><span class="pill leg">Scroll <b>Legendary</b></span></div>
+    <dl class="facts"><dt>Lead check</dt><dd>Religion</dd><dt>Step</dt><dd>1 day</dd><dt>Components</dt><dd>A silver-and-gold vessel sized to match — 1 ft of diameter per 100 souls (see the <a href="chapters/magic-items/#harvest-chalice">item</a>'s value table)</dd><dt>Sacrifices</dt><dd>Sentient creatures; each grants 25 souls of capacity, to a hard cap of 10,000</dd></dl>
+    <div class="scroll"><table class="tb lv"><thead><tr><th>Sacrifices</th><th>up to 4</th><th>8</th><th>16</th><th>32</th><th>64</th><th>128</th><th>256</th><th>400</th></tr></thead><tbody><tr><td><b>Level</b></td><td>20</td><td>22</td><td>24</td><td>26</td><td>28</td><td>30</td><td>32</td><td>34</td></tr></tbody></table></div>
+    <div class="dcs"></div>
+    <p class="eff"><b>Effect.</b> Forges a <b>Major <a href="chapters/magic-items/#harvest-chalice">Harvest Chalice</a></b> — capacity 25 × (sacrifices) souls, up to 10,000 (a 100-foot silver-and-gold sphere, the stuff of the old Ziggurat reservoirs).</p>
+   </article>
+
+   <article class="panel rit" id="create-major-sealed-prison" data-level="30">
+    <div class="hd"><div><h3>Create Major Sealed Prison</h3><p class="lvl">Level 30 for 4 sacrifices, +2 per sacrifice beyond</p></div><div class="seal dread"><small>Level</small><b>30</b></div></div>
+    <div class="row"><span class="pill leg">Scroll <b>Legendary</b></span><span class="pill lost">Lost in the Empire</span></div>
+    <dl class="facts"><dt>Lead check</dt><dd>Arcana</dd><dt>Step</dt><dd>1 day</dd><dt>Components</dt><dd>10,000 gp, and one silver-and-ruby seal per sacrifice</dd><dt>Sacrifices</dt><dd>4 or more willing sentient beings</dd></dl>
+    <div class="dcs"></div>
+    <p class="eff"><b>Effect.</b> Transfers a volume of the material plane into a prison demiplane — a cube 100 feet on a side for each sacrifice. The demiplane can be reached from the material plane only through a <b>gate</b>: a disk of <b>force</b> that appears where the rite ends, its radius scaling with the prison (the more sacrifices, the larger the gate).</p>
+    <p>The gate is held shut by <b>seals</b> — carved silver disks one foot across, each set with an encrusted ruby — that adhere to its face. There are as many seals as there were sacrifices, and each bears a <b>password</b> which, spoken, locks or unlocks the gate. The sacrifices rise as <b>ghosts</b> that guard access to the seals on the material plane, within a 50-foot radius.</p>
+    <p><b>Endurance &amp; degradation.</b> So long as its seals take no structural damage, a Major Sealed Prison is all but eternal. Break one or more seals and it begins to degrade — and the more seals are broken, the faster it decays. If every seal (or every guardian ghost) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane.</p>
+   </article>
+
+   <article class="panel rit forge" id="soulforge-an-item" data-own="1">
+    <div class="hd"><div><h3>Soulforge an Item</h3><p class="lvl">Its own frame — tier Common to Legendary</p></div><div class="seal own"><small>Its own</small><b>frame</b></div></div>
+    <div class="row"><span class="pill own">No dance · the forge's own DC</span></div>
+    <p>The rite that binds power into a crafted body — the ritual face of <a href="chapters/soulforge-crafting/">Soulforge Crafting</a>. It is a Dark Ritual, but it does not follow <a href="#3-how-a-rite-resolves">How a rite resolves</a>: there is no dance, and the forge has its own DC, times and mishaps.</p>
+    <dl class="facts">
+     <dt>Lead</dt><dd>The <b>Soulforger</b> (anyone trained in the Forge) makes the single check — <b>Soulforging Tools (CHA)</b> vs the item's Soulforge DC (DC ≈ 12 + 2·PP of the highest catalyst — 13 Common to 34 Epic+).</dd>
+     <dt>The attunee</dt><dd>The one the finished item attunes to is present for the whole rite and may be the Soulforger. If they are not the one rolling and are at least <b>Novice</b> with <b>Soulforging Tools</b>, they may take the <b>Help</b> action (an edge on the forger's check). <i>(The base body must already be crafted — Artisan's Tools, DMG 2024 price — see <a href="chapters/soulforge-crafting/">Soulforge Crafting</a> phase 3.)</i></dd>
+     <dt>The circle</dt><dd>Every other participant must be at least <b>Novice</b> with <b>Soulforging Tools</b> — the attunee alone may be exempt. The <b>Soulsmith</b> (the forge's owner) may lead the rite, assist it, or stay outside it entirely if the parties agree.</dd>
+     <dt>Cost</dt><dd>The gold forge cost + the Soulgem(s) (<a href="chapters/soulforge-crafting/">Soulforge Crafting</a>).</dd>
+     <dt>Life cost</dt><dd>The forge feeds on its makers — Nd6 necrotic, where N = the PP of the item's highest Soulgem (1 Common → 11 Epic+). <b>Before rolling</b>, the Soulforger decides who bears it: one person, or two in equal shares — among the Soulforger, the attunee and an assistant.</dd>
+     <dt>Casting time</dt><dd>The item's creation time (a few hours → 1 month, by tier).</dd>
+     <dt>Failure</dt><dd>Fail by less than 5 → one reroll at +25% cost and time, then the <a href="chapters/soulforge-crafting/#soulforge-mishaps-boons">Soulforge mishaps</a> table if it fails too; fail by 5 or more → the mishaps table.</dd>
+    </dl>
+    <p class="eff"><b>Effect.</b> Completes — or grows, never replaces — a <b>soulforged item</b>: the crafted body (Structure) receives the <b>Soulgems</b> (its Power Supply) and the <b>catalysts</b> slotted in raw, each granting a property within the <a href="chapters/soulforge-crafting/#the-three-laws-of-equilibrium">three laws of equilibrium</a>. A check that beats the DC by 5+ (or a natural 20) also rolls a <b>boon</b>.</p>
+    <div class="acts"><a class="btn fire" href="soulforge-workshop.html#forge">Open the Soulforge</a><a class="btn" href="chapters/soulforge-crafting/">Soulforging rules</a></div>
+   </article>
+  </div>
+ </div>
+</section>
+
+<!-- ═══════════════ THE ODDS ═══════════════ -->
+<section class="view" id="vOdds" hidden>
+ <span id="6-the-odds"></span>
+ <div class="odds" id="the-odds">
+  <div class="panel ritintro"><p>How each roll is built, where the DCs come from, and how often a circle succeeds. A circle of four characters of the rite's own level usually finishes in one step. At twice their level, it needs two or three steps and pays for each. A rite of level 30 needs a large circle and a leader to drive it.</p></div>
+
+  <div class="two" style="gap:18px">
+   <section class="panel" id="how-a-check-is-built">
+    <h2 class="t">How a check is built</h2>
+    <p class="lead">Every roll of a rite is an ordinary d20 check:</p>
+    <div class="formula-big">d20 + ability modifier + your tier in the skill</div>
+    <table class="tb">
+     <thead><tr><th>Tier</th><th>Bonus</th></tr></thead>
+     <tbody><tr><td>Novice</td><td>half your proficiency bonus, rounded down</td></tr><tr><td>Adept</td><td>your proficiency bonus</td></tr><tr><td>Expert</td><td>double your proficiency bonus</td></tr></tbody>
+    </table>
+    <p class="small muted" style="margin-top:8px">The tiers and how you buy them: <a href="chapters/skills-and-tools/#1-the-quick-version">Skills &amp; Tools</a>. An <a href="chapters/skills-synergies/#what-an-edge-is">edge</a> (Help, Leadership) adds +2; two edges are Advantage.</p>
+    <table class="tb" style="margin-top:6px">
+     <thead><tr><th>Roll</th><th>Skill</th><th>Ability</th></tr></thead>
+     <tbody><tr><td>The dance</td><td>Performance</td><td>Charisma</td></tr><tr><td>The lead's check</td><td>Arcana or Religion, as the rite says</td><td>Intelligence or Wisdom</td></tr><tr><td>The backlash</td><td>Constitution saving throw</td><td>Constitution</td></tr></tbody>
+    </table>
+    <div class="ex"><div><b>The lead, level 10</b><br>Intelligence +5, <b>Expert</b> in Arcana (2 × 4): leads at <b>+13</b>.</div><div><b>A performer, level 10</b><br>Charisma +3, <b>Novice</b> in Performance (½ × 4): dances at <b>+5</b>.</div></div>
+   </section>
+
+   <section class="panel" id="how-the-dcs-are-built">
+    <h2 class="t">How the DCs are built</h2>
+    <div class="formulas" style="margin-bottom:10px">
+     <div class="formula"><span>Lead DC</span><b>12 + the rite's level</b></div>
+     <div class="formula"><span>Dance DC · CON save DC</span><b>8 + half the level</b></div>
+    </div>
+    <p class="small muted">Half the level is rounded down.</p>
+    <p class="lead">The rite's level measures the rite, not the circle. The lead's DC climbs one point per level, while a character's bonus climbs far slower. The performers close that gap: each held dance takes 2 off, and each failed step another 2. A greedy circle pays for the difference in necrotic damage.</p>
+    <table class="tb">
+     <thead><tr><th class="num">Rite level</th><th class="num">Lead DC</th><th class="num">Dance DC</th><th>Necrotic per failed step</th></tr></thead>
+     <tbody id="dcTable"></tbody>
+    </table>
+   </section>
+  </div>
+
+  <section class="panel" id="odds-of-success">
+   <h2 class="t">Odds of success</h2>
+   <p class="lead">A lead and three performers, all of the same level. Each cell is the chance the rite is complete by the end of that step. <b>Unaided</b>: no Leadership, no Help. <b>Aided</b>: one performer leads the dance and the lead receives Help.</p>
+   <h3 class="t" style="margin-top:14px">A rite of the characters' own level</h3>
+   <p class="small muted">The first step succeeds 6 to 9 times in 10; by the second, almost always.</p>
+   <div class="scroll odw"><table class="tb od" id="tOwn"></table></div><table class="odc" id="tOwnC"></table>
+   <h3 class="t" style="margin-top:18px">A rite of twice the characters' level</h3>
+   <p class="small muted">Up to level 10, two or three steps get there most of the time. Beyond, four characters are no longer enough.</p>
+   <div class="scroll odw"><table class="tb od" id="tTwice"></table></div><table class="odc" id="tTwiceC"></table>
+   <h3 class="t" style="margin-top:18px">A rite of level 30: more performers</h3>
+   <p class="small muted">Only a large, aided circle has a real chance, and it pays for every step on the way.</p>
+   <div class="scroll odw"><table class="tb od" id="t30"></table></div><table class="odc" id="t30C"></table>
+  </section>
+
+  <section class="panel" id="test-your-circle">
+   <h2 class="t">Test your own circle</h2>
+   <p class="lead">Enter your circle's bonuses: the page plays the rite 20,000 times and shows how often it is complete after each step, and how much necrotic damage it costs on average on the way.</p>
+   <div class="calc">
+    <div class="in">
+     <fieldset class="one"><legend>The rite</legend>
+      <label class="f">Rite level<input type="number" id="cL" min="1" max="40" value="10" inputmode="numeric"></label>
+     </fieldset>
+     <fieldset class="one"><legend>The lead</legend>
+      <label class="f">Arcana or Religion bonus<input type="number" id="cLead" min="-5" max="30" value="13" inputmode="numeric"></label>
+      <label class="chk"><input type="checkbox" id="cHelp"> Helped (+2)</label>
+     </fieldset>
+     <fieldset class="wide"><legend>The performers</legend>
+      <label class="f">Number of performers<input type="number" id="cN" min="0" max="20" value="3" inputmode="numeric"></label>
+      <label class="f">Their Performance bonus<input type="number" id="cP" min="-5" max="30" value="5" inputmode="numeric"></label>
+      <label class="chk full"><input type="checkbox" id="cDL"> One of them leads the dance</label>
+      <label class="f dl">Dance leader's Performance<input type="number" id="cDLp" min="-5" max="30" value="11" inputmode="numeric"></label>
+      <label class="f dl">Dance leader's Leadership<input type="number" id="cDLl" min="-5" max="30" value="7" inputmode="numeric"></label>
+     </fieldset>
+    </div>
+    <aside class="case" aria-live="polite" id="cOut"></aside>
+   </div>
+  </section>
+
+  <section class="panel" id="assumptions">
+   <h2 class="t">Assumptions behind the tables</h2>
+   <ul class="as">
+    <li>The lead is <b>Expert</b> in Arcana; the performers are <b>Novice</b> in Performance. Ability modifiers +3, +4 from level 4, +5 from level 8 (performers +2, then +3).</li>
+    <li><i>Aided</i>: the dance leader is Expert in Performance and Adept in Leadership, and reaches as many performers as the roll allows; the lead gains +2 from Help.</li>
+    <li>A performer who fails dances again on the next step.</li>
+    <li>100,000 to 200,000 simulated rites per cell. Damage is not counted in these tables; the circle simulator above counts it, before saving throws.</li>
+   </ul>
+  </section>
+ </div>
+</section>
+</main>
+<footer><a href="rules/">Rules Reference</a> · <a href="soulforge-workshop.html">Soulforge Workshop</a> · Everything on this page is Fate's Hand — the base game says nothing about it.</footer>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const dcLead=L=>12+L, dcDance=L=>8+Math.floor(L/2), avg=L=>Math.round(5.5*L);
+
+/* ── routing: #rite / #rituals / #odds, or any heading id (the old chapter's anchors) ── */
+const VIEWS={rite:"vRite",rituals:"vRituals",odds:"vOdds"};
+const TABS={vRite:"#tabRite",vRituals:"#tabRituals",vOdds:"#tabOdds"};
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  let view="vRite",target=null;
+  if(VIEWS[h])view=VIEWS[h];
+  else if(h){const el=document.getElementById(h);const v=el&&el.closest(".view");if(v){view=v.id;target=el}}
+  for(const id of Object.values(VIEWS))document.getElementById(id).hidden=id!==view;
+  for(const [id,sel] of Object.entries(TABS)){if(id===view)$(sel).setAttribute("aria-current","page");else $(sel).removeAttribute("aria-current")}
+  for(const a of $$("#ritnav a"))a.setAttribute("aria-current",target&&a.getAttribute("href")==="#"+target.id?"true":"false");
+  if(target)requestAnimationFrame(()=>target.scrollIntoView({block:"start"}));
+  else{const top=$(".tabs").getBoundingClientRect().top+scrollY-12;if(scrollY>top)scrollTo({top})}
+}
+
+/* ── the rituals: side list and the DCs at base level ── */
+function heat(L){return L>=20?"dread":L>=10?"hot":""}
+$("#ritnav").innerHTML=$$("article.rit").map(a=>{
+  const L=a.dataset.level, nm=a.querySelector("h3").textContent;
+  return `<a href="#${a.id}"><span>${nm}</span><b class="${L?heat(+L):""}">${L?"Lvl "+L:"forge"}</b></a>`}).join("");
+for(const a of $$("article.rit[data-level]")){
+  const L=+a.dataset.level;
+  a.querySelector(".dcs").innerHTML=`<span>At level ${L}:</span><span>lead DC <b>${dcLead(L)}</b></span><span>dance DC <b>${dcDance(L)}</b></span><span class="bk">each failed step <b>${L}d10</b> necrotic (avg ${avg(L)})</span>`;
+}
+
+/* ── the odds: DC table and the three tables (from final.py / many.py, 100–200k rites per cell) ── */
+$("#dcTable").innerHTML=[5,10,15,20,30].map(L=>`<tr><td class="num">${L}</td><td class="num">${dcLead(L)}</td><td class="num">${dcDance(L)}</td><td>${L}d10 (avg ${avg(L)})</td></tr>`).join("");
+const OWN=[[3,3,[87,100,100],[98,100,100]],[5,5,[91,100,100],[99,100,100]],[7,7,[80,99,100],[94,100,100]],[10,10,[80,99,100],[95,100,100]],[12,12,[68,95,100],[84,100,100]],[15,15,[62,91,99],[78,98,100]]];
+const TWICE=[[3,6,[69,96,100],[83,100,100]],[5,10,[62,92,99],[77,98,100]],[7,14,[38,72,91],[53,86,97]],[10,20,[22,52,77],[38,71,90]],[12,24,[2,17,41],[15,41,67]],[15,30,[0,0,4],[0,8,26]]];
+const R30=[[10,3,[0,0,1],[0,1,11]],[10,6,[0,1,7],[1,10,32]],[10,9,[0,3,18],[2,20,50]],[15,3,[0,0,4],[0,8,27]],[15,6,[0,3,16],[3,21,49]],[15,9,[0,8,30],[7,33,66]]];
+const tint=p=>`background:rgba(233,205,132,${p?(0.05+0.5*p/100).toFixed(3):0});color:${p>=55?"#1a1408":p?"#efe4c6":"#7d7660"};font-weight:${p>=55?700:400}`;
+function cell(p){return `<td class="p"><span style="${tint(p)}">${p}%</span></td>`}
+function table(sel,rows,c2){
+  $(sel).innerHTML=`<thead><tr><th></th><th></th><th class="g" colspan="3">Unaided</th><th class="g" colspan="3">Aided</th></tr>
+  <tr><th>Characters</th><th class="num">${c2}</th>${"<th class='s'>step 1</th><th class='s'>step 2</th><th class='s'>step 3</th>".repeat(2)}</tr></thead>
+  <tbody>${rows.map(([L,x,u,a])=>`<tr><td>level ${L}</td><td class="num">${x}</td>${u.map(cell).join("")}${a.map(cell).join("")}</tr>`).join("")}</tbody>`;
+  const g=v=>`<td class="g3">${v.map(p=>`<span style="${tint(p)}">${p}</span>`).join("")}</td>`;
+  $(sel+"C").innerHTML=`<thead><tr><th>Characters</th><th class="c">Unaided<small>% by step 1 · 2 · 3</small></th><th class="c">Aided<small>% by step 1 · 2 · 3</small></th></tr></thead>
+  <tbody>${rows.map(([L,x,u,a])=>`<tr><td>level ${L}<small>${c2==="Rite"?"rite "+x:x+" performers"}</small></td>${g(u)}${g(a)}</tr>`).join("")}</tbody>`;
+}
+table("#tOwn",OWN,"Rite");table("#tTwice",TWICE,"Rite");table("#t30",R30,"Performers");
+
+/* ── circle simulator: same rules as §3 and §4 ── */
+const d20=()=>1+Math.floor(Math.random()*20);
+function simulate(o){
+  const N=20000,S=4,DL=dcLead(o.L),DD=dcDance(o.L),done=[0,0,0,0];
+  const lead=o.lead+(o.help?2:0),P=Math.max(0,o.n),dl=o.dl&&P>0;
+  for(let n=0;n<N;n++){
+    const held=new Uint8Array(P);let nh=0;
+    for(let s=0;s<S;s++){
+      let reach=0;
+      if(dl){const t=d20()+o.dll;reach=t>=12?1+((t-12)>>1):0}
+      for(let i=0;i<P;i++){
+        if(held[i])continue;
+        let b;
+        if(dl&&i===0)b=o.dlp;else{b=o.p;if(reach>0){b+=2;reach--}}
+        if(d20()+b>=DD){held[i]=1;nh++}
+      }
+      if(d20()+lead>=DL-2*nh-2*s){for(let k=s;k<S;k++)done[k]++;break}
+    }
+  }
+  return done.map(x=>x/N);
+}
+const num=(id,d)=>{const v=parseInt($(id).value,10);return Number.isFinite(v)?v:d};
+function times(p){if(p>=0.995)return "almost always";if(p<0.005)return "almost never";if(p<0.095){const c=Math.round(p*100);return c===1?"once in 100":`${c} times in 100`}const t=Math.round(p*10);return t===1?"once in 10":t===10?"more than 9 times in 10":`${t} times in 10`}
+function calc(){
+  const o={L:Math.min(40,Math.max(1,num("#cL",10))),lead:num("#cLead",13),help:$("#cHelp").checked,n:Math.min(20,num("#cN",3)),p:num("#cP",5),dl:$("#cDL").checked,dlp:num("#cDLp",11),dll:num("#cDLl",7)};
+  for(const e of $$(".dl"))e.classList.toggle("dim",!o.dl);
+  const r=simulate(o),L=o.L;
+  // average necrotic paid by the end of step k = 5.5L × expected failed steps among the first k
+  const cost=[];let ef=0;for(let k=0;k<4;k++){ef+=1-r[k];cost.push(Math.round(ef*5.5*L))}
+  const first=r[0],third=r[2];
+  const v=first>=0.7?["win","Within reach.",`The first step succeeds ${times(first)}.`]:third>=0.5?["mid","It will cost blood.",`The first step succeeds ${times(first)}; by the third, ${times(third)}.`]:["lose","Too greedy.",`Even after three steps, the rite is complete ${times(third)}.`];
+  const pd=Math.min(1,Math.max(0,(21-(dcDance(L)-o.p))/20));
+  $("#cOut").innerHTML=`<p class="name">A rite of level ${L}</p>
+   <div class="kv"><div><span>Lead DC</span><b>${dcLead(L)}</b></div><div><span>Dance DC</span><b>${dcDance(L)}</b></div><div class="bk"><span>Backlash</span><b>${L}d10</b></div></div>
+   <p class="verd ${v[0]}"><b>${v[1]}</b> ${v[2]}</p>
+   ${r.map((p,k)=>`<div class="gauge"><div class="lb"><span>Complete by step ${k+1}</span><b>${Math.round(p*100)}%</b></div><div class="bar"><i style="width:${(p*100).toFixed(1)}%"></i></div>${k===0||r[k-1]<0.995?`<div class="cost">${cost[k]?`≈ ${cost[k]} necrotic paid on average by then`:"no damage"}</div>`:""}</div>`).join("")}
+   <p class="note">Damage is the circle's total before saving throws (a failed step deals ${L}d10, avg ${avg(L)}). With every performer holding, the lead's DC drops to ${Math.max(0,dcLead(L)-2*Math.max(0,o.n))} on the first step. A performer at ${o.p>=0?"+":""}${o.p} holds the dance ${Math.round(pd*20)} times in 20 on each try.</p>`;
+}
+for(const e of $$(".calc input"))e.addEventListener("input",calc);
+
+addEventListener("hashchange",route);
+route();calc();
+</script>
+</body>
+</html>
