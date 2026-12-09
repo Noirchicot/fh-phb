@@ -1,169 +1,208 @@
 # Dark Rituals
 *(Rituels Noirs — la magie impériale)*
 
-**Dark Rituals** are large, collaborative magical workings that reach past the spell list — multi-caster ceremonies that bend the world's deep structure at a terrible price, paid in pooled **[Destiny](fates-hand-mechanic.md)**, in life, and often in blood. They are the province of **Imperial magic**, rooted in the **Moisson** of Karagall — the trade of souls and lives for power. Each is gated by skill checks, and they bite back when they fail.
+**Dark Rituals** are large, collaborative workings that reach past the spell list. They are the province of **Imperial magic**, rooted in the **Moisson** of Karagall: the trade of souls and lives for power. A rite is led by one caster and carried by a circle of performers who dance it into the world. It costs gold, time and often blood, and every faltering step is paid in life.
+
+There were once far more of them. About 150 years ago, Bozetius destroyed every rite that demanded a harvest or extra sacrifices, and burned the archives that held them. What survives is written on a handful of ritual scrolls, most of them kept under guard in the libraries of the Thleili.
 
 > [!abstract] Rituals in this chapter
-> - [Create Major Sealed Prison](#create-major-sealed-prison) *(Lvl 30)*
-> - [Create Sealed Prison](#create-sealed-prison) *(Lvl 10)*
-> - [Repair Seal](#repair-seal) *(Lvl 10)*
-> - [Conjure Minor Crimson Shroud](#conjure-minor-crimson-shroud) *(Lvl 5)*
-> - [Conjure Major Crimson Shroud](#conjure-major-crimson-shroud) *(Lvl 10)*
-> - [Create Harvest Chalice](#create-harvest-chalice) *(Lvl 10)*
-> - [Create Major Harvest Chalice](#create-major-harvest-chalice) *(Lvl 30)*
+> - [Conjure Minor Crimson Shroud](#conjure-minor-crimson-shroud) *(Lvl 5+)*
 > - [Forest Walking, Minor](#forest-walking-minor) *(Lvl 5)*
+> - [Create Sealed Prison](#create-sealed-prison) *(Lvl 10+)*
+> - [Repair Seal](#repair-seal) *(Lvl 10+)*
+> - [Conjure Major Crimson Shroud](#conjure-major-crimson-shroud) *(Lvl 10+)*
+> - [Create Harvest Chalice](#create-harvest-chalice) *(Lvl 10)*
 > - [Forest Walking, Major](#forest-walking-major) *(Lvl 15)*
-> - [Soulforge an Item](#soulforge-an-item) *(scales with the item's tier)*
+> - [Create Major Harvest Chalice](#create-major-harvest-chalice) *(Lvl 20+)*
+> - [Create Major Sealed Prison](#create-major-sealed-prison) *(Lvl 30+)*
+> - [Soulforge an Item](#soulforge-an-item) *(its own frame)*
 
 ---
 
-## 1. How a ritual resolves (the template)
+## 1. What every rite is made of
 
-Throughout the ritual, every participating caster spends a magic action each round. **Leadership** or expertise is a prerequisite for the Help action — individuals who are **at least Novice** in it, and who are neither main nor support casters, may still Help, but they do not count toward the required level total.
+- **Level** — how hard the rite is. It sets every DC and the necrotic cost of each failed step. Some rites grow in level as you ask more of them.
+- **The lead** — one caster who reads or knows the rite (§2) and conducts it. The lead makes the rite's check.
+- **The performers** — the dancers. A rite has no maximum: the greater the rite, the more performers it needs. *[Any creature at least **Novice** in Performance may dance.]*
+- **Cost** — the components and their price in gold, gathered before the first step. A circle that abandons the rite loses half of them.
+- **Steps** — the rite advances one step at a time. Each rite gives the length of its step: **1 minute**, **10 minutes**, **1 hour** or **1 day**. *[Nobody in the circle can rest while a rite is under way.]*
+- **Sacrifices** — what some rites demand on top of the components: blood, a creature, or a willing soul. Each entry says which.
 
-Each ritual is defined by the following:
+## 2. Who can lead a rite
 
-- **Level** — the combined total level of the main and support casters.
-- **Main caster(s)** — minimum 1, of the required spellcasting subclass(es). They make a check (usually **Arcana** or **Religion**) against a DC; the skill used and the difficulty vary by ritual.
-- **Support caster(s)** — minimum 1, of the required spellcasting class(es). They make a check (a skill or tool check) against a DC; the skill used and the difficulty vary by ritual.
-- **Destiny cost** — the Destiny points spent to complete the ritual; the main casters decide how the cost is split between participants.
-- **Life cost** — necrotic damage the casters pay to fuel the ritual; the dice and scaling vary by ritual (by sacrifices, seals, material, area, or duration). The main casters decide how it is distributed.
-- **Failure** — a botched rite turns on its casters. The GM sets a consequence to fit it; where an entry below reads *varies*, that is the rule — improvise something fittingly dire.
+The lead must either read the rite from its scroll or know it by heart.
+
+- **Born to it.** The *[Subclass A]* and the *[Subclass B]* can lead any rite while reading its scroll, without having learned it. Without the scroll, they lead only the rites they have learned.
+- **Learned.** Any spellcaster of level 4 or higher who has the scroll in hand can learn its rite as a **[training](trainings.md)**, by spending free points: *[2]* for a rite of level 5 to 9, *[3]* for level 10 to 19, *[4]* for level 20 and up. Learning is immediate and needs no check. A learned rite needs no scroll.
+
+**Ritual scrolls** are magic items: **Rare** for a rite of level 5 to 9, **Very Rare** for level 10 to 19, **Legendary** for level 20 and up. Neither a rite nor learning ever consumes one. Only someone who has learned the rite can copy its scroll, at the cost and time of crafting a magic item of that rarity. Most surviving scrolls are kept in the libraries of the Thleili, where those admitted learn the rite on the spot. Some rites survive in a single scroll; some no longer exist anywhere in the Empire.
+
+## 3. How a rite resolves
+
+A rite is played out step by step. Each step runs in this order:
+
+1. **The performers dance.** Each performer who has not yet succeeded makes a **[Performance check](dark-rituals-odds.md#how-a-check-is-built)** against the **[dance DC](dark-rituals-odds.md#how-the-dcs-are-built): 8 + half the rite's level**. A performer who succeeds lowers the lead's DC by **2**, keeps dancing without rolling again, and holds that −2 for the rest of the rite. A performer who fails may try again on the next step. A performer's −2 never stacks: four performers lower the DC by 8 at most.
+2. **The lead conducts.** The lead makes an **[Arcana or Religion check](dark-rituals-odds.md#how-a-check-is-built)** (as the rite says) against the **[lead DC](dark-rituals-odds.md#how-the-dcs-are-built): 12 + the rite's level**, minus 2 for each performer holding the dance and minus 2 for each step already failed.
+3. **Success.** The rite is complete. Nobody takes damage.
+4. **Failure.** The rite bites back. Roll **1d10 necrotic per level of the rite**. The lead divides that damage as they choose among the participants, themselves included. Each participant makes a **Constitution saving throw** against the dance DC and takes half on a success.
+5. **Go on, or stop.** The circle may begin the next step, with the lead's DC 2 lower. Or it stops: the rite ends unfinished and half its components are lost.
+
+<figure class="fh-rite-flow" style="width:100%;max-width:760px;margin:1.5em auto">
+<svg viewBox="0 0 760 436" role="img" aria-label="One step of a Dark Ritual: the dance, then the lead rolls; every failure is paid in blood" style="width:100%;height:auto;font-family:inherit" font-size="13">
+<defs><marker id="rite-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fh-gold)"/></marker></defs>
+<text x="24" y="34" font-size="15" font-weight="600" fill="currentColor">Each step: the dance, then the lead rolls. Every failure is paid in blood.</text>
+<g fill="none" stroke="var(--fh-gold)" stroke-width="1.25">
+<path d="M216 120H232" marker-end="url(#rite-arrow)"/><path d="M440 120H456" marker-end="url(#rite-arrow)"/><path d="M576 120H604" marker-end="url(#rite-arrow)"/><path d="M516 160V234" marker-end="url(#rite-arrow)"/><path d="M398 270H350" marker-end="url(#rite-arrow)"/><path d="M230 270H120V156" marker-end="url(#rite-arrow)"/><path d="M290 310V352" marker-end="url(#rite-arrow)"/>
+<rect x="24" y="84" width="192" height="72" rx="8"/><rect x="232" y="84" width="208" height="72" rx="8"/><polygon points="456,120 516,80 576,120 516,160"/><rect x="398" y="234" width="236" height="72" rx="8"/><polygon points="230,270 290,230 350,270 290,310"/>
+</g>
+<rect x="604" y="92" width="132" height="56" rx="8" fill="var(--fh-gold)" fill-opacity=".14" stroke="var(--fh-gold)" stroke-width="2"/>
+<rect x="180" y="352" width="220" height="56" rx="8" fill="var(--fh-red)" fill-opacity=".12" stroke="var(--fh-red)" stroke-width="2"/>
+<g fill="currentColor" text-anchor="middle">
+<text x="120" y="108" font-weight="600">Performers dance</text><text x="120" y="124" font-size="11.5" opacity=".75">Performance vs 8 + half level</text><text x="120" y="140" font-size="11.5" opacity=".75">success: −2 held, no reroll</text>
+<text x="336" y="108" font-weight="600">The lead conducts</text><text x="336" y="124" font-size="11.5" opacity=".75">Arcana or Religion</text><text x="336" y="140" font-size="11.5" opacity=".75">vs 12 + level, minus the −2s</text>
+<text x="516" y="124">Success?</text>
+<text x="670" y="116" font-weight="600">Rite complete</text><text x="670" y="132" font-size="11.5" opacity=".75">no damage</text>
+<text x="516" y="258" font-weight="600">Necrotic backlash</text><text x="516" y="274" font-size="11.5" opacity=".75">1d10 per level, the lead divides it</text><text x="516" y="290" font-size="11.5" opacity=".75">CON save vs dance DC for half</text>
+<text x="290" y="274">Go on?</text>
+<text x="290" y="376" font-weight="600">Rite abandoned</text><text x="290" y="392" font-size="11.5" opacity=".75">half the components lost</text>
+</g>
+<g fill="currentColor" font-size="11.5" opacity=".75">
+<text x="590" y="110" text-anchor="middle">yes</text><text x="526" y="204">no</text><text x="128" y="212">yes: next step,</text><text x="128" y="228">lead DC −2 more</text><text x="300" y="336">no</text>
+</g>
+</svg>
+</figure>
+
+A rite ends when the lead succeeds, when the circle stops, or when it can no longer stand. Reaching too high is paid in blood.
+
+**What to expect.** A circle of the rite's own level usually finishes in one step. At twice its level, it needs two or three steps and pays for each. A rite of level 30 calls for a large circle and a leader to drive it. → **[The odds: how the DCs are built, and how often a circle succeeds](dark-rituals-odds.md)**
+
+## 4. Leading the dance, helping the lead
+
+- **A dance leader.** One performer who is **Expert in Performance** and has the **[Leadership](skills-and-tools.md#leadership)** skill can direct the others. Each step, they make a Leadership check (DC 12; 1 performer at 12, +1 for every 2 points above). Every performer they reach gains **+2** on that step's dance. Expertise lets them give the order as a bonus action and still dance. Reaching more than one performer costs 1 Destiny point each step, as Leadership always does.
+- **Help for the lead.** One participant at least **Novice** in the lead's skill, who is not dancing, may take the Help action each step: the lead gains an **[edge](skills-synergies.md#what-an-edge-is)** (+2) on the check.
 
 ---
 
-## 2. The Rituals
+## 5. The Rituals
 
-### Create Major Sealed Prison
-*Level 30 ritual*
-
-- **Main caster(s):** Moonkeeper, Land Druid — **Arcana** DC 22
-- **Support caster(s):** Bard, Wizard, Sorcerer, Druid, Cleric — **Survival** DC 22
-- **Prerequisites:** the sacrifice of 4 willing sentient beings + 10,000 gp
-- **Destiny cost:** 10
-- **Life cost:** 2X·d12 necrotic, where X = the number of sacrifices (so 8d12 at 4 sacrifices)
-- **Failure:** varies
-
-**Effect.** Transfers a volume of the material plane into a prison demiplane — a cube 100 feet on a side for each sacrifice. The demiplane can be reached from the material plane only through a **gate**: a disk of **force** that appears where the ritual ends, its radius scaling with the prison (the more sacrifices, the larger the gate).
-
-The gate is held shut by **seals** — carved silver disks one foot across, each set with an encrusted ruby — that adhere to its face. There are as many seals as there were sacrifices, and each bears a **password** which, spoken, locks or unlocks the gate.
-
-The sacrifices rise as **ghosts** that guard access to the seals on the material plane, within a 50-foot radius.
-
-**Endurance & degradation.** So long as its seals take no structural damage, a Major Sealed Prison is all but eternal. Break one or more seals and it begins to degrade — and the more seals are broken, the faster it decays. If every seal (or every guardian ghost) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane.
-
-### Create Sealed Prison
-*Level 10 ritual*
-
-- **Main caster(s):** Moonkeeper *or* Land Druid — **Arcana** DC 18
-- **Support caster(s):** Wizard, Sorcerer, Cleric, Druid — **Survival** DC 18
-- **Prerequisites:** the sacrifice of X non-sentient creatures
-- **Destiny cost:** 1 per sacrifice
-- **Life cost:** Xd6 necrotic, where X = the number of sacrifices
-- **Failure:** varies
-
-**Effect.** As *Create Major Sealed Prison*, but smaller in every dimension — a cube 30 feet on a side per sacrifice, a smaller force-gate, and silver-and-ruby seals to match. Because the sacrifices are not sentient, they leave no ghosts; the seals are instead watched by **gargoyle guardians** — one per seal, within a 50-foot radius.
-
-**Endurance & degradation.** A Sealed Prison is not eternal: even with its seals intact, it decays over a span of weeks and must be renewed (see *Repair Seal*) or it collapses on its own. Broken seals hasten the end, as above.
-
-### Repair Seal
-*Level 10 ritual — repairs the seals of a Sealed Prison, **Major** or not*
-
-- **Main caster(s):** of the prison's own tradition — **Arcana** vs the prison's Main DC (22 for a Major prison, 18 for a Minor)
-- **Support caster(s):** as the prison required — **Survival** vs the same DC
-- **Prerequisites:** at least one seal must still be in place; 1,000 gp per seal; **one sacrifice per seal repaired**, even if its guardian still stands — for a Major prison, a **sentient humanoid** whose soul is intact (never harvested); for a Minor prison, a non-sentient creature
-- **Destiny cost:** 2 per seal repaired
-- **Life cost:** Xd12 necrotic, where X = the number of seals repaired
-- **Failure:** varies
-
-**Effect.** Reforges broken or damaged **seals** — fresh silver-and-ruby disks, each keyed to a new password and bound to the gate — halting the prison's degradation and restoring it toward full endurance. Each sacrifice is bound to its new seal and becomes its guardian (the **ghost** of a Major prison, the **gargoyle** of a Minor). A prison can never bear more seals than it had sacrifices.
+Each entry gives the rite's level, its scroll, the lead's check, the length of a step, the components and the sacrifices. The level gives the DCs and the necrotic cost of a failed step: the entries never repeat them.
 
 ### Conjure Minor Crimson Shroud
-*Level 5 ritual*
+*Level 5, +1 per cup of red sand beyond the first · Scroll: Rare*
 
-- **Main caster(s):** Necromancer Wizard, or a Cleric of Karagall — **Religion** DC 15
-- **Support caster(s):** **Hunting** DC 15
-- **Materials:** **red sand**, 25 gp per cup
-- **Destiny cost:** 1 per cup
-- **Life cost:** 1d4 per cup
+- **Lead check:** Religion
+- **Step:** 1 minute
+- **Components:** **red sand**, 25 gp per cup
+- **Sacrifices:** none
 - **Area:** a 5-ft radius per cup of red sand
-- **Failure:** varies
 
-**Effect.** Conjures a single small pocket of Crimson Shroud, sized by the red sand spent. It drifts of its own accord toward the nearest living things (20 ft per round) and cannot be steered. The pocket disperses at dawn, or when the ritual's hold breaks. For what the mist does, see **[Effect of the Crimson Shroud](primordial-forces.md#part-2-the-crimson-shroud)**.
-
-### Conjure Major Crimson Shroud
-*Level 10 ritual*
-
-- **Main caster(s):** Necromancer Wizard, or a Cleric of Karagall — **Religion** DC 18
-- **Support caster(s):** **Hunting** DC 18
-- **Materials:** **red sand** by the sack (1 sack = 10 cups = 250 gp)
-- **Destiny cost:** 3 per sack
-- **Life cost:** 1d8 per sack, then 1d6 per 20 ft moved
-- **Area:** a 20-ft radius per sack, to a maximum of 100 ft (5 sacks)
-- **Movement:** controlled — the casters may move the bank up to 20 ft per round
-- **Sacrifices:** none (beyond whatever the mist itself kills)
-- **Failure:** varies
-
-**Effect.** As *Conjure Minor Crimson Shroud*, but raised as a larger bank and placed under the casters' control, steered across the field rather than left to wander. See **[Effect of the Crimson Shroud](primordial-forces.md#part-2-the-crimson-shroud)**.
-
-### Create Harvest Chalice
-*Level 10 ritual*
-
-- **Main caster(s):** Necromancer Wizard, or a Cleric of Karagall — **Religion** DC 16
-- **Support caster(s):** any arcane or divine caster — DC 16
-- **Destiny cost:** 2
-- **Life cost:** 2d12 necrotic
-- **Prerequisites:** 1 sentient sacrifice; a silver-and-gold vessel worth 1,000 gp
-- **Failure:** varies
-
-**Effect.** Forges a **[Harvest Chalice](magic-items.md#harvest-chalice)** *(Calice de Moisson)* with a capacity of 10 souls. What the chalice *does* is on the [item](magic-items.md#harvest-chalice).
-
-### Create Major Harvest Chalice
-*Level 30 ritual*
-
-- **Main caster(s):** High Priest of Karagall — **Religion** DC 22
-- **Support caster(s):** Necromancer Wizard, Sorcerer, Cleric — DC 22
-- **Destiny cost:** 10
-- **Life cost:** 2X·d12 necrotic, where X = the number of sacrifices
-- **Prerequisites:** X sentient sacrifices (each grants 25 souls of capacity, to a hard cap of 10,000); a silver-and-gold vessel sized to match — 1 ft of diameter per 100 souls (see the [item](magic-items.md#harvest-chalice)'s value table)
-- **Failure:** varies
-
-**Effect.** Forges a **Major [Harvest Chalice](magic-items.md#harvest-chalice)** — capacity 25 × (sacrifices) souls, up to 10,000 (a 100-foot silver-and-gold sphere, the stuff of the old Ziggurat reservoirs).
+**Effect.** Conjures a single small pocket of Crimson Shroud, sized by the red sand spent. It drifts of its own accord toward the nearest living things (20 ft per round) and cannot be steered. The pocket disperses at dawn, or when the rite's hold breaks. For what the mist does, see **[Effect of the Crimson Shroud](primordial-forces.md#part-2-the-crimson-shroud)**.
 
 ### Forest Walking, Minor
-*Level 5 ritual*
+*Level 5 for 4 hours, level 7 for 8 hours · Scroll: Rare*
 
-- **Main / Support:** **Religion** / **Survival** DC 14
-- **Duration:** 4 to 8 hours (in 4-hour increments)
-- **Destiny cost:** 1 per 4-hour increment
-- **Life cost:** 1d4 per 4-hour increment
-- **Prerequisites:** 2 corpses to animate
-- **Failure:** varies
+- **Lead check:** Religion
+- **Step:** 10 minutes
+- **Components:** 2 corpses to animate
+- **Sacrifices:** none
 
 **Effect.** Where druids once walked the living wood by its consent, Imperial magic takes the road by terror. This rite raises 2 zombies that march ahead for the duration; within a 10-foot radius of them the forest cowers away, opening a passage the party can follow. When the duration ends — or the zombies are destroyed — the wood closes back in.
 
-### Forest Walking, Major
-*Level 15 ritual*
+### Create Sealed Prison
+*Level 10, +1 per seal beyond the first · Scroll: Very Rare · Lost in the Empire*
 
-- **Main / Support:** **Religion** / **Survival** DC 18
-- **Duration:** 4 to 8 hours (in 4-hour increments)
-- **Destiny cost:** 3 per 4-hour increment
-- **Life cost:** 1d12 per 4-hour increment
-- **Prerequisites:** 4 corpses to animate
-- **Failure:** varies
+- **Lead check:** Arcana
+- **Step:** 1 hour
+- **Components:** one silver-and-ruby seal per sacrifice, 1,000 gp each
+- **Sacrifices:** 1 non-sentient creature per seal
+
+**Effect.** Transfers a volume of the material plane into a prison demiplane — a cube 30 feet on a side for each sacrifice. The demiplane can be reached only through a **gate**: a disk of **force** that appears where the rite ends, its radius scaling with the prison.
+
+The gate is held shut by **seals** — carved silver disks one foot across, each set with an encrusted ruby — one per sacrifice, each bearing a **password** which, spoken, locks or unlocks the gate. The sacrifices leave no ghosts; each seal is watched by a **gargoyle guardian** within a 50-foot radius.
+
+**Endurance & degradation.** A Sealed Prison is not eternal: even with its seals intact, it decays over a span of weeks and must be renewed (see *Repair Seal*) or it collapses on its own. Broken seals hasten the end. If every seal (or every guardian) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane.
+
+### Repair Seal
+*Level 10 for a Sealed Prison, 20 for a Major one, +1 per seal beyond the first · Scroll: Very Rare · Lost in the Empire*
+
+- **Lead check:** Arcana
+- **Step:** 1 hour
+- **Components:** 1,000 gp per seal
+- **Sacrifices:** one per seal repaired, even if its guardian still stands — a non-sentient creature for a Sealed Prison; for a Major one, a **sentient humanoid** whose soul is intact (never harvested)
+- **Requires:** at least one seal still in place
+
+**Effect.** Reforges broken or damaged **seals** — fresh silver-and-ruby disks, each keyed to a new password and bound to the gate — halting the prison's degradation and restoring it toward full endurance. Each sacrifice is bound to its new seal and becomes its guardian (the **ghost** of a Major prison, the **gargoyle** of a Sealed one). A prison can never bear more seals than it had sacrifices.
+
+### Conjure Major Crimson Shroud
+*Level 10, +2 per sack of red sand beyond the first (5 sacks at most) · Scroll: Very Rare*
+
+- **Lead check:** Religion
+- **Step:** 10 minutes
+- **Components:** **red sand** by the sack (1 sack = 10 cups = 250 gp)
+- **Sacrifices:** none (beyond whatever the mist itself kills)
+- **Area:** a 20-ft radius per sack, to a maximum of 100 ft
+- **Steering:** the lead may move the bank up to 20 ft per round, at 1d6 necrotic to the lead for each move
+
+**Effect.** As *Conjure Minor Crimson Shroud*, but raised as a larger bank and placed under the lead's control, steered across the field rather than left to wander. See **[Effect of the Crimson Shroud](primordial-forces.md#part-2-the-crimson-shroud)**.
+
+### Create Harvest Chalice
+*Level 10 · Scroll: Very Rare*
+
+- **Lead check:** Religion
+- **Step:** 1 hour
+- **Components:** a silver-and-gold vessel worth 1,000 gp
+- **Sacrifices:** 1 sentient creature
+
+**Effect.** Forges a **[Harvest Chalice](magic-items.md#harvest-chalice)** *(Calice de Moisson)* with a capacity of 10 souls. What the chalice *does* is on the [item](magic-items.md#harvest-chalice).
+
+### Forest Walking, Major
+*Level 15 for 4 hours, level 17 for 8 hours · Scroll: Very Rare*
+
+- **Lead check:** Religion
+- **Step:** 10 minutes
+- **Components:** 4 corpses to animate
+- **Sacrifices:** none
 
 **Effect.** As *Forest Walking, Minor*, but raises 4 zombies and clears a 50-foot radius — a road wide enough for a column, not just a single file.
 
+### Create Major Harvest Chalice
+*Level 20 for up to 4 sacrifices, +2 each time their number doubles · Scroll: Legendary*
+
+- **Lead check:** Religion
+- **Step:** 1 day
+- **Components:** a silver-and-gold vessel sized to match — 1 ft of diameter per 100 souls (see the [item](magic-items.md#harvest-chalice)'s value table)
+- **Sacrifices:** sentient creatures; each grants 25 souls of capacity, to a hard cap of 10,000
+
+| Sacrifices | up to 4 | 8 | 16 | 32 | 64 | 128 | 256 | 400 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Level** | 20 | 22 | 24 | 26 | 28 | 30 | 32 | 34 |
+
+**Effect.** Forges a **Major [Harvest Chalice](magic-items.md#harvest-chalice)** — capacity 25 × (sacrifices) souls, up to 10,000 (a 100-foot silver-and-gold sphere, the stuff of the old Ziggurat reservoirs).
+
+### Create Major Sealed Prison
+*Level 30 for 4 sacrifices, +2 per sacrifice beyond · Scroll: Legendary · Lost in the Empire*
+
+- **Lead check:** Arcana
+- **Step:** 1 day
+- **Components:** 10,000 gp, and one silver-and-ruby seal per sacrifice
+- **Sacrifices:** 4 or more willing sentient beings
+
+**Effect.** Transfers a volume of the material plane into a prison demiplane — a cube 100 feet on a side for each sacrifice. The demiplane can be reached from the material plane only through a **gate**: a disk of **force** that appears where the rite ends, its radius scaling with the prison (the more sacrifices, the larger the gate).
+
+The gate is held shut by **seals** — carved silver disks one foot across, each set with an encrusted ruby — that adhere to its face. There are as many seals as there were sacrifices, and each bears a **password** which, spoken, locks or unlocks the gate. The sacrifices rise as **ghosts** that guard access to the seals on the material plane, within a 50-foot radius.
+
+**Endurance & degradation.** So long as its seals take no structural damage, a Major Sealed Prison is all but eternal. Break one or more seals and it begins to degrade — and the more seals are broken, the faster it decays. If every seal (or every guardian ghost) is destroyed, the demiplane collapses and its contents are pushed back out onto the material plane.
+
 ### Soulforge an Item
-*Level scales with the item's tier — Common 0 · Uncommon 5 · Rare 10 · Very Rare 16 · Legendary 30*
+*Its own frame — tier Common to Legendary*
 
-The rite that binds power into a crafted body — the ritual face of **[Soulforge Crafting](soulforge-crafting.md)**. A lone **Soulforger** can attempt the lower tiers; run as a Dark Ritual, a circle pools its levels to reach the higher ones. The full system (Structure crafted, Essence infused, Catalyst slotted in as-is — plus costs, times, mishaps and boons) lives on the [Soulforge Crafting](soulforge-crafting.md) page; this is its ritual frame.
+The rite that binds power into a crafted body — the ritual face of **[Soulforge Crafting](soulforge-crafting.md)**. It is a Dark Ritual, but it does not follow §3: there is no dance, and the forge has its own DC, times and mishaps.
 
-- **Main caster:** the **Soulforger** (Necromancer Wizard, Cleric of Karagall, or any trained in the Forge) makes the single check — **Soulforging Tools (CHA)** vs the item's Soulforge DC (DC ≈ 12 + 2·PP of the highest catalyst — 13 Common to 34 Epic+).
-- **Secondary:** the **attunee** — the one the finished item attunes to. Present for the whole casting, lends their level to the pooled total, and may be the **Soulforger** (nothing stops the forger from keeping the item for themselves). If they are not the one rolling and are at least **Novice** with **Soulforging Tools**, they may take the **Help** action (advantage on the forger's check). *(The base body must already be crafted — Artisan's Tools, DMG 2024 price — see [Soulforge Crafting](soulforge-crafting.md) phase 3.)*
-- **The circle:** every other participant lending their level must be at least **Novice** with **Soulforging Tools** — the **attunee** alone may be exempt, since they are there to receive the bind, not to work it. The **Soulsmith** (the forge's owner) may lead the rite, assist it, or stay outside it entirely if the parties agree.
-- **Destiny cost:** none required — the price is the gold forge cost + the Soulgem(s) ([Soulforge Crafting](soulforge-crafting.md)); casters *may* spend Destiny to aid the check.
-- **Life cost:** the forge feeds on its makers — Nd6 necrotic, where N = the PP of the item's highest Soulgem (1 Common → 11 Epic+). **Before rolling**, the **Soulforger** decides who bears it: one person, or two in equal shares — among the Soulforger, the attunee and an assistant.
+- **Lead:** the **Soulforger** (anyone trained in the Forge) makes the single check — **Soulforging Tools (CHA)** vs the item's Soulforge DC (DC ≈ 12 + 2·PP of the highest catalyst — 13 Common to 34 Epic+).
+- **The attunee** — the one the finished item attunes to — is present for the whole rite and may be the Soulforger. If they are not the one rolling and are at least **Novice** with **Soulforging Tools**, they may take the **Help** action (an edge on the forger's check). *(The base body must already be crafted — Artisan's Tools, DMG 2024 price — see [Soulforge Crafting](soulforge-crafting.md) phase 3.)*
+- **The circle:** every other participant must be at least **Novice** with **Soulforging Tools** — the attunee alone may be exempt. The **Soulsmith** (the forge's owner) may lead the rite, assist it, or stay outside it entirely if the parties agree.
+- **Cost:** the gold forge cost + the Soulgem(s) ([Soulforge Crafting](soulforge-crafting.md)).
+- **Life cost:** the forge feeds on its makers — Nd6 necrotic, where N = the PP of the item's highest Soulgem (1 Common → 11 Epic+). **Before rolling**, the Soulforger decides who bears it: one person, or two in equal shares — among the Soulforger, the attunee and an assistant.
 - **Casting time:** the item's creation time (a few hours → 1 month, by tier).
 - **Failure:** fail by less than 5 → one reroll at +25% cost and time, then the **[Soulforge mishaps](soulforge-crafting.md#soulforge-mishaps-boons)** table if it fails too; fail by 5 or more → the mishaps table.
 
