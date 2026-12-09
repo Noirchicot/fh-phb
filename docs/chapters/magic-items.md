@@ -62,7 +62,7 @@ A vessel of silver and gold that banks the souls of the dying. The small ones ar
 
 The scepter of Bozetius, who destroyed the rites that demanded a harvest.
 
-**A lighter price.** The scepter lowers the costs of a [Dark Ritual](dark-rituals.md#1-what-every-rite-is-made-of) by one increment, down the rite's order of payment: **soul harvesting** becomes a **death**, and a **death** becomes the base necrotic damage (1d10 per level of the rite), taken by the bearer instead of a victim. The price never falls below that base necrotic damage: a rite always costs at least that.
+**A lighter price.** The scepter lowers the costs of a [Dark Ritual](dark-rituals.md#1-what-every-rite-is-made-of) by one increment, down the rite's order of payment: **soul harvesting** becomes a **death**, and a **death** becomes the rite's base necrotic damage (1d10 per level of the rite), paid by the bearer at the end of the rite instead of a victim. The bearer's necrotic resistance applies to it. The price never falls below that base necrotic damage: a rite always costs at least that.
 
 **Necrotic resistance.** The bearer has resistance to necrotic damage.
 
