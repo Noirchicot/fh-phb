@@ -29,7 +29,7 @@ There were once far more of them. About 150 years ago, Bozetius destroyed every 
 - **The performers** — the dancers. A rite has no maximum: the greater the rite, the more performers it needs. *[Any creature at least **Novice** in Performance may dance.]*
 - **Cost** — the components and their price in gold, gathered before the first step. A circle that abandons the rite loses half of them.
 - **Steps** — the rite advances one step at a time. Each rite gives the length of its step: **1 minute**, **10 minutes**, **1 hour** or **1 day**. *[Nobody in the circle can rest while a rite is under way.]*
-- **Sacrifices** — what some rites demand on top of the components. Each entry names the kind: **death** (a creature is killed in the rite; its soul is not taken), **soul reaping** (the creature's soul is reaped: the rite takes it, and binds or spends it) or **raising** (undead raised beforehand, which the rite drives and wears out).
+- **Sacrifices** — what some rites demand on top of the components. Each entry names the kind: **death** (a creature is killed in the rite; its soul is not taken), **soul harvesting** (the creature's soul is harvested: the rite takes it, and binds or spends it) or **raising** (undead raised beforehand, which the rite drives and wears out). The price runs from heaviest to lightest: soul harvesting, then death, then the base necrotic damage taken by the lead or the performers.
 
 ## 2. Who can lead a rite
 
@@ -110,20 +110,22 @@ The gate is held shut by **seals** — carved silver disks one foot across, each
 - **Lead check:** Arcana
 - **Step:** 1 hour
 - **Components:** 1,000 gp per seal
-- **Sacrifices — death:** one per seal, a being of the same nature as the one bound to the seal it replaces — a non-sentient creature for a Sealed Prison, a **sentient being** whose soul is intact (never harvested) for a Major one. Here it is a death: the being need not be willing.
+- **Sacrifices:** one per seal.
+  - **Seal destroyed:** a sacrifice of the same nature as the one first bound to it — *death* of a non-sentient creature for a Sealed Prison, *soul harvesting* of a willing sentient being whose soul is intact (never harvested) for a Major one. It becomes the seal's new guardian.
+  - **Seal damaged:** *death* of a being of the same nature; the seal's guardian still stands.
 - **Requires:** at least one seal still in place
 
 *Examples: a Sealed Prison of 1 seal (level 10) → level 5; a Major Sealed Prison of 50 ft (level 20) → level 10.*
 
-**Effect.** Reforges one broken or damaged **seal** — a fresh silver-and-ruby disk, keyed to a new password and bound to the gate — halting the prison's degradation and restoring it toward full endurance. Seals are repaired one by one: each seal is a rite of its own. The sacrifice is bound to the new seal and becomes its guardian (the **ghost** of a Major prison, the **gargoyle** of a Sealed one). A prison can never bear more seals than it had sacrifices.
+**Effect.** Reforges one broken or damaged **seal** — a fresh silver-and-ruby disk, keyed to a new password and bound to the gate — halting the prison's degradation and restoring it toward full endurance. Seals are repaired one by one: each seal is a rite of its own. For a destroyed seal, the sacrifice is bound to the new seal and becomes its guardian (the **ghost** of a Major prison, the **gargoyle** of a Sealed one). A prison can never bear more seals than it had sacrifices.
 
 ### Conjure Major Crimson Shroud
 *Level 10 for a 50-ft radius, +1 per 25 ft more, up to 200 ft · Scroll: Very Rare*
 
 - **Lead check:** Religion
 - **Step:** 10 minutes
-- **Components:** **red sand** by the sack (1 sack = 10 cups = 250 gp): *[one sack per 25 ft of radius]*
-- **Sacrifices — soul reaping:** 1 soul
+- **Components:** **red sand** by the sack (1 sack = 10 cups = 250 gp): one sack per 25 ft of radius
+- **Sacrifices — soul harvesting:** 1 soul, harvested in the rite or taken from a [Harvest Chalice](magic-items.md#harvest-chalice)
 - **Area:** a 50-ft radius, up to 200 ft
 - **Steering:** the lead may move the bank up to 20 ft per round, at 1d6 necrotic to the lead for each move
 
@@ -139,7 +141,7 @@ The gate is held shut by **seals** — carved silver disks one foot across, each
 - **Lead check:** Religion
 - **Step:** 1 hour
 - **Components:** a silver-and-gold vessel worth 1,000 gp
-- **Sacrifices — *[soul reaping]*:** 1 sentient creature
+- **Sacrifices — death:** 1 sentient creature
 
 **Effect.** Forges a **[Harvest Chalice](magic-items.md#harvest-chalice)** *(Calice de Moisson)* with a capacity of 10 souls. What the chalice *does* is on the [item](magic-items.md#harvest-chalice).
 
@@ -160,7 +162,7 @@ The gate is held shut by **seals** — carved silver disks one foot across, each
 - **Lead check:** Religion
 - **Step:** 1 day
 - **Components:** a silver-and-gold vessel sized to match: 1 ft of diameter per 1,000 souls of capacity, 1 inch for 100 souls or fewer, 10 ft at 10,000
-- **Sacrifices — *[soul reaping]*:** sentient creatures; each grants 25 souls of capacity
+- **Sacrifices — death:** sentient creatures; each grants 25 souls of capacity
 - **Soul capacity:** 25 per sacrifice, **10,000 at most**
 
 | Sacrifices | up to 4 | 8 | 16 | 32 | 64 | 128 | 256 | 400 |
@@ -177,7 +179,7 @@ The gate is held shut by **seals** — carved silver disks one foot across, each
 - **Lead check:** Arcana
 - **Step:** 1 day
 - **Components:** 10,000 gp, and one silver-and-ruby seal per sacrifice
-- **Sacrifices — soul reaping:** 1 willing sentient soul, +1 per 25 ft of radius beyond 50 ft
+- **Sacrifices — soul harvesting:** 1 willing sentient soul, +1 per 25 ft of radius beyond 50 ft
 
 | Radius | 50 ft | 75 ft | 100 ft | 125 ft | 150 ft | 175 ft | 200 ft |
 | --- | --- | --- | --- | --- | --- | --- | --- |

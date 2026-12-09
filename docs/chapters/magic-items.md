@@ -21,7 +21,7 @@
 
 A vessel of silver and gold that banks the souls of the dying. The small ones are cups; the great ones are spheres — the same craft as Carrangor's soul-sphere and the colossal *sphères argentées* that once crowned the Ziggurats (see Bozetius et le 3e Âge). They are forged by the **Create Harvest Chalice** rituals in [Dark Rituals](dark-rituals.md).
 
-**Form & size.** A chalice's diameter is 1 foot per 100 souls of capacity — from a palm-sized cup (10 souls) to a 100-foot sphere (10,000 souls, the hard maximum).
+**Form & size.** A chalice's diameter is 1 foot per 1,000 souls of capacity, and never less than 1 inch — from a 1-inch cup (100 souls or fewer) to a 10-foot sphere (10,000 souls, the hard maximum).
 
 **Capacity** is fixed when the chalice is made: a **standard** chalice holds 10 souls; a **Major** holds 25 souls per sentient sacrifice used in its forging, up to the hard cap of 10,000.
 
@@ -29,12 +29,12 @@ A vessel of silver and gold that banks the souls of the dying. The small ones ar
 
 | Capacity | Diameter | Value |
 |---|---|---|
-| 10 souls *(standard)* | ~1.2 in | 1,000 gp |
-| 100 souls | 1 ft | 10,000 gp |
-| 1,000 souls | 10 ft | 100,000 gp |
-| 10,000 souls *(max)* | 100 ft | 1,000,000 gp |
+| 10 souls *(standard)* | 1 in | 1,000 gp |
+| 100 souls | 1 in | 10,000 gp |
+| 1,000 souls | 1 ft | 100,000 gp |
+| 10,000 souls *(max)* | 10 ft | 1,000,000 gp |
 
-*≈ 100 gp per soul of capacity (≈ 10,000 gp per foot of diameter).*
+*≈ 100 gp per soul of capacity (≈ 100,000 gp per foot of diameter).*
 
 ### Powers — *the same no matter the chalice's size*
 
