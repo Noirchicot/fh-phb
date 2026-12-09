@@ -152,31 +152,31 @@ A circle of the rite's own level usually succeeds on the first step. At twice it
 > *The reservoirs of the old Ziggurats were spheres of silver and gold taller than a man. The priests who tended them spoke softly, so as not to wake what was inside.*
 
 ### Create Major Vault
-*Shuts a sphere of the world away for good, behind a gate kept by gargoyles.*
+*Shuts a sphere of the world away for good, behind a gate kept by ghosts.*
 
-- **Level:** 20 for 3 seals (a 90-ft radius), +2 per seal beyond, up to 8 seals
+- **Level:** 20 for 1 seal (a 30-ft radius), +2 per seal beyond the first, up to 8 seals
 - **Grimoire:** Legendary, lost in the Empire
 - **Readers:** [Moonkeeper](moonkeeper.md) sorcerer, Circle of the Land druid
 - **Lead check:** Arcana, steps of 1 day
 - **Components:** 10,000 gp, and one silver-and-ruby seal per sacrifice, 1,000 gp each
 - **Sacrifices:** **Soul harvesting:** 1 willing sentient creature per seal
 
-| Seals | 3 | 4 | 5 | 6 | 7 | 8 |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Radius** | 90 ft | 120 ft | 150 ft | 180 ft | 210 ft | 240 ft |
-| **Willing souls** | 3 | 4 | 5 | 6 | 7 | 8 |
-| **Level** | 20 | 22 | 24 | 26 | 28 | 30 |
+| Seals | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Radius** | 30 ft | 60 ft | 90 ft | 120 ft | 150 ft | 180 ft | 210 ft | 240 ft |
+| **Willing souls** | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| **Level** | 20 | 22 | 24 | 26 | 28 | 30 | 32 | 34 |
 
 **Effect.** The rite cuts away a sphere of the world, 30 ft of radius per seal, and folds it into a demiplane vault. As long as its seals hold, nothing comes out.
 
 - **Gate:** A disk of force where the rite ended, sized to the vault. The only way in.
 - **Password:** Set when the rite ends. Spoken at the gate, even in a whisper, it lets a creature in or out.
 - **Seals:** One per sacrifice: a silver disk 1 ft across, set with a ruby, fixed to the gate.
-- **Guardians:** Each sacrificed creature turns into a gargoyle and guards its seal, within 50 ft.
+- **Guardians:** Each sacrificed creature rises as a ghost and guards its seal, within 50 ft.
 - **Duration:** All but eternal while its seals hold. Each broken seal starts its decay, and the more seals broken, the faster. *[Repair Seal](#repair-seal)* mends them one at a time.
-- **Collapse:** If every seal or every gargoyle is destroyed, the demiplane collapses and its contents return to the world.
+- **Collapse:** If every seal or every ghost is destroyed, the demiplane collapses and its contents return to the world.
 
-> *The willing give themselves first, singing. Their names are carved nowhere, but their stone shapes keep the gate for as long as the seals hold.*
+> *The willing give themselves first, singing. Their names are carved nowhere, but their ghosts keep the gate for as long as the seals hold.*
 
 ### Create Vault
 *Shuts a piece of the world away in a demiplane, behind a sealed gate. It lasts about a year.*
@@ -253,10 +253,10 @@ A circle of the rite's own level usually succeeds on the first step. At twice it
 - **Readers:** The readers of the vault it repairs
 - **Lead check:** Arcana, steps of 1 hour
 - **Components:** 1,000 gp per seal
-- **Sacrifices:** **Seal destroyed:** the same kind as the seal's first sacrifice. For a Vault, **Death** of a non-sentient creature. For a Major one, **Soul harvesting** of a willing sentient creature whose soul was never harvested. It turns into the seal's new gargoyle. **Seal damaged:** **Death** of a creature of the same kind. The gargoyle stays.
+- **Sacrifices:** **Seal destroyed:** the same kind as the seal's first sacrifice. For a Vault, **Death** of a non-sentient creature. For a Major one, **Soul harvesting** of a willing sentient creature whose soul was never harvested. It becomes the seal's new guardian: a gargoyle for a Vault, a ghost for a Major Vault. **Seal damaged:** **Death** of a creature of the same kind. The guardian stays.
 - **Requires:** At least one seal still in place
 
-*Examples: a Vault of 1 seal (level 10) → level 5; a Major Vault of 3 seals (level 20) → level 10.*
+*Examples: a Vault of 1 seal (level 10) → level 5; a Major Vault of 1 seal (level 20) → level 10.*
 
 **Effect.** Each rite repairs one seal: a new silver disk bound to the gate. A vault never has more seals than it had sacrifices.
 
