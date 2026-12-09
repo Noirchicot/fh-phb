@@ -13,10 +13,10 @@ About 150 years ago, Bozetius destroyed every rite that demanded a harvest or ex
 > - [Conjure Minor Crimson Shroud](#conjure-minor-crimson-shroud) *(Lvl 5–10)*
 > - [Create Harvest Chalice](#create-harvest-chalice) *(Lvl 10)*
 > - [Create Major Harvest Chalice](#create-major-harvest-chalice) *(Lvl 20+)*
-> - [Create Major Sealed Prison](#create-major-sealed-prison) *(Lvl 20+)*
-> - [Create Sealed Prison](#create-sealed-prison) *(Lvl 10+)*
-> - [Forest Walking, Major](#forest-walking-major) *(Lvl 17)*
-> - [Forest Walking, Minor](#forest-walking-minor) *(Lvl 7)*
+> - [Create Major Vault](#create-major-vault) *(Lvl 20+)*
+> - [Create Vault](#create-vault) *(Lvl 10+)*
+> - [Forest Walking, Major](#forest-walking-major) *(Lvl 15)*
+> - [Forest Walking, Minor](#forest-walking-minor) *(Lvl 5)*
 > - [Repair Seal](#repair-seal) *(Lvl ½)*
 > - [Soulforge an Item](#soulforge-an-item) *(its own frame)*
 
@@ -28,9 +28,9 @@ A rite is a long working carried by a whole circle. The lead holds the words, th
 
 - **Level** — How hard the rite is. It sets the DCs and the damage of each failed step. Some rites rise in level as you ask more of them.
 - **Lead** — One caster who reads the rite from its grimoire, or has studied it ([II](#2-who-can-lead-a-rite)). The lead makes the rite's check.
-- **Performers** — The dancers. There is no maximum: the bigger the rite, the more it needs. *[Any creature at least Novice in Performance can dance.]*
+- **Performers** — The dancers. There is no maximum: the bigger the rite, the more it needs. Anyone can dance.
 - **Components** — Paid in gold before the first step. If the circle stops before the end, half are lost.
-- **Step** — The rite's unit of time: 1 minute, 10 minutes, 1 hour or 1 day. *[No one in the circle can rest during a rite.]*
+- **Step** — The rite's unit of time: 1 minute, 10 minutes, 1 hour or 1 day. If the rite is interrupted, it cannot go on: it fails, as if the circle had stopped.
 - **Sacrifices** — What some rites demand on top of the components, always paid at the end of the rite. There are three kinds:
   - **Soul harvesting:** the rite takes the creature's soul.
   - **Death:** the creature dies, but its soul is not taken.
@@ -77,8 +77,6 @@ A circle of the rite's own level usually succeeds on the first step. At twice it
 ---
 
 ## 5. The Rituals
-
-The rites are listed in alphabetical order. Each one says what it does, then gives its numbers. The level gives the DCs and the necrotic cost of a failed step (§3).
 
 ### Conjure Major Crimson Shroud
 *Calls up a wide bank of Crimson Shroud that the lead steers.*
@@ -153,60 +151,63 @@ The rites are listed in alphabetical order. Each one says what it does, then giv
 
 > *The reservoirs of the old Ziggurats were spheres of silver and gold taller than a man. The priests who tended them spoke softly, so as not to wake what was inside.*
 
-### Create Major Sealed Prison
-*Shuts a sphere of the world away for good, behind a gate guarded by ghosts.*
+### Create Major Vault
+*Shuts a sphere of the world away for good, behind a gate kept by gargoyles.*
 
-- **Level:** 20 for a 50-ft radius, +2 per 25 ft more, up to 200 ft
+- **Level:** 20 for 3 seals (a 90-ft radius), +2 per seal beyond, up to 8 seals
 - **Grimoire:** Legendary, lost in the Empire
 - **Readers:** [Moonkeeper](moonkeeper.md) sorcerer, Circle of the Land druid
 - **Lead check:** Arcana, steps of 1 day
-- **Components:** 10,000 gp, and one silver-and-ruby seal per sacrifice
-- **Sacrifices:** **Soul harvesting:** 1 willing sentient creature, +1 per 25 ft of radius beyond 50 ft
+- **Components:** 10,000 gp, and one silver-and-ruby seal per sacrifice, 1,000 gp each
+- **Sacrifices:** **Soul harvesting:** 1 willing sentient creature per seal
 
-| Radius | 50 ft | 75 ft | 100 ft | 125 ft | 150 ft | 175 ft | 200 ft |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| **Willing souls** | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-| **Level** | 20 | 22 | 24 | 26 | 28 | 30 | 32 |
+| Seals | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Radius** | 90 ft | 120 ft | 150 ft | 180 ft | 210 ft | 240 ft |
+| **Willing souls** | 3 | 4 | 5 | 6 | 7 | 8 |
+| **Level** | 20 | 22 | 24 | 26 | 28 | 30 |
 
-**Effect.** The rite cuts a sphere of the world away and folds it into a prison demiplane. The willing souls stay behind as its guardians. As long as its seals hold, nothing comes out.
+**Effect.** The rite cuts away a sphere of the world, 30 ft of radius per seal, and folds it into a demiplane vault. As long as its seals hold, nothing comes out.
 
-- **Gate:** A disk of force where the rite ended, larger with more sacrifices. The only way in.
-- **Seals:** One per sacrifice, fixed to the gate, each with its password
-- **Guardians:** The sacrifices rise as ghosts and guard the seals, within 50 ft
+- **Gate:** A disk of force where the rite ended, sized to the vault. The only way in.
+- **Password:** Set when the rite ends. Spoken at the gate, even in a whisper, it lets a creature in or out.
+- **Seals:** One per sacrifice: a silver disk 1 ft across, set with a ruby, fixed to the gate.
+- **Guardians:** Each sacrificed creature turns into a gargoyle and guards its seal, within 50 ft.
 - **Duration:** All but eternal while its seals hold. Each broken seal starts its decay, and the more seals broken, the faster. *[Repair Seal](#repair-seal)* mends them one at a time.
-- **Collapse:** If every seal or every ghost is destroyed, the demiplane collapses and its contents return to the world.
+- **Collapse:** If every seal or every gargoyle is destroyed, the demiplane collapses and its contents return to the world.
 
-> *The willing give themselves first, singing. Their names are carved nowhere, but their ghosts keep the gate for as long as the seals hold.*
+> *The willing give themselves first, singing. Their names are carved nowhere, but their stone shapes keep the gate for as long as the seals hold.*
 
-### Create Sealed Prison
+### Create Vault
 *Shuts a piece of the world away in a demiplane, behind a sealed gate. It lasts about a year.*
 
-- **Level:** 10, +1 per seal beyond the first
+- **Level:** 10 for 1 seal (a 30-ft radius), +1 per seal beyond the first
 - **Grimoire:** Very Rare, lost in the Empire
 - **Readers:** [Moonkeeper](moonkeeper.md) sorcerer, Circle of the Land druid
 - **Lead check:** Arcana, steps of 1 hour
 - **Components:** One silver-and-ruby seal per sacrifice, 1,000 gp each
 - **Sacrifices:** **Death:** 1 non-sentient creature per seal
 
-**Effect.** The rite cuts a 30-ft cube of the world away for each sacrifice and folds it into a prison demiplane. Whatever was inside stays there, cut off, until someone opens the gate or the prison collapses.
+**Effect.** The rite cuts away a sphere of the world, 30 ft of radius per seal, and folds it into a demiplane vault. Whatever was inside stays there, cut off, until someone opens the gate or the vault collapses.
 
-- **Gate:** A disk of force where the rite ended, sized to the prison. The only way in.
-- **Seals:** One per sacrifice: a silver disk 1 ft across, set with a ruby, fixed to the gate. Each has a password that locks or unlocks it.
-- **Guardians:** A gargoyle watches each seal, within 50 ft. The sacrifices leave no ghosts.
-- **Duration:** It decays within a year, even with its seals whole, and faster if seals break. Renew it with *[Repair Seal](#repair-seal)*, or it collapses.
-- **Collapse:** If every seal or every guardian is destroyed, the demiplane collapses and its contents return to the world.
+- **Gate:** A disk of force where the rite ended, sized to the vault. The only way in.
+- **Password:** Set when the rite ends. Spoken at the gate, even in a whisper, it lets a creature in or out.
+- **Seals:** One per sacrifice: a silver disk 1 ft across, set with a ruby, fixed to the gate.
+- **Guardians:** Each sacrificed creature turns into a gargoyle and watches its seal, within 50 ft.
+- **Duration:** It decays within a year, even with its seals whole, and faster if seals break. Renew it with *[Repair Seal](#repair-seal)*, or it collapses. Performed 10 times in a row, the rite makes the vault permanent.
+- **Collapse:** If every seal or every gargoyle is destroyed, the demiplane collapses and its contents return to the world.
 
 > *What cannot be killed can still be put away. The gargoyles do not sleep, and they never ask what lies behind the gate.*
 
 ### Forest Walking, Major
 *Opens a moving road through the forest for about 100 walkers.*
 
-- **Level:** 17
+- **Level:** 15
 - **Grimoire:** Very Rare
 - **Readers:** None: the lead must have studied it
 - **Lead check:** Religion, steps of 10 minutes
 - **Components:** None
-- **Sacrifices:** **Raising:** 4 zombies, already raised. At the end of the day, they share the rite's base necrotic damage (17d10). **Death:** 1 sentient creature
+- **Sacrifices:** **Raising:** 4 zombies, already raised. At the end of the day, they share the rite's base necrotic damage (15d10). **Death:** 1 sentient creature
 - **Passage:** 20 ft wide, 150 ft long, moving with the zombies
 - **Column:** About 100 walkers, 6 abreast, 17 ranks. The first 30 ft are for the zombies, the last 30 ft stay clear.
 - **Duration:** 8 hours of march, with a 1-hour halt in the middle
@@ -219,12 +220,12 @@ The rites are listed in alphabetical order. Each one says what it does, then giv
 ### Forest Walking, Minor
 *Opens a moving road through the forest for up to 10 walkers.*
 
-- **Level:** 7
+- **Level:** 5
 - **Grimoire:** Rare
 - **Readers:** None: the lead must have studied it
 - **Lead check:** Religion, steps of 10 minutes
 - **Components:** None
-- **Sacrifices:** **Raising:** 2 undead, already raised. At the end of the day, they share the rite's base necrotic damage (7d10).
+- **Sacrifices:** **Raising:** 2 undead, already raised. At the end of the day, they share the rite's base necrotic damage (5d10).
 - **Passage:** 10 ft wide, 90 ft long, moving with the undead
 - **Column:** 10 walkers, 2 abreast, 5 ranks. The first 30 ft are for the undead, the last 30 ft stay clear.
 - **Duration:** 8 hours of march, with a 1-hour halt in the middle
@@ -245,19 +246,19 @@ The rites are listed in alphabetical order. Each one says what it does, then giv
 > So drawn, a column goes thirty kilometers through the forest between dawn and dusk, where a column that must cut its own road goes twenty. It neither hews, nor climbs, nor seeks its way.
 
 ### Repair Seal
-*Reforges one broken or damaged seal of a prison and halts its decay.*
+*Reforges one broken or damaged seal of a vault and halts its decay.*
 
-- **Level:** Half the level of the rite that made the prison, rounded down
+- **Level:** Half the level of the rite that made the vault, rounded down
 - **Grimoire:** Very Rare, lost in the Empire
-- **Readers:** The readers of the prison it repairs
+- **Readers:** The readers of the vault it repairs
 - **Lead check:** Arcana, steps of 1 hour
 - **Components:** 1,000 gp per seal
-- **Sacrifices:** **Seal destroyed:** the same kind as the seal's first sacrifice. For a Sealed Prison, **Death** of a non-sentient creature. For a Major one, **Soul harvesting** of a willing sentient creature whose soul was never harvested. It becomes the seal's new guardian. **Seal damaged:** **Death** of a creature of the same kind. The guardian stays.
+- **Sacrifices:** **Seal destroyed:** the same kind as the seal's first sacrifice. For a Vault, **Death** of a non-sentient creature. For a Major one, **Soul harvesting** of a willing sentient creature whose soul was never harvested. It turns into the seal's new gargoyle. **Seal damaged:** **Death** of a creature of the same kind. The guardian stays.
 - **Requires:** At least one seal still in place
 
-*Examples: a Sealed Prison of 1 seal (level 10) → level 5; a Major Sealed Prison of 50 ft (level 20) → level 10.*
+*Examples: a Vault of 1 seal (level 10) → level 5; a Major Vault of 3 seals (level 20) → level 10.*
 
-**Effect.** Each rite repairs one seal: a new silver disk with a new password, bound to the gate. A prison never has more seals than it had sacrifices.
+**Effect.** Each rite repairs one seal: a new silver disk bound to the gate. A vault never has more seals than it had sacrifices.
 
 > *A cracked seal hums before it breaks. The wardens who know that sound do not sleep until it stops.*
 
