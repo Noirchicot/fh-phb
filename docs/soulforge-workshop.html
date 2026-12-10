@@ -297,7 +297,7 @@ function mishapText(n,k){
 }
 
 /* ── State ── */
-const blank=()=>({step:0,name:"",form:"weapon",base:"",frame:null,gems:[],cats:[],bonus:5,stat:"0",d1:"",d2:"",craft:0,roll:null,rerolled:false});
+const blank=()=>({step:0,name:"",form:"weapon",base:"",frame:null,gems:[],cats:[],bonus:5,perf:0,stat:"0",d1:"",d2:"",craft:0,roll:null,rerolled:false});
 let S;try{S=JSON.parse(localStorage.getItem("fh-sf-workshop"))||blank()}catch(e){S=blank()}
 const save=()=>{try{localStorage.setItem("fh-sf-workshop",JSON.stringify(S))}catch(e){}};
 const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1800)};
@@ -336,7 +336,7 @@ function renderDetail(){
   <dl class="facts">
    <dt>Knowledge</dt><dd>${esc(T.skill)} check, DC ${kDC(c)}</dd>
    <dt>Harvest</dt><dd>Hunting, DC ${kDC(c)} − 1 per HP below 0 · within 1d4 min</dd>
-   <dt>Essence</dt><dd>${c.crn<1?`too small a soul for a Soulgem (CR 0–½) — it gives a <b>rider</b>`:`${esc(T.ess)} → Soulgem of <b>${pp} PP</b> · gem ≥ ${pp<=11?gp(GEM[pp-1]):"unique gem"}`}</dd>
+   <dt>Essence</dt><dd>${c.crn<1?`too little Essence for a Soulgem (CR 0–½) — it gives a <b>rider</b>`:`${esc(T.ess)} → Soulgem of <b>${pp} PP</b> · gem ≥ ${pp<=11?gp(GEM[pp-1]):"unique gem"}`}</dd>
    <dt>Structure</dt><dd>${esc(T.str)} → frame of <b>${pp} PP</b></dd>
    <dt>Catalyst parts</dt><dd>${esc(T.cat)}</dd>
   </dl>
@@ -418,7 +418,7 @@ function stepHTML(){
     <p class="small muted" style="margin:6px 0 0">Knowledge: ${esc(TYPES[k.fr.type].skill)} DC ${kDC(k.fr)} · Harvest: Hunting DC ${kDC(k.fr)}, 1d4-minute window · the part keeps one month (Gentle Repose every 10 days keeps it indefinitely).</p></div>`
    :`<h3 class="t">Choose the creature that gives the frame</h3><input type="search" id="sq" value="${esc(S._q||"")}" placeholder="Search creatures" style="width:100%">${creatureOptions(()=>true,"frame","Use")}`}`;
   if(S.step===1)return `<h2 class="t">2 · Soulgems</h2>
-   <p class="rule">Within the hour of death, a catalog gem held by the <b>signature organ</b> and <i>Transfer Essence</i> make a Soulgem. Its PP comes from the creature's CR. At most three; together they are the <b>Power Supply</b>. Creatures of CR 0–½ are too small a soul: no Soulgem, only a rider.</p>
+   <p class="rule">Within the hour of death, a catalog gem held by the <b>signature organ</b> and <i>Transfer Essence</i> make a Soulgem. Its PP comes from the creature's CR. At most three; together they are the <b>Power Supply</b>. Creatures of CR 0–½ have too little Essence: no Soulgem, only a rider.</p>
    ${k.gems.map((g,i)=>`<div class="slot filled"><div class="hd"><span>Soulgem ${i+1}: <b class="c" style="color:var(--soul)">${esc(g.name)}</b> · ${esc(TYPES[g.type].ess)} · <b>${g.pp} PP</b>${k.frame&&g.pp>k.frame?` <span class="ko" style="color:var(--bad)">above the frame</span>`:""}</span><button class="btn sm" data-rmgem="${i}">Remove</button></div>
     <p class="small muted" style="margin:6px 0 0">Gem worth at least ${g.pp<=11?gp(GEM[g.pp-1]):"— beyond Epic, a unique gem"}.</p></div>`).join("")}
    ${k.gems.length<3?`<h3 class="t">Add a Soulgem${k.frame?` (up to ${k.frame} PP)`:""}</h3><input type="search" id="sq" value="${esc(S._q||"")}" placeholder="Search creatures" style="width:100%">${creatureOptions(c=>c.crn>=1&&(!k.frame||c.pp<=k.frame),"gem","Infuse")}`:`<p class="empty">Three gems, no more.</p>`}`;
@@ -455,14 +455,15 @@ function stepHTML(){
   if(S.step===4){
     const n=k.hiGem;
     return `<h2 class="t">5 · The ritual</h2>
-    <p class="rule">A dark ritual, resolved on one roll: the Soulforger makes a <b>Soulforging Tools (CHA)</b> check. DC, time and cost follow the highest catalyst.</p>
+    <p class="rule">A dark ritual, resolved on one roll: the Soulforger, at least <b>Novice</b> with Soulforging Tools, makes a <b>Soulforging Tools (CHA)</b> check. DC, time and cost follow the highest catalyst. The circle performs: each performer rolls <b>Performance (CHA)</b> once, DC <b>${k.hiCat?8+k.hiCat:"8 + PP"}</b>, and each success gives <b>+2</b>. Soulforger and performers together: at most <b>${k.hiCat||"PP"}</b>. The attunee must be physically present.</p>
     <dl class="facts"><dt>Soulforge DC</dt><dd><b>${k.dc||"—"}</b>${k.riders.length?" (includes +1 for the rider)":""}</dd><dt>Maturation</dt><dd>${esc(k.time)} (1 day of work at the forge, then the item matures, watched by the forge's keeper)</dd><dt>Forge cost</dt><dd>${k.cost!=null?gp(k.cost):"GM's call"}</dd>
     <dt>Life cost</dt><dd>${n?n+"d10 necrotic":"—"} (1d10 per PP of the highest Soulgem) — the circle absorbs it, split as the Soulforger decides</dd>
     <dt>On a failure</dt><dd>by less than 5 → one reroll at +25% cost and time, then Mishaps if it fails too · by 5 or more → Mishaps</dd>
     <dt>Purity</dt><dd>${k.purity===4?"+4 — every part from one creature":k.purity===2?"+2 — every part from one creature type":"none (parts from mixed types)"}</dd></dl>
     <h3 class="t">Roll modifiers</h3>
     <div class="grid2"><label class="f">Soulforger's Soulforging Tools bonus<input type="number" id="rBonus" value="${S.bonus}"></label>
-    <label class="f">Static bonus (Help, Leadership, edge…)<select id="rStat">${[["dis","Disadvantage"],["0","None"],["2","+2"],["adv","Advantage"]].map(([v,t])=>`<option value="${v}" ${S.stat===v?"selected":""}>${t}</option>`).join("")}</select></label>
+    <label class="f">Performers who succeed (+2 each, up to ${Math.max(0,(k.hiCat||1)-1)})<input type="number" id="rPerf" min="0" max="${Math.max(0,(k.hiCat||1)-1)}" value="${Math.min(+S.perf||0,Math.max(0,(k.hiCat||1)-1))}"></label>
+    <label class="f">Static bonus (Leadership, edge…)<select id="rStat">${[["dis","Disadvantage"],["0","None"],["2","+2"],["adv","Advantage"]].map(([v,t])=>`<option value="${v}" ${S.stat===v?"selected":""}>${t}</option>`).join("")}</select></label>
     <label class="f">Dice bonus 1 (Bardic, Destiny…)<select id="rD1">${["","d4","d6","d8","d10","d12"].map(d=>`<option value="${d}" ${S.d1===d?"selected":""}>${d||"None"}</option>`).join("")}</select></label>
     <label class="f">Dice bonus 2<select id="rD2">${["","d4","d6","d8","d10","d12"].map(d=>`<option value="${d}" ${S.d2===d?"selected":""}>${d||"None"}</option>`).join("")}</select></label></div>
     <div class="dice"><div class="d20" id="d20">${d20svg(S.roll?S.roll.nat:20)}</div>
@@ -487,9 +488,9 @@ const die=s=>s?1+Math.floor(Math.random()*+s.slice(1)):0;
 function doRoll(k){
   const a=1+Math.floor(Math.random()*20),b=1+Math.floor(Math.random()*20);
   const nat=S.stat==="adv"?Math.max(a,b):S.stat==="dis"?Math.min(a,b):a;
-  const x1=die(S.d1),x2=die(S.d2),stat=S.stat==="2"?2:0,bonus=+S.bonus||0;
-  const total=nat+bonus+k.purity+stat+x1+x2,diff=total-k.dc;
-  const r={nat,pair:S.stat==="adv"||S.stat==="dis"?[a,b]:null,x1,x2,stat,bonus,purity:k.purity,total,dc:k.dc,life:Array.from({length:k.hiGem},()=>die("d10")).reduce((s,v)=>s+v,0)};
+  const x1=die(S.d1),x2=die(S.d2),stat=S.stat==="2"?2:0,bonus=+S.bonus||0,circle=2*Math.min(Math.max(0,+S.perf||0),Math.max(0,(k.hiCat||1)-1));
+  const total=nat+bonus+k.purity+circle+stat+x1+x2,diff=total-k.dc;
+  const r={nat,pair:S.stat==="adv"||S.stat==="dis"?[a,b]:null,x1,x2,stat,bonus,circle,purity:k.purity,total,dc:k.dc,life:Array.from({length:k.hiGem},()=>die("d10")).reduce((s,v)=>s+v,0)};
   if(diff>=0||nat===20){r.result="success";if(diff>=5||nat===20)r.boon=1+Math.floor(Math.random()*10)}
   else if(diff>-5&&!S.rerolled){r.result="near";r.text=`Failed by ${-diff} — you may reroll once, at +25% forge cost and time.`}
   else{r.result="mishap";r.mishap=1+Math.floor(Math.random()*10);r.text="Mishap: "+mishapText(r.mishap,k)}
@@ -497,7 +498,7 @@ function doRoll(k){
 }
 function verdict(r,k){
   const parts=[`d20 ${r.pair?`(${r.pair.join(" / ")}) `:""}${r.nat}`,`tools ${r.bonus>=0?"+":""}${r.bonus}`];
-  if(r.purity)parts.push(`purity +${r.purity}`);if(r.stat)parts.push("+2");if(r.x1)parts.push(`${S.d1} ${r.x1}`);if(r.x2)parts.push(`${S.d2} ${r.x2}`);
+  if(r.purity)parts.push(`purity +${r.purity}`);if(r.circle)parts.push(`circle +${r.circle}`);if(r.stat)parts.push("+2");if(r.x1)parts.push(`${S.d1} ${r.x1}`);if(r.x2)parts.push(`${S.d2} ${r.x2}`);
   const line=`<p class="small muted" style="margin:0 0 6px">${esc(parts.join(" · "))} = <b style="color:var(--parch)">${r.total}</b> vs DC ${r.dc} · life cost ${r.life} necrotic (${k.hiGem}d10)</p>`;
   if(r.result==="success")return `<div class="verdict win"><h4>${r.nat===20?"Natural 20 — the souls sing true":"The bind holds"}</h4>${line}${r.boon?`<p style="margin:0"><b>Boon (d10 = ${r.boon}):</b> ${esc(BOONS[r.boon-1])}</p>`:`<p style="margin:0">The item gains the bound power.</p>`}<div class="acts"><button class="btn pri" data-go="5">See the piece</button></div></div>`;
   if(r.result==="near")return `<div class="verdict mid"><h4>So close — the bind wavers</h4>${line}<p style="margin:0">${esc(r.text)}</p>
@@ -522,7 +523,7 @@ $("#stepBody").addEventListener("input",e=>{
   if(id==="cq"){S._cq=t.value;keepFocus("#cq",renderForge)}
   if(id==="cfit"){S._fit=t.checked;renderForge()}
   if(id==="cslot"){S._slot=t.checked;renderForge()}
-  if(id==="rBonus")S.bonus=+t.value||0;
+  if(id==="rBonus")S.bonus=+t.value||0;if(id==="rPerf")S.perf=+t.value||0;
   if(id==="rStat")S.stat=t.value;if(id==="rD1")S.d1=t.value;if(id==="rD2")S.d2=t.value;
   if(/^r/.test(id)&&S.roll){S.roll=null;S.rerolled=false;$("#out").innerHTML=""}
   save();

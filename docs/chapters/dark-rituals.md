@@ -264,13 +264,13 @@ A circle of the rite's own level usually succeeds on the first step. At twice it
 > *A cracked seal hums before it breaks. The wardens who know that sound do not sleep until it stops.*
 
 ### Soulforge an Item
-*Binds Soulgems and catalysts into a crafted item. It has its own rules: no dance, and the forge's own DC.*
+*Binds Soulgems and catalysts into a crafted item. It has its own rules: one roll, and the forge's own DC.*
 
 The rite that binds power into a crafted body: the ritual face of [Soulforge Crafting](soulforge-crafting.md). It is a Dark Ritual, but it does not follow [How a rite resolves](#3-how-a-rite-resolves).
 
 - **Lead:** the **Soulforger**: anyone at least Novice with Soulforging Tools, working from the grimoire every Soulforge keeps. They roll **Soulforging Tools (CHA)** against the item's Soulforge DC: about 12 + 2 × the PP of its highest catalyst (13 for Common, 34 for Epic+).
-- **Attunee:** present for the whole rite, and may be the Soulforger. If not, and at least Novice with Soulforging Tools, they may take the Help action: +2. The item's body must already be crafted (Artisan's Tools, DMG 2024 price, [Soulforge Crafting](soulforge-crafting.md) phase 3).
-- **Circle:** everyone else must be at least Novice with Soulforging Tools; only the attunee may be exempt. The Soulsmith who owns the forge may lead, assist or stay out, as agreed.
+- **Attunee:** physically present for the whole rite. They may lead it as the Soulforger, perform in the circle, or only watch. The item's body must already be crafted (Artisan's Tools, DMG 2024 price, [Soulforge Crafting](soulforge-crafting.md) phase 3).
+- **Circle:** the performers perform while the Soulforger works. Each rolls Performance (CHA) once against DC 8 + PP, and each success gives +2 to the Soulforger's check. The Soulforger and the performers together are at most the item's PP. Anyone can perform. The Soulsmith who owns the forge may lead, perform or stay out, as agreed.
 - **Cost:** the forge's gold cost, plus the Soulgems
 - **Life cost:** 1d10 necrotic per PP of the highest Soulgem (1d10 for Common, 11d10 for Epic+). The circle absorbs it, split as the Soulforger decides, themselves included. The Scepter of Bozetius halves it.
 - **Time:** one day of work at the forge. The item then matures for its creation time, from a few hours to three months by tier, watched over by whoever keeps the Soulforge.
