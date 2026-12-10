@@ -88,6 +88,6 @@ hide:
 </div>
 
 <!-- ⛔ LA SECONDE RANGÉE A ÉTÉ RETIRÉE — Eric, 2026-12-07 : « Finish building your
-     character » et « The Interface Bible » barrés sur le croquis. `bible/lois.md` reste
-     en ligne, sans porte depuis l'accueil. -->
+     character » et « The Interface Bible » barrés sur le croquis. Depuis le 2026-12-10
+     (Eric) les Bibles ne sont plus publiées du tout. -->
 
