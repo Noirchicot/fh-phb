@@ -1,0 +1,384 @@
+/* ==========================================================================
+   TOUT LE SITE À LA NUIT DU TAROT — Eric, 2026-12-10 : « Au passage peux tu
+   mettre tout le site dans ces couleurs ? » et « je veux garder le menu latéral
+   droit. Même si tu le redesign. »
+
+   COLOUR  repris de tarot.html / soulforge-workshop.html / l'accueil :
+           nuit #080b17 → #121830 → #2a2346, or #e9cd84 / #f6e3a8 / #9c7f3e,
+           parchemin #efe4c6, muet #b9ae92, braise #ff8a3d
+   TYPE    titres h1/h2 en Cinzel Decorative (comme le workshop) ; le texte
+           courant garde Bookinsanity, h3/h4 gardent Mr Eaves.
+   ⛔ Chargé APRÈS extra.css : il ne fait que repeindre. Le site est toujours
+      en `slate` depuis le 2026-12-09 (plus de bascule jour / nuit).
+   ========================================================================== */
+
+[data-md-color-scheme="slate"] {
+  --n-gold: #e9cd84;
+  --n-gold-hi: #f6e3a8;
+  --n-gold-lo: #9c7f3e;
+  --n-parch: #efe4c6;
+  --n-muted: #b9ae92;
+  --n-line: rgba(233,205,132,.22);
+  --n-ember: #ff8a3d;
+  --n-panel: rgba(14,19,38,.74);
+  --n-cinzel: "Cinzel Decorative", "Iowan Old Style", Georgia, serif;
+
+  --md-default-bg-color: #0b0f1f;
+  --md-default-fg-color: #ebe1c6;
+  --md-default-fg-color--light: rgba(239,228,198,.72);
+  --md-default-fg-color--lighter: rgba(239,228,198,.45);
+  --md-default-fg-color--lightest: rgba(239,228,198,.14);
+  --md-primary-fg-color: #0a0e1c;
+  --md-primary-fg-color--light: #e9cd84;
+  --md-primary-fg-color--dark: #070a14;
+  --md-primary-bg-color: #efe4c6;
+  --md-primary-bg-color--light: rgba(239,228,198,.72);
+  --md-accent-fg-color: #f6e3a8;
+  --md-typeset-a-color: #e9cd84;
+  --md-code-bg-color: #121a33;
+  --md-code-fg-color: #efe4c6;
+  --md-footer-bg-color: #070a14;
+  --md-footer-bg-color--dark: #05070f;
+
+  --fh-gold: #e9cd84;
+  --fh-red: #f0a070;          /* braise adoucie : l'ancien brique devient la flamme du workshop */
+  --fh-rule: rgba(233,205,132,.24);
+  --fh-halo: rgba(255,138,61,.55);
+}
+
+/* ---- le fond : la même nuit que le tarot, fixe derrière tout ---- */
+[data-md-color-scheme="slate"] body,
+body[data-md-color-scheme="slate"] {
+  background: radial-gradient(120% 70% at 50% 0%, #2a2346 0%, #121830 42%, #080b17 100%) fixed, #080b17;
+}
+[data-md-color-scheme="slate"] .md-container,
+[data-md-color-scheme="slate"] .md-main { background: transparent; }
+
+/* ---- la barre du haut ---- */
+[data-md-color-scheme="slate"] .md-header {
+  background: rgba(8,11,23,.8);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  border-bottom: 1px solid rgba(233,205,132,.28);
+  box-shadow: 0 1px 0 rgba(0,0,0,.5), 0 10px 30px rgba(0,0,0,.25);
+  color: var(--n-gold);
+}
+[data-md-color-scheme="slate"] .md-header__title {
+  font-family: var(--n-cinzel);
+  font-size: .78rem;
+  letter-spacing: .06em;
+  color: var(--n-gold);
+}
+[data-md-color-scheme="slate"] .md-search__form { background: rgba(18,26,51,.85); border: 1px solid rgba(156,127,62,.55); border-radius: 999px; }
+[data-md-color-scheme="slate"] .md-search__input { color: var(--n-parch); }
+[data-md-color-scheme="slate"] .md-search__input::placeholder { color: var(--n-muted); }
+[data-md-color-scheme="slate"] .md-search__icon { color: var(--n-gold); }
+[data-md-color-scheme="slate"] .md-search__output,
+[data-md-color-scheme="slate"] .md-search-result { background: #0e1328; }
+[data-md-color-scheme="slate"] .md-search-result__meta { background: #121a33; color: var(--n-muted); }
+[data-md-color-scheme="slate"] .md-search-result mark { color: var(--n-gold-hi); }
+[data-md-color-scheme="slate"] .md-top { background: #121830; color: var(--n-gold); border: 1px solid var(--n-gold-lo); }
+
+/* ---- les titres ---- */
+[data-md-color-scheme="slate"] .md-typeset h1,
+[data-md-color-scheme="slate"] .md-typeset h2 {
+  font-family: var(--n-cinzel);
+  font-weight: 700;
+  letter-spacing: .025em;
+  color: var(--n-gold);
+  text-shadow: 0 0 18px rgba(255,138,61,.22);
+}
+[data-md-color-scheme="slate"] .md-typeset h1 {
+  font-size: clamp(1.45rem, 3.2vw, 2rem);
+  line-height: 1.1;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+/* sous le h1 : or, losange, or — le filet du tarot */
+[data-md-color-scheme="slate"] .md-typeset h1::after {
+  content: "";
+  display: block;
+  height: 12px;
+  max-width: 420px;
+  margin: .55em auto 0;
+  opacity: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 12'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%239c7f3e' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%239c7f3e'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='1' x2='0'%3E%3Cstop offset='0' stop-color='%239c7f3e' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%239c7f3e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='0' y='5.5' width='196' height='1' fill='url(%23a)'/%3E%3Crect x='224' y='5.5' width='196' height='1' fill='url(%23b)'/%3E%3Crect x='205.5' y='1.5' width='9' height='9' transform='rotate(45 210 6)' fill='none' stroke='%23e9cd84'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+[data-md-color-scheme="slate"] .md-typeset h2 {
+  font-size: clamp(1.05rem, 2.1vw, 1.3rem);
+  line-height: 1.15;
+  border-bottom: 1px solid var(--n-line);
+  padding-bottom: .3em;
+}
+[data-md-color-scheme="slate"] .md-typeset h3 { color: var(--n-gold-hi); border-bottom-color: rgba(233,205,132,.14); }
+[data-md-color-scheme="slate"] .md-typeset h4 { color: var(--n-muted); opacity: 1; }
+[data-md-color-scheme="slate"] .md-typeset strong { color: #f7eed6; }
+
+/* ---- liens ---- */
+[data-md-color-scheme="slate"] .md-typeset a { color: var(--n-gold); text-decoration-color: rgba(233,205,132,.35); }
+[data-md-color-scheme="slate"] .md-typeset a:hover { color: var(--n-gold-hi); text-decoration-color: currentColor; }
+
+/* ---- tables : en-tête or sur nuit, filets d'or ---- */
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) {
+  background: var(--n-panel);
+  border: 1px solid var(--n-line);
+  border-radius: 10px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) th {
+  color: var(--n-gold);
+  opacity: 1;
+  background: rgba(233,205,132,.07);
+  border-bottom: 1px solid rgba(233,205,132,.35);
+}
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) td { border-bottom: 1px solid rgba(233,205,132,.1); }
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) tr:hover td { background: rgba(233,205,132,.04); }
+
+/* ---- citations et encarts : des panneaux du workshop ---- */
+[data-md-color-scheme="slate"] .md-typeset blockquote {
+  color: var(--n-muted);
+  border-left: 2px solid var(--n-gold-lo);
+  background: linear-gradient(90deg, rgba(233,205,132,.07), rgba(233,205,132,0) 80%);
+}
+[data-md-color-scheme="slate"] .md-typeset .admonition,
+[data-md-color-scheme="slate"] .md-typeset details {
+  border: 1px solid var(--n-line) !important;
+  border-left: 3px solid var(--n-ember) !important;
+  border-radius: 10px;
+  background: var(--n-panel) !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25) !important;
+}
+[data-md-color-scheme="slate"] .md-typeset .admonition > .admonition-title,
+[data-md-color-scheme="slate"] .md-typeset details > summary {
+  background: linear-gradient(90deg, rgba(255,138,61,.14), rgba(255,138,61,0) 85%) !important;
+  color: var(--n-gold-hi) !important;
+}
+[data-md-color-scheme="slate"] .md-typeset .admonition-title::after,
+[data-md-color-scheme="slate"] .md-typeset summary::after { color: var(--n-gold); }
+
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li {
+  background: var(--n-panel);
+  border-color: var(--n-line);
+}
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li:hover { border-color: var(--n-gold); box-shadow: 0 10px 30px rgba(255,138,61,.12); }
+[data-md-color-scheme="slate"] .md-typeset hr { border-bottom-color: var(--n-line); }
+[data-md-color-scheme="slate"] .md-typeset code { background: #121a33; color: var(--n-parch); border: 1px solid rgba(233,205,132,.12); }
+[data-md-color-scheme="slate"] .md-typeset .fh-tag { color: var(--n-gold); border-color: var(--n-gold-lo); background: rgba(233,205,132,.06); }
+[data-md-color-scheme="slate"] .md-typeset img.fh-portrait,
+[data-md-color-scheme="slate"] .md-typeset img.fh-thumb { border-color: var(--n-gold-lo); box-shadow: 0 0 0 3px rgba(8,11,23,.9), 0 0 0 4px rgba(233,205,132,.2), 0 10px 30px rgba(0,0,0,.4); }
+
+/* portes « Rules Reference » : petites sœurs des portes de l'accueil */
+[data-md-color-scheme="slate"] .md-typeset .fh-rules-door {
+  color: var(--n-gold);
+  font-family: var(--n-cinzel);
+  font-size: .62rem;
+  letter-spacing: .03em;
+  border: 1px solid var(--n-gold-lo);
+  border-radius: 7px;
+  background:
+    radial-gradient(90% 90% at 50% 120%, rgba(255,138,61,.18), rgba(255,138,61,0) 70%),
+    linear-gradient(180deg, rgba(26,32,62,.92), rgba(11,15,31,.94));
+  box-shadow: 0 0 0 3px rgba(8,11,23,.92), 0 0 0 4px rgba(233,205,132,.2), 0 8px 20px rgba(0,0,0,.35);
+}
+[data-md-color-scheme="slate"] .md-typeset .fh-rules-door:hover {
+  color: var(--n-gold-hi);
+  border-color: var(--n-gold);
+  box-shadow: 0 0 0 3px rgba(8,11,23,.92), 0 0 0 4px rgba(233,205,132,.5), 0 10px 26px rgba(255,138,61,.22);
+}
+[data-md-color-scheme="slate"] .fh-rules-head { border-bottom: 1px solid var(--n-line); }
+
+/* ==========================================================================
+   LE MENU DE DROITE — redessiné : un panneau de nuit, les menus racine en
+   Cinzel, la page ouverte marquée d'un losange et d'un filet de braise.
+   ⛔ La structure vient de fh-home.js (FH_NAV) ; ici, seulement l'habit.
+   ========================================================================== */
+@media screen and (min-width: 60em) {
+  [data-md-color-scheme="slate"] .md-sidebar--secondary .md-sidebar__inner {
+    margin-top: .4rem;
+    padding: .7rem .55rem .8rem .7rem;
+    background: linear-gradient(180deg, rgba(20,26,52,.82), rgba(11,15,31,.82));
+    border: 1px solid var(--n-line);
+    border-radius: 12px;
+    box-shadow: 0 0 0 3px rgba(8,11,23,.6), 0 14px 34px rgba(0,0,0,.35);
+  }
+}
+[data-md-color-scheme="slate"] .md-nav--secondary .md-nav__title {
+  background: none;
+  box-shadow: none;
+  color: var(--n-muted);
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  font-size: .52rem;
+  font-weight: 400;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  padding: .15rem 0 .45rem .2rem;
+  border-bottom: 1px solid var(--n-line);
+  margin-bottom: .35rem;
+}
+[data-md-color-scheme="slate"] .md-nav .fh-home--toc {
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  font-size: .5rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--n-gold);
+  border: 1px solid var(--n-gold-lo);
+  background: rgba(8,11,23,.6);
+  padding: .12em .8em .14em;
+}
+[data-md-color-scheme="slate"] .md-nav .fh-home--toc:hover { color: var(--n-gold-hi); border-color: var(--n-gold); box-shadow: 0 0 12px rgba(255,138,61,.25); }
+
+/* les menus racine */
+[data-md-color-scheme="slate"] .md-nav .fh-nav > .fh-nav__r > .fh-group__h1 {
+  position: relative;
+  font-family: var(--n-cinzel);
+  font-variant: normal;
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--n-muted);
+  opacity: 1;
+  padding: .32rem 0 .32rem .85rem;
+}
+[data-md-color-scheme="slate"] .md-nav .fh-nav > .fh-nav__r > .fh-group__h1::before {
+  content: "";
+  position: absolute; left: .12rem; top: 50%;
+  width: 5px; height: 5px; margin-top: -2.5px;
+  transform: rotate(45deg);
+  border: 1px solid var(--n-gold-lo);
+}
+[data-md-color-scheme="slate"] .md-nav .fh-nav > .fh-nav__r > .fh-group__h1:hover { color: var(--n-gold-hi); }
+[data-md-color-scheme="slate"] .md-nav .fh-nav > .fh-nav__r--ouvert > .fh-group__h1 { color: var(--n-gold); text-shadow: 0 0 12px rgba(255,138,61,.3); }
+[data-md-color-scheme="slate"] .md-nav .fh-nav > .fh-nav__r--ouvert > .fh-group__h1::before { background: var(--n-gold); border-color: var(--n-gold); box-shadow: 0 0 8px rgba(255,138,61,.6); }
+
+[data-md-color-scheme="slate"] .md-nav .fh-nav .fh-group__subs { border-left: 1px solid var(--n-line); margin-left: .3rem; padding-left: .55rem; }
+[data-md-color-scheme="slate"] .md-nav .fh-nav .fh-nav__lien { color: var(--n-parch); opacity: .82; border-radius: 4px; }
+[data-md-color-scheme="slate"] .md-nav .fh-nav .fh-nav__lien:hover { color: var(--n-gold-hi); opacity: 1; }
+[data-md-color-scheme="slate"] .md-nav .fh-nav .fh-nav__b--ici > .fh-nav__lien {
+  color: var(--n-gold-hi);
+  opacity: 1;
+  border-bottom: 0;
+  background: linear-gradient(90deg, rgba(255,138,61,.18), rgba(255,138,61,0) 90%);
+  box-shadow: inset 2px 0 0 var(--n-ember);
+  padding-left: .4rem;
+}
+[data-md-color-scheme="slate"] .md-nav .fh-nav .fh-nav__t2,
+[data-md-color-scheme="slate"] .md-nav .fh-nav .fh-nav__t3,
+[data-md-color-scheme="slate"] .md-nav .fh-nav .fh-nav__t4 { color: var(--n-muted); }
+[data-md-color-scheme="slate"] .md-nav .fh-nav .fh-nav__t2:hover,
+[data-md-color-scheme="slate"] .md-nav .fh-nav .fh-nav__t3:hover,
+[data-md-color-scheme="slate"] .md-nav .fh-nav .fh-nav__t4:hover { color: var(--n-gold-hi); }
+/* le titre suivi pendant la lecture (toc.follow) */
+[data-md-color-scheme="slate"] .md-nav .fh-nav .md-nav__link--active { color: var(--n-gold) !important; opacity: 1; }
+[data-md-color-scheme="slate"] .md-sidebar__scrollwrap { scrollbar-color: rgba(156,127,62,.5) transparent; }
+
+/* ---- pied de page ---- */
+[data-md-color-scheme="slate"] .md-footer,
+[data-md-color-scheme="slate"] .md-footer-meta { background: #070a14; }
+[data-md-color-scheme="slate"] .md-footer-meta { border-top: 1px solid var(--n-line); }
+[data-md-color-scheme="slate"] .md-copyright { color: rgba(185,174,146,.75); }
+[data-md-color-scheme="slate"] .md-footer-meta a { color: var(--n-gold); }
+[data-md-color-scheme="slate"] .fh-home--fab { background: #0e1328; color: var(--n-gold); border-color: var(--n-gold-lo); }
+
+/* ==========================================================================
+   SOULFORGE CRAFTING — la page de règles habillée comme le workshop
+   (classe `fh-forge` posée par fh-forge-page.js sur cette seule page)
+   ========================================================================== */
+.fh-forge-top {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin: -.4rem 0 .6rem;
+}
+.md-typeset .fh-forge-top a {
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  font-size: .58rem; letter-spacing: .14em; text-transform: uppercase;
+  text-decoration: none; padding: 4px 0; border-bottom: 1px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+.md-typeset .fh-forge-top .home { color: var(--n-muted); }
+.md-typeset .fh-forge-top .shop { color: var(--n-gold); }
+.md-typeset .fh-forge-top a:hover { color: var(--n-gold-hi); border-bottom-color: var(--n-gold-lo); }
+.fh-forge-kicker {
+  text-align: center;
+  font: .58rem/1.4 "Iowan Old Style", Palatino, Georgia, serif;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--n-muted);
+}
+body.fh-forge .md-typeset h1 { margin-top: .25em; text-shadow: 0 0 18px rgba(255,138,61,.32); }
+body.fh-forge .md-typeset h1::after { display: none; }
+
+/* les onglets du workshop, à l'identique : deux côtés discrets, le foyer au centre */
+.fh-forge-tabs {
+  display: grid; grid-template-columns: 1fr auto auto auto 1fr; align-items: center;
+  column-gap: clamp(10px, 2.4vw, 26px); max-width: 900px; margin: 1.1rem auto 1.6rem;
+}
+.fh-forge-tabs .tline { height: 1px; background: linear-gradient(90deg, transparent, var(--n-gold-lo)); position: relative; }
+.fh-forge-tabs .tline.r { background: linear-gradient(270deg, transparent, var(--n-gold-lo)); }
+.fh-forge-tabs .tline::after { content: ""; position: absolute; right: -4px; top: -3px; width: 7px; height: 7px; transform: rotate(45deg); background: var(--n-gold-lo); }
+.fh-forge-tabs .tline.r::after { right: auto; left: -4px; }
+.md-typeset .fh-forge-tabs a { text-decoration: none; text-align: center; white-space: nowrap; }
+.md-typeset .fh-forge-tabs .side {
+  font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; color: var(--n-muted); padding: 8px 2px;
+}
+.md-typeset .fh-forge-tabs .side:hover { color: var(--n-parch); }
+.md-typeset .fh-forge-tabs .tforge {
+  font-family: var(--n-cinzel); font-weight: 700; font-size: .85rem; letter-spacing: .06em;
+  color: var(--n-gold-hi); padding: 13px 28px 12px; border-radius: 6px; border: 1px solid var(--n-gold-lo);
+  background: radial-gradient(90% 120% at 50% 115%, rgba(255,138,61,.42), rgba(255,138,61,.08) 55%, rgba(10,13,28,.92) 80%), #0c1022;
+  box-shadow: 0 0 0 4px rgba(8,11,23,.9), 0 0 0 5px rgba(233,205,132,.28), 0 8px 34px rgba(255,138,61,.22);
+  text-shadow: 0 0 12px rgba(255,138,61,.45);
+  transition: box-shadow .25s, border-color .25s;
+}
+.md-typeset .fh-forge-tabs .tforge:hover {
+  color: #fff3dc; border-color: var(--n-gold);
+  box-shadow: 0 0 0 4px rgba(8,11,23,.9), 0 0 0 5px rgba(233,205,132,.5), 0 8px 40px rgba(255,138,61,.4);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .md-typeset .fh-forge-tabs .tforge { animation: fh-forge-ember 3.6s ease-in-out infinite; }
+}
+@keyframes fh-forge-ember { 50% { box-shadow: 0 0 0 4px rgba(8,11,23,.9), 0 0 0 5px rgba(233,205,132,.4), 0 8px 44px rgba(255,138,61,.42); } }
+@media screen and (max-width: 40em) {
+  .fh-forge-tabs { grid-template-columns: 1fr 1fr; row-gap: 10px; }
+  .fh-forge-tabs .tline { display: none; }
+  .md-typeset .fh-forge-tabs .tforge { grid-column: 1 / 3; grid-row: 1; justify-self: center; }
+}
+
+/* les encarts deviennent les panneaux du workshop */
+body.fh-forge .md-typeset .admonition,
+body.fh-forge .md-typeset details {
+  border-radius: 14px;
+  border-left-width: 1px !important;
+  border-color: var(--n-line) !important;
+  border-top: 2px solid rgba(255,138,61,.55) !important;
+}
+body.fh-forge .md-typeset .admonition > .admonition-title,
+body.fh-forge .md-typeset details > summary {
+  font-family: var(--n-cinzel); font-size: .72rem; letter-spacing: .02em;
+  background: linear-gradient(180deg, rgba(255,138,61,.14), rgba(255,138,61,0)) !important;
+}
+/* les sections : un foyer derrière chaque h2 */
+body.fh-forge .md-typeset h2 {
+  text-align: center; border-bottom: 0; margin-top: 2.4em;
+  text-shadow: 0 0 22px rgba(255,138,61,.35);
+}
+body.fh-forge .md-typeset h2::after {
+  content: ""; display: block; height: 1px; max-width: 360px; margin: .5em auto 0;
+  background: linear-gradient(90deg, transparent, var(--n-ember) 50%, transparent);
+  opacity: .7;
+}
+body.fh-forge .md-typeset h3 { font-family: var(--n-cinzel); font-weight: 700; font-size: .9rem; color: var(--n-gold); border-bottom-color: var(--n-line); }
+/* les quatre phases : la pastille ronde des étapes du workshop */
+body.fh-forge .md-typeset h3.fh-forge-step { display: flex; align-items: center; gap: .6rem; }
+.fh-forge-n {
+  flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--n-gold-lo); color: var(--n-gold-hi); font-size: 14px;
+  background: radial-gradient(circle at 50% 70%, rgba(255,138,61,.35), rgba(12,16,34,.95) 70%);
+  box-shadow: 0 0 0 3px rgba(8,11,23,.9), 0 0 0 4px rgba(233,205,132,.25), 0 0 16px rgba(255,138,61,.3);
+}
+/* les tables d'échelle (PP, DC, coûts) : la ligne d'en-tête en braise */
+body.fh-forge .md-typeset table:not([class]) th {
+  background: linear-gradient(180deg, rgba(255,138,61,.14), rgba(233,205,132,.05));
+}
+body.fh-forge .md-typeset table:not([class]) td:first-child { color: var(--n-gold-hi); }
+[data-md-color-scheme="slate"] .md-typeset .admonition > .admonition-title,
+[data-md-color-scheme="slate"] .md-typeset details > summary { max-width: none; }
