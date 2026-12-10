@@ -100,6 +100,10 @@ body.fh-cd-docked .md-footer{padding-right:var(--cd-width)}
   color:#fff8e2;font-size:calc(13px * var(--cd-fs));font-weight:800;font-family:inherit;
   box-shadow:0 3px 12px rgba(20,12,4,.5),inset 0 1px 2px rgba(255,248,226,.6)}
 .fh-cd-root.is-open .fh-cd-seal-fab{display:none}
+/* ⛔ Eric, 2026-12-10 : « Le bouton jaune FH, dégage-le ». Le sceau n'est plus
+   montré nulle part ; le Compagnon s'ouvre de lui-même sur sa page (player/,
+   « Player Companion » dans le menu Sections) et reste ouvert s'il l'était. */
+.fh-cd-seal-fab{display:none!important}
 .fh-cd-seal-fab:hover{filter:brightness(1.08)}
 
 .fh-cd-dock{position:absolute;inset:0;min-height:var(--cd-floor-h);

@@ -99,91 +99,10 @@
       document.body.appendChild(fab);
     }
 
-    var toc = document.querySelector(".md-sidebar--secondary .md-nav--secondary");
-    if (!toc) return;
-
-    if (!document.querySelector("main .fh-home")) {
-      var homeLink = elt("a", "fh-home fh-home--toc");
-      homeLink.href = logoBtn ? logoBtn.href : "/";
-      homeLink.innerHTML = "&#8962; Home";
-      toc.insertBefore(homeLink, toc.firstChild);
-    }
-
-    var ici = situer(window.location.pathname);
-    if (!ici) return;
-
-    var natif = toc.querySelector("ul.md-nav__list");
-    if (natif) natif.remove();          /* l'arbre le remplace entièrement */
-
-    var arbre = elt("ul", "md-nav__list fh-nav");
-
-    NAV.forEach(function (r) {
-      if (!r.pages.length) return;
-      var courante = (r === ici.racine);
-      var liR = elt("li", "md-nav__item fh-nav__r" + (courante ? " fh-nav__r--ouvert" : ""));
-      var aR = elt("a", "md-nav__link fh-group__h1", r.titre);
-      aR.href = base() + (r.pages[0].url || "");
-      liR.appendChild(aR);
-
-      /* ⛔ UN MENU REPLIÉ NE REND PAS SES ENFANTS. Les masquer en CSS les
-         laisserait dans le document — lus par la recherche du navigateur et par
-         un lecteur d'écran, alors qu'ils ne sont pas là pour l'œil. */
-      if (courante) {
-        var ulB = elt("ul", "md-nav__list fh-group__subs");
-        r.pages.forEach(function (p) {
-          var estIci = (p === ici.page);
-          var liB = elt("li", "md-nav__item fh-nav__b" + (estIci ? " fh-nav__b--ici" : ""));
-          var aB = elt("a", "md-nav__link fh-nav__lien" + (estIci ? " fh-group__h1--current" : ""), p.titre);
-          aB.href = base() + p.url;
-          liB.appendChild(aB);
-
-          if (estIci) {
-            var t = listeTitres(p.url, p.titres, 3);
-            if (t) liB.appendChild(t);
-            if (p.filles && p.filles.length) {
-              var ulSB = elt("ul", "md-nav__list fh-group__subs");
-              p.filles.forEach(function (sb) {
-                var estFille = (ici.fille === sb);
-                var liSB = elt("li", "md-nav__item fh-nav__sb" + (estFille ? " fh-nav__b--ici" : ""));
-                var aSB = elt("a", "md-nav__link fh-nav__lien" + (estFille ? " fh-group__h1--current" : ""), sb.titre);
-                aSB.href = base() + sb.url;
-                liSB.appendChild(aSB);
-                if (estFille && !ici.petite) {
-                  var ts = listeTitres(sb.url, sb.titres, 4);
-                  if (ts) liSB.appendChild(ts);
-                }
-                /* Les sous-classes FH, un rang sous leur classe, TOUJOURS
-                   rendues : Eric (2026-12-09) veut les voir rangées dans le
-                   menu, pas seulement quand on est déjà sur la classe. */
-                if (sb.filles && sb.filles.length) {
-                  var ulSB2 = elt("ul", "md-nav__list fh-group__subs");
-                  sb.filles.forEach(function (sb2) {
-                    var estPetite = (ici.petite === sb2);
-                    var liSB2 = elt("li", "md-nav__item fh-nav__sb2" + (estPetite ? " fh-nav__b--ici" : ""));
-                    var aSB2 = elt("a", "md-nav__link fh-nav__lien" + (estPetite ? " fh-group__h1--current" : ""), sb2.titre);
-                    aSB2.href = base() + sb2.url;
-                    liSB2.appendChild(aSB2);
-                    if (estPetite) {
-                      var ts2 = listeTitres(sb2.url, sb2.titres, 3);
-                      if (ts2) liSB2.appendChild(ts2);
-                    }
-                    ulSB2.appendChild(liSB2);
-                  });
-                  liSB.appendChild(ulSB2);
-                }
-                ulSB.appendChild(liSB);
-              });
-              liB.appendChild(ulSB);
-            }
-          }
-          ulB.appendChild(liB);
-        });
-        liR.appendChild(ulB);
-      }
-      arbre.appendChild(liR);
-    });
-
-    toc.appendChild(arbre);
+    /* ⭐ 2026-12-10 — L'ARBRE A DÉMÉNAGÉ dans fh-sidenav.js (navigation façon
+       Omnis : le site à gauche, « On this page » à droite, la même sur toutes
+       les pages). Les colonnes de Material sont masquées ; ce fichier ne garde
+       que la classe de l'accueil, le ⌂ flottant et le raccourci de recherche. */
   });
 
   /* Fast rules lookup during play: / and Ctrl/Cmd+K open and focus Material's
