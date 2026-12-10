@@ -168,8 +168,8 @@ One **Soulforging Tools (CHA)** check against the Soulforge DC finishes a piece 
 See **[Soulforge an Item](dark-rituals.md#soulforge-an-item)** for the ritual frame (Life cost, casting time).
 
 **Roll modifiers.** Four bonuses stack on top of the Soulforger's own Soulforging Tools bonus:
-- **Circle bonus** — **+2** per performer who succeeds.
 
+- **Circle bonus** — **+2** per performer who succeeds.
 - **Purity bonus** — all parts from one creature type (e.g. all Undead) → +2 ; all parts from one single creature (e.g. all from one ghoul) → +4 *(does not stack with the +2)*.
 - **Static bonus** — Help, Leadership, an **edge** or anything else the GM rules: **disadvantage** / 0 / +2 / **advantage**.
 - **Dice bonus** — up to two dice (Bardic Inspiration, Destiny, other).
