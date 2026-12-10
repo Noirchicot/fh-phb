@@ -655,8 +655,8 @@ function bonusPanel(idPrefix, provenance){
     <div class="laws">
       <div><b>Purity bonus:</b> ${sameTxt}</div>
       <div class="row" style="margin-top:8px">
-        <div><label>Performers who succeed <span class="hint">(+2 each · Performance DC 8 + PP · Soulforger + performers ≤ PP)</span></label><input type="number" id="${idPrefix}Perf" min="0" value="0" style="width:80px"></div>
-        <div><label>Static bonus <span class="hint">(Leadership / synergy — GM call)</span></label><select id="${idPrefix}Fixed">
+        <div><label>Performers who succeed <span class="hint">(+2 each · Performance DC 8 + PP · Soulforger + performers + helper ≤ PP)</span></label><input type="number" id="${idPrefix}Perf" min="0" value="0" style="width:80px"></div>
+        <div><label>Static bonus <span class="hint">(Help / Leadership / synergy — GM call)</span></label><select id="${idPrefix}Fixed">
           <option value="flat">0 — none</option><option value="disadvantage">Disadvantage</option>
           <option value="plus2">+2</option><option value="advantage">Advantage</option>
         </select></div>
@@ -823,7 +823,7 @@ function renderForge(){
       <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${gp(costFor(highest))}</span><span class="l">Forge cost</span></div>
       <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${selGems.length?Math.max(...selGems.map(g=>g.pp)):1}d10</span><span class="l">Life cost — the circle absorbs it</span></div>
     </div>
-    <p class="hint">Dark ritual — <b>one roll</b>. The <b>Soulforge leader</b>, at least Novice with Soulforging Tools, makes the check and may keep the item themselves. The circle performs (Performance DC 8 + PP, +2 per success); leader and performers together are at most the item's PP. The attunee must be physically present, and may perform or only watch. The Life cost (1d10 per PP of the highest Soulgem) is rolled once the outcome is known, and the circle absorbs it as the leader decides.</p>
+    <p class="hint">Dark ritual — <b>one roll</b>. The <b>Soulforge leader</b>, at least Novice with Soulforging Tools, makes the check and may keep the item themselves. The circle performs (Performance DC 8 + PP, +2 per success); one non-performer at least Novice may Help (+2); leader, performers and helper together are at most the item's PP. The attunee must be physically present, and may perform, help or only watch. The Life cost (1d10 per PP of the highest Soulgem) is rolled once the outcome is known, and the circle absorbs it as the leader decides.</p>
     <h3>Who forges</h3>
     <div class="row">
       <div><label>Soulforge leader <span class="hint">(makes the roll)</span></label><select id="fgLeader">${[...PARTY,SMITH].map(p=>`<option value="${esc(p)}" ${p===FORGE_LEADER?"selected":""}>${esc(p===SMITH?SMITH_LABEL:p)}</option>`).join("")}</select></div>

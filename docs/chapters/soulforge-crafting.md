@@ -160,8 +160,9 @@ One **Soulforging Tools (CHA)** check against the Soulforge DC finishes a piece 
 
 - The **Soulforger** leads the rite and makes the check. They must be at least **Novice** with **Soulforging Tools**.
 - The **circle** performs while the Soulforger works. Each performer makes one **Performance (CHA)** check, DC **8 + PP** (the PP of the highest catalyst); each success gives **+2** to the Soulforger's check. Anyone can perform.
-- **The circle's size.** The Soulforger and the performers together are at most the item's **PP**: a 1-PP item is forged alone, a 4-PP item by the Soulforger and up to three performers.
-- The **attunee** is the one the finished item binds to. They must be **physically present** for the whole rite. They may lead it as the Soulforger (a forger is free to keep what they make), perform in the circle, or only watch.
+- **Help.** One member of the circle who does not perform and is at least **Novice** with **Soulforging Tools** may take the **Help** action: **+2** to the Soulforger's check.
+- **The circle's size.** The Soulforger, the performers and the helper together are at most the item's **PP**: a 1-PP item is forged alone; at 3 PP, the Soulforger can have one performer and one helper.
+- The **attunee** is the one the finished item binds to. They must be **physically present** for the whole rite. They may lead it as the Soulforger (a forger is free to keep what they make), perform or help in the circle, or only watch.
 - The **Soulsmith** — the forge's owner — may lead the rite, perform in it, or stay outside it entirely if the parties agree.
 
 See **[Soulforge an Item](dark-rituals.md#soulforge-an-item)** for the ritual frame (Life cost, casting time).
@@ -170,7 +171,7 @@ See **[Soulforge an Item](dark-rituals.md#soulforge-an-item)** for the ritual fr
 - **Circle bonus** — **+2** per performer who succeeds.
 
 - **Purity bonus** — all parts from one creature type (e.g. all Undead) → +2 ; all parts from one single creature (e.g. all from one ghoul) → +4 *(does not stack with the +2)*.
-- **Static bonus** — Leadership, an **edge** or anything else the GM rules: **disadvantage** / 0 / +2 / **advantage**.
+- **Static bonus** — Help, Leadership, an **edge** or anything else the GM rules: **disadvantage** / 0 / +2 / **advantage**.
 - **Dice bonus** — up to two dice (Bardic Inspiration, Destiny, other).
 
 **Life cost.** 1d10 necrotic per PP of the highest Soulgem. The circle absorbs it, split as the **Soulforger** decides, themselves included. The [Scepter of Bozetius](magic-items.md#scepter-of-bozetius) halves it.
