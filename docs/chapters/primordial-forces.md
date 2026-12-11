@@ -12,7 +12,7 @@ The Third Age is shaped by Nymedes's two opposed primordial forces. This page ho
 
 ÂNON's mist remakes the world through the dreams of the Awakened. Mechanically it is the world-facing side of an **Arcane Awakening** (full subsystem: [D&D 5+ Fate’s Hand Mechanic](fates-hand-mechanic.md)).
 
-- **Trigger.** A character brushes with ruin (a Natural 20 or a Destiny Die's highest face on their last **Destiny Point**, a Natural 20 on a Chaos Save, or 12 or more on a Chaos roll) → an **Arcane Awakening**: they draw a Tarot card.
+- **Trigger.** A character brushes with ruin (a Natural 20 or a Destiny Die's highest face on their last **Destiny Point**, a Natural 20 on an Overreach Save, or a Chaos Toll of 12 or more) → an **Arcane Awakening**: they draw a Tarot card.
 - **A Minor Arcana → a Brick.** The draw grants temporary **Destiny points** equal to the card's value (Ace = 1, heads give 10) and a **Brick** — not a power, but the chance to dream something into being. *(Full rule: [§7.1](fates-hand-mechanic.md#71-the-brick-dreaming-something-into-being).)*
 - **Shaping the Brick = seeding a pocket of White Void.** The player owes a written story on the theme of the Arcana drawn, tied to their character's background and aspirations. The dream marks them: it surfaces as tattoos in the imagery of the story, and they feel the urge to tell it — because the dream is *so real*. That urge is the call of the White Void, and it grows stronger as time passes.
 - **You incept it; you do not control it.** ÂNON's only power is the intuition that chooses *who* dreams — never the *when*, never the *what*.
