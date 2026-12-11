@@ -20,7 +20,7 @@ At character creation, draw your card among the 22 Major Arcana ([Random Tarot C
 Each card's page gives:
 
 - **Meaning** — a symbolic summary.
-- **Signature Ability** — the card's ability score, read on *your* sheet: the spellcasting ability of its Vibrations, and the Chaos table any Vibration drags you onto.
+- **Signature Ability** — the card's ability score, read on *your* sheet: the spellcasting ability of its Vibrations.
 - **Destiny Impact** — a modifier to the initial Destiny score.
 - **Power** — a regularly usable ability (like a racial trait).
 - **Vibrations** — six stored one-shot effects, rank 1 to 6 (the rules: §8).
@@ -216,7 +216,7 @@ Your Destiny Score adds up four things:
 - your **proficiency bonus**;
 - **2** for your species, the same for every species;
 - your Major Arcana's [Destiny Impact](#destiny-impact){ .fh-lien title="What your Major Arcana adds to your Destiny Score, from +0 to +2." }, from +0 to +2;
-- whatever else fate has granted you: the *Auspicious* feat, an Elf's *Splinter of Anon*, a card drawn on an [Arcane Awakening](#arcane-awakening){ .fh-lien title="Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's highest face with exactly 1 Point left, on a Natural 20 on an Overreach roll, or on 12 or more on a Chaos roll." }, a great deed, a boon or a magic item. Villainy can lower it.
+- whatever else fate has granted you: the *Auspicious* feat, an Elf's *Splinter of Anon*, a card drawn on an [Arcane Awakening](#arcane-awakening){ .fh-lien title="Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's max face with exactly 1 Point left, on a Natural 20 on an Overreach roll, or on 12 or more on a Chaos roll." }, a great deed, a boon or a magic item. Villainy can lower it.
 
 Your Score grows with your proficiency bonus.
 
@@ -291,12 +291,12 @@ If your Points drop to 0 or below, you fall into [Chaos](#chaos){ .fh-lien title
 
 > *Example — Lirien has 6 Points and misses a leap by 3. She rolls her d6 and gets a 5: the leap succeeds, and she drops to 1 Point. She is safe for now, but one more push could tip her into Chaos.*
 
-### Rolling a 20
+### Rolling a 20 or a max face
 
 - A **Natural 20** on the d20 costs 1 Destiny Point.
-- The **highest face** of a Destiny Die, such as a 4 on a d4 or a 12 on a d12, is an [Arcane Critical Success](#arcane-critical-success){ .fh-lien title="The highest face on a Destiny Die. The test counts as a Natural 20 and costs only 1 Point." }. The test counts as a Natural 20, and it costs 1 Point instead of the die's value.
+- The **max face** of a Destiny Die, such as a 4 on a d4 or a 12 on a d12, is an [Arcane Critical Success](#arcane-critical-success){ .fh-lien title="The max face on a Destiny Die. The test counts as a Natural 20 and costs only 1 Point." }. The test counts as a Natural 20, and it costs 1 Point instead of the die's value.
 
-Either way, if that Point was your last one, fate breaks open: you have an [Arcane Awakening](#arcane-awakening){ .fh-lien title="Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's highest face with exactly 1 Point left, on a Natural 20 on an Overreach roll, or on 12 or more on a Chaos roll." } (section 7), which takes the place of Chaos. With no Points left, a Natural 20 costs nothing.
+Either way, if that Point was your last one, fate breaks open: you have an [Arcane Awakening](#arcane-awakening){ .fh-lien title="Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's max face with exactly 1 Point left, on a Natural 20 on an Overreach roll, or on 12 or more on a Chaos roll." } (section 7), which takes the place of Chaos. With no Points left, a Natural 20 costs nothing.
 
 > *Example — Down to her last Point, Mira gambles her d4 on a desperate parry. It shows a 4. The parry becomes a critical success, she spends her last Point, and her Arcana awakens.*
 
@@ -305,7 +305,7 @@ Either way, if that Point was your last one, fate breaks open: you have an [Arca
 A 1 is an offer, whether it is a Natural 1 on the d20 or a 1 on a Destiny Die (an [Arcane Critical Failure](#arcane-critical-failure){ .fh-lien title="A 1 on a Destiny Die. Accept it, and the test fails, the die is lost and you gain 1 Point. Or refuse it by invoking Chaos." }). Choose:
 
 - **Accept.** The test fails. You gain 1 Destiny Point, which often lands you on an even number and brings a die straight back. After a Natural 1 the Point is temporary and can carry you above your Score.
-- **Refuse.** [Invoke Chaos](#invoking-chaos){ .fh-lien title="Refusing a 1, on a d20 or a Destiny Die, or casting a Vibration without paying. There is no Overreach roll: your Points drop to 0 and you make a Chaos roll with 2d6. Refusing a 1 also costs a stored Vibration." }. The test succeeds, as if you had rolled a Natural 20. In exchange your Points drop to 0, you make a Chaos roll with 2d6 on the table of the ability you were using, and you give up one stored Vibration.
+- **Refuse.** [Invoke Chaos](#invoking-chaos){ .fh-lien title="Refusing a 1, on a d20 or a Destiny Die. The test succeeds, but there is no Overreach roll: your Points drop to 0 and you make a Chaos roll with 2d6." }. The test succeeds, as if you had rolled a Natural 20. In exchange your Points drop to 0 and you make a Chaos roll with 2d6 on the table of the ability you were using.
 
 A Destiny Die that shows a 1 is lost either way.
 
@@ -342,7 +342,7 @@ Chaos hands out Exhaustion often, so Fate's Hand keeps the six levels and flatte
 
 Roll 1d6, add your Overreach, and read the result on the [Chaos table](chaos-tables.md) of the ability you were using. This is your [Chaos roll](#chaos-roll){ .fh-lien title="The roll on the Chaos table of the ability involved: 1d6 plus your Overreach after a failed Overreach roll, or 2d6 when you invoke Chaos. Up to 8 the harm passes, 9 and 10 leave a permanent mark, 11 can kill, and 12 or more awakens you." }.
 
-When you invoke Chaos, by refusing a 1 or by casting a Vibration without paying, there is no Overreach roll. Your Points drop to 0 and you make the Chaos roll with 2d6.
+When you invoke Chaos by refusing a 1, there is no Overreach roll. Your Points drop to 0 and you make the Chaos roll with 2d6.
 
 Every Chaos table reads the same way:
 
@@ -362,7 +362,7 @@ Every Chaos table reads the same way:
 Four moments can awaken your Arcana. Each one is a brush with ruin:
 
 - a **Natural 20** on a d20 test when you have exactly 1 Point left;
-- the **highest face** on a Destiny Die when you have exactly 1 Point left;
+- a **max face** on a Destiny Die when you have exactly 1 Point left;
 - a **Natural 20 on an Overreach roll**;
 - **12 or more on a Chaos roll**.
 
@@ -429,17 +429,11 @@ Your Arcana vibrates when fate has nothing more to give you. Each time a Destiny
 
 ### Casting a Vibration
 
-Casting a stored Vibration uses it up and costs 1 Destiny Point. It needs no components. It takes your action unless its effect says otherwise, and it draws on your card's [Signature Ability](#signature-ability){ .fh-lien title="The ability tied to your Major Arcana. It powers your Vibrations and names the Chaos table you roll on when you cast through Chaos." }: the save DC is 8 plus your proficiency bonus plus that ability's modifier.
+Casting a stored Vibration uses it up and costs 1 Destiny Point. It needs no components. It takes your action unless its effect says otherwise, and it draws on your card's [Signature Ability](#signature-ability){ .fh-lien title="The ability tied to your Major Arcana. It powers your Vibrations." }: the save DC is 8 plus your proficiency bonus plus that ability's modifier.
 
 A rest brings no Vibration back. Only new ones can be stored.
 
-**Casting through Chaos.** You can cast without paying the Point by invoking Chaos. Your Points drop to 0 and you make a Chaos roll with 2d6 on your card's Signature Ability table, with no Overreach roll. At 0 Points, this is the only way left to release a Vibration.
-
-### Losing a Vibration
-
-Each time you refuse a 1, on a d20 or on a Destiny Die, you also give up one stored Vibration of your choice, if you have any.
-
-> *Example — Caracole has a Destiny Score of 11, so his Arcane Potency is 3: he rekindles 3 Points a day and can store Vibrations up to rank 3. All five of his dice are in hand when he rekindles 3 Points and climbs from 7 to 10. He passes 8 and 10, so two dice should come back, but he has no empty slot: his Arcana vibrates twice. He stores a rank-3 Vibration and a rank-1 Vibration. Days later, nearly out of Points, he rolls a Natural 1 while leaping a chasm and refuses it. The jump succeeds, his Points drop to 0, he makes his Chaos roll, and he must let one of his Vibrations go.*
+> *Example — Caracole has a Destiny Score of 11, so his Arcane Potency is 3: he rekindles 3 Points a day and can store Vibrations up to rank 3. All five of his dice are in hand when he rekindles 3 Points and climbs from 7 to 10. He passes 8 and 10, so two dice should come back, but he has no empty slot: his Arcana vibrates twice. He stores a rank-3 Vibration and a rank-1 Vibration. In the next fight, he spends 1 Point to release the rank-3 one.*
 
 > [!note] Vibrations and aberrants
 > The 132 Vibration powers are also the prize pool of **aberrant kills**: a slain aberrant yields a catalyst whose power is drawn from the Vibration tables — the arcana matching the aberrant's nature, rank capped by its CR tier.
@@ -451,13 +445,13 @@ Each time you refuse a 1, on a d20 or on a Destiny Die, you also give up one sto
 Every Destiny term in a few words. Throughout the chapter, the tinted words lead here.
 
 #### Arcane Awakening
-Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's highest face with exactly 1 Point left, on a Natural 20 on an Overreach roll, or on 12 or more on a Chaos roll.
+Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's max face with exactly 1 Point left, on a Natural 20 on an Overreach roll, or on 12 or more on a Chaos roll.
 
 #### Arcane Critical Failure
 A 1 on a Destiny Die. Accept it, and the test fails, the die is lost and you gain 1 Point. Or refuse it by invoking Chaos.
 
 #### Arcane Critical Success
-The highest face on a Destiny Die. The test counts as a Natural 20 and costs only 1 Point.
+The max face on a Destiny Die. The test counts as a Natural 20 and costs only 1 Point.
 
 #### Arcane Potency
 A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration rank you can store.
@@ -490,7 +484,7 @@ Your ceiling of Destiny: your proficiency bonus, 2 for your species, your card's
 In Fate's Hand, each level is −1 to every d20 test, and level 6 is death. A long rest removes a level, and a short rest removes one more once per long rest.
 
 #### Invoking Chaos
-Refusing a 1, on a d20 or a Destiny Die, or casting a Vibration without paying. There is no Overreach roll: your Points drop to 0 and you make a Chaos roll with 2d6. Refusing a 1 also costs a stored Vibration.
+Refusing a 1, on a d20 or a Destiny Die. The test succeeds, but there is no Overreach roll: your Points drop to 0 and you make a Chaos roll with 2d6.
 
 #### Major Arcana
 One of the 22 trump cards. You hold one at a time. It gives you a Signature Ability, a Destiny Impact, a Power and six Vibrations.
@@ -508,7 +502,7 @@ The saving throw that can spare you the Chaos roll: the ability you were using, 
 The Destiny Points you regain when you finish a long rest, equal to your Arcane Potency. Humans rekindle 1 more on a short rest, once per long rest.
 
 #### Signature Ability
-The ability tied to your Major Arcana. It powers your Vibrations and names the Chaos table you roll on when you cast through Chaos.
+The ability tied to your Major Arcana. It powers your Vibrations.
 
 #### Temporary Points
 Destiny Points that can carry you above your Score. They come from accepting a Natural 1, from Arcane Awakenings, and from a few spells and cards.
