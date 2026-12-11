@@ -394,7 +394,7 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px;line
     const v = VIB[c.numeral];
     if (!v || !v.rows.length) return "";
     return "<h3>Vibrations of " + esc(c.name) + "</h3>" +
-      "<table class=\"vib\"><thead><tr><th>Rank (vp)</th><th>Vibration</th><th>Effect</th></tr></thead><tbody>" +
+      "<table class=\"vib\"><thead><tr><th>VP</th><th>Vibration</th><th>Effect</th></tr></thead><tbody>" +
       v.rows.map(r => "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>").join("") +
       "</tbody></table><p class=\"note\">Stored on an Arcane Critical Success while you have at least 1 Destiny Point; your Destiny Score sets the highest rank you can reach (§8).</p>";
   }
