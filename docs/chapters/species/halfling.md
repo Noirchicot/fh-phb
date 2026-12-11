@@ -20,7 +20,7 @@ Halflings find the whole discussion faintly embarrassing. Their own account of t
 - **Halfling Nimbleness** — you can move through the space of any creature larger than you.
 - **Luck** — when you roll a 1 on the d20 of a D20 Test, you can reroll it, and you must use the new roll.
 - **Naturally Stealthy** — you can take the Hide action while obscured only by a creature at least one size larger than you.
-- **Destiny** <span class="fh-tag">FH</span> — Base 2. **Outlasting** *(halfling chosen)*: Advantage on [Chaos rolls](../chaos-tables.md).
+- **Destiny** <span class="fh-tag">FH</span> — Base 2. **Outlasting** *(halfling chosen)*: Advantage on your [Overreach roll](../fates-hand-mechanic.md#overreach-roll){ .fh-lien title="The saving throw that can spare you the Chaos roll: the ability you were using, against DC 10 plus your Overreach. A success costs one level of Exhaustion instead. A Natural 20 awakens you." }.
 
 *Base the base game text: [Halfling](https://noirchicot.github.io/fh-srd/en/species/#halfling)*
 

@@ -5,7 +5,7 @@
 - **Meaning** — transformation, end of a cycle, rebirth. Radical change, not absolute finality.
 - **Signature Ability** — Constitution
 - **Destiny Impact** — +0
-- **Power** — you are immune to everything above 6 on the **[Chaos table](../chaos-tables.md)**, and trigger an Awakening on a 12.
+- **Power** — you are immune to everything above 6 on the **[Chaos table](../chaos-tables.md)**, and a Chaos roll of 10 or more triggers an Arcane Awakening.
 
 #### Vibrations of Death { .fh-clear }
 

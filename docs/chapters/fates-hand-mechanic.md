@@ -263,7 +263,7 @@ Every species starts with the same base of 2. Three of them also carry a Destiny
 
 - **Elf — Splinter of Anon.** +2 to your Destiny Score.
 - **Human — Twice-Born.** Once per long rest, when you finish a short rest, you rekindle 1 Destiny Point.
-- **Halfling — Outlasting.** Advantage on [Chaos rolls](chaos-tables.md).
+- **Halfling — Outlasting.** Advantage on your [Overreach roll](#overreach-roll){ .fh-lien title="The saving throw that can spare you the Chaos roll: the ability you were using, against DC 10 plus your Overreach. A success costs one level of Exhaustion instead. A Natural 20 awakens you." }.
 
 > *Full traits for each species: see [Species](species.md). The **Eluzi** (an ascended state, not a starting species) keep the Base Destiny of what they were. Older species (Aasimar, Half-Elf, Half-Orc, Eladrin, Firbolg): see the archive.*
 
