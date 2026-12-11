@@ -18,7 +18,7 @@ What is not arguable is that they learn anything. Put a human beside a specialis
 
 - **Skillful** <span class="fh-tag">FH</span> — +2 [skill points](../skills-and-tools.md) at level 1, and that is all. *(The base game grants one skill proficiency; Fate's Hand converts every level-1 grant into pool points.)*
 - **Versatile** — you gain an Origin feat of your choice.
-- **Destiny** <span class="fh-tag">FH</span> — Base 2. **Twice-Born** *(human chosen)*: once per long rest, when you finish a short rest, you [rekindle](../fates-hand-mechanic.md#rekindling){ .fh-lien title="The Destiny Points you regain when you finish a long rest: 1 up to a Score of 5, then one more for every three points of Score. Humans rekindle 1 more on a short rest, once per long rest." } 1 Destiny Point.
+- **Destiny** <span class="fh-tag">FH</span> — Base 2. **Twice-Born** *(human chosen)*: once per long rest, when you finish a short rest, you [rekindle](../fates-hand-mechanic.md#rekindling){ .fh-lien title="The Destiny Points you regain when you finish a long rest, equal to your Arcane Potency. Humans rekindle 1 more on a short rest, once per long rest." } 1 Destiny Point.
 
 *Base the base game text: [Human](https://noirchicot.github.io/fh-srd/en/species/#human)*
 
