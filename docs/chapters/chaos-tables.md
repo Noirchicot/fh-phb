@@ -1,6 +1,15 @@
 # Chaos Tables
 
-**Rule:** when a character suffers an ability-based consequence (STR, DEX, CON, WIS, INT, CHA), roll 1d6 + Overreach and compare the total to the relevant table (1–12). The higher the result, the worse — at the top end the effect is potentially fatal. Durations and effects are indicative; the GM may adjust to the situation. Magical healing or an extended rest may be needed to remove the most severe effects.
+When you fail a [Chaos Save](fates-hand-mechanic.md#chaos-save){ .fh-lien title="The saving throw you make when you fall into Chaos, with the ability you were using, against DC 10 plus your Overreach. A success costs one level of Exhaustion. A Natural 20 awakens you." }, or when you [invoke Chaos](fates-hand-mechanic.md#invoking-chaos){ .fh-lien title="Refusing a 1, on a d20 or a Destiny Die, or casting a Vibration without paying. Your Points drop to 0 and you roll 2d6 on a Chaos table. Refusing a 1 also costs a stored Vibration." }, you make a [Chaos roll](fates-hand-mechanic.md#chaos-roll){ .fh-lien title="A roll on the Chaos table of the ability involved: 1d6 plus your Overreach after a failed Chaos Save, or 2d6 when you invoke Chaos. Up to 8 the harm passes, 9 and 10 leave a permanent mark, 11 can kill, and 12 or more awakens you." } on the table of the ability involved. After a failed save, roll 1d6 and add your [Overreach](fates-hand-mechanic.md#overreach){ .fh-lien title="How far below 0 your Points fell when you spent a Destiny Die. It raises the Chaos Save DC and adds to the Chaos roll." }. When you invoke Chaos, roll 2d6.
+
+Every table reads the same way:
+
+- **1–8 — a temporary after-effect.** It fades as the entry says.
+- **9–10 — a permanent after-effect.** It stays until rare healing undoes it; the GM decides what that takes.
+- **11 — a permanent after-effect, and perhaps death.** Roll a d4. On a 1, the wound is fatal.
+- **12 or more — [Arcane Awakening](fates-hand-mechanic.md#arcane-awakening){ .fh-lien title="Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's highest face with exactly 1 Point left, on a Natural 20 on a Chaos Save, or on 12 or more on a Chaos roll." }.** Fate breaks you open instead of breaking you. You take no after-effect, and you draw a card.
+
+Durations are a guide; the GM may adjust them to the situation.
 
 ## The Chaos Tables
 
@@ -10,113 +19,113 @@
 
 | Result | Consequence |
 | --- | --- |
-| 1 | Mild muscle strain: −1 on STR checks for 1 hour. |
-| 2 | Minor sprain: sharp pain, −1 on STR checks until the next long rest. |
-| 3 | Recurring cramps: −2 on STR checks for 24 h. |
-| 4 | Superficial muscle tear: −2 STR for 24 h. |
-| 5 | Sprained limb: half speed if a leg, disadvantage on STR checks if an arm. |
-| 6 | Micro-tears: −2 STR until the next long rest. |
-| 7 | Deep muscle tear: −4 STR for 1d4 days. |
-| 8 | Weakened tendon: disadvantage on all STR checks and melee attacks for 1 week. |
-| 9 | Broken bone: the limb is unusable, −4 STR until healed. |
-| 10 | Critical muscle rupture: permanent −1 STR (barring rare healing). |
-| 11 | Major disability: −6 STR for 1 month; requires advanced care. |
-| 12 | Total rupture (fatal): death, or permanent loss of use of a vital limb (GM's choice). |
+| 1 | Mild strain: −1 on Strength checks for 1 hour. |
+| 2 | Minor sprain: −1 on Strength checks until your next long rest. |
+| 3 | Cramps: −2 on Strength checks for 24 hours. |
+| 4 | Torn fibres: −2 Strength for 24 hours. |
+| 5 | Sprained limb: until your next long rest, half speed if a leg, disadvantage on Strength checks if an arm. |
+| 6 | Micro-tears: −2 Strength until your next long rest. |
+| 7 | Deep tear: −2 Strength for 1d4 days. |
+| 8 | Broken bone: the limb is useless until healed, by magic or a week of rest. |
+| 9 | Weakened tendon: permanent −1 Strength. |
+| 10 | Ruptured muscle: permanent −1 Strength, and a limp or a crooked arm that everyone notices. |
+| 11 | Total rupture: permanent −2 Strength. Roll a d4: on a 1, your body gives out and you die. |
+| 12 | Your body should have torn apart. Instead, something in you wakes: **Arcane Awakening**. |
 
 ---
 
 ### Dexterity (DEX)
 
 | Result | Consequence |
-|--------|-------------|
-| 1 | Numb fingers: −1 on DEX checks for 1 hour. |
-| 2 | Scratches: disadvantage on your next DEX check. |
-| 3 | Slight tremors: −2 DEX for 24 h. |
-| 4 | Sprain (wrist/ankle): half speed, −2 DEX for 1d3 days. |
-| 5 | Cut hands: disadvantage on fine-manipulation checks. |
-| 6 | Weakened ligaments: −2 DEX until the next long rest. |
-| 7 | Joint strain: −4 DEX for 1d4 days. |
-| 8 | Nerve damage: disadvantage on DEX until healed, reduced speed. |
-| 9 | Severe dislocation: fine actions (lockpicking, climbing) impossible without care. |
-| 10 | Tendon lesions: permanent −1 DEX. |
-| 11 | Minor mutilation (finger/toe): permanent −2 DEX. |
-| 12 | Limb paralysis (fatal): no normal movement, potentially lethal. |
+| --- | --- |
+| 1 | Numb fingers: −1 on Dexterity checks for 1 hour. |
+| 2 | Scratches: disadvantage on your next Dexterity check. |
+| 3 | Slight tremors: −2 Dexterity for 24 hours. |
+| 4 | Twisted wrist or ankle: −2 Dexterity for 1d3 days. |
+| 5 | Cut hands: disadvantage on fine-manipulation checks until your next long rest. |
+| 6 | Weakened ligaments: −2 Dexterity until your next long rest. |
+| 7 | Joint strain: −2 Dexterity for 1d4 days. |
+| 8 | Severe dislocation: no lockpicking, climbing or other fine work until it is set, by magic or a week of rest. |
+| 9 | Tendon lesions: permanent −1 Dexterity. |
+| 10 | Nerve damage: permanent −1 Dexterity, and a tremor that comes back when you are tired. |
+| 11 | Lost fingers: permanent −2 Dexterity. Roll a d4: on a 1, the limb never moves again and the shock kills you. |
+| 12 | You should have fallen. Instead, you move as fate moves: **Arcane Awakening**. |
 
 ---
 
 ### Constitution (CON)
 
 | Result | Consequence |
-|--------|-------------|
-| 1 | Passing weakness: −1 CON for 1 hour. |
-| 2 | Mild nausea: disadvantage on your next CON saving throw. |
-| 3 | Internal pain: −2 CON for 24 h. |
-| 4 | Internal bruising: disadvantage on CON checks for 1d3 days. |
-| 5 | Laboured breathing: half speed, −2 CON until a long rest. |
-| 6 | Internal bleeding: −4 CON for 1d4 days. |
-| 7 | Weakened organs: disadvantage on all CON checks for 1 week. |
-| 8 | Minor organ perforation: lose maximum HP daily without care. |
-| 9 | Organ damage: permanent −1 CON. |
-| 10 | Risk of septic shock: regular CON checks, risk of maximum-HP loss. |
-| 11 | Major organ failure: permanent −2 CON. |
-| 12 | Vital organ rupture (fatal): swift death without divine intervention. |
+| --- | --- |
+| 1 | Passing weakness: −1 Constitution for 1 hour. |
+| 2 | Mild nausea: disadvantage on your next Constitution saving throw. |
+| 3 | Internal pain: −2 Constitution for 24 hours. |
+| 4 | Internal bruising: disadvantage on Constitution checks for 1d3 days. |
+| 5 | Laboured breathing: half speed and −2 Constitution until your next long rest. |
+| 6 | Internal bleeding: −2 Constitution for 1d4 days. |
+| 7 | Weakened organs: disadvantage on Constitution checks for 1d4 days. |
+| 8 | Minor organ perforation: your hit point maximum drops by 1d6 until you receive magical healing. |
+| 9 | Organ damage: permanent −1 Constitution. |
+| 10 | Septic wound: permanent −1 Constitution, and a scar that aches before every storm. |
+| 11 | Organ failure: permanent −2 Constitution. Roll a d4: on a 1, a vital organ gives way and you die. |
+| 12 | Your heart should have stopped. Instead, it beats with something greater: **Arcane Awakening**. |
 
 ---
 
 ### Wisdom (WIS)
 
 | Result | Consequence |
-|--------|-------------|
-| 1 | Slight confusion: −1 on WIS checks for 1 hour. |
-| 2 | Headaches: disadvantage on your next WIS or Vigilance check. |
-| 3 | Emotional turmoil: −2 WIS for 24 h. |
-| 4 | Attention disorder: disadvantage on Vigilance/Insight for 1d3 days. |
-| 5 | Insomnia: no full rest, −2 WIS until restorative sleep. |
-| 6 | Intense anxiety: −4 WIS for 1d4 days. |
-| 7 | Mild hallucinations: disadvantage on all WIS checks for 1 week. |
-| 8 | Panic attacks: disadvantage on WIS saving throws, prolonged −2 WIS. |
-| 9 | Psychic trauma: permanent −1 WIS. |
-| 10 | Depersonalisation: severe penalties, loss of grip on reality, requires magical care. |
-| 11 | Partial madness: permanent −2 WIS, erratic behaviour. |
-| 12 | Mental collapse (fatal): psychic coma or brain death. |
+| --- | --- |
+| 1 | Slight confusion: −1 on Wisdom checks for 1 hour. |
+| 2 | Headache: disadvantage on your next Wisdom check. |
+| 3 | Emotional turmoil: −2 Wisdom for 24 hours. |
+| 4 | Scattered attention: disadvantage on Vigilance and Insight checks for 1d3 days. |
+| 5 | Insomnia: −2 Wisdom until you sleep through a long rest. |
+| 6 | Intense anxiety: −2 Wisdom for 1d4 days. |
+| 7 | Mild hallucinations: disadvantage on Wisdom checks for 1d4 days. |
+| 8 | Panic attacks: disadvantage on Wisdom saving throws for 1 week. |
+| 9 | Psychic trauma: permanent −1 Wisdom. |
+| 10 | Depersonalisation: permanent −1 Wisdom, and moments when the world seems unreal. |
+| 11 | Partial madness: permanent −2 Wisdom. Roll a d4: on a 1, your mind never comes back, and the coma ends in death. |
+| 12 | Your mind should have shattered. Instead, it opens: **Arcane Awakening**. |
 
 ---
 
 ### Intelligence (INT)
 
 | Result | Consequence |
-|--------|-------------|
-| 1 | Dizziness: −1 INT for 1 hour. |
-| 2 | Trouble concentrating: disadvantage on your next INT check. |
-| 3 | Clouded thoughts: −2 INT for 24 h. |
-| 4 | Mental apathy: disadvantage on INT checks (History, Investigation) for 1d3 days. |
-| 5 | Brief memory lapses: −2 INT until the next long rest. |
-| 6 | Marked confusion: −4 INT for 1d4 days. |
-| 7 | Verbal incoherence: disadvantage on INT checks for 1 week. |
-| 8 | Partial aphasia: cannot read or write without care, −2 INT. |
-| 9 | Cognitive lesion: permanent −1 INT. |
-| 10 | Progressive amnesia: frequent failures on INT checks. |
-| 11 | Progressive dementia: permanent −2 INT. |
-| 12 | Brain death (fatal): total loss of mental faculties, catatonic state. |
+| --- | --- |
+| 1 | Dizziness: −1 Intelligence for 1 hour. |
+| 2 | Trouble concentrating: disadvantage on your next Intelligence check. |
+| 3 | Clouded thoughts: −2 Intelligence for 24 hours. |
+| 4 | Mental apathy: disadvantage on History and Investigation checks for 1d3 days. |
+| 5 | Memory lapses: −2 Intelligence until your next long rest. |
+| 6 | Marked confusion: −2 Intelligence for 1d4 days. |
+| 7 | Verbal incoherence: disadvantage on Intelligence checks for 1d4 days. |
+| 8 | Partial aphasia: you cannot read or write until healed, by magic or a week of care. |
+| 9 | Cognitive lesion: permanent −1 Intelligence. |
+| 10 | Amnesia: permanent −1 Intelligence, and a stretch of your past is gone for good. |
+| 11 | Creeping dementia: permanent −2 Intelligence. Roll a d4: on a 1, your mind goes dark, and catatonia ends in death. |
+| 12 | Your thoughts should have burned out. Instead, they catch fire: **Arcane Awakening**. |
 
 ---
 
 ### Charisma (CHA)
 
 | Result | Consequence |
-|--------|-------------|
-| 1 | Sudden shyness: −1 CHA for 1 hour. |
-| 2 | Stammering: disadvantage on your next CHA check. |
-| 3 | Loss of confidence: −2 CHA for 24 h. |
-| 4 | Social anxiety: disadvantage on all CHA checks for 1d3 days. |
-| 5 | Visible scar: −2 CHA until the next long rest. |
-| 6 | Partial disfigurement: −4 CHA for 1d4 days or until healed. |
-| 7 | Nervous tics, foul breath: disadvantage on CHA for 1 week. |
-| 8 | Facial mutilation: permanent −1 CHA. |
-| 9 | Public disgrace: tarnished reputation, hard to find help. |
-| 10 | Psychological shock: permanent −2 CHA, social isolation. |
-| 11 | Permanent vocal damage: hoarse voice, −4 CHA without rare healing. |
-| 12 | Social ruin (fatal): total loss of credibility — exile or social death. |
+| --- | --- |
+| 1 | Sudden shyness: −1 Charisma for 1 hour. |
+| 2 | Stammering: disadvantage on your next Charisma check. |
+| 3 | Loss of confidence: −2 Charisma for 24 hours. |
+| 4 | Social anxiety: disadvantage on Charisma checks for 1d3 days. |
+| 5 | Visible scar: −2 Charisma until your next long rest. |
+| 6 | Disfiguring wound: −2 Charisma for 1d4 days, or until healed. |
+| 7 | Nervous tics: disadvantage on Charisma checks for 1d4 days. |
+| 8 | Public disgrace: your reputation is tarnished, and help is hard to find until you make amends. |
+| 9 | Facial mutilation: permanent −1 Charisma. |
+| 10 | Psychological shock: permanent −1 Charisma, and strangers find you unsettling. |
+| 11 | Ruined voice: permanent −2 Charisma. Roll a d4: on a 1, you die, or, if the GM prefers, you suffer a social death: exile, ruin, a name no one will speak. |
+| 12 | You should have been ruined. Instead, the world turns to look at you: **Arcane Awakening**. |
 
 ---
 

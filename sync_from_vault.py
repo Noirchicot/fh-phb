@@ -2581,6 +2581,59 @@ def descendre_dun_cran(text: str) -> str:
     return re.sub(r"\]\((?!\.{1,2}/|[a-z]+:|#)([^)/#]+\.md)", r"](../\1", text)
 
 
+# ══ LE LEXIQUE DE LA DESTINÉE — liens discrets ══════════════════════════════
+# Eric, 2026-12-11 : *« je veux que les mots clés de la destinée aient un link
+# discret et qu'ils mènent vers un lexique »*. Le vault écrit des liens Obsidian
+# ordinaires (`[[#Rekindling|rekindle]]`, ou vers la note depuis un autre
+# chapitre) ; le site les habille en `.fh-lien` — même police, seule la teinte
+# change (décision du 28/08) — et la définition s'affiche au survol.
+# ⭐ LA SOURCE EST LA SECTION « Destiny Lexicon » DE LA NOTE, pas une liste ici :
+#    une entrée ajoutée dans le vault est liée au passage suivant, sans code.
+LEXIQUE_TITRE = "Destiny Lexicon"
+LEXIQUE_SRC = VAULT / MAP["fates-hand-mechanic.md"][0]
+_LEXIQUE = None
+
+
+def _lexique():
+    global _LEXIQUE
+    if _LEXIQUE is None:
+        _LEXIQUE = {}
+        src = LEXIQUE_SRC
+        if src.exists():
+            dedans, terme, defn = False, None, []
+            def ranger():
+                if terme and defn:
+                    txt = re.sub(r"\*{1,2}([^*]+)\*{1,2}", r"\1", " ".join(defn))
+                    _LEXIQUE[slug(terme)] = txt.replace('"', "'").replace("{", "(").replace("}", ")")
+            for ln in src.read_text(encoding="utf-8").splitlines():
+                if ln.startswith("## "):
+                    ranger(); terme, defn = None, []
+                    dedans = LEXIQUE_TITRE in ln
+                    continue
+                if not dedans:
+                    continue
+                if ln.startswith("#### "):
+                    ranger(); terme, defn = ln[5:].strip(), []
+                elif ln.strip() and terme:
+                    defn.append(ln.strip())
+            ranger()
+    return _LEXIQUE
+
+
+def lier_lexique(text: str, dest=None) -> str:
+    lex = _lexique()
+    if not lex:
+        return text
+    page = r"(?:(?:\.\./)*fates-hand-mechanic\.md)?" if dest == "fates-hand-mechanic.md" \
+        else r"(?:\.\./)*fates-hand-mechanic\.md"
+    def habiller(m):
+        cible = m.group(3)
+        if cible not in lex:
+            return m.group(0)
+        return '[%s](%s#%s){ .fh-lien title="%s" }' % (m.group(1), m.group(2), cible, lex[cible])
+    return re.sub(r"\[([^\]]+)\]\((" + page + r")#([a-z0-9-]+)\)(?!\{)", habiller, text)
+
+
 def mark_fh_tags(text: str) -> str:
     """`*(FH)*` dans la note du vault -> la pastille dorée du site.
 
@@ -2859,6 +2912,7 @@ def _construire():
         body = strip_liens(body)
         body = fix_path_refs(body)
         body = convert_wikilinks(body)
+        body = lier_lexique(body, dest)
         body = mark_fh_tags(body)
         # 🔴 LA PASTILLE FH VAUT POUR TOUS LES CHAPITRES — Eric, 2026-08-28 :
         # *« dans le texte, tu mets le petit logo FH quand c'est FH »*, pour les

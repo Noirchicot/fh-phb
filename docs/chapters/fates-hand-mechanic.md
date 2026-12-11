@@ -207,95 +207,169 @@ accomplishment, wholeness, unity. The end of one cycle, opening to a new beginni
 
 ## 3. Destiny Score, Points & Dice
 
-- **Destiny Score** — your ceiling (maximum). A measure of your cosmic significance.
-- **Destiny Points** — your current value. Spent to fuel Destiny Dice; replenished on rest.
-- **Destiny Dice** — d4 / d6 / d8 / d10 / d12, used to bend a roll (see §5).
+Destiny is counted three ways. Your [Destiny Score](#destiny-score){ .fh-lien title="Your ceiling of Destiny: your proficiency bonus, 2 for your species, your card's Destiny Impact and any other gift of fate." } is your ceiling. Your [Destiny Points](#destiny-points){ .fh-lien title="The Destiny you hold right now. You spend them on Destiny Dice and regain them through Rekindling." } are what you hold right now. Your [Destiny Dice](#destiny-dice){ .fh-lien title="The d4, d6, d8, d10 and d12 you roll to bend a d20 test, one of each at most. A die comes back each time your Points rise to or past an even number." } are how you spend them.
 
-### Calculating your Destiny Score
-- **Proficiency** — add your proficiency bonus.
-- **Innate** — species base (table below), your Inheritance, feats (e.g. *Auspicious*), and your Major Arcana.
-- **Glory / Damnation** — deeds that shift your standing among hidden powers (honor raises it, villainy taints it).
-- **Other** — a magic item, a boon, or some subclasses may also influence the score.
+### Your Score
 
-> *Example — Sir Gawain (5th-level Human Knight): proficiency +3, Human birthright +3, Auspicious +2, Arcana boon +1, chivalric deed +1 → **Destiny Score** 10.*
+Your Destiny Score adds up four things:
 
-### Destiny Dice — slots & stacking
-Each time your **Destiny Points** reach an even total, you gain a Destiny Die in the lowest slot available — d4 first, then d6, d8, d10, d12. Only once all slots up to d12 are full does the next even total start a second round: a 2nd d4, then a 2nd d6, and so on — so you can hold several dice of the same size.
+- your **proficiency bonus**;
+- **2** for your species, the same for every species;
+- your Major Arcana's [Destiny Impact](#destiny-impact){ .fh-lien title="What your Major Arcana adds to your Destiny Score, from +0 to +2." }, from +0 to +2;
+- whatever else fate has granted you: the *Auspicious* feat, an Elf's *Splinter of Anon*, a card drawn on an [Arcane Awakening](#arcane-awakening){ .fh-lien title="Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's highest face with exactly 1 Point left, on a Natural 20 on a Chaos Save, or on 12 or more on a Chaos roll." }, a great deed, a boon or a magic item. Villainy can lower it.
 
-Your Points go up and down in play, so there is no fixed link between a Points total and a die size — only the lowest empty slot matters. *You may wake up at 8 Points one morning and the first open slot is a d6.*
+Your Score grows with your proficiency bonus.
 
-### Arcane Critical
-A max roll on a Destiny Die (e.g. a 12 on a d12) is an automatic Natural 20, at a cost of only −1 **Destiny Point** — no Arcane Awakening.
+> *Example — Sir Gawain is a 5th-level human knight. His proficiency bonus gives him 3 and his species 2. The Auspicious feat adds 2 more, and his card, The Emperor, adds 1. A deed of chivalry earned him one last point. His Destiny Score is 9.*
 
-### Species — Base Destiny
+### Your Points
 
-Base Destiny is 2 for every species. A handful get a dedicated Destiny-chosen power on top of that flat 2 — currently **Elf** (+2 to the Destiny pool), **Human** (+1 Destiny Point/day) and **Halfling** (advantage on Chaos rolls). No other species has one yet.
+You begin play with as many Destiny Points as your Score. You spend them when you roll Destiny Dice, and you win some back each day through [Rekindling](#rekindling){ .fh-lien title="The Destiny Points you regain when you finish a long rest: 1 up to a Score of 5, then one more for every three points of Score. Humans rekindle 1 more on a short rest, once per long rest." }.
+
+Your Points never climb above your Score, except as [temporary Points](#temporary-points){ .fh-lien title="Destiny Points that can carry you above your Score. They come from accepting a Natural 1, from Arcane Awakenings, and from a few spells and cards." }. Those come from accepting a Natural 1 and from Arcane Awakenings, and a few spells and cards grant them too. You spend them like any others.
+
+### Your dice
+
+Your Destiny Dice sit in a row of slots: d4, d6, d8, d10, d12. A die you spend leaves its slot empty.
+
+Each time your Points rise to or past an even number, one die comes back, always into the lowest empty slot. If your Points climb past several even numbers at once, you get a die back for each.
+
+You hold at most one die of each size, five in all. When every slot is full, a die that would come back turns into an [Arcane Vibration](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand." } instead (section 8).
+
+Your Points rise and fall during play, so a given total does not mean a given die. Only the lowest empty slot matters.
+
+> *Example — Lirien has 3 Points. She still holds her d8 and her d10; her d4 and d6 are spent. After a long rest she rekindles 2 Points and climbs to 5. She passed 4, so her d4 comes back. Later that day, accepting a Natural 1 lifts her to 6, and her d6 returns as well.*
+
+### Species and Destiny
+
+Every species starts with the same base of 2. Three of them also carry a Destiny trait:
+
+- **Elf — Splinter of Anon.** +2 to your Destiny Score.
+- **Human — Twice-Born.** Once per long rest, when you finish a short rest, you rekindle 1 Destiny Point.
+- **Halfling — Outlasting.** Advantage on [Chaos rolls](chaos-tables.md).
 
 > *Full traits for each species: see [Species](species.md). The **Eluzi** (an ascended state, not a starting species) keep the Base Destiny of what they were. Older species (Aasimar, Half-Elf, Half-Orc, Eladrin, Firbolg): see the archive.*
 
 ---
 
-## 4. Recovery & Erosion
+## 4. Rekindling
 
-- **Long rest:** regain +1 **Destiny Point** — capped at your Destiny Score.
-- **Even total → die back:** each time your Points reach an even number, regain the lowest missing die.
-- **Cap & overflow:** long rest and most recovery cannot exceed your Score. The exceptions — **Arcana cards** and **Natural 1s** — grant *temporary* points that may push you above your Score.
-- **Natural 20 (on a d20):** −1 Destiny Point. If this brings you to 0, trigger an **Arcane Awakening** (§7).
-- **Natural 1 (on a d20):** either **Accept** (fail, +1 *temporary* point) or **Invoke Chaos** (Points → 0, the failure becomes a critical success, then roll 2d6 on the [Chaos Table](chaos-tables.md)).
-- Other sources of temporary points: the **[Ceremony](https://www.dndbeyond.com/spells/14760-ceremony)** spell (once per long rest; better with a richer sacrifice), and **Minor Arcana** drawn on an Awakening.
+Fate does not stay spent. When you finish a long rest, your Destiny **rekindles**: you regain Destiny Points according to your Destiny Score.
 
-> "When fortune smiles, it always demands a price. When it frowns, you must risk even more to survive."
+| Destiny Score | Points rekindled |
+| --- | --- |
+| 1–5 | 1 |
+| 6–8 | 2 |
+| 9–11 | 3 |
+| 12–14 | 4 |
+| 15–17 | 5 |
+| 18–20 | 6 |
+
+Past 20, the pattern goes on: one more Point for every three more points of Score.
+
+Rekindling never takes you above your Score. Every even number you pass on the way brings a die back, as usual.
+
+**Human — Twice-Born.** Once per long rest, when a human finishes a short rest, they rekindle 1 more Destiny Point.
+
+Some cards, spells and rites also restore Points. Each one says how.
+
+> *Example — Bram has a Destiny Score of 10 and wakes up with 4 Points. He rekindles 3 and climbs to 7. Passing 6 brings one die back. Bram is human: after a short rest at noon, he rekindles 1 more Point and reaches 8, and a second die comes back.*
 
 ---
 
 ## 5. Using Destiny Dice
 
-1. **Spend a die** — roll it; subtract the result from your Destiny Points and add it to a d20 check (attack, skill, or save).
-2. **Breach 0** — if your Points reach 0 or below, provoke **Chaos** (§6).
-3. **Max roll = Critical Success** — counts as a Natural 20; you lose only −1 Point (not the full roll) and the die is spent until recovered.
-4. **Roll of 1 = Arcane Critical Failure — or a refusal.** A 1 on a Destiny Die is an offer, exactly as a Natural 1 on a d20 is (§4). Choose:
-    - **Accept** — the check fails critically; you gain +1 **Destiny Point** but lose that die. *(That +1 often lands you on an even total, which immediately regains the lowest missing die — so roughly one time in two you get a die straight back.)*
-    - **Refuse** — the 1 reads instead as the die's highest face: an **Arcane Critical Success** (§3), counting as a Natural 20. The price is exactly what defying a Natural 1 costs — your Points drop to 0 and you roll 2d6 on the [Chaos Table](chaos-tables.md) for the ability you were using. The die is spent either way, and refusing forfeits the +1 point along with any die it would have brought back.
+When you make a d20 test, you can roll one of your Destiny Dice and add it to the total. You decide after seeing the d20, before the GM tells you whether you succeed. Then subtract the number on the die from your Destiny Points. The die is spent until it comes back.
 
-> *Refusing is the mirror of §4's Natural 1: the same gesture, made from the other side. Fate offered you a way out of the failure it was about to hand you; taking it back costs everything you were holding.*
+If your Points drop to 0 or below, you fall into [Chaos](#chaos){ .fh-lien title="What happens when spending a Destiny Die drops your Points to 0 or below: a Chaos Save, then perhaps a Chaos roll." } (section 6).
 
-> *Example — Lirien (Points 6) attempts a wild acrobatic feat with a d6. She rolls 5: +5 to her check, dropping her to 1. She avoids Chaos (5 < 6), but one more push risks calamity.*
+> *Example — Lirien has 6 Points and misses a leap by 3. She rolls her d6 and gets a 5: the leap succeeds, and she drops to 1 Point. She is safe for now, but one more push could tip her into Chaos.*
+
+### The highest face
+
+When a Destiny Die lands on its highest face, such as a 4 on a d4 or a 12 on a d12, you score an [Arcane Critical Success](#arcane-critical-success){ .fh-lien title="The highest face on a Destiny Die. The test counts as a Natural 20 and costs only 1 Point." }. The test counts as a Natural 20, and it costs you only 1 Point.
+
+If that Point was your last one, fate breaks open: you have an [Arcane Awakening](#arcane-awakening){ .fh-lien title="Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's highest face with exactly 1 Point left, on a Natural 20 on a Chaos Save, or on 12 or more on a Chaos roll." } (section 7). The Awakening takes the place of Chaos.
+
+> *Example — Down to her last Point, Mira gambles her d4 on a desperate parry. It shows a 4. The parry becomes a critical success, she spends her last Point, and her Arcana awakens.*
+
+### A face of 1
+
+A 1 on a Destiny Die is an [Arcane Critical Failure](#arcane-critical-failure){ .fh-lien title="A 1 on a Destiny Die. Accept it, and the test fails, the die is lost and you gain 1 Point. Or refuse it by invoking Chaos." }, and it is an offer. Choose:
+
+- **Accept.** The test fails critically and the die is lost. You gain 1 Destiny Point, which often lands you on an even number and brings a die straight back.
+- **Refuse.** [Invoke Chaos](#invoking-chaos){ .fh-lien title="Refusing a 1, on a d20 or a Destiny Die, or casting a Vibration without paying. Your Points drop to 0 and you roll 2d6 on a Chaos table. Refusing a 1 also costs a stored Vibration." }. The 1 becomes a success, as if you had rolled a Natural 20. In exchange your Points drop to 0, you make a Chaos roll with 2d6 on the table of the ability you were using, and you give up one stored Vibration. The die is lost either way.
+
+### Natural 20
+
+A Natural 20 on a d20 test costs 1 Destiny Point. If that Point was your last one, you have an Arcane Awakening. With no Points left, a Natural 20 costs nothing.
+
+### Natural 1
+
+A Natural 1 on a d20 test is an offer too:
+
+- **Accept.** The test fails. You gain 1 temporary Destiny Point, which can carry you above your Score.
+- **Refuse.** Invoke Chaos. The failure becomes a critical success. In exchange your Points drop to 0, you make a Chaos roll with 2d6, and you give up one stored Vibration.
 
 ---
 
 ## 6. The Chaos Effect
 
-Chaos occurs when spending a die brings your Destiny Points to 0 or below.
+> "When fortune smiles, it always demands a price. When it frowns, you must risk even more to survive."
 
-1. **Overreach** — how far below 0 you land (Points 6, roll 8 → Overreach 2).
-2. **Overreach Save** — save with the same ability vs DC = 10 + Overreach.
-3. **Success** — suffer 1 level of **Exhaustion**.
-4. **Failure** — roll 1d6 + Overreach on the [Chaos Table](chaos-tables.md) for that ability. The higher the result, the worse (injuries, lasting handicaps, madness tied to the ability used).
+You fall into Chaos when spending a Destiny Die drops your Points to 0 or below.
 
-A **Natural 1** on a d20 may instead force destiny — turning the failure into a critical success (Natural 20) at the cost of a 2d6 [Chaos roll](chaos-tables.md). Refusing an **Arcane Critical Failure** (§5.4) costs the same 2d6, and likewise skips the Overreach save entirely: the two refusals go straight to the table.
+1. **[Overreach](#overreach){ .fh-lien title="How far below 0 your Points fell when you spent a Destiny Die. It raises the Chaos Save DC and adds to the Chaos roll." }.** This is how far below 0 you landed. Spend a 9 with 4 Points left, and your Overreach is 5.
+2. **[Chaos Save](#chaos-save){ .fh-lien title="The saving throw you make when you fall into Chaos, with the ability you were using, against DC 10 plus your Overreach. A success costs one level of Exhaustion. A Natural 20 awakens you." }.** Make a saving throw with the ability you were using. The DC is 10 plus your Overreach.
+    - **Natural 20:** fate turns your way, and you have an Arcane Awakening instead.
+    - **Success:** you take 1 level of [Exhaustion](#exhaustion){ .fh-lien title="In Fate's Hand, each level is −1 to every d20 test, and level 6 is death. A long rest removes a level, and a short rest removes one more once per long rest." }.
+    - **Failure:** make a [Chaos roll](#chaos-roll){ .fh-lien title="A roll on the Chaos table of the ability involved: 1d6 plus your Overreach after a failed Chaos Save, or 2d6 when you invoke Chaos. Up to 8 the harm passes, 9 and 10 leave a permanent mark, 11 can kill, and 12 or more awakens you." }. Roll 1d6, add your Overreach, and read the result on that ability's [Chaos table](chaos-tables.md).
+
+When you invoke Chaos, by refusing a 1 or by casting a Vibration without paying, you skip the save. Your Points drop to 0 and you roll 2d6 straight on the table.
+
+### The Chaos roll
+
+Every [Chaos table](chaos-tables.md) reads the same way:
+
+- **8 or less:** a temporary after-effect.
+- **9 or 10:** a permanent after-effect.
+- **11:** a permanent after-effect, and roll a d4. On a 1, the wound kills you.
+- **12 or more:** no wound at all. You have an Arcane Awakening.
+
+> *Example — Karnos has 4 Points and throws everything into a blow with his d10. He rolls a 9: the blow lands, but his Overreach is 5. He fails his Strength save against DC 15 and rolls a d6 for a 4. With his Overreach, that makes 9: a permanent after-effect. His shoulder never fully heals.*
+
+> *Example — Ysolde rolls a Natural 1 on the save that would keep her standing. She refuses it. She stays on her feet, her Points drop to 0, and she rolls 2d6 on the Constitution table: two sixes. Instead of a wound, her Arcana awakens.*
 
 ### Exhaustion — house scale
 
-The 5e ladder is not used here. Chaos hands out levels often enough that the official scale would end a character rather than mark one: by two levels you are already unplayable. Fate's Hand keeps the six levels and flattens what each one costs.
+Chaos hands out Exhaustion often, so Fate's Hand keeps the six levels and flattens them:
 
-- **Six levels.** Each level is a flat −1 to every d20 test — ability checks, attacks and saving throws alike. They stack, so level 3 is −3. Level 6 is still death.
-- **No other penalty.** No halved speed, no halved hit point maximum, no disadvantage — the −1 is the whole of it.
-- **Recovery.** A long rest always removes 1 level of Exhaustion. A short rest may remove 1 additional level, but only once per day — once between two long rests. The long rest is what makes a short rest able to heal again.
+- Each level gives −1 to every d20 test: ability checks, attacks and saving throws. Levels stack, so level 3 is −3.
+- That is the whole penalty. There is no halved speed, no lost hit point maximum and no disadvantage.
+- Level 6 is death.
+- A long rest removes 1 level. Once per long rest, a short rest removes 1 more.
 
-> *Example — Karnos ends a bad night at Exhaustion 3, taking −3 on everything. His long rest brings him to 2. Later that same day, a short rest after a hard fight brings him to 1 — his one short-rest recovery for the day. A second short rest does nothing until his next long rest resets it; his next long rest, whenever it comes, removes another level regardless.*
-
-> *Example — Karnos (Points 4) hurls a d10 at a foe, rolling 9 → Overreach 5. He fails his Strength save (DC 15) and consults the [Chaos Table](chaos-tables.md#strength-str): a fractured arm robs half his strength, but his blow lands with earth-shattering force.*
+> *Example — Karnos ends a bad night at Exhaustion 3. His long rest brings him to 2. After a hard fight, a short rest brings him to 1. A second short rest that day does nothing; his next long rest will.*
 
 ---
 
 ## 7. Arcane Awakening
 
-When your Destiny Points reach 0 after a Natural 20, draw a card from the tarot deck:
+Four moments can awaken your Arcana. Each one is a brush with ruin:
 
-- **Minor Arcana** — gain temporary **Destiny Points** equal to the card's value, and a single **Brick** (§7.1). Numbered cards give their number (Ace = 1); heads — Page, Knight, Queen, King — give 10.
-- **Major Arcana** — you gain +1 to your maximum **Destiny Score** and 10 temporary **Destiny Points** *either way*, then choose to switch to the new card (losing your old Arcana's powers for the new one's) or keep your current one. Only one Major Arcana is ever active — powers never stack.
+- a **Natural 20** on a d20 test when you have exactly 1 Point left;
+- the **highest face** on a Destiny Die when you have exactly 1 Point left;
+- a **Natural 20 on a Chaos Save**;
+- **12 or more** on a Chaos roll.
 
-> *Example — Alysandra (Points 1) lands a final strike with a Nat 20, draining her to 0 and sparking an Awakening. She draws **The Emperor**: her Score climbs and she gains command over lesser minds.*
+When it happens, draw a card from the full tarot deck of 78 cards.
+
+- **[Minor Arcana](#minor-arcana){ .fh-lien title="One of the 56 suit cards, drawn only on an Arcane Awakening. It gives temporary Points equal to its value, and a Brick." }.** Gain temporary Destiny Points equal to the card's value: its number, 1 for an Ace, 10 for a Page, Knight, Queen or King. You also receive a [Brick](#brick){ .fh-lien title="What a Minor Arcana gives you besides Points: the chance to dream something into being, in a story you write." } (section 7.1).
+- **[Major Arcana](#major-arcana){ .fh-lien title="One of the 22 trump cards. You hold one at a time. It gives you a Signature Ability, a Destiny Impact, a Power and six Vibrations." }.** Your Destiny Score rises by 1 and you gain 10 temporary Destiny Points. Then choose: keep your card, or take the new one and its powers in its place. Only one Major Arcana is ever active, and powers never stack.
+
+Points from an Awakening bring dice back as usual: 10 Points can return five dice.
+
+> *Example — Alysandra, down to her last Point, lands a final strike on a Natural 20. The Point is spent and her Arcana awakens. She draws The Emperor: her Score rises by 1, she gains 10 temporary Points, and she chooses to take the Emperor's power.*
 
 ### 7.1 The Brick — dreaming something into being
 
@@ -337,39 +411,105 @@ fusion — in Les Forces Primordiales de Nymedes.)*
 > has still done its whole job the moment the tattoos appear and the player starts
 > wanting to tell you about them.
 
----
-
 ## 8. Arcane Vibrations
 
-When fate sings through your card, a fragment of its theme stays with you. Each Major Arcana has **six Vibrations** — one per rank, listed under each card in the Deck (§2).
+Each Major Arcana holds six [Vibrations](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand." }, one per rank, listed under the card in the Deck (section 2). A Vibration is a one-shot power that you store in your soul and release when you choose.
 
-### Storing a Vibration
+### Gaining a Vibration
 
-When you roll an **Arcane Critical Success** on a Destiny Die (§5) while you have **at least 1 Destiny Point**, your Arcana **vibrates**: store one Vibration of your choice among those you have access to.
+Your Arcana vibrates when fate has nothing more to give you. Each time a Destiny Die would come back while all five of your dice are already in hand, it turns into a Vibration instead: store one Vibration of your choice.
 
-- Your **Destiny Score** (fixed) sets the **highest rank** you can reach:
+- Your Destiny Score sets the highest rank you can store:
 
 | Destiny Score | 1–3 | 4–6 | 7–10 | 11–15 | 16–20 | 21+ |
 | --- | --- | --- | --- | --- | --- | --- |
-| Max rank (1 rank = 1 vp) | 1 | 2 | 3 | 4 | 5 | 6 |
+| Highest rank | 1 | 2 | 3 | 4 | 5 | 6 |
 
-- You choose freely among every rank you have access to, and you may store **the same Vibration more than once**.
-- **Storage cap — your current Destiny Points:** you cannot store a Vibration if the total vp of your stored Vibrations would exceed your current Points. Points lost later do not erase what is stored — but nothing new fits past the cap.
+- You choose freely among the ranks you can reach, and you may store the same Vibration more than once.
+- A Vibration weighs as much as its rank. Everything you store together cannot weigh more than your current Destiny Points. Losing Points later does not erase what you stored; it only keeps new Vibrations out.
 
 ### Casting a Vibration
 
-A stored Vibration is a scroll written into your soul: **casting it consumes it, and costs 1 Destiny Point**. No components. It uses your action unless the mirrored effect says otherwise, with your card's **Signature Ability** as spellcasting ability (save DC = 8 + proficiency bonus + your modifier). Vibrations only come back by storing new ones — no recovery on a rest.
+Casting a stored Vibration uses it up and costs 1 Destiny Point. It needs no components. It takes your action unless its effect says otherwise, and it draws on your card's [Signature Ability](#signature-ability){ .fh-lien title="The ability tied to your Major Arcana. It powers your Vibrations and names the Chaos table you roll on when you cast through Chaos." }: the save DC is 8 plus your proficiency bonus plus that ability's modifier.
 
-**Casting through Chaos.** You may cast without paying the point by **invoking Chaos** — the exact gesture of refusing a Natural 1 (§2): your Points drop to 0 and you roll 2d6 **straight on your card's Signature-Ability [Chaos table](chaos-tables.md)**, no saving throw, skipping the Overreach save entirely. At 0 Points, this is the only way left to release a Vibration.
+A rest brings no Vibration back. Only new ones can be stored.
+
+**Casting through Chaos.** You can cast without paying the Point by invoking Chaos. Your Points drop to 0 and you roll 2d6 on your card's Signature Ability table, with no save. At 0 Points, this is the only way left to release a Vibration.
 
 ### Losing a Vibration
 
-Whenever you **refuse** a Natural 1 or an Arcane Critical Failure (§2, §5.4), on top of the usual price you must **give up one stored Vibration of your choice**, if you have any.
+Each time you refuse a 1, on a d20 or on a Destiny Die, you also give up one stored Vibration of your choice, if you have any.
 
-> *Example — Caracole (Destiny Score 11 → rank 4 access). With enough Points at hand, he stores a 2-vp Vibration, then a 3-vp one. Leaping a chasm, he rolls a Natural 1 — certain death. He refuses fate: the 1 becomes a 20, his Points drop to 0, Chaos rolls — and he lets go of one of his two Vibrations. The other stays stored; until his Points recover he can neither store more nor cast it, except through Chaos.*
+> *Example — Caracole has a Destiny Score of 11, so he can reach rank 4. All five of his dice are in hand when he rekindles 3 Points and climbs from 7 to 10. He passes 8 and 10, so two dice should come back, but he has no empty slot: his Arcana vibrates twice. He stores a rank-3 Vibration and a rank-1 Vibration. Days later, nearly out of Points, he rolls a Natural 1 while leaping a chasm and refuses it. The jump succeeds, his Points drop to 0, he makes his Chaos roll, and he must let one of his Vibrations go.*
 
 > [!note] Vibrations and aberrants
 > The 132 Vibration powers are also the prize pool of **aberrant kills**: a slain aberrant yields a catalyst whose power is drawn from the Vibration tables — the arcana matching the aberrant's nature, rank capped by its CR tier.
+
+---
+
+## 9. Destiny Lexicon
+
+Every Destiny term in a few words. Throughout the chapter, the tinted words lead here.
+
+#### Arcane Awakening
+Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's highest face with exactly 1 Point left, on a Natural 20 on a Chaos Save, or on 12 or more on a Chaos roll.
+
+#### Arcane Critical Failure
+A 1 on a Destiny Die. Accept it, and the test fails, the die is lost and you gain 1 Point. Or refuse it by invoking Chaos.
+
+#### Arcane Critical Success
+The highest face on a Destiny Die. The test counts as a Natural 20 and costs only 1 Point.
+
+#### Arcane Vibration
+A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand.
+
+#### Brick
+What a Minor Arcana gives you besides Points: the chance to dream something into being, in a story you write.
+
+#### Chaos
+What happens when spending a Destiny Die drops your Points to 0 or below: a Chaos Save, then perhaps a Chaos roll.
+
+#### Chaos Roll
+A roll on the Chaos table of the ability involved: 1d6 plus your Overreach after a failed Chaos Save, or 2d6 when you invoke Chaos. Up to 8 the harm passes, 9 and 10 leave a permanent mark, 11 can kill, and 12 or more awakens you.
+
+#### Chaos Save
+The saving throw you make when you fall into Chaos, with the ability you were using, against DC 10 plus your Overreach. A success costs one level of Exhaustion. A Natural 20 awakens you.
+
+#### Destiny Dice
+The d4, d6, d8, d10 and d12 you roll to bend a d20 test, one of each at most. A die comes back each time your Points rise to or past an even number.
+
+#### Destiny Impact
+What your Major Arcana adds to your Destiny Score, from +0 to +2.
+
+#### Destiny Points
+The Destiny you hold right now. You spend them on Destiny Dice and regain them through Rekindling.
+
+#### Destiny Score
+Your ceiling of Destiny: your proficiency bonus, 2 for your species, your card's Destiny Impact and any other gift of fate.
+
+#### Exhaustion
+In Fate's Hand, each level is −1 to every d20 test, and level 6 is death. A long rest removes a level, and a short rest removes one more once per long rest.
+
+#### Invoking Chaos
+Refusing a 1, on a d20 or a Destiny Die, or casting a Vibration without paying. Your Points drop to 0 and you roll 2d6 on a Chaos table. Refusing a 1 also costs a stored Vibration.
+
+#### Major Arcana
+One of the 22 trump cards. You hold one at a time. It gives you a Signature Ability, a Destiny Impact, a Power and six Vibrations.
+
+#### Minor Arcana
+One of the 56 suit cards, drawn only on an Arcane Awakening. It gives temporary Points equal to its value, and a Brick.
+
+#### Overreach
+How far below 0 your Points fell when you spent a Destiny Die. It raises the Chaos Save DC and adds to the Chaos roll.
+
+#### Rekindling
+The Destiny Points you regain when you finish a long rest: 1 up to a Score of 5, then one more for every three points of Score. Humans rekindle 1 more on a short rest, once per long rest.
+
+#### Signature Ability
+The ability tied to your Major Arcana. It powers your Vibrations and names the Chaos table you roll on when you cast through Chaos.
+
+#### Temporary Points
+Destiny Points that can carry you above your Score. They come from accepting a Natural 1, from Arcane Awakenings, and from a few spells and cards.
 
 ## Final Notes
 Your Destiny Score and the Arcana are the wellspring of power in a world where heroic inspiration wanes. Draw carefully on your dice, lest you tumble into Chaos. A Major Arcana may raise you among the lords of reality — but tread softly.
