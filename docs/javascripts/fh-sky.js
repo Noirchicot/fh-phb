@@ -1,99 +1,88 @@
-/* Lunar Sorcerer — "The sky is the limit" roller.
+/* Moonkeeper — "The sky is the limit" roller.
    Rolls 1d10 for each moon and shows the number on its coloured disc,
-   with the resulting state (absent / present / dominant), and under each
-   moon its schools and the short effect of its state. */
+   with the resulting state (absent / present / dominant). Each moon is a
+   small card that recalls its schools (per face for Telva) and, once
+   rolled, the short effect of its state. Schools and effects come from
+   docs/chapters/moonkeeper.md — keep in step with that page. */
 (function () {
-  /* Schools per moon (and per face of Telva), from docs/chapters/moonkeeper.md. */
   var MOONS = [
-    { name: "Telva",   bg: "linear-gradient(135deg,#c9a227 0 50%,#8a8780 50% 100%)", faces: [
-      ["Aulmyria", "Abjuration"], ["Ur-Nozgul", "Illusion / Enchantment"] ] },
-    { name: "Trien",   bg: "#4a7c40", faces: [[null, "Transmutation / Conjuration"]] },
-    { name: "Forgon",  bg: "#9c2b1b", faces: [[null, "Evocation"]] },
-    { name: "Ono",     bg: "#2f5d8a", faces: [[null, "Divination"]] },
-    { name: "Cerkato", bg: "#2b2b2b", faces: [[null, "Necromancy"]] }
+    { name: "Telva", bg: "linear-gradient(135deg,#c9a227 0 50%,#8a8780 50% 100%)",
+      faces: [ { face: "Aulmyria",  tint: "#e3c766", schools: ["Abjuration"] },
+               { face: "Ur-Nozgul", tint: "#bdb8ad", schools: ["Illusion", "Enchantment"] } ] },
+    { name: "Trien",   bg: "#4a7c40", faces: [ { tint: "#8cc27a", schools: ["Transmutation", "Conjuration"] } ] },
+    { name: "Forgon",  bg: "#9c2b1b", faces: [ { tint: "#ec7a5f", schools: ["Evocation"] } ] },
+    { name: "Ono",     bg: "#2f5d8a", faces: [ { tint: "#7fb0e3", schools: ["Divination"] } ] },
+    { name: "Cerkato", bg: "#2b2b2b", faces: [ { tint: "#b3a9c4", schools: ["Necromancy"] } ] }
   ];
 
   /* Short form of the absent / present / dominant table on the page. */
-  var EFFECT = {
-    absent:   "No direct access to its schools. Arcana DC 10 + spell level; a failed cast keeps the slot",
-    present:  "Access to all its schools",
-    dominant: "Access to all its schools; Sorcery Point costs −1"
+  var STATES = {
+    absent:   { cls: "fh-moon--absent",   fx: "Schools closed · Arcana DC 10 + spell level to cast; a failure keeps the slot" },
+    present:  { cls: "",                  fx: "Schools open" },
+    dominant: { cls: "fh-moon--dominant", fx: "Schools open · Sorcery Points −1" }
   };
 
-  function schoolsOf(m) {
-    var box = document.createElement("div");
-    box.className = "fh-moon__schools";
-    m.faces.forEach(function (f) {
-      var line = document.createElement("div");
-      line.className = "fh-moon__school";
-      if (f[0]) {
-        var fn = document.createElement("span");
-        fn.className = "fh-moon__facename";
-        fn.textContent = f[0] + " : ";
-        line.appendChild(fn);
-      }
-      line.appendChild(document.createTextNode(f[1]));
-      box.appendChild(line);
-    });
-    return box;
+  function stateOf(n) {
+    if (n <= 2)  return "absent";
+    if (n === 10) return "dominant";
+    return "present";
   }
 
-  function stateOf(n) {
-    if (n <= 2)  return ["absent",   "fh-moon--absent"];
-    if (n === 10) return ["dominant", "fh-moon--dominant"];
-    return ["present", ""];
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
   }
 
   document.addEventListener("DOMContentLoaded", function () {
     var host = document.getElementById("fh-sky");
     if (!host) return;
 
-    var btn = document.createElement("button");
+    var btn = el("button", "fh-sky__roll", "🎲 Roll the sky");
     btn.type = "button";
-    btn.className = "fh-sky__roll";
-    btn.textContent = "🎲 Roll the sky";
-
-    var grid = document.createElement("div");
-    grid.className = "fh-sky__grid";
+    var grid = el("div", "fh-sky__grid");
 
     var cells = MOONS.map(function (m) {
-      var cell = document.createElement("div");
-      cell.className = "fh-moon";
-      var disc = document.createElement("div");
-      disc.className = "fh-moon__disc";
+      var card = el("div", "fh-moon");
+      var disc = el("div", "fh-moon__disc", "–");
       disc.style.background = m.bg;
-      disc.textContent = "–";
-      var name = document.createElement("div");
-      name.className = "fh-moon__name";
-      name.textContent = m.name;
-      var st = document.createElement("div");
-      st.className = "fh-moon__state";
-      cell.appendChild(disc);
-      cell.appendChild(name);
-      cell.appendChild(st);
-      var info = document.createElement("div");
-      info.className = "fh-moon__info";
-      info.appendChild(schoolsOf(m));
-      var fx = document.createElement("div");
-      fx.className = "fh-moon__fx";
-      info.appendChild(fx);
-      cell.appendChild(info);
-      grid.appendChild(cell);
-      return { cell: cell, disc: disc, st: st, fx: fx, bg: m.bg };
+
+      var body = el("div", "fh-moon__body");
+      var head = el("div", "fh-moon__head");
+      head.appendChild(el("span", "fh-moon__name", m.name));
+      var st = el("span", "fh-moon__state");
+      head.appendChild(st);
+      body.appendChild(head);
+
+      m.faces.forEach(function (f) {
+        var row = el("div", "fh-moon__face");
+        row.style.setProperty("--tint", f.tint);
+        if (f.face) row.appendChild(el("span", "fh-moon__facename", f.face));
+        f.schools.forEach(function (s) { row.appendChild(el("span", "fh-moon__school", s)); });
+        body.appendChild(row);
+      });
+
+      var fx = el("div", "fh-moon__fx");
+      body.appendChild(fx);
+
+      card.appendChild(disc);
+      card.appendChild(body);
+      grid.appendChild(card);
+      return { card: card, disc: disc, st: st, fx: fx };
     });
 
-    function roll() {
+    btn.addEventListener("click", function () {
       cells.forEach(function (c) {
         var n = 1 + Math.floor(Math.random() * 10);
         var s = stateOf(n);
         c.disc.textContent = n;
-        c.cell.className = "fh-moon " + s[1];
-        c.st.textContent = s[0];
-        c.fx.textContent = EFFECT[s[0]];
+        c.card.className = "fh-moon is-rolled " + STATES[s].cls;
+        c.st.textContent = s;
+        c.fx.textContent = STATES[s].fx;
       });
-    }
+    });
 
-    btn.addEventListener("click", roll);
     host.appendChild(btn);
     host.appendChild(grid);
   });
