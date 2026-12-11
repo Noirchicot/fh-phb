@@ -2111,6 +2111,12 @@ body { overflow-x: clip; }
   border-bottom: 2px solid var(--fh-rule);
 }
 .md-typeset .fh-rules-head h2.fh-section-title { margin: 0; padding: 0; border: 0; }
+/* 5e porte (Destiny Tracker, 2026-12-12) : sous le titre, entre les portes intérieures */
+.fh-rules-head { grid-template-areas: "left title right" "left mid right"; row-gap: .45rem; }
+.md-typeset .fh-rules-head h2.fh-section-title { grid-area: title; }
+.fh-rules-head__side--left { grid-area: left; }
+.fh-rules-head__side--right { grid-area: right; }
+.md-typeset .fh-rules-door.fh-rules-head__mid { grid-area: mid; justify-self: center; }
 .fh-rules-head__side { display: flex; gap: .5rem; }
 .fh-rules-head__side--left { justify-content: flex-start; }
 .fh-rules-head__side--right { justify-content: flex-end; }
@@ -2130,7 +2136,7 @@ body { overflow-x: clip; }
   box-shadow: 0 7px 18px rgba(31,20,10,.18); transform: translateY(-2px);
 }
 @media screen and (max-width: 52em) {
-  .fh-rules-head { grid-template-columns: 1fr 1fr; grid-template-areas: "title title" "left right"; }
+  .fh-rules-head { grid-template-columns: 1fr 1fr; grid-template-areas: "title title" "mid mid" "left right"; }
   .md-typeset .fh-rules-head h2.fh-section-title { grid-area: title; }
   .fh-rules-head__side--left { grid-area: left; }
   .fh-rules-head__side--right { grid-area: right; }
