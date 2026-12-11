@@ -389,22 +389,98 @@
   transition: filter .15s;
 }
 .md-typeset .fh-sky__roll:hover { filter: brightness(1.12); }
-.fh-sky__grid { display: flex; flex-wrap: wrap; gap: 1rem; margin: .2rem 0 1rem; }
-.fh-moon { width: 5rem; text-align: center; }
-.fh-moon__disc {
-  width: 4rem; height: 4rem; margin: 0 auto; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-family: "Nodesto Caps Condensed", serif; font-size: 1.9rem; color: #fff;
-  text-shadow: 0 1px 3px rgba(0,0,0,.65);
-  border: 2px solid rgba(0,0,0,.25); box-shadow: 0 2px 8px rgba(0,0,0,.3);
-  transition: box-shadow .2s, filter .2s, opacity .2s;
+.fh-sky__grid {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .7rem; margin: .2rem 0 1.2rem; align-items: stretch;
 }
-.fh-moon__name { font-family: "Mr Eaves Small Caps", serif; font-size: .82rem; margin-top: .3em; }
-.fh-moon__state { font-size: .72rem; font-style: italic; opacity: .85; min-height: 1em; }
-.fh-moon--absent .fh-moon__disc { filter: grayscale(.85) brightness(.7); opacity: .4; }
-.fh-moon--absent .fh-moon__state { color: #9a958a; }
-.fh-moon--dominant .fh-moon__disc { box-shadow: 0 0 0 3px var(--fh-gold), 0 0 16px var(--fh-gold); }
-.fh-moon--dominant .fh-moon__state { color: var(--fh-gold); font-weight: 700; font-style: normal; }
+/* one card per moon: disc on top, name + state, school chips, effect line */
+.fh-moon {
+  min-width: 0; text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+  padding: .8rem .55rem .7rem; border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+  border: 1px solid rgba(233,205,132,.16);
+  transition: border-color .25s, box-shadow .25s, background .25s;
+}
+.fh-moon__disc {
+  position: relative; isolation: isolate; overflow: hidden;
+  width: 3.4rem; height: 3.4rem; flex: none; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: "Nodesto Caps Condensed", serif; font-size: 1.7rem; color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,.8), 0 0 8px rgba(0,0,0,.5);
+  box-shadow: 0 6px 14px rgba(0,0,0,.55), 0 0 18px rgba(255,255,255,.06);
+  transition: box-shadow .25s, filter .25s, opacity .25s;
+}
+/* 3D moon: sphere shading over the moon's colour (light from the upper left) */
+.fh-moon__disc::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255,255,255,.55) 0, rgba(255,255,255,.18) 14%, transparent 38%),
+    radial-gradient(circle at 38% 34%, transparent 46%, rgba(0,0,0,.35) 72%, rgba(0,0,0,.78) 100%);
+  box-shadow: inset -3px -4px 8px rgba(0,0,0,.45), inset 2px 2px 5px rgba(255,255,255,.18);
+}
+.fh-moon.is-turning .fh-moon__disc { animation: fh-moon-pop .9s ease-out; }
+@keyframes fh-moon-pop { 0% { transform: scale(.92); } 45% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .fh-moon.is-turning .fh-moon__disc { animation: none; }
+}
+.fh-moon__body { width: 100%; min-width: 0; flex: 1; display: flex; flex-direction: column; }
+.fh-moon__head {
+  display: flex; flex-direction: column; align-items: center;
+  gap: .25rem; margin: .45rem 0 .35rem;
+}
+.fh-moon__name { font-family: "Mr Eaves Small Caps", "Cinzel", serif; font-size: .9rem; letter-spacing: .04em; color: #f1e6c8; }
+.fh-moon__state {
+  font-size: .62rem; text-transform: uppercase; letter-spacing: .1em;
+  padding: .05em .5em; border-radius: 999px; border: 1px solid rgba(241,230,200,.3); color: #d9d0bb;
+}
+.fh-moon__state:empty { display: none; }
+.fh-moon__face {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: .25rem; margin-top: .3rem;
+}
+.fh-moon__facename {
+  flex-basis: 100%; font-size: .62rem; text-transform: uppercase; letter-spacing: .12em;
+  color: var(--tint); opacity: .9; margin-bottom: -.05rem;
+}
+.fh-moon__school {
+  font-family: "Mr Eaves Small Caps", "Cinzel", serif; font-size: .74rem; letter-spacing: .02em; line-height: 1.2;
+  padding: .12em .6em; border-radius: 999px; white-space: nowrap;
+  color: var(--tint);
+  border: 1px solid color-mix(in srgb, var(--tint) 45%, transparent);
+  background: color-mix(in srgb, var(--tint) 12%, transparent);
+}
+.fh-moon__fx {
+  margin-top: .55rem; padding-top: .45rem; border-top: 1px solid rgba(233,205,132,.14);
+  font-size: .68rem; line-height: 1.35; color: #e6dcc4;
+}
+.fh-moon__fx:empty { display: none; }
+
+/* dominant: gold ring, gold card edge, gold effect */
+.fh-moon--dominant { border-color: rgba(233,205,132,.6); box-shadow: 0 0 18px rgba(233,205,132,.14) inset; }
+.fh-moon--dominant .fh-moon__disc { box-shadow: 0 0 0 3px var(--fh-gold), 0 0 18px var(--fh-gold), 0 6px 14px rgba(0,0,0,.55); }
+.fh-moon--dominant .fh-moon__state { color: #1b1a2e; background: var(--fh-gold); border-color: var(--fh-gold); font-weight: 700; }
+.fh-moon--dominant .fh-moon__fx { color: var(--fh-gold); font-weight: 700; }
+
+/* absent: only the disc fades; the reminder stays readable */
+.fh-moon--absent { background: rgba(255,255,255,.015); border-style: dashed; }
+.fh-moon--absent .fh-moon__disc { filter: grayscale(.9) brightness(.7); opacity: .6; }
+.fh-moon--absent .fh-moon__state { color: #b8b0a0; border-style: dashed; }
+.fh-moon--absent .fh-moon__school { filter: saturate(.35); }
+.fh-moon--absent .fh-moon__fx { color: #f0b48a; }
+
+/* phones: one row per moon, disc on the left */
+@media (max-width: 700px) {
+  .fh-sky__grid { grid-template-columns: 1fr; gap: .5rem; }
+  .fh-moon { flex-direction: row; align-items: center; gap: .8rem; text-align: left; padding: .6rem .75rem; }
+  .fh-moon__disc { width: 2.9rem; height: 2.9rem; font-size: 1.45rem; }
+  .fh-moon__head, .fh-moon__face { justify-content: flex-start; }
+  .fh-moon__head { flex-direction: row; align-items: baseline; gap: .5rem; margin: 0 0 .2rem; }
+  .fh-moon__face { margin-top: .2rem; }
+  .fh-moon__facename { flex-basis: auto; margin: 0 .1rem 0 0; }
+  .fh-moon__fx { margin-top: .45rem; padding-top: .35rem; }
+}
 
 /* ---- No boxy inline code: this is a rulebook, not code ---- */
 /* any stray inline `code` blends into the parchment (no white square) */
