@@ -1,6 +1,6 @@
 # Moonkeeper
 
-*A Fate's Hand Sorcerer subclass — the Lunar Sorcery tradition.* Your magic waxes and wanes with the moons' phases, drawing unique power from their changing faces. You gain subclass features at 3rd, 6th, 14th and 18th level.
+*A Fate's Hand Sorcerer subclass — the Lunar Sorcery tradition.* Your magic waxes and wanes with the moons' phases, drawing unique power from their changing faces. You gain subclass features at 3rd, 6th, 14th and 18th level. **Lunar Connection** (6th and 14th level) can be used once per long rest.
 
 ## Level 3 — Lunar Embodiment
 
