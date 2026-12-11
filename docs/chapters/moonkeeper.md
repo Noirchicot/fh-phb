@@ -48,7 +48,7 @@ Every day, roll 1d10 for each moon (Telva, Trien, Forgon, Ono, Cerkato) to popul
 Provided the moon is present in the sky, as a **Bonus Action**, spend 1 **Sorcery Point** to change your lunar embodiment for 1 minute. You gain the new moon's bonus spells and schools, but not its boon. Once per long rest.
 
 ### Lunar Connection I
-With *X* = your proficiency bonus, you may exchange up to *X* spells, choosing from your lunar school within the **Wizard's spell list**. These are not lunar spells (they cannot be cast without a spell slot).
+With *X* = your proficiency bonus, you may exchange up to *X* spells, choosing from your lunar school within the **Wizard's spell list**. These are not lunar spells (they cannot be cast without a spell slot). You can make this exchange once per long rest.
 
 ## Level 14
 
@@ -65,7 +65,7 @@ With *X* = your proficiency bonus, you may exchange up to *X* spells, choosing f
 | **Cerkato** | **Turn and sear Undead** as a cleric of your level. Once per long rest. |
 
 ### Lunar Connection II
-With *X* = your proficiency bonus, you may exchange up to *X* additional spells, choosing from your lunar school within the **Wizard's spell list**.
+With *X* = your proficiency bonus, you may exchange up to *X* additional spells, choosing from your lunar school within the **Wizard's spell list**. Once per long rest, as for Lunar Connection I.
 
 ### Lunar Shift improvement
 You can now use **Lunar Shift** once per short rest.
