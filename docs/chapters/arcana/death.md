@@ -5,7 +5,7 @@
 - **Meaning** — transformation, end of a cycle, rebirth. Radical change, not absolute finality.
 - **Signature Ability** — Constitution
 - **Destiny Impact** — +0
-- **Power** — on a **[Chaos roll](../chaos-tables.md)** of 6 to 9, you suffer none of its effects, but you fall into a coma for 10 minutes. On 10 or more, you have an Arcane Awakening.
+- **Power** — on a **[Chaos roll](../chaos-tables.md)** of 7 to 9, you suffer none of its effects, but you fall into a coma for 10 minutes. On 10 or more, you have an Arcane Awakening.
 
 #### Vibrations of Death { .fh-clear }
 
