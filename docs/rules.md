@@ -16,25 +16,22 @@ hide:
         lien était simplement résolu ailleurs.
      📌 Si cette page change un jour de profondeur, ces `../` changent avec elle. -->
 
-<!-- ⭐ QUATRE PORTES AUTOUR DU TITRE — Eric, 2026-12-07 (croquis : « Character creation »
+<!-- ⭐ (d'abord) QUATRE PORTES AUTOUR DU TITRE — Eric, 2026-12-07 (croquis : « Character creation »
      et « Draw a tarot card » à gauche du titre, « Soulforge workshop » et « SRD » à droite).
      🔴 HTML brut, donc les chemins portent `../` : la page est servie à `/rules/` et MkDocs
      ne réécrit pas un `href` écrit en HTML (voir le commentaire du haut).
      ⚠️ Le titre garde son id `rules-reference` : `fh-nav.js` y pointe.
-     ⭐ CINQUIÈME PORTE — Eric, 2026-12-12 : « un 5e bouton sous Rules Reference entre Draw a
-     tarot card et Soulforge workshop » → « Destiny Tracker », sous le titre, au centre
-     (zone `mid` de la grille, extra.css). -->
+     ⭐ CINQ PORTES EN LIGNE — Eric, 2026-12-12 : « un 5e bouton entre Draw a tarot card et
+     Soulforge workshop », puis « y'a déjà marqué Rules Reference [le h1], donc tu peux aligner
+     les 5 boutons ». Le h2 reste dans la page (ancre `rules-reference` de fh-nav.js) mais
+     caché à l'œil (`fh-sr`) ; les cinq portes sont une seule rangée (extra.css). -->
 <div class="fh-rules-head">
-  <div class="fh-rules-head__side fh-rules-head__side--left">
-    <a class="fh-rules-door" href="https://noirchicot.github.io/fhpc/ui/builder/" data-fh-widget>Character creation</a>
-    <a class="fh-rules-door" href="../tarot.html">Draw a tarot card</a>
-  </div>
-  <h2 id="rules-reference" class="fh-section-title">Rules Reference</h2>
-  <a class="fh-rules-door fh-rules-head__mid" href="../destiny/">Destiny Tracker</a>
-  <div class="fh-rules-head__side fh-rules-head__side--right">
-    <a class="fh-rules-door" href="../soulforge-workshop.html">Soulforge workshop</a>
-    <a class="fh-rules-door" href="https://noirchicot.github.io/fh-srd/" target="_blank" rel="noopener">SRD</a>
-  </div>
+  <h2 id="rules-reference" class="fh-section-title fh-sr">Rules Reference</h2>
+  <a class="fh-rules-door" href="https://noirchicot.github.io/fhpc/ui/builder/" data-fh-widget>Character creation</a>
+  <a class="fh-rules-door" href="../tarot.html">Draw a tarot card</a>
+  <a class="fh-rules-door fh-rules-door--mid" href="../destiny/">Destiny Tracker</a>
+  <a class="fh-rules-door" href="../soulforge-workshop.html">Soulforge workshop</a>
+  <a class="fh-rules-door" href="https://noirchicot.github.io/fh-srd/" target="_blank" rel="noopener">SRD</a>
 </div>
 
 <p class="fh-section-lead">Everything is grouped by the question a player is trying to answer — not by where the rule happens to live.</p>
