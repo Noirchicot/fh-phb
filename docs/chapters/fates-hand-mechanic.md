@@ -8,7 +8,71 @@ Glimmers of true power flicker beyond mortal sight, revealing a grand tapestry o
 
 ---
 
-## 1. The Major Arcana
+## 1. Your Hand of Fate
+
+Destiny is counted three ways. Your [Destiny Score](#destiny-score){ .fh-lien title="Your ceiling of Destiny: your proficiency bonus, 2 for your species, your card's Destiny Impact and any other gift of fate. Beyond 20 lies Ascension." } is your ceiling. Your [Destiny Points](#destiny-points){ .fh-lien title="The Destiny you hold right now. You spend them on Destiny Dice and regain them through Rekindling." } are what you hold right now. Your [Destiny Dice](#destiny-dice){ .fh-lien title="The d4, d6, d8, d10 and d12 you roll to bend a d20 test, one of each at most. A die comes back each time your Points rise to or past an even number." } are how you spend them.
+
+### Your Score
+
+Your Destiny Score adds up four things:
+
+- your **proficiency bonus**;
+- **2** for your species, the same for every species;
+- your Major Arcana's [Destiny Impact](#destiny-impact){ .fh-lien title="What your Major Arcana adds to your Destiny Score, from +0 to +2." }, from +0 to +2;
+- whatever else fate has granted you: the *Auspicious* feat, an Elf's *Splinter of Anon*, a card drawn on an [Arcane Awakening](#arcane-awakening){ .fh-lien title="Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's max face with exactly 1 Point left, on a Natural 20 on an Overreach roll, or on 12 or more on a Chaos roll." }, a great deed, a boon or a magic item. Villainy can lower it.
+
+Your Score grows with your proficiency bonus.
+
+> *Example — Sir Gawain is a 5th-level human knight. His proficiency bonus gives him 3 and his species 2. The Auspicious feat adds 2 more, and his card, The Emperor, adds 1. A deed of chivalry earned him one last point. His Destiny Score is 9.*
+
+### Your Arcane Potency
+
+Your Destiny Score sets your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration Power you can store." }, from 1 to 6. It is how many Points you rekindle after a long rest (section 4), and the highest [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } you can store (section 8).
+
+| Destiny Score | Arcane Potency |
+| --- | --- |
+| 1–5 | 1 |
+| 6–8 | 2 |
+| 9–11 | 3 |
+| 12–14 | 4 |
+| 15–17 | 5 |
+| 18–20 | 6 |
+
+The table ends at 20. Beyond it lies Ascension: the character passes beyond mortal play and leaves the table.
+
+> *Example — Sir Gawain's Score of 9 gives him an Arcane Potency of 3.*
+
+### Your Points
+
+You begin play with as many Destiny Points as your Score. You spend them when you roll Destiny Dice, and you win some back each day through [Rekindling](#rekindling){ .fh-lien title="The Destiny Points you regain when you finish a long rest, equal to your Arcane Potency. Humans rekindle 1 more on a short rest, once per long rest." }.
+
+Your Points never climb above your Score, except as [temporary Points](#temporary-points){ .fh-lien title="Destiny Points that can carry you above your Score. They come from accepting a Natural 1, from Arcane Awakenings, and from a few spells and cards." }. Those come from accepting a Natural 1 and from Arcane Awakenings, and a few spells and cards grant them too. You spend them like any others.
+
+### Your dice
+
+Your Destiny Dice sit in a row of slots: d4, d6, d8, d10, d12. A die you spend leaves its slot empty.
+
+Each time your Points rise to or past an even number, one die comes back, always into the lowest empty slot. If your Points climb past several even numbers at once, you get a die back for each.
+
+You hold at most one die of each size, five in all. When every slot is full, a die that would come back turns into an [Arcane Vibration](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand." } instead (section 8).
+
+Your Points rise and fall during play, so a given total does not mean a given die. Only the lowest empty slot matters.
+
+> *Example — Lirien has 3 Points. She still holds her d8 and her d10; her d4 and d6 are spent. After a long rest she rekindles 2 Points and climbs to 5. She passed 4, so her d4 comes back. Later that day, accepting a Natural 1 lifts her to 6, and her d6 returns as well.*
+
+### Species and Destiny
+
+Every species starts with the same base of 2. Three of them also carry a Destiny trait:
+
+- **Elf — Splinter of Anon.** +2 to your Destiny Score.
+- **Human — Twice-Born.** Once per long rest, when you finish a short rest, you rekindle 1 Destiny Point.
+- **Halfling — Outlasting.** Advantage on your [Overreach roll](#overreach-roll){ .fh-lien title="The saving throw that can spare you the Chaos roll: the ability you were using, against DC 10 plus your Overreach. A success costs one level of Exhaustion instead. A Natural 20 awakens you." }.
+
+> *Full traits for each species: see [Species](species.md). The **Eluzi** (an ascended state, not a starting species) keep the Base Destiny of what they were. Older species (Aasimar, Half-Elf, Half-Orc, Eladrin, Firbolg): see the archive.*
+
+---
+
+## 2. The Major Arcana
 
 Twenty-two cards, and each one is a person your fate could turn out to be.
 A card is never just a bonus: it carries a **meaning**, it moves your Destiny
@@ -25,7 +89,7 @@ Each card's page gives:
 - **Power** — a regularly usable ability (like a racial trait).
 - **Vibrations** — six stored one-shot effects, of Vibration Power 1 to 6 (the rules: §8).
 
-## 2. The Deck
+## 3. The Deck
 
 The full deck, card by card — meaning, signature ability, impact, power, and the six Vibrations of each.
 
@@ -205,70 +269,6 @@ accomplishment, wholeness, unity. The end of one cycle, opening to a new beginni
 
 [Read the full entry →](arcana/the-world.md)
 
-## 3. Destiny Score, Points & Dice
-
-Destiny is counted three ways. Your [Destiny Score](#destiny-score){ .fh-lien title="Your ceiling of Destiny: your proficiency bonus, 2 for your species, your card's Destiny Impact and any other gift of fate. Beyond 20 lies Ascension." } is your ceiling. Your [Destiny Points](#destiny-points){ .fh-lien title="The Destiny you hold right now. You spend them on Destiny Dice and regain them through Rekindling." } are what you hold right now. Your [Destiny Dice](#destiny-dice){ .fh-lien title="The d4, d6, d8, d10 and d12 you roll to bend a d20 test, one of each at most. A die comes back each time your Points rise to or past an even number." } are how you spend them.
-
-### Your Score
-
-Your Destiny Score adds up four things:
-
-- your **proficiency bonus**;
-- **2** for your species, the same for every species;
-- your Major Arcana's [Destiny Impact](#destiny-impact){ .fh-lien title="What your Major Arcana adds to your Destiny Score, from +0 to +2." }, from +0 to +2;
-- whatever else fate has granted you: the *Auspicious* feat, an Elf's *Splinter of Anon*, a card drawn on an [Arcane Awakening](#arcane-awakening){ .fh-lien title="Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's max face with exactly 1 Point left, on a Natural 20 on an Overreach roll, or on 12 or more on a Chaos roll." }, a great deed, a boon or a magic item. Villainy can lower it.
-
-Your Score grows with your proficiency bonus.
-
-> *Example — Sir Gawain is a 5th-level human knight. His proficiency bonus gives him 3 and his species 2. The Auspicious feat adds 2 more, and his card, The Emperor, adds 1. A deed of chivalry earned him one last point. His Destiny Score is 9.*
-
-### Your Arcane Potency
-
-Your Destiny Score sets your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration Power you can store." }, from 1 to 6. It is how many Points you rekindle after a long rest (section 4), and the highest [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } you can store (section 8).
-
-| Destiny Score | Arcane Potency |
-| --- | --- |
-| 1–5 | 1 |
-| 6–8 | 2 |
-| 9–11 | 3 |
-| 12–14 | 4 |
-| 15–17 | 5 |
-| 18–20 | 6 |
-
-The table ends at 20. Beyond it lies Ascension: the character passes beyond mortal play and leaves the table.
-
-> *Example — Sir Gawain's Score of 9 gives him an Arcane Potency of 3.*
-
-### Your Points
-
-You begin play with as many Destiny Points as your Score. You spend them when you roll Destiny Dice, and you win some back each day through [Rekindling](#rekindling){ .fh-lien title="The Destiny Points you regain when you finish a long rest, equal to your Arcane Potency. Humans rekindle 1 more on a short rest, once per long rest." }.
-
-Your Points never climb above your Score, except as [temporary Points](#temporary-points){ .fh-lien title="Destiny Points that can carry you above your Score. They come from accepting a Natural 1, from Arcane Awakenings, and from a few spells and cards." }. Those come from accepting a Natural 1 and from Arcane Awakenings, and a few spells and cards grant them too. You spend them like any others.
-
-### Your dice
-
-Your Destiny Dice sit in a row of slots: d4, d6, d8, d10, d12. A die you spend leaves its slot empty.
-
-Each time your Points rise to or past an even number, one die comes back, always into the lowest empty slot. If your Points climb past several even numbers at once, you get a die back for each.
-
-You hold at most one die of each size, five in all. When every slot is full, a die that would come back turns into an [Arcane Vibration](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand." } instead (section 8).
-
-Your Points rise and fall during play, so a given total does not mean a given die. Only the lowest empty slot matters.
-
-> *Example — Lirien has 3 Points. She still holds her d8 and her d10; her d4 and d6 are spent. After a long rest she rekindles 2 Points and climbs to 5. She passed 4, so her d4 comes back. Later that day, accepting a Natural 1 lifts her to 6, and her d6 returns as well.*
-
-### Species and Destiny
-
-Every species starts with the same base of 2. Three of them also carry a Destiny trait:
-
-- **Elf — Splinter of Anon.** +2 to your Destiny Score.
-- **Human — Twice-Born.** Once per long rest, when you finish a short rest, you rekindle 1 Destiny Point.
-- **Halfling — Outlasting.** Advantage on your [Overreach roll](#overreach-roll){ .fh-lien title="The saving throw that can spare you the Chaos roll: the ability you were using, against DC 10 plus your Overreach. A success costs one level of Exhaustion instead. A Natural 20 awakens you." }.
-
-> *Full traits for each species: see [Species](species.md). The **Eluzi** (an ascended state, not a starting species) keep the Base Destiny of what they were. Older species (Aasimar, Half-Elf, Half-Orc, Eladrin, Firbolg): see the archive.*
-
----
-
 ## 4. Rekindling
 
 Fate does not stay spent. When you finish a long rest, your Destiny **rekindles**: you regain as many Destiny Points as your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration Power you can store." }.
@@ -417,7 +417,7 @@ fusion — in Les Forces Primordiales de Nymedes.)*
 
 ## 8. Arcane Vibrations
 
-Each Major Arcana holds six [Vibrations](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand." }, listed under the card in the Deck (section 2). A Vibration is a one-shot power that you store in your soul and release when you choose. Its strength is its [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } (VP), from 1 to 6.
+Each Major Arcana holds six [Vibrations](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand." }, listed under the card in the Deck (section 3). A Vibration is a one-shot power that you store in your soul and release when you choose. Its strength is its [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } (VP), from 1 to 6.
 
 ### Gaining a Vibration
 

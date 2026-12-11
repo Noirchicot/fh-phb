@@ -77,7 +77,7 @@ A **rider** is what a creature of **CR 0, 1/8, 1/4 or 1/2** leaves behind: an **
 - **Market** — a rider sells for **10–25 gp**.
 
 > [!note] Special essences
-> In the **Demon Forest**, beasts carry their essence in the gems crusting their bodies — just take the gem. Taking the Essence of an **Aberrant** yields essence equal to its **Destiny Score**, and the **Arcana** it awakened to ([the Deck](fates-hand-mechanic.md#2-the-deck)) becomes its own **catalyst** — a blade forged from a Devil-touched Eluzi bears the Devil's mark. A gem may also be fused into living flesh (see *Body Forging*, below).
+> In the **Demon Forest**, beasts carry their essence in the gems crusting their bodies — just take the gem. Taking the Essence of an **Aberrant** yields essence equal to its **Destiny Score**, and the **Arcana** it awakened to ([the Deck](fates-hand-mechanic.md#3-the-deck)) becomes its own **catalyst** — a blade forged from a Devil-touched Eluzi bears the Devil's mark. A gem may also be fused into living flesh (see *Body Forging*, below).
 
 ### Essence is not the soul
 
