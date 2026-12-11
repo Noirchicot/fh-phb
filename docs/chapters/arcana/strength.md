@@ -9,7 +9,7 @@
 
 #### Vibrations of Strength { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Steady Nerve** | advantage on one Strength check or saving throw |
 | 2 | **Lion's Heart** | *Heroism* |

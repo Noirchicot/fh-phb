@@ -9,7 +9,7 @@
 
 #### Vibrations of The Lovers { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Heart's Glance** | advantage on one Charisma (Persuasion) check |
 | 2 | **Entwined Hearts** | *Charm Person* |

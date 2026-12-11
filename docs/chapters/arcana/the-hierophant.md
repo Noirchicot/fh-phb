@@ -9,7 +9,7 @@
 
 #### Vibrations of The Hierophant { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Rite of Guidance** | as *Guidance*, one use |
 | 2 | **Anointed Ward** | 1 h: advantage on saving throws against celestials, fiends and undead |

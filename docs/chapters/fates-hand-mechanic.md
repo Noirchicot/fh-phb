@@ -23,7 +23,7 @@ Each card's page gives:
 - **Signature Ability** — the card's ability score, read on *your* sheet: the spellcasting ability of its Vibrations.
 - **Destiny Impact** — a modifier to the initial Destiny score.
 - **Power** — a regularly usable ability (like a racial trait).
-- **Vibrations** — six stored one-shot effects, rank 1 to 6 (the rules: §8).
+- **Vibrations** — six stored one-shot effects, of Vibration Power 1 to 6 (the rules: §8).
 
 ## 2. The Deck
 
@@ -224,7 +224,7 @@ Your Score grows with your proficiency bonus.
 
 ### Your Arcane Potency
 
-Your Destiny Score sets your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration rank you can store." }, from 1 to 6. It is how many Points you rekindle after a long rest (section 4), and the highest rank of Vibration you can store (section 8).
+Your Destiny Score sets your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration Power you can store." }, from 1 to 6. It is how many Points you rekindle after a long rest (section 4), and the highest [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } you can store (section 8).
 
 | Destiny Score | Arcane Potency |
 | --- | --- |
@@ -271,7 +271,7 @@ Every species starts with the same base of 2. Three of them also carry a Destiny
 
 ## 4. Rekindling
 
-Fate does not stay spent. When you finish a long rest, your Destiny **rekindles**: you regain as many Destiny Points as your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration rank you can store." }.
+Fate does not stay spent. When you finish a long rest, your Destiny **rekindles**: you regain as many Destiny Points as your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration Power you can store." }.
 
 Rekindling never takes you above your Score. Every even number you pass on the way brings a die back, as usual.
 
@@ -417,15 +417,15 @@ fusion — in Les Forces Primordiales de Nymedes.)*
 
 ## 8. Arcane Vibrations
 
-Each Major Arcana holds six [Vibrations](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand." }, one per rank, listed under the card in the Deck (section 2). A Vibration is a one-shot power that you store in your soul and release when you choose.
+Each Major Arcana holds six [Vibrations](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand." }, listed under the card in the Deck (section 2). A Vibration is a one-shot power that you store in your soul and release when you choose. Its strength is its [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } (VP), from 1 to 6.
 
 ### Gaining a Vibration
 
 Your Arcana vibrates when fate has nothing more to give you. Each time a Destiny Die would come back while all five of your dice are already in hand, it turns into a Vibration instead: store one Vibration of your choice.
 
-- Your Arcane Potency is the highest rank you can store.
-- You choose freely among the ranks you can reach, and you may store the same Vibration more than once.
-- A Vibration weighs as much as its rank. Everything you store together cannot weigh more than your current Destiny Points. Losing Points later does not erase what you stored; it only keeps new Vibrations out.
+- **Highest VP.** A Vibration's VP can be at most your Arcane Potency. You can always choose a weaker one.
+- **[Vibration pool](#vibration-pool){ .fh-lien title="Your room for Vibrations. It equals your Destiny Score: the VP of all the Vibrations you store together cannot go above it." }.** It equals your Destiny Score. The VP of all the Vibrations you hold together cannot go above it. A Vibration that does not fit is lost.
+- You may store the same Vibration more than once.
 
 ### Casting a Vibration
 
@@ -433,10 +433,10 @@ Casting a stored Vibration uses it up and costs 1 Destiny Point. It needs no com
 
 A rest brings no Vibration back. Only new ones can be stored.
 
-> *Example — Caracole has a Destiny Score of 11, so his Arcane Potency is 3: he rekindles 3 Points a day and can store Vibrations up to rank 3. All five of his dice are in hand when he rekindles 3 Points and climbs from 7 to 10. He passes 8 and 10, so two dice should come back, but he has no empty slot: his Arcana vibrates twice. He stores a rank-3 Vibration and a rank-1 Vibration. In the next fight, he spends 1 Point to release the rank-3 one.*
+> *Example — Caracole has a Destiny Score of 11. His Arcane Potency is 3, so he rekindles 3 Points a day and can store Vibrations up to VP 3. His Vibration pool is 11. All five of his dice are in hand when he rekindles 3 Points and climbs from 7 to 10. He passes 8 and 10, so two dice should come back, but he has no empty slot: his Arcana vibrates twice. He stores a VP 3 Vibration and a VP 1 Vibration, which fill 4 of his 11. In the next fight, he spends 1 Point to release the VP 3 one.*
 
 > [!note] Vibrations and aberrants
-> The 132 Vibration powers are also the prize pool of **aberrant kills**: a slain aberrant yields a catalyst whose power is drawn from the Vibration tables — the arcana matching the aberrant's nature, rank capped by its CR tier.
+> The 132 Vibration powers are also the prize pool of **aberrant kills**: a slain aberrant yields a catalyst whose power is drawn from the Vibration tables — the arcana matching the aberrant's nature, VP capped by its CR tier.
 
 ---
 
@@ -454,7 +454,7 @@ A 1 on a Destiny Die. Accept it, and the test fails, the die is lost and you gai
 The max face on a Destiny Die. The test counts as a Natural 20 and costs only 1 Point.
 
 #### Arcane Potency
-A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration rank you can store.
+A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration Power you can store.
 
 #### Arcane Vibration
 A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand.
@@ -506,6 +506,12 @@ The ability tied to your Major Arcana. It powers your Vibrations.
 
 #### Temporary Points
 Destiny Points that can carry you above your Score. They come from accepting a Natural 1, from Arcane Awakenings, and from a few spells and cards.
+
+#### Vibration Pool
+Your room for Vibrations. It equals your Destiny Score: the VP of all the Vibrations you store together cannot go above it.
+
+#### Vibration Power
+How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP.
 
 ## Final Notes
 Your Destiny Score and the Arcana are the wellspring of power in a world where heroic inspiration wanes. Draw carefully on your dice, lest you tumble into Chaos. A Major Arcana may raise you among the lords of reality — but tread softly.

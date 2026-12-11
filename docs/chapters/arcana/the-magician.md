@@ -9,7 +9,7 @@
 
 #### Vibrations of The Magician { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Sleight of Will** | one *Prestidigitation* effect, lasting up to 1 hour |
 | 2 | **Tool of Will** | 1 h: a weapon you touch is a +1 weapon |

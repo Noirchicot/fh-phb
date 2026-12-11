@@ -9,7 +9,7 @@
 
 #### Vibrations of The Chariot { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Charge Onward** | +10 ft speed for 1 minute |
 | 2 | **Jaunt of the Charioteer** | as a bonus action, teleport up to 30 ft to a space you can see |

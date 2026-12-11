@@ -73,11 +73,10 @@ your spellcasting — the verbal component or the somatic one, your choice, not 
 
 ### Deep Resonance
 
-You may store **one Arcane Vibration beyond your cap**, for free: your stored vp may exceed your
-current Destiny Points by 1. That extra Vibration **stays** when your Points fall below the count —
-the cap closes behind it rather than squeezing it out.
+Your **[Vibration pool](fates-hand-mechanic.md#vibration-pool){ .fh-lien title="Your room for Vibrations. It equals your Destiny Score: the VP of all the Vibrations you store together cannot go above it." } grows by 1**: the VP of the
+Vibrations you store may add up to your Destiny Score plus 1.
 
-*See [The Destiny System](fates-hand-mechanic.md) §8 for storing, casting and losing
+*See [The Destiny System](fates-hand-mechanic.md) §8 for storing and casting
 Vibrations.*
 
 ## Level 17
@@ -89,16 +88,15 @@ When a spell targets you and you **succeed on the saving throw**, you may use yo
 
 It is stored under the ordinary rules, and they are the whole limit — no other applies:
 
-- **Its rank is the spell's level, one step up the ladder** — a 1st-level spell is rank 2, a
-  3rd-level spell rank 4, a 5th-level spell rank 6, exactly as the Vibration table reads the
-  ranks ([The Destiny System](fates-hand-mechanic.md) §8).
+- **Its VP is the spell's level, one step up the ladder** — a 1st-level spell is VP 2, a
+  3rd-level spell VP 4, a 5th-level spell VP 6, exactly as the Vibration tables read
+  ([The Destiny System](fates-hand-mechanic.md) §8).
 
-- **Your Destiny Score has to reach that rank**, or the spell passes through you as it would
+- **Your Arcane Potency has to reach that VP**, or the spell passes through you as it would
   through anyone else.
 
-- **Your storage cap still applies**: if the vp will not fit under your current Destiny Points,
-  there is nowhere to put it. *(With **Deep Resonance** you have one vp of room more than your
-  Points.)*
+- **Your Vibration pool still applies**: if the VP will not fit, there is nowhere to put it.
+  *(With **Deep Resonance** your pool is 1 larger.)*
 
 *So catching costs no action beyond the Reaction and no Point — but a Spell Rigger who has caught
 nothing is a Spell Rigger with room, and one who is full has to spend before they can catch again.*

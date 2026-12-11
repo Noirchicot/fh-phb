@@ -9,7 +9,7 @@
 
 #### Vibrations of The Star { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Starlit Spark** | add 1d4 to one ability check |
 | 2 | **Gleam of Hope** | *Healing Word* |

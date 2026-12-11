@@ -9,7 +9,7 @@
 
 #### Vibrations of The Devil { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Whispered Doubt** | one creature you can see takes −1d4 on its next saving throw |
 | 2 | **Chains of Desire** | *Bane* |

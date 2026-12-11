@@ -9,7 +9,7 @@
 
 #### Vibrations of The Emperor { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Sovereign Bearing** | advantage on one saving throw |
 | 2 | **Imperial Aegis** | *Shield of Faith* |

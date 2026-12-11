@@ -9,7 +9,7 @@
 
 #### Vibrations of The Fool { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Fool's Step** | reroll one failed ability check; take the new roll |
 | 2 | **Tumbler's Grace** | 1 min: advantage on DEX saves and you ignore falling damage from 20 ft or less |

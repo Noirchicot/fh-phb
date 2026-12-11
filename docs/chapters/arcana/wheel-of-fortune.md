@@ -9,7 +9,7 @@
 
 #### Vibrations of Wheel of Fortune { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Spin of Fate** | reroll one d20 just rolled by any creature you can see |
 | 2 | **Turn of the Wheel** | *Bless* **or** *Bane* — choose when released |

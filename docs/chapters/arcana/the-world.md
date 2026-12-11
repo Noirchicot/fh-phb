@@ -9,7 +9,7 @@
 
 #### Vibrations of The World { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Well-Rounded** | advantage on one check with a skill you lack proficiency in |
 | 2 | **Every Tongue** | *Comprehend Languages* |

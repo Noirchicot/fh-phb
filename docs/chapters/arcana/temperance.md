@@ -9,7 +9,7 @@
 
 #### Vibrations of Temperance { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Measured Breath** | advantage on one Constitution saving throw |
 | 2 | **Purity of the Cup** | *Purify Food and Drink* |

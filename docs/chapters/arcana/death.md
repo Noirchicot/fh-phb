@@ -5,11 +5,11 @@
 - **Meaning** — transformation, end of a cycle, rebirth. Radical change, not absolute finality.
 - **Signature Ability** — Constitution
 - **Destiny Impact** — +0
-- **Power** — you are immune to everything above 6 on the **[Chaos table](../chaos-tables.md)**, and a Chaos roll of 10 or more triggers an Arcane Awakening.
+- **Power** — on a **[Chaos roll](../chaos-tables.md)** of 6 to 9, you suffer none of its effects, but you fall into a coma for 10 minutes. On 10 or more, you have an Arcane Awakening.
 
 #### Vibrations of Death { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Last Breath Sensed** | as *Spare the Dying*, and you learn how close to death the target is |
 | 2 | **Borrowed Time** | *False Life* |

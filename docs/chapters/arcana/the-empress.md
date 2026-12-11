@@ -9,7 +9,7 @@
 
 #### Vibrations of The Empress { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Nurturing Touch** | touch: a creature regains 1d4+1 HP |
 | 2 | **Mother's Mending** | *Cure Wounds* |

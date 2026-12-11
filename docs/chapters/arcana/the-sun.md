@@ -9,7 +9,7 @@
 
 #### Vibrations of The Sun { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Ray of Morning** | as *Light*, and one creature in its glow gains 1d4 temporary HP |
 | 2 | **All Made Plain** | *Faerie Fire* |

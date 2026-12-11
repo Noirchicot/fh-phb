@@ -9,7 +9,7 @@
 
 #### Vibrations of The Tower { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **First Crack** | 1d6 thunder damage to one target, audible 300 ft away |
 | 2 | **Sudden Rupture** | *Thunderwave* |

@@ -9,7 +9,7 @@
 
 #### Vibrations of The Hermit { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Quiet Mind** | advantage on one check made with no ally within 30 ft |
 | 2 | **Lantern of the Unseen** | 1 h: you see normally in darkness, magical or not, to 120 ft |

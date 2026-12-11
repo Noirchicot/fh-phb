@@ -9,7 +9,7 @@
 
 #### Vibrations of The Moon { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Moonlit Eye** | darkvision 60 ft for 1 hour |
 | 2 | **Moonlit Veil** | 1 h: in dim light or darkness, you are invisible to creatures more than 30 ft away |

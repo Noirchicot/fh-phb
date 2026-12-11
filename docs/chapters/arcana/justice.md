@@ -9,7 +9,7 @@
 
 #### Vibrations of Justice { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Even Hand** | advantage on one Wisdom (Insight) check |
 | 2 | **Weigh the Heart** | *Detect Evil and Good* |

@@ -9,7 +9,7 @@
 
 #### Vibrations of Judgement { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Herald's Note** | advantage on one Charisma (Intimidation) check |
 | 2 | **First Trumpet** | *Command* |

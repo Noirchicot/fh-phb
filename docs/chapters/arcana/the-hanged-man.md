@@ -9,7 +9,7 @@
 
 #### Vibrations of The Hanged Man { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Inverted Sight** | swap your initiative with a willing creature's for the encounter |
 | 2 | **Letting Go** | *Feather Fall* |

@@ -9,7 +9,7 @@
 
 #### Vibrations of The High Priestess { .fh-clear }
 
-| Rank (vp) | Vibration | Effect |
+| VP | Vibration | Effect |
 | --- | --- | --- |
 | 1 | **Inner Whisper** | advantage on one Intelligence or Wisdom check to recall or uncover lore |
 | 2 | **Third Eye** | 1 h: tremorsense 30 ft |
