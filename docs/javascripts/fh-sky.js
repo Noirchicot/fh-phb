@@ -1,68 +1,39 @@
 /* Lunar Sorcerer — "The sky is the limit" roller.
    Rolls 1d10 for each moon and shows the number on its coloured disc,
    with the resulting state (absent / present / dominant), and under each
-   moon a short reminder of its schools and effects. */
+   moon its schools and the short effect of its state. */
 (function () {
-  /* Schools, boon (level 3) and Lunar Ascendance (level 14), shortened
-     from docs/chapters/moonkeeper.md — keep in step with that page. */
+  /* Schools per moon (and per face of Telva), from docs/chapters/moonkeeper.md. */
   var MOONS = [
     { name: "Telva",   bg: "linear-gradient(135deg,#c9a227 0 50%,#8a8780 50% 100%)", faces: [
-      { face: "Aulmyria", school: "Abjuration",
-        boon: "Lunar Connection spells from the Cleric/Wizard lists",
-        asc: "30-ft light: foes blinded, ally heals 3d8 (1/long rest)" },
-      { face: "Ur-Nozgul", school: "Illusion / Enchantment",
-        boon: "Larger spell pool (2 schools)",
-        asc: "Enchantment hits a 2nd target (1/long rest)" }
-    ] },
-    { name: "Trien",   bg: "#4a7c40", faces: [
-      { school: "Transmutation / Conjuration",
-        boon: "Larger spell pool (2 schools)",
-        asc: "40 ft walk + 60 ft hover, 1 min (1/short rest)" }
-    ] },
-    { name: "Forgon",  bg: "#9c2b1b", faces: [
-      { school: "Evocation",
-        boon: "+1 per damage die on evocations",
-        asc: "Sculpt Spell on all evocations (1/long rest)" }
-    ] },
-    { name: "Ono",     bg: "#2f5d8a", faces: [
-      { school: "Divination",
-        boon: "PB ×2 for your Destiny Score",
-        asc: "True Seeing, no slot (1/long rest)" }
-    ] },
-    { name: "Cerkato", bg: "#2b2b2b", faces: [
-      { school: "Necromancy",
-        boon: "×2 undead with Create / Raise Undead",
-        asc: "Turn and sear Undead (1/long rest)" }
-    ] }
+      ["Aulmyria", "Abjuration"], ["Ur-Nozgul", "Illusion / Enchantment"] ] },
+    { name: "Trien",   bg: "#4a7c40", faces: [[null, "Transmutation / Conjuration"]] },
+    { name: "Forgon",  bg: "#9c2b1b", faces: [[null, "Evocation"]] },
+    { name: "Ono",     bg: "#2f5d8a", faces: [[null, "Divination"]] },
+    { name: "Cerkato", bg: "#2b2b2b", faces: [[null, "Necromancy"]] }
   ];
 
-  function infoOf(m) {
+  /* Short form of the absent / present / dominant table on the page. */
+  var EFFECT = {
+    absent:   "No direct access to its schools. Arcana DC 10 + spell level; a failed cast keeps the slot",
+    present:  "Access to all its schools",
+    dominant: "Access to all its schools; Sorcery Point costs −1"
+  };
+
+  function schoolsOf(m) {
     var box = document.createElement("div");
-    box.className = "fh-moon__info";
+    box.className = "fh-moon__schools";
     m.faces.forEach(function (f) {
-      var face = document.createElement("div");
-      face.className = "fh-moon__face";
-      if (f.face) {
-        var fn = document.createElement("div");
+      var line = document.createElement("div");
+      line.className = "fh-moon__school";
+      if (f[0]) {
+        var fn = document.createElement("span");
         fn.className = "fh-moon__facename";
-        fn.textContent = f.face;
-        face.appendChild(fn);
+        fn.textContent = f[0] + " : ";
+        line.appendChild(fn);
       }
-      var sc = document.createElement("div");
-      sc.className = "fh-moon__school";
-      sc.textContent = f.school;
-      face.appendChild(sc);
-      [["Boon", f.boon], ["Lv 14", f.asc]].forEach(function (r) {
-        var line = document.createElement("div");
-        line.className = "fh-moon__fx";
-        var tag = document.createElement("span");
-        tag.className = "fh-moon__tag";
-        tag.textContent = r[0] + " · ";
-        line.appendChild(tag);
-        line.appendChild(document.createTextNode(r[1]));
-        face.appendChild(line);
-      });
-      box.appendChild(face);
+      line.appendChild(document.createTextNode(f[1]));
+      box.appendChild(line);
     });
     return box;
   }
@@ -100,9 +71,15 @@
       cell.appendChild(disc);
       cell.appendChild(name);
       cell.appendChild(st);
-      cell.appendChild(infoOf(m));
+      var info = document.createElement("div");
+      info.className = "fh-moon__info";
+      info.appendChild(schoolsOf(m));
+      var fx = document.createElement("div");
+      fx.className = "fh-moon__fx";
+      info.appendChild(fx);
+      cell.appendChild(info);
       grid.appendChild(cell);
-      return { cell: cell, disc: disc, st: st, bg: m.bg };
+      return { cell: cell, disc: disc, st: st, fx: fx, bg: m.bg };
     });
 
     function roll() {
@@ -112,6 +89,7 @@
         c.disc.textContent = n;
         c.cell.className = "fh-moon " + s[1];
         c.st.textContent = s[0];
+        c.fx.textContent = EFFECT[s[0]];
       });
     }
 
