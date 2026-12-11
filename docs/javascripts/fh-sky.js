@@ -78,6 +78,8 @@
         var s = stateOf(n);
         c.disc.textContent = n;
         c.card.className = "fh-moon is-rolled " + STATES[s].cls;
+        void c.card.offsetWidth;            /* restart the turn animation */
+        c.card.classList.add("is-turning");
         c.st.textContent = s;
         c.fx.textContent = STATES[s].fx;
       });
