@@ -26,6 +26,8 @@ imgs["../chapters/chaos-tables/"] = site + "chapters/chaos-tables/"
 for tag in ['<link rel="manifest" href="manifest.webmanifest">\n', '<link rel="icon" href="icon-192.png">\n', '<link rel="apple-touch-icon" href="icon-192.png">\n']:
     html = html.replace(tag, "")
 html = html.replace("<title>Fate's Hand — Destiny Tracker</title>", "<title>Destiny tracker preview</title>\n<meta name=\"claude:search\" content=\"Preview of the Fate's Hand Destiny tracker: a narrow night-blue tool that tracks Destiny Points, five Destiny Dice and Arcane Vibrations, rolls the dice, walks through Overreach, Chaos and Arcane Awakening, and copies a summary for a D&amp;D Beyond sheet.\">")
+dice = (D/"javascripts/fh-static-dice.js").read_text()
+html = html.replace('<script src="../javascripts/fh-static-dice.js"></script>', "<script>" + dice + "</script>")
 html = html.replace('<script src="destiny-data.js"></script>', "<script>" + data + "</script>\n<script>window.FH_DESTINY_IMG=" + json.dumps(imgs) + ";</script>")
 html = html.replace('<div id="app"></div>', '<p style="max-width:425px;margin:0 auto;padding:6px 12px;font-size:12px;color:#b9ae92;text-align:center;border-bottom:1px solid rgba(233,205,132,.22)">Preview. Install and the floating window work on the site version only.</p>\n<div id="app"></div>')
 pathlib.Path(sys.argv[1]).write_text(html)

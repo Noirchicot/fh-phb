@@ -36,7 +36,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .cz{font-family:"FH Cinzel","Iowan Old Style",Georgia,serif;font-weight:700}
 
 #app{width:100%;max-width:425px;margin:0 auto;position:relative;min-height:100vh;display:flex;flex-direction:column}
-#app.in-pip{max-width:none;min-height:100vh}
+#app.wide{max-width:900px}
+#app.in-pip,body.standalone #app{max-width:none;min-height:100vh}
 
 /* ══ THE BAR — what stays visible next to the D&D Beyond sheet ══ */
 .bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;height:64px;padding:0 8px 0 10px;
@@ -164,12 +165,80 @@ textarea.copy{width:100%;min-height:170px;font:12.5px/1.45 ui-monospace,Menlo,Co
 .welcome h1{font-family:"FH Cinzel",Georgia,serif;color:var(--gold);font-size:24px;margin:6px 0;text-align:center}
 .welcome p{color:var(--muted);text-align:center;margin:0 0 14px}
 @media (max-width:360px){.mn{width:22px}.bar{gap:5px}.bar .face{width:34px;height:34px}}
+
+/* ══ 3D DICE — the builder's renderer (javascripts/fh-static-dice.js), CSS from companion-dock.css ══ */
+.fh-cd-static-die{position:relative;display:block;width:var(--fh-static-die-size);height:var(--fh-static-die-size)}
+.fh-cd-static-die[data-sides="6"]{transform:scale(.8)}
+.fh-cd-static-die canvas{display:none;width:100%;height:100%;filter:drop-shadow(0 5px 6px rgba(0,0,0,.55))}
+.fh-cd-static-die.is-webgl canvas{display:block}
+.fh-cd-static-die img.fh-cd-static-snap{display:none;width:100%;height:100%;filter:drop-shadow(0 4px 5px rgba(0,0,0,.45))}
+.fh-cd-static-die.is-webgl img.fh-cd-static-snap{display:block}
+.fh-cd-static-die-fallback{display:grid;place-items:center;width:100%;height:100%;border-radius:22%;font-family:"FH Cinzel",Georgia,serif;font-size:calc(var(--fh-static-die-size) * .34);color:#3a2606;background:linear-gradient(180deg,#f6e3a8,#c9a85c 65%,#a5853f);box-shadow:0 0 0 1px #6f5523}
+.fh-cd-static-die.is-webgl .fh-cd-static-die-fallback{display:none}
+.fh-cd-static-die-result{position:absolute;z-index:2;left:50%;top:49%;display:block;min-width:1.35em;transform:translate(-50%,-47%) perspective(calc(var(--fh-static-die-size) * 4)) rotateX(7deg) scale(.7);opacity:0;font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:calc(var(--fh-static-die-size) * .28);font-weight:700;line-height:1;text-align:center;text-shadow:0 1px rgba(255,255,255,.2),0 2px 3px rgba(0,0,0,.2);transition:opacity .16s ease,transform .2s ease}
+.fh-cd-static-die[data-sides="4"] .fh-cd-static-die-result{top:51%}
+.fh-cd-static-die[data-sides="6"] .fh-cd-static-die-result{top:41%;font-size:calc(var(--fh-static-die-size) * .324)}
+.fh-cd-static-die[data-sides="10"] .fh-cd-static-die-result{top:62%;font-size:calc(var(--fh-static-die-size) * .24)}
+.fh-cd-static-die[data-sides="12"] .fh-cd-static-die-result{top:53%;font-size:calc(var(--fh-static-die-size) * .24)}
+.fh-cd-static-die[data-sides="20"] .fh-cd-static-die-result{top:53%;font-size:calc(var(--fh-static-die-size) * .20)}
+.fh-cd-static-die.is-settled .fh-cd-static-die-result{transform:translate(-50%,-47%) perspective(calc(var(--fh-static-die-size) * 4)) rotateX(7deg) scale(1);opacity:1}
+.d3{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:10px;padding:2px}
+.d3:hover{background:rgba(233,205,132,.08)}
+.d3 small{font-size:11px;color:var(--muted);letter-spacing:.04em}
+.d3.off .fh-cd-static-die{opacity:.2;filter:grayscale(1)}
+.d3.off small{opacity:.5}
+.d3row{display:flex;justify-content:space-between;gap:2px}
+.stage{display:flex;justify-content:center;align-items:center;gap:14px;min-height:120px;margin:4px 0;border-radius:14px;
+  background:radial-gradient(70% 90% at 50% 60%,rgba(233,205,132,.12),rgba(0,0,0,0) 70%)}
+
+/* ══ WIDE — the companion under the Beyond sheet (≥ 600 px): bar, then a three-column panel ══ */
+.wide .bar{gap:10px;padding:0 10px 0 12px}
+.wide .bar .face{width:46px;height:46px}
+.wide .bar .who b{font-size:15px}
+.wide .bar .d3 small{display:none}
+.wide .bar .d3row{gap:0}
+.qbtn{all:unset;cursor:pointer;flex:0 0 auto;font-size:12px;padding:6px 9px;border-radius:999px;border:1px solid var(--gold-lo);white-space:nowrap}
+.qbtn:hover{background:rgba(233,205,132,.1)}
+.qbtn.g{color:#1a1408;font-weight:700;border-color:#6f5523;background:linear-gradient(180deg,#f6e3a8,#c9a85c 60%,#a5853f)}
+.qbtn.e{border-color:rgba(255,138,61,.7);color:#ffd2b3}
+.wide.open .panel{display:grid;grid-template-columns:clamp(140px,24%,220px) minmax(0,1.1fr) minmax(0,1fr);gap:10px;padding:10px;height:calc(100vh - 64px);min-height:300px;overflow:hidden}
+#app.wide:not(.in-pip) .panel{max-height:520px}
+.wide .col{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}
+.wide .card{margin:0;padding:9px 10px}
+.wide .big-pts{margin:0}
+.wide .big-pts .n{font-size:38px}
+.bigcard{all:unset;cursor:pointer;display:block;width:100%;max-height:100%;aspect-ratio:480/822;border-radius:8px;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(233,205,132,.55),0 10px 24px rgba(0,0,0,.55),0 0 30px rgba(233,205,132,.12)}
+.bigcard img{width:100%;height:100%;object-fit:cover;display:block}
+.cardcol{align-items:center;justify-content:flex-start}
+.cardcol .cap{font-size:12px;color:var(--muted);text-align:center}
+.tabs{display:flex;border:1px solid var(--gold-lo);border-radius:999px;overflow:hidden;flex:0 0 auto}
+.tabs button{all:unset;cursor:pointer;flex:1;text-align:center;padding:6px 8px;font-size:12.5px}
+.tabs button+button{border-left:1px solid rgba(156,127,62,.5)}
+.tabs button[aria-pressed="true"]{background:linear-gradient(180deg,#e9cd84,#b8964f);color:#1a1408;font-weight:700}
+.wide .log{max-height:none}
+.mini-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.mini-foot .btn{padding:6px 10px;font-size:12.5px}
+.wide .veil{align-items:center}
+.wide .sheet{max-width:560px;border-radius:16px;border-bottom:1px solid var(--line);max-height:94vh}
+.narrowcard{display:flex;gap:10px;align-items:flex-start}
+.wide .card h2{font-size:11.5px;margin:0 0 6px}
+.wide .card h2 .btn.small{padding:3px 9px;font-size:11.5px}
+.wide .big-pts{gap:10px}
+.wide .big-pts .n{font-size:32px;min-width:60px}
+.wide .round{width:32px;height:32px;font-size:18px}
+.wide .stats{font-size:10.5px;line-height:1.2}.wide .stats b{font-size:14px}
+.wide .grid2{gap:6px}.wide .grid2 .btn{padding:7px 8px;font-size:13px}
+.wide .exh button{width:24px;height:24px}
+.wide .panel .d3row .d3 small{font-size:10.5px}
+.narrowcard .bigcard{width:96px;flex:0 0 auto}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div class="pip-note">The tracker is in its floating window. Close that window to bring it back here.</div>
 <script src="destiny-data.js"></script>
+<script src="../javascripts/fh-static-dice.js"></script>
 <script>
 (function(){
 "use strict";
@@ -236,19 +305,43 @@ function ask(build){return new Promise(function(resolve){
 function acts(done,list){return h("div",{class:"acts"},list.map(function(b){return b&&h("button",{class:"btn "+(b.cls||""),disabled:b.disabled,onclick:function(){b.fn?b.fn():done(b.v);}},b.label);}));}
 function info(title,body,cls){return ask(function(s,done){s.appendChild(h("h3",{text:title}));if(body)s.appendChild(h("div",{class:"verdict "+(cls||""),html:body}));s.appendChild(acts(done,[{label:"OK",cls:"gold",v:true}]));});}
 
-/* Roll a die on screen, or enter what you rolled in D&D Beyond / at the table. */
+/* ══ 3D DICE — static poses and real rolls, drawn by the builder's renderer ══ */
+var ROLL_MS=1050;
+function later(fn,ms){return (pipWin||window).setTimeout(fn,ms);}
+function die3d(sides,o){
+  o=o||{};var pending=o.result==null;
+  var el=h("span",{class:"fh-cd-static-die","data-sides":String(sides),"data-result":String(pending?1:o.result),"data-pending":pending?"1":"0",
+    "data-material":o.material||"gold","data-index":String(o.index||0),"data-animate":o.animate?"1":"0","data-snapshot":o.animate?null:"1",
+    style:"--fh-static-die-size:"+(o.size||52)+"px",role:"img","aria-label":"d"+sides+(pending?"":" "+o.result)},
+    h("canvas",{"aria-hidden":"true"}),h("b",{class:"fh-cd-static-die-result","aria-hidden":"true"}),h("span",{class:"fh-cd-static-die-fallback",text:pending?"d"+sides:String(o.result)}));
+  return el;
+}
+function mountDice(scope){try{if(window.FHStaticDice)window.FHStaticDice.mount(scope);}catch(e){}}
+function materialFor(sides,r,c){return isCrit(r,sides,c||cur())?"crit":r===1?"fumble":"gold";}
+/* Roll on screen in 3D, or tap what you rolled in D&D Beyond / at the table.
+   opts.dice: the dice to throw (default [sides]); opts.add: a flat bonus (Overreach). */
 function rollOrEnter(sheet,sides,label,onValue,opts){
-  opts=opts||{};
+  opts=opts||{};var dice=opts.dice||[sides],add=opts.add||0,size=opts.size||(dice.length>1?92:120),c=cur();
+  var stage=h("div",{class:"stage"});
+  dice.forEach(function(sd,i){stage.appendChild(die3d(sd,{size:size,material:opts.material||"gold",index:i}));});
   var res=h("div",{class:"result"});
-  sheet.appendChild(res);
-  sheet.appendChild(h("div",{class:"acts"},h("button",{class:"btn gold",onclick:function(){var r=opts.roll?opts.roll():rnd(sides);show(r);}},opts.rollLabel||("Roll the "+label))));
+  sheet.appendChild(stage);sheet.appendChild(res);mountDice(stage);
+  var btn=h("button",{class:"btn gold",onclick:function(){
+    btn.disabled=true;var vals=dice.map(function(sd){return rnd(sd);}),total=vals.reduce(function(a,b){return a+b;},0)+add;
+    stage.innerHTML="";
+    dice.forEach(function(sd,i){stage.appendChild(die3d(sd,{size:size,result:vals[i],animate:true,index:i,material:opts.material||(dice.length===1?materialFor(sd,vals[0],c):"gold")}));});
+    mountDice(stage);
+    later(function(){res.innerHTML="";res.appendChild(h("div",{class:"num spin",text:String(total)}));
+      res.appendChild(h("div",{class:"lbl",text:dice.length>1||add?vals.join(" + ")+(add?" + "+add:"")+" = "+total:(opts.caption?opts.caption(total):"")}));
+      later(function(){onValue(total,false,vals);},700);},ROLL_MS);
+  }},opts.rollLabel||("Roll the "+label));
+  sheet.appendChild(h("div",{class:"acts"},btn));
   if(!opts.noFaces){
     sheet.appendChild(h("p",{class:"sub",style:"margin:10px 0 0",text:"Or tap what you rolled:"}));
     var faces=h("div",{class:"faces"});
     for(var i=opts.min||1;i<=(opts.max||sides);i++)(function(i){faces.appendChild(h("button",{onclick:function(){onValue(i,true);}},String(i)));})(i);
     sheet.appendChild(faces);
   }
-  function show(r){res.innerHTML="";var num=h("div",{class:"num spin",text:String(opts.showTotal?opts.showTotal(r):r)});res.appendChild(num);if(opts.caption)res.appendChild(h("div",{class:"lbl",text:opts.caption(r)}));setTimeout(function(){onValue(r,false);},650);}
 }
 
 /* ══ RISING POINTS — a die back for every even total reached or passed ══ */
@@ -335,6 +428,8 @@ async function overreach(over){
     s.appendChild(h("h3",{text:"Overreach roll"}));
     s.appendChild(h("p",{class:"sub",html:"Your Points drop to 0 and your Overreach is <b>"+over+"</b>. Make a saving throw with the ability you were using, <b>DC "+dc+"</b>"+(half?". Halfling, Outlasting: you have <b>advantage</b>.":".")}));
     s.appendChild(abilityPicker(c));
+    var stage=h("div",{class:"stage"});half?[0,1].forEach(function(i){stage.appendChild(die3d(20,{size:92,index:i,material:"ivory"}));}):stage.appendChild(die3d(20,{size:110,material:"ivory"}));
+    s.appendChild(stage);mountDice(stage);
     var res=h("div",{class:"result"});s.appendChild(res);
     var pick=h("div");s.appendChild(pick);
     function judge(nat){
@@ -344,8 +439,10 @@ async function overreach(over){
       pick.appendChild(acts(done,[{label:"Success",cls:"gold",v:"ok"},{label:"Failure",cls:"ember",v:"fail"}]));
     }
     s.appendChild(acts(done,[{label:"Roll the d20"+(half?" (advantage)":""),cls:"gold",fn:function(){
-      var a=rnd(20),b=half?rnd(20):null,n=half?Math.max(a,b):a;res.innerHTML="";res.appendChild(h("div",{class:"num spin",text:String(n)}));
-      res.appendChild(h("div",{class:"lbl",text:half?"rolled "+a+" and "+b+", natural "+n:"natural "+n}));setTimeout(function(){judge(n);},500);}}]));
+      var a=rnd(20),b=half?rnd(20):null,n=half?Math.max(a,b):a;stage.innerHTML="";
+      (half?[a,b]:[a]).forEach(function(v,i){stage.appendChild(die3d(20,{size:half?92:110,result:v,animate:true,index:i,material:v===20?"crit":v===1?"fumble":"ivory"}));});mountDice(stage);
+      later(function(){res.innerHTML="";res.appendChild(h("div",{class:"num spin",text:String(n)}));
+      res.appendChild(h("div",{class:"lbl",text:half?"rolled "+a+" and "+b+", natural "+n:"natural "+n}));later(function(){judge(n);},400);},ROLL_MS);}}]));
     s.appendChild(h("p",{class:"sub",style:"margin:10px 0 0",text:"Rolled it yourself?"}));
     s.appendChild(acts(done,[{label:"Natural 20",cls:"small",v:"nat20"},{label:"Success",cls:"small",v:"ok"},{label:"Failure",cls:"small ember",v:"fail"}]));
   });
@@ -361,8 +458,8 @@ async function chaosRoll(over,invoked){
     s.appendChild(h("p",{class:"sub",html:invoked?"You invoked Chaos: roll <b>2d6</b> on the table of the ability you were using.":"Roll <b>1d6 + "+over+"</b> (your Overreach) on the table of the ability you were using."}));
     s.appendChild(abilityPicker(c));
     var lo=invoked?2:1+over,hi=invoked?12:6+over;
-    rollOrEnter(s,6,invoked?"2d6":"d6",function(r,entered){done(r);},{rollLabel:invoked?"Roll 2d6":"Roll 1d6 + "+over,
-      roll:function(){return invoked?rnd(6)+rnd(6):rnd(6)+over;},min:lo,max:Math.min(hi,lo+17)});
+    rollOrEnter(s,6,invoked?"2d6":"d6",function(r){done(r);},{rollLabel:invoked?"Roll 2d6":"Roll 1d6 + "+over,
+      dice:invoked?[6,6]:[6],add:invoked?0:over,material:"crimson",min:lo,max:Math.min(hi,lo+17)});
   });
   var tbl=CHAOS[c.ability],row=String(Math.max(1,Math.min(12,total)));
   log("Chaos roll "+total+" on "+tbl.name,"chaos");save();render();
@@ -600,16 +697,25 @@ var canPip="documentPictureInPicture" in window;
 async function popOut(){
   if(pipWin){pipWin.close();return;}
   var c=cur();
-  try{pipWin=await window.documentPictureInPicture.requestWindow({width:425,height:c&&c.open?640:64});}catch(e){toast("Your browser refused the floating window");return;}
+  var ui=store.ui||{};
+  try{pipWin=await window.documentPictureInPicture.requestWindow({width:ui.pipW||720,height:c&&c.open?(ui.openH||450):64});}catch(e){toast("Your browser refused the floating window");return;}
+  /* the tab behind may be hidden while the floating window plays: borrow its clock for animations */
+  window.__rAF=window.requestAnimationFrame;window.requestAnimationFrame=pipWin.requestAnimationFrame.bind(pipWin);
+  pipWin.addEventListener("resize",function(){var u=store.ui=store.ui||{},cc=cur();u.pipW=pipWin.innerWidth;if(cc&&cc.open&&pipWin.innerHeight>200)u.openH=pipWin.innerHeight;save();onResize();});
   var d=pipWin.document;
   var base=d.createElement("base");base.href=BASE;d.head.appendChild(base);
   document.querySelectorAll("style").forEach(function(st){d.head.appendChild(st.cloneNode(true));});
   d.body.className="pip";d.title="Destiny";
   d.body.appendChild(app);app.classList.add("in-pip");host=pipWin;document.body.classList.add("pip-host");
-  pipWin.addEventListener("pagehide",function(){host=window;app.classList.remove("in-pip");document.body.insertBefore(app,document.body.firstChild);document.body.classList.remove("pip-host");pipWin=null;render();});
+  pipWin.addEventListener("pagehide",function(){if(window.__rAF)window.requestAnimationFrame=window.__rAF;host=window;app.classList.remove("in-pip");document.body.insertBefore(app,document.body.firstChild);document.body.classList.remove("pip-host");pipWin=null;render();});
   render();
 }
-function fitPip(){if(!pipWin)return;var c=cur();try{pipWin.resizeTo(pipWin.outerWidth,c&&c.open?Math.max(560,pipWin.outerHeight):64+(pipWin.outerHeight-pipWin.innerHeight));}catch(e){}}
+/* Folded: just the bar (64 px). Unfolded: the height last chosen, a quarter of a 13-inch screen by default. */
+function fitPip(){var w=pipWin||(standalone?window:null);if(!w)return;var c=cur(),ui=store.ui||{},chrome=w.outerHeight-w.innerHeight;
+  try{w.resizeTo(w.outerWidth,(c&&c.open?(ui.openH||450):64)+chrome);}catch(e){}}
+var lastWide=null;
+function onResize(){var wd=host.innerWidth>=600;if(wd!==lastWide)render();}
+window.addEventListener("resize",onResize);
 
 /* ══ INSTALL ══ */
 var installEvt=null;
@@ -625,7 +731,9 @@ async function install(){
 /* ══ RENDER ══ */
 function render(){
   var c=cur();app.innerHTML="";
+  var wide=host.innerWidth>=600;lastWide=wide;app.classList.toggle("wide",wide);
   if(!c){
+    app.classList.remove("open");
     app.appendChild(h("div",{class:"welcome"},
       h("div",{style:"text-align:center"},h("img",{src:abs("icon-192.png"),alt:"",style:"width:72px;height:72px;border-radius:16px;box-shadow:0 0 0 1px var(--gold-lo)"})),
       h("h1",{text:"Destiny Tracker"}),
@@ -634,62 +742,95 @@ function render(){
       h("p",{class:"hint",style:"text-align:center;margin-top:16px",html:"Rules: <a href=\""+RULES_URL+"\" target=\"_blank\" rel=\"noopener\">Destiny &amp; Arcana</a>"})));
     return;
   }
-  var k=card(c.arcana),sc=score(c),pot=potency(sc),used=poolUsed(c),pl=pool(c);
+  var k=card(c.arcana),sc=score(c),pot=potency(sc),used=poolUsed(c),pl=pool(c),dc=8+pb(c.level)+(Number(c.sigMod)||0);
   app.classList.toggle("open",!!c.open);
-  /* the bar */
+  function toggle(){c.open=!c.open;save();render();fitPip();}
+  function dieBtn(i,size,label){var sd=SIDES[i];return h("button",{class:"d3"+(c.dice[i]?"":" off"),title:c.dice[i]?"Roll your d"+sd:"d"+sd+" spent",onclick:function(){useDie(i);}},
+    die3d(sd,{size:size,material:"gold",index:i}),label?h("small",{text:"d"+sd}):null);}
+  function showCard(){info(k.n+". "+k.name,"<b>Signature Ability</b> "+esc(k.ability)+" · <b>Destiny Impact</b> "+(k.impact>=0?"+":"")+k.impact+"<br><br><b>Power.</b> "+esc(k.power),"");}
+
+  /* ── the bar ── */
   var bar=h("div",{class:"bar"},
     h("button",{class:"face",title:"Characters",onclick:chars},h("img",{src:thumb(k.n),alt:k.name})),
-    h("div",{class:"who"},h("b",{text:c.name}),h("span",{html:"Score "+sc+" · <i>Vib "+used+"/"+pl+"</i>"})),
+    h("div",{class:"who"},h("b",{text:c.name}),h("span",{html:(wide?esc(k.name)+" · ":"")+"Score "+sc+" · <i>Vib "+used+"/"+pl+"</i>"})),
     c.exhaustion?h("span",{class:"exh-badge",title:"Exhaustion",text:"Ex "+c.exhaustion}):null,
     h("div",{class:"pts"+(c.points>sc?" temp":c.points<=1?" low":""),title:"Destiny Points"},h("b",{text:String(c.points)}),h("small",{text:"PTS"})),
-    h("div",{class:"minis"},SIDES.map(function(sd,i){return h("button",{class:"mn"+(c.dice[i]?"":" off"),title:c.dice[i]?"Roll your d"+sd:"d"+sd+" spent",onclick:function(){useDie(i);}},String(sd));})),
+    wide?h("div",{class:"d3row"},SIDES.map(function(sd,i){return dieBtn(i,40,false);}))
+        :h("div",{class:"minis"},SIDES.map(function(sd,i){return h("button",{class:"mn"+(c.dice[i]?"":" off"),title:c.dice[i]?"Roll your d"+sd:"d"+sd+" spent",onclick:function(){useDie(i);}},String(sd));})),
+    wide?h("button",{class:"qbtn g",title:"Natural 20 on the d20",onclick:nat20},"Nat 20"):null,
+    wide?h("button",{class:"qbtn e",title:"Natural 1 on the d20",onclick:nat1},"Nat 1"):null,
     h("button",{class:"iconbtn",title:"Undo",disabled:!undoStack.length,onclick:undo},"↶"),
-    h("button",{class:"iconbtn",title:c.open?"Fold":"Unfold","aria-expanded":String(!!c.open),onclick:function(){c.open=!c.open;save();render();fitPip();}},h("span",{class:"chev"},"▾")));
+    h("button",{class:"iconbtn",title:c.open?"Fold":"Unfold","aria-expanded":String(!!c.open),onclick:toggle},h("span",{class:"chev"},"▾")));
   app.appendChild(bar);
-  /* the panel */
-  var panel=h("div",{class:"panel"});
-  panel.appendChild(h("div",{class:"card"},
+
+  /* ── shared blocks ── */
+  var pointsCard=h("div",{class:"card"},
     h("h2",null,h("span",{text:"Destiny Points"}),h("span",{class:"sp"}),h("button",{class:"btn small",onclick:correct},"Correct")),
-    h("div",{class:"big-pts"},h("button",{class:"round",title:"Spend Points by hand",onclick:function(){snap();if(c.points>0){c.points--;log("−1 Point (by hand)","loss");save();render();}}},"−"),
+    h("div",{class:"big-pts"},h("button",{class:"round",title:"Spend 1 Point by hand",onclick:function(){snap();if(c.points>0){c.points--;log("−1 Point (by hand)","loss");save();render();}}},"−"),
       h("div",{class:"n",html:c.points+"<small> / "+sc+"</small>"}),
       h("button",{class:"round",title:"Gain 1 Point (brings dice back)",onclick:async function(){snap();var g=gain(1,false,"by hand");save();render();if(g.back.length)toast(g.back.join(", ")+" back");await settleVibrations();save();render();}},"+")),
-    h("div",{class:"stats"},h("div",null,h("b",{text:String(sc)}),"Score"),h("div",null,h("b",{text:String(pot)}),"Arcane Potency"),h("div",null,h("b",{text:String(8+pb(c.level)+(Number(c.sigMod)||0))}),"Vibration DC")),
-    sc>20?h("p",{class:"hint",style:"color:var(--gold-hi)",text:"Your Score is beyond 20. Ascension: the character passes beyond mortal play."}):null,
-    c.points>sc?h("p",{class:"hint",style:"color:var(--soul)",text:(c.points-sc)+" temporary Point"+(c.points-sc>1?"s":"")+" above your Score."}):null));
-  panel.appendChild(h("div",{class:"card"},
+    h("div",{class:"stats"},h("div",null,h("b",{text:String(sc)}),"Score"),h("div",null,h("b",{text:String(pot)}),"Arcane Potency"),h("div",null,h("b",{text:String(dc)}),"Vibration DC")),
+    sc>20?h("p",{class:"hint",style:"color:var(--gold-hi)",text:"Beyond 20: Ascension, the character passes beyond mortal play."}):null,
+    c.points>sc?h("p",{class:"hint",style:"color:var(--soul)",text:(c.points-sc)+" temporary Point"+(c.points-sc>1?"s":"")+" above your Score."}):null);
+  var diceCard=h("div",{class:"card"},
     h("h2",null,h("span",{text:"Destiny Dice"}),h("span",{class:"sp"}),h("small",{text:"tap a die to roll it"})),
-    h("div",{class:"dice"},SIDES.map(function(sd,i){return h("button",{class:"die"+(c.dice[i]?"":" off"),onclick:function(){useDie(i);}},"d"+sd);})),
-    h("p",{class:"hint",text:"A die comes back for every even total your Points reach or pass, into the lowest empty slot. With all five in hand, it becomes a Vibration."})));
-  panel.appendChild(h("div",{class:"card"},
-    h("h2",null,h("span",{text:"On the d20"})),
-    h("div",{class:"grid2"},h("button",{class:"btn gold",onclick:nat20},"Natural 20"),h("button",{class:"btn ember",onclick:nat1},"Natural 1")),
-    h("h2",{style:"margin-top:12px"},h("span",{text:"Rests"}),h("span",{class:"sp"}),h("small",{text:c.species==="Human"?(c.humanRest?"Twice-Born used":"Twice-Born ready"):""})),
+    h("div",{class:"d3row"},SIDES.map(function(sd,i){return dieBtn(i,wide?40:58,true);})),
+    wide?null:h("p",{class:"hint",text:"A die comes back for every even total your Points reach or pass, into the lowest empty slot. With all five in hand, it becomes a Vibration."}));
+  var actsCard=h("div",{class:"card"},
+    wide?null:h("h2",null,h("span",{text:"On the d20"})),
+    wide?null:h("div",{class:"grid2"},h("button",{class:"btn gold",onclick:nat20},"Natural 20"),h("button",{class:"btn ember",onclick:nat1},"Natural 1")),
+    h("h2",{style:wide?"":"margin-top:12px"},h("span",{text:"Rests"}),h("span",{class:"sp"}),h("small",{text:c.species==="Human"?(c.humanRest?"Twice-Born used":"Twice-Born ready"):""})),
     h("div",{class:"grid2"},h("button",{class:"btn",onclick:shortRest},"Short rest"),h("button",{class:"btn",onclick:longRest},"Long rest (+"+pot+")")),
-    h("h2",{style:"margin-top:12px"},h("span",{text:"Exhaustion"}),h("span",{class:"sp"}),h("small",{text:c.exhaustion?"−"+c.exhaustion+" to every d20 test":"none"})),
-    h("div",{class:"exh"},[1,2,3,4,5,6].map(function(n){return h("button",{class:n<=c.exhaustion?"on":"",title:n===6?"Level 6 is death":"Level "+n,onclick:function(){snap();c.exhaustion=c.exhaustion===n?n-1:n;log("Exhaustion set to "+c.exhaustion,"");save();render();}},n===6?"☠":String(n));}))));
-  var vc=h("div",{class:"card"},
-    h("h2",null,h("span",{text:"Arcane Vibrations"}),h("span",{class:"sp"}),h("small",{text:used+" / "+pl+" · VP ≤ "+pot})),
-    h("div",{class:"meter"},h("i",{style:"width:"+Math.min(100,pl?used/pl*100:0)+"%"})));
-  if(!c.vibs.length)vc.appendChild(h("div",{class:"empty",text:"No Vibration stored. One comes when a die would return with all five in hand."}));
-  else{var ul=h("ul",{class:"vibs"});c.vibs.forEach(function(v,i){ul.appendChild(h("li",null,h("span",{class:"vp",text:"VP "+v.vp}),h("div",{class:"t"},h("b",{text:v.name}),h("div",{text:v.effect})),h("button",{class:"btn small vib",onclick:function(){castVib(i);}},"Cast")));});vc.appendChild(ul);}
-  panel.appendChild(vc);
-  panel.appendChild(h("div",{class:"card"},h("h2",null,h("span",{text:k.n+". "+k.name}),h("span",{class:"sp"}),h("small",{text:k.ability+" · Impact "+(k.impact>=0?"+":"")+k.impact})),
-    h("p",{style:"margin:0;font-size:13.5px",html:"<b style='color:var(--gold)'>Power.</b> "+esc(k.power)})));
-  var lg=h("ul",{class:"log"});c.log.slice(0,40).forEach(function(e){lg.appendChild(h("li",{class:e.k},h("time",{text:time(e.t)}),e.m));});
-  panel.appendChild(h("div",{class:"card"},h("h2",null,h("span",{text:"Journal"})),c.log.length?lg:h("div",{class:"empty",text:"Nothing yet."})));
-  panel.appendChild(h("div",{class:"foot"},
-    h("button",{class:"btn gold",onclick:copyBeyond},"Copy for D&D Beyond"),
+    h("h2",{style:"margin-top:10px"},h("span",{text:"Exhaustion"}),h("span",{class:"sp"}),h("small",{text:c.exhaustion?"−"+c.exhaustion+" to every d20 test":"none"})),
+    h("div",{class:"exh"},[1,2,3,4,5,6].map(function(n){return h("button",{class:n<=c.exhaustion?"on":"",title:n===6?"Level 6 is death":"Level "+n,onclick:function(){snap();c.exhaustion=c.exhaustion===n?n-1:n;log("Exhaustion set to "+c.exhaustion,"");save();render();}},n===6?"☠":String(n));})));
+  function vibList(){
+    var box=h("div");
+    box.appendChild(h("div",{class:"meter"},h("i",{style:"width:"+Math.min(100,pl?used/pl*100:0)+"%"})));
+    if(!c.vibs.length)box.appendChild(h("div",{class:"empty",text:"No Vibration stored. One comes when a die would return with all five in hand."}));
+    else{var ul=h("ul",{class:"vibs"});c.vibs.forEach(function(v,i){ul.appendChild(h("li",null,h("span",{class:"vp",text:"VP "+v.vp}),h("div",{class:"t"},h("b",{text:v.name}),h("div",{text:v.effect})),h("button",{class:"btn small vib",onclick:function(){castVib(i);}},"Cast")));});box.appendChild(ul);}
+    return box;}
+  function logList(){var lg=h("ul",{class:"log"});c.log.slice(0,40).forEach(function(e){lg.appendChild(h("li",{class:e.k},h("time",{text:time(e.t)}),e.m));});return c.log.length?lg:h("div",{class:"empty",text:"Nothing yet."});}
+  function footBtns(cls){return h("div",{class:cls},
+    h("button",{class:"btn gold",onclick:copyBeyond},wide?"Copy for Beyond":"Copy for D&D Beyond"),
     h("button",{class:"btn",onclick:function(){editChar(false);}},"Character"),
     h("button",{class:"btn",onclick:chars},"Switch"),
     canPip?h("button",{class:"btn",onclick:popOut},pipWin?"Dock back":"Float over Beyond"):null,
-    !standalone&&!pipWin?h("button",{class:"btn",onclick:install},"Install"):null));
-  panel.appendChild(h("p",{class:"hint",style:"text-align:center;margin-top:12px",html:"Rules: <a href=\""+RULES_URL+"\" target=\"_blank\" rel=\"noopener\">Destiny &amp; Arcana</a> · <a href=\""+abs("../chapters/chaos-tables/")+"\" target=\"_blank\" rel=\"noopener\">Chaos Tables</a>"}));
+    !standalone&&!pipWin?h("button",{class:"btn",onclick:install},"Install"):null);}
+
+  var panel=h("div",{class:"panel"});
+  if(wide){
+    /* column 1: the card, large */
+    panel.appendChild(h("div",{class:"col cardcol"},
+      h("button",{class:"bigcard",title:k.name+": power and details",onclick:showCard},h("img",{src:fullMajor(k.n),alt:k.name})),
+      h("div",{class:"cap",text:k.ability+" · Impact "+(k.impact>=0?"+":"")+k.impact})));
+    /* column 2: Points, dice, rests */
+    panel.appendChild(h("div",{class:"col"},pointsCard,diceCard,actsCard));
+    /* column 3: Vibrations / Journal, then the tools */
+    var tab=c.tab==="log"?"log":"vib";
+    var tabs=h("div",{class:"tabs"},
+      h("button",{"aria-pressed":String(tab==="vib"),onclick:function(){c.tab="vib";save();render();}},"Vibrations "+used+"/"+pl),
+      h("button",{"aria-pressed":String(tab==="log"),onclick:function(){c.tab="log";save();render();}},"Journal"));
+    panel.appendChild(h("div",{class:"col"},tabs,
+      h("div",{class:"card",style:"flex:1 1 auto;overflow:auto"},tab==="vib"?h("p",{class:"hint",style:"margin:0 0 4px",text:"Pool "+used+" / "+pl+" · VP up to "+pot+" · cast for 1 Point, DC "+dc}):null,tab==="vib"?vibList():logList()),
+      footBtns("mini-foot")));
+  }else{
+    panel.appendChild(pointsCard);panel.appendChild(diceCard);panel.appendChild(actsCard);
+    panel.appendChild(h("div",{class:"card"},h("h2",null,h("span",{text:"Arcane Vibrations"}),h("span",{class:"sp"}),h("small",{text:used+" / "+pl+" · VP ≤ "+pot})),vibList()));
+    panel.appendChild(h("div",{class:"card"},h("h2",null,h("span",{text:k.n+". "+k.name}),h("span",{class:"sp"}),h("small",{text:k.ability+" · Impact "+(k.impact>=0?"+":"")+k.impact})),
+      h("div",{class:"narrowcard"},h("button",{class:"bigcard",title:k.name,onclick:showCard},h("img",{src:fullMajor(k.n),alt:k.name})),
+        h("p",{style:"margin:0;font-size:13.5px",html:"<b style='color:var(--gold)'>Power.</b> "+esc(k.power)}))));
+    panel.appendChild(h("div",{class:"card"},h("h2",null,h("span",{text:"Journal"})),logList()));
+    panel.appendChild(footBtns("foot"));
+    panel.appendChild(h("p",{class:"hint",style:"text-align:center;margin-top:12px",html:"Rules: <a href=\""+RULES_URL+"\" target=\"_blank\" rel=\"noopener\">Destiny &amp; Arcana</a> · <a href=\""+abs("../chapters/chaos-tables/")+"\" target=\"_blank\" rel=\"noopener\">Chaos Tables</a>"}));
+  }
   app.appendChild(panel);
+  mountDice(app);
 }
 
 /* fonts with absolute URLs, so they also load in the floating window */
 var ff=document.createElement("style");ff.textContent='@font-face{font-family:"FH Cinzel";src:url("'+abs("../fonts/Cinzel%20Decorative%20Bold.woff2")+'") format("woff2");font-weight:700;font-display:swap}';document.head.appendChild(ff);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
+if(standalone)document.body.classList.add("standalone");
 window.addEventListener("storage",function(e){if(e.key===KEY){store=load();render();}});
 render();
 })();
