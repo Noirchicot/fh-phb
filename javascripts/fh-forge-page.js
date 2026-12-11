@@ -45,6 +45,20 @@
       h.classList.add("fh-forge-step");
     });
   }
-  if (window.document$ && window.document$.subscribe) window.document$.subscribe(go);
-  else document.addEventListener("DOMContentLoaded", go);
+  /* ⭐ DESTINY & ARCANA → TRAQUEUR — Eric, 2026-12-12 : « dans Destiny and Arcana une flèche
+     vers la droite (comme dans Soulforge) ». Même barre du haut que ci-dessus
+     (.fh-forge-top, fh-night.css), sans le reste de l'habit forge. Le chapitre est
+     généré depuis le vault : rien n'est écrit dans le .md. */
+  function destiny() {
+    var h1 = document.getElementById("destiny-arcana");
+    if (!h1 || document.querySelector(".fh-forge-top")) return;
+    var top = document.createElement("div");
+    top.className = "fh-forge-top";
+    top.innerHTML = '<a class="home" href="../../rules/">← Rules Reference</a>' +
+      '<a class="shop" href="../../destiny/">Destiny Tracker →</a>';
+    h1.parentNode.insertBefore(top, h1);
+  }
+  function all() { go(); destiny(); }
+  if (window.document$ && window.document$.subscribe) window.document$.subscribe(all);
+  else document.addEventListener("DOMContentLoaded", all);
 })();
