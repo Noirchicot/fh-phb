@@ -33,7 +33,7 @@ that decide, the secrets that explain, and the console that runs the campaign.</
 -   <span class="fh-card-title">Chaos &amp; Fate</span>
 
     - [Chaos Tables](chapters/chaos-tables.md)
-    - [Destiny & Arcana — the Deck](chapters/fates-hand-mechanic.md#3-the-deck)
+    - [Destiny & Arcana — the Deck](chapters/fates-hand-mechanic.md#8-the-major-arcana)
 
 -   <span class="fh-card-title">Secrets</span>
 

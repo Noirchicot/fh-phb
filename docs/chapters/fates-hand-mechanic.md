@@ -8,7 +8,29 @@ Glimmers of true power flicker beyond mortal sight, revealing a grand tapestry o
 
 ---
 
-## 1. Your Hand of Fate
+## 1. Your Major Arcana
+
+Every hero is born under a card. When you create your character, choose or draw one of the 22 **Major Arcana** of the tarot. Your card is the person your fate could turn out to be: play its meaning, and fate will answer.
+
+Your card gives you:
+
+- a **meaning**, a few words to play;
+- a [Signature Ability](#signature-ability){ .fh-lien title="The ability tied to your Major Arcana. It powers your Vibrations." }, the ability that powers its Vibrations;
+- a [Destiny Impact](#destiny-impact){ .fh-lien title="What your Major Arcana adds to your Destiny Score, from +0 to +2." }, from +0 to +2 to your Destiny Score;
+- a **Power** you can use in play, like a species trait;
+- six [Vibrations](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand." }, one-shot powers you can store later in play.
+
+You hold one card at a time. Later in play, an [Arcane Awakening](#arcane-awakening){ .fh-lien title="Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's max face with exactly 1 Point left, on a Natural 20 on an Overreach roll, or on 12 or more on a Chaos roll." } may offer you another.
+
+For a first character, take one of the three starter cards: **The Fool**, **The Chariot** or **The Sun**. You can also draw your card at random, or choose any of the 22.
+
+Write your card, its Destiny Impact and its Power on your sheet. That is all you need to finish your character: the rules of Destiny below are for play.
+
+[Draw a card at random](https://noirchicot.github.io/fh-phb/tarot.html?deck=major) · [See all 22 cards](#8-the-major-arcana)
+
+---
+
+## 2. The Rules of Destiny
 
 Destiny is counted three ways. Your [Destiny Score](#destiny-score){ .fh-lien title="Your ceiling of Destiny: your proficiency bonus, 2 for your species, your card's Destiny Impact and any other gift of fate. Beyond 20 lies Ascension." } is your ceiling. Your [Destiny Points](#destiny-points){ .fh-lien title="The Destiny you hold right now. You spend them on Destiny Dice and regain them through Rekindling." } are what you hold right now. Your [Destiny Dice](#destiny-dice){ .fh-lien title="The d4, d6, d8, d10 and d12 you roll to bend a d20 test, one of each at most. A die comes back each time your Points rise to or past an even number." } are how you spend them.
 
@@ -27,7 +49,7 @@ Your Score grows with your proficiency bonus.
 
 ### Your Arcane Potency
 
-Your Destiny Score sets your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration Power you can store." }, from 1 to 6. It is how many Points you rekindle after a long rest (section 4), and the highest [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } you can store (section 8).
+Your Destiny Score sets your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration Power you can store." }, from 1 to 6. It is how many Points you rekindle after a long rest (section 3), and the highest [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } you can store (section 7).
 
 | Destiny Score | Arcane Potency |
 | --- | --- |
@@ -54,7 +76,7 @@ Your Destiny Dice sit in a row of slots: d4, d6, d8, d10, d12. A die you spend l
 
 Each time your Points rise to or past an even number, one die comes back, always into the lowest empty slot. If your Points climb past several even numbers at once, you get a die back for each.
 
-You hold at most one die of each size, five in all. When every slot is full, a die that would come back turns into an [Arcane Vibration](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand." } instead (section 8).
+You hold at most one die of each size, five in all. When every slot is full, a die that would come back turns into an [Arcane Vibration](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand." } instead (section 7).
 
 Your Points rise and fall during play, so a given total does not mean a given die. Only the lowest empty slot matters.
 
@@ -72,26 +94,188 @@ Every species starts with the same base of 2. Three of them also carry a Destiny
 
 ---
 
-## 2. The Major Arcana
+## 3. Rekindling
 
-Twenty-two cards, and each one is a person your fate could turn out to be.
-A card is never just a bonus: it carries a **meaning**, it moves your Destiny
-Score, it grants a **power** you may use, and it can sing **vibrations** into
-your soul — six ways the world answers you.
+Fate does not stay spent. When you finish a long rest, your Destiny **rekindles**: you regain as many Destiny Points as your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration Power you can store." }.
 
-At character creation, draw your card among the 22 Major Arcana ([Random Tarot Card Generator](https://randomtarotcard.com/Death.html)) — or take one of the **three starter cards** the builder sets out for a first character (The Fool, The Chariot, The Sun). Only one Major Arcana is ever active — powers never stack. New cards come later, drawn on an Arcane Awakening (§7).
+Rekindling never takes you above your Score. Every even number you pass on the way brings a die back, as usual.
 
-Each card's page gives:
+**Human — Twice-Born.** Once per long rest, when a human finishes a short rest, they rekindle 1 more Destiny Point.
+
+Some cards, spells and rites also restore Points. Each one says how.
+
+> *Example — Bram has a Destiny Score of 10 and wakes up with 4 Points. He rekindles 3 and climbs to 7. Passing 6 brings one die back. Bram is human: after a short rest at noon, he rekindles 1 more Point and reaches 8, and a second die comes back.*
+
+---
+
+## 4. Using Destiny Dice
+
+When you make a d20 test, you can roll one of your Destiny Dice and add it to the total. You decide after seeing the d20, before the GM tells you whether you succeed. Then subtract the number on the die from your Destiny Points. The die is spent until it comes back.
+
+If your Points drop to 0 or below, you fall into [Chaos](#chaos){ .fh-lien title="What happens when spending a Destiny Die drops your Points to 0 or below: an Overreach roll to escape it, and a Chaos roll if that fails." } (section 5).
+
+> *Example — Lirien has 6 Points and misses a leap by 3. She rolls her d6 and gets a 5: the leap succeeds, and she drops to 1 Point. She is safe for now, but one more push could tip her into Chaos.*
+
+### Rolling a 20 or a max face
+
+- A **Natural 20** on the d20 costs 1 Destiny Point.
+- The **max face** of a Destiny Die, such as a 4 on a d4 or a 12 on a d12, is an [Arcane Critical Success](#arcane-critical-success){ .fh-lien title="The max face on a Destiny Die. The test counts as a Natural 20 and costs only 1 Point." }. The test counts as a Natural 20, and it costs 1 Point instead of the die's value.
+
+Either way, if that Point was your last one, fate breaks open: you have an [Arcane Awakening](#arcane-awakening){ .fh-lien title="Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's max face with exactly 1 Point left, on a Natural 20 on an Overreach roll, or on 12 or more on a Chaos roll." } (section 6), which takes the place of Chaos. With no Points left, a Natural 20 costs nothing.
+
+> *Example — Down to her last Point, Mira gambles her d4 on a desperate parry. It shows a 4. The parry becomes a critical success, she spends her last Point, and her Arcana awakens.*
+
+### Rolling a 1
+
+A 1 is an offer, whether it is a Natural 1 on the d20 or a 1 on a Destiny Die (an [Arcane Critical Failure](#arcane-critical-failure){ .fh-lien title="A 1 on a Destiny Die. Accept it, and the test fails, the die is lost and you gain 1 Point. Or refuse it by invoking Chaos." }). Choose:
+
+- **Accept.** The test fails. You gain 1 Destiny Point, which often lands you on an even number and brings a die straight back. After a Natural 1 the Point is temporary and can carry you above your Score.
+- **Refuse.** [Invoke Chaos](#invoking-chaos){ .fh-lien title="Refusing a 1, on a d20 or a Destiny Die. The test succeeds, but there is no Overreach roll: your Points drop to 0 and you make a Chaos roll with 2d6." }. The test succeeds, as if you had rolled a Natural 20. In exchange your Points drop to 0 and you make a Chaos roll with 2d6 on the table of the ability you were using.
+
+A Destiny Die that shows a 1 is lost either way.
+
+---
+
+## 5. Overreach & Chaos
+
+> "When fortune smiles, it always demands a price. When it frowns, you must risk even more to survive."
+
+You fall into Chaos when spending a Destiny Die drops your Points to 0 or below. It comes in two steps: the Overreach roll, to escape, and the Chaos roll, if you fail.
+
+### 5.1 Overreach roll
+
+Your [Overreach](#overreach){ .fh-lien title="How far below 0 your Points fell when you spent a Destiny Die. It raises the DC of the Overreach roll and adds to the Chaos roll." } is how far below 0 you landed. Spend a 9 with 4 Points left, and your Overreach is 5.
+
+Make an [Overreach roll](#overreach-roll){ .fh-lien title="The saving throw that can spare you the Chaos roll: the ability you were using, against DC 10 plus your Overreach. A success costs one level of Exhaustion instead. A Natural 20 awakens you." }: a saving throw with the ability you were using. The DC is 10 plus your Overreach.
+
+- **Natural 20:** fate turns your way, and you have an Arcane Awakening instead.
+- **Success:** you escape with 1 level of [Exhaustion](#exhaustion){ .fh-lien title="In Fate's Hand, each level is −1 to every d20 test, and level 6 is death. A long rest removes a level, and a short rest removes one more once per long rest." }. Chaos ends there.
+- **Failure:** make a Chaos roll (5.2).
+
+#### Exhaustion — house scale
+
+Chaos hands out Exhaustion often, so Fate's Hand keeps the six levels and flattens them:
+
+- Each level gives −1 to every d20 test: ability checks, attacks and saving throws. Levels stack, so level 3 is −3.
+- That is the whole penalty. There is no halved speed, no lost hit point maximum and no disadvantage.
+- Level 6 is death.
+- A long rest removes 1 level. Once per long rest, a short rest removes 1 more.
+
+> *Example — Karnos ends a bad night at Exhaustion 3. His long rest brings him to 2. After a hard fight, a short rest brings him to 1. A second short rest that day does nothing; his next long rest will.*
+
+### 5.2 Chaos roll
+
+Roll 1d6, add your Overreach, and read the result on the [Chaos table](chaos-tables.md) of the ability you were using. This is your [Chaos roll](#chaos-roll){ .fh-lien title="The roll on the Chaos table of the ability involved: 1d6 plus your Overreach after a failed Overreach roll, or 2d6 when you invoke Chaos. Up to 8 the harm passes, 9 and 10 leave a permanent mark, 11 can kill, and 12 or more awakens you." }.
+
+When you invoke Chaos by refusing a 1, there is no Overreach roll. Your Points drop to 0 and you make the Chaos roll with 2d6.
+
+Every Chaos table reads the same way:
+
+- **8 or less:** a temporary after-effect.
+- **9 or 10:** a permanent after-effect.
+- **11:** a permanent after-effect, and roll a d4. On a 1, the wound kills you.
+- **12 or more:** no wound at all. You have an Arcane Awakening.
+
+> *Example — Karnos has 4 Points and throws everything into a blow with his d10. He rolls a 9: the blow lands, but his Overreach is 5. He fails his Overreach roll, a Strength save against DC 15, and makes his Chaos roll: a d6 for a 4, plus his Overreach, makes 9. A permanent after-effect: his shoulder never fully heals.*
+
+> *Example — Ysolde rolls a Natural 1 on the save that would keep her standing. She refuses it. She stays on her feet, her Points drop to 0, and she makes her Chaos roll with 2d6 on the Constitution table: two sixes. Instead of a wound, her Arcana awakens.*
+
+---
+
+## 6. Arcane Awakening
+
+Four moments can awaken your Arcana. Each one is a brush with ruin:
+
+- a **Natural 20** on a d20 test when you have exactly 1 Point left;
+- a **max face** on a Destiny Die when you have exactly 1 Point left;
+- a **Natural 20 on an Overreach roll**;
+- **12 or more on a Chaos roll**.
+
+When it happens, draw a card from the full tarot deck of 78 cards.
+
+- **[Minor Arcana](#minor-arcana){ .fh-lien title="One of the 56 suit cards, drawn only on an Arcane Awakening. It gives temporary Points equal to its value, and a Brick." }.** Gain temporary Destiny Points equal to the card's value: its number, 1 for an Ace, 10 for a Page, Knight, Queen or King. You also receive a [Brick](#brick){ .fh-lien title="What a Minor Arcana gives you besides Points: the chance to dream something into being, in a story you write." } (section 6.1).
+- **[Major Arcana](#major-arcana){ .fh-lien title="One of the 22 trump cards. You hold one at a time. It gives you a Signature Ability, a Destiny Impact, a Power and six Vibrations." }.** Your Destiny Score rises by 1 and you gain 10 temporary Destiny Points. Then choose: keep your card, or take the new one and its powers in its place. Only one Major Arcana is ever active, and powers never stack.
+
+Points from an Awakening bring dice back as usual: 10 Points can return five dice.
+
+> *Example — Alysandra, down to her last Point, lands a final strike on a Natural 20. The Point is spent and her Arcana awakens. She draws The Emperor: her Score rises by 1, she gains 10 temporary Points, and she chooses to take the Emperor's power.*
+
+### 6.1 The Brick — dreaming something into being
+
+A **Brick** is not a power. It is a roleplay opportunity: the chance to dream
+something into reality. It has no objective, no statistics and no cost — and
+the table should not go looking for any.
+
+**How it is given.** When you draw a Minor Arcana, the GM hands you a Brick with
+these words, and no others:
+
+> *Dream something. Tie it to your character's background and their aspirations.
+> You will incept it — but you will not control it.*
+
+**What you owe.** A written story, composed by the player, on the theme of
+the **Minor Arcana** you drew. Its suit and its number colour the dream; they do not
+constrain it. There is no length requirement and no deadline — only that it be
+written, and be yours.
+
+**What it costs you.** Nothing in points. But the dream marks you: it surfaces
+as tattoos across your body, in the imagery of the story you told. You did not
+choose them and you cannot remove them.
+
+**What it does to you.** You feel the urge to tell the story — because the
+dream is *so real*. Not a compulsion the GM enforces with a save; a pull the
+player is invited to play. Over time this becomes the call of the White Void,
+and it grows stronger and stronger as time passes. A Brick is the beginning of
+something, not the end of it.
+
+**What you do not get.** You do not choose *when* the dream takes hold, *where* it
+lands, or *what* it becomes when it does. ÂNON's only power is the intuition
+that chooses who dreams — never the when, never the what. Shaping the Brick
+seeds a pocket of **White Void**; what that pocket does afterwards is the world's
+business, not the dreamer's. *(Full cycle — barrier, displacement, recomposition,
+fusion — in Les Forces Primordiales de Nymedes.)*
+
+> [!note] For the GM
+> Do not ask what the Brick *does*. Ask what the player dreamed, and then let
+> the world answer in its own time. A Brick that is never mechanically resolved
+> has still done its whole job the moment the tattoos appear and the player starts
+> wanting to tell you about them.
+
+---
+
+## 7. Arcane Vibrations
+
+Each Major Arcana holds six [Vibrations](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand." }, listed under the card in the Deck (section 8). A Vibration is a one-shot power that you store in your soul and release when you choose. Its strength is its [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } (VP), from 1 to 6.
+
+### Gaining a Vibration
+
+Your Arcana vibrates when fate has nothing more to give you. Each time a Destiny Die would come back while all five of your dice are already in hand, it turns into a Vibration instead: store one Vibration of your choice.
+
+- **Highest VP.** A Vibration's VP can be at most your Arcane Potency. You can always choose a weaker one.
+- **[Vibration pool](#vibration-pool){ .fh-lien title="Your room for Vibrations. It equals your Destiny Score: the VP of all the Vibrations you store together cannot go above it." }.** It equals your Destiny Score. The VP of all the Vibrations you hold together cannot go above it. A Vibration that does not fit is lost.
+- You may store the same Vibration more than once.
+
+### Casting a Vibration
+
+Casting a stored Vibration uses it up and costs 1 Destiny Point. It needs no components. It takes your action unless its effect says otherwise, and it draws on your card's [Signature Ability](#signature-ability){ .fh-lien title="The ability tied to your Major Arcana. It powers your Vibrations." }: the save DC is 8 plus your proficiency bonus plus that ability's modifier.
+
+A rest brings no Vibration back. Only new ones can be stored.
+
+> *Example — Caracole has a Destiny Score of 11. His Arcane Potency is 3, so he rekindles 3 Points a day and can store Vibrations up to VP 3. His Vibration pool is 11. All five of his dice are in hand when he rekindles 3 Points and climbs from 7 to 10. He passes 8 and 10, so two dice should come back, but he has no empty slot: his Arcana vibrates twice. He stores a VP 3 Vibration and a VP 1 Vibration, which fill 4 of his 11. In the next fight, he spends 1 Point to release the VP 3 one.*
+
+> [!note] Vibrations and aberrants
+> The 132 Vibration powers are also the prize pool of **aberrant kills**: a slain aberrant yields a catalyst whose power is drawn from the Vibration tables — the arcana matching the aberrant's nature, VP capped by its CR tier.
+
+---
+
+## 8. The Major Arcana
+
+The full deck, card by card. Each card gives:
 
 - **Meaning** — a symbolic summary.
 - **Signature Ability** — the card's ability score, read on *your* sheet: the spellcasting ability of its Vibrations.
-- **Destiny Impact** — a modifier to the initial Destiny score.
-- **Power** — a regularly usable ability (like a racial trait).
-- **Vibrations** — six stored one-shot effects, of Vibration Power 1 to 6 (the rules: §8).
-
-## 3. The Deck
-
-The full deck, card by card — meaning, signature ability, impact, power, and the six Vibrations of each.
+- **Destiny Impact** — a modifier to your Destiny Score.
+- **Power** — a regularly usable ability, like a species trait.
+- **Vibrations** — six stored one-shot effects, of Vibration Power 1 to 6 (section 7).
 
 ### 0. The Fool
 
@@ -268,177 +452,6 @@ rebirth, higher calling, final reckoning. Weighing the past, offering redemption
 accomplishment, wholeness, unity. The end of one cycle, opening to a new beginning.
 
 [Read the full entry →](arcana/the-world.md)
-
-## 4. Rekindling
-
-Fate does not stay spent. When you finish a long rest, your Destiny **rekindles**: you regain as many Destiny Points as your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration Power you can store." }.
-
-Rekindling never takes you above your Score. Every even number you pass on the way brings a die back, as usual.
-
-**Human — Twice-Born.** Once per long rest, when a human finishes a short rest, they rekindle 1 more Destiny Point.
-
-Some cards, spells and rites also restore Points. Each one says how.
-
-> *Example — Bram has a Destiny Score of 10 and wakes up with 4 Points. He rekindles 3 and climbs to 7. Passing 6 brings one die back. Bram is human: after a short rest at noon, he rekindles 1 more Point and reaches 8, and a second die comes back.*
-
----
-
-## 5. Using Destiny Dice
-
-When you make a d20 test, you can roll one of your Destiny Dice and add it to the total. You decide after seeing the d20, before the GM tells you whether you succeed. Then subtract the number on the die from your Destiny Points. The die is spent until it comes back.
-
-If your Points drop to 0 or below, you fall into [Chaos](#chaos){ .fh-lien title="What happens when spending a Destiny Die drops your Points to 0 or below: an Overreach roll to escape it, and a Chaos roll if that fails." } (section 6).
-
-> *Example — Lirien has 6 Points and misses a leap by 3. She rolls her d6 and gets a 5: the leap succeeds, and she drops to 1 Point. She is safe for now, but one more push could tip her into Chaos.*
-
-### Rolling a 20 or a max face
-
-- A **Natural 20** on the d20 costs 1 Destiny Point.
-- The **max face** of a Destiny Die, such as a 4 on a d4 or a 12 on a d12, is an [Arcane Critical Success](#arcane-critical-success){ .fh-lien title="The max face on a Destiny Die. The test counts as a Natural 20 and costs only 1 Point." }. The test counts as a Natural 20, and it costs 1 Point instead of the die's value.
-
-Either way, if that Point was your last one, fate breaks open: you have an [Arcane Awakening](#arcane-awakening){ .fh-lien title="Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's max face with exactly 1 Point left, on a Natural 20 on an Overreach roll, or on 12 or more on a Chaos roll." } (section 7), which takes the place of Chaos. With no Points left, a Natural 20 costs nothing.
-
-> *Example — Down to her last Point, Mira gambles her d4 on a desperate parry. It shows a 4. The parry becomes a critical success, she spends her last Point, and her Arcana awakens.*
-
-### Rolling a 1
-
-A 1 is an offer, whether it is a Natural 1 on the d20 or a 1 on a Destiny Die (an [Arcane Critical Failure](#arcane-critical-failure){ .fh-lien title="A 1 on a Destiny Die. Accept it, and the test fails, the die is lost and you gain 1 Point. Or refuse it by invoking Chaos." }). Choose:
-
-- **Accept.** The test fails. You gain 1 Destiny Point, which often lands you on an even number and brings a die straight back. After a Natural 1 the Point is temporary and can carry you above your Score.
-- **Refuse.** [Invoke Chaos](#invoking-chaos){ .fh-lien title="Refusing a 1, on a d20 or a Destiny Die. The test succeeds, but there is no Overreach roll: your Points drop to 0 and you make a Chaos roll with 2d6." }. The test succeeds, as if you had rolled a Natural 20. In exchange your Points drop to 0 and you make a Chaos roll with 2d6 on the table of the ability you were using.
-
-A Destiny Die that shows a 1 is lost either way.
-
----
-
-## 6. Overreach & Chaos
-
-> "When fortune smiles, it always demands a price. When it frowns, you must risk even more to survive."
-
-You fall into Chaos when spending a Destiny Die drops your Points to 0 or below. It comes in two steps: the Overreach roll, to escape, and the Chaos roll, if you fail.
-
-### 6.1 Overreach roll
-
-Your [Overreach](#overreach){ .fh-lien title="How far below 0 your Points fell when you spent a Destiny Die. It raises the DC of the Overreach roll and adds to the Chaos roll." } is how far below 0 you landed. Spend a 9 with 4 Points left, and your Overreach is 5.
-
-Make an [Overreach roll](#overreach-roll){ .fh-lien title="The saving throw that can spare you the Chaos roll: the ability you were using, against DC 10 plus your Overreach. A success costs one level of Exhaustion instead. A Natural 20 awakens you." }: a saving throw with the ability you were using. The DC is 10 plus your Overreach.
-
-- **Natural 20:** fate turns your way, and you have an Arcane Awakening instead.
-- **Success:** you escape with 1 level of [Exhaustion](#exhaustion){ .fh-lien title="In Fate's Hand, each level is −1 to every d20 test, and level 6 is death. A long rest removes a level, and a short rest removes one more once per long rest." }. Chaos ends there.
-- **Failure:** make a Chaos roll (6.2).
-
-#### Exhaustion — house scale
-
-Chaos hands out Exhaustion often, so Fate's Hand keeps the six levels and flattens them:
-
-- Each level gives −1 to every d20 test: ability checks, attacks and saving throws. Levels stack, so level 3 is −3.
-- That is the whole penalty. There is no halved speed, no lost hit point maximum and no disadvantage.
-- Level 6 is death.
-- A long rest removes 1 level. Once per long rest, a short rest removes 1 more.
-
-> *Example — Karnos ends a bad night at Exhaustion 3. His long rest brings him to 2. After a hard fight, a short rest brings him to 1. A second short rest that day does nothing; his next long rest will.*
-
-### 6.2 Chaos roll
-
-Roll 1d6, add your Overreach, and read the result on the [Chaos table](chaos-tables.md) of the ability you were using. This is your [Chaos roll](#chaos-roll){ .fh-lien title="The roll on the Chaos table of the ability involved: 1d6 plus your Overreach after a failed Overreach roll, or 2d6 when you invoke Chaos. Up to 8 the harm passes, 9 and 10 leave a permanent mark, 11 can kill, and 12 or more awakens you." }.
-
-When you invoke Chaos by refusing a 1, there is no Overreach roll. Your Points drop to 0 and you make the Chaos roll with 2d6.
-
-Every Chaos table reads the same way:
-
-- **8 or less:** a temporary after-effect.
-- **9 or 10:** a permanent after-effect.
-- **11:** a permanent after-effect, and roll a d4. On a 1, the wound kills you.
-- **12 or more:** no wound at all. You have an Arcane Awakening.
-
-> *Example — Karnos has 4 Points and throws everything into a blow with his d10. He rolls a 9: the blow lands, but his Overreach is 5. He fails his Overreach roll, a Strength save against DC 15, and makes his Chaos roll: a d6 for a 4, plus his Overreach, makes 9. A permanent after-effect: his shoulder never fully heals.*
-
-> *Example — Ysolde rolls a Natural 1 on the save that would keep her standing. She refuses it. She stays on her feet, her Points drop to 0, and she makes her Chaos roll with 2d6 on the Constitution table: two sixes. Instead of a wound, her Arcana awakens.*
-
----
-
-## 7. Arcane Awakening
-
-Four moments can awaken your Arcana. Each one is a brush with ruin:
-
-- a **Natural 20** on a d20 test when you have exactly 1 Point left;
-- a **max face** on a Destiny Die when you have exactly 1 Point left;
-- a **Natural 20 on an Overreach roll**;
-- **12 or more on a Chaos roll**.
-
-When it happens, draw a card from the full tarot deck of 78 cards.
-
-- **[Minor Arcana](#minor-arcana){ .fh-lien title="One of the 56 suit cards, drawn only on an Arcane Awakening. It gives temporary Points equal to its value, and a Brick." }.** Gain temporary Destiny Points equal to the card's value: its number, 1 for an Ace, 10 for a Page, Knight, Queen or King. You also receive a [Brick](#brick){ .fh-lien title="What a Minor Arcana gives you besides Points: the chance to dream something into being, in a story you write." } (section 7.1).
-- **[Major Arcana](#major-arcana){ .fh-lien title="One of the 22 trump cards. You hold one at a time. It gives you a Signature Ability, a Destiny Impact, a Power and six Vibrations." }.** Your Destiny Score rises by 1 and you gain 10 temporary Destiny Points. Then choose: keep your card, or take the new one and its powers in its place. Only one Major Arcana is ever active, and powers never stack.
-
-Points from an Awakening bring dice back as usual: 10 Points can return five dice.
-
-> *Example — Alysandra, down to her last Point, lands a final strike on a Natural 20. The Point is spent and her Arcana awakens. She draws The Emperor: her Score rises by 1, she gains 10 temporary Points, and she chooses to take the Emperor's power.*
-
-### 7.1 The Brick — dreaming something into being
-
-A **Brick** is not a power. It is a roleplay opportunity: the chance to dream
-something into reality. It has no objective, no statistics and no cost — and
-the table should not go looking for any.
-
-**How it is given.** When you draw a Minor Arcana, the GM hands you a Brick with
-these words, and no others:
-
-> *Dream something. Tie it to your character's background and their aspirations.
-> You will incept it — but you will not control it.*
-
-**What you owe.** A written story, composed by the player, on the theme of
-the **Minor Arcana** you drew. Its suit and its number colour the dream; they do not
-constrain it. There is no length requirement and no deadline — only that it be
-written, and be yours.
-
-**What it costs you.** Nothing in points. But the dream marks you: it surfaces
-as tattoos across your body, in the imagery of the story you told. You did not
-choose them and you cannot remove them.
-
-**What it does to you.** You feel the urge to tell the story — because the
-dream is *so real*. Not a compulsion the GM enforces with a save; a pull the
-player is invited to play. Over time this becomes the call of the White Void,
-and it grows stronger and stronger as time passes. A Brick is the beginning of
-something, not the end of it.
-
-**What you do not get.** You do not choose *when* the dream takes hold, *where* it
-lands, or *what* it becomes when it does. ÂNON's only power is the intuition
-that chooses who dreams — never the when, never the what. Shaping the Brick
-seeds a pocket of **White Void**; what that pocket does afterwards is the world's
-business, not the dreamer's. *(Full cycle — barrier, displacement, recomposition,
-fusion — in Les Forces Primordiales de Nymedes.)*
-
-> [!note] For the GM
-> Do not ask what the Brick *does*. Ask what the player dreamed, and then let
-> the world answer in its own time. A Brick that is never mechanically resolved
-> has still done its whole job the moment the tattoos appear and the player starts
-> wanting to tell you about them.
-
-## 8. Arcane Vibrations
-
-Each Major Arcana holds six [Vibrations](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand." }, listed under the card in the Deck (section 3). A Vibration is a one-shot power that you store in your soul and release when you choose. Its strength is its [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } (VP), from 1 to 6.
-
-### Gaining a Vibration
-
-Your Arcana vibrates when fate has nothing more to give you. Each time a Destiny Die would come back while all five of your dice are already in hand, it turns into a Vibration instead: store one Vibration of your choice.
-
-- **Highest VP.** A Vibration's VP can be at most your Arcane Potency. You can always choose a weaker one.
-- **[Vibration pool](#vibration-pool){ .fh-lien title="Your room for Vibrations. It equals your Destiny Score: the VP of all the Vibrations you store together cannot go above it." }.** It equals your Destiny Score. The VP of all the Vibrations you hold together cannot go above it. A Vibration that does not fit is lost.
-- You may store the same Vibration more than once.
-
-### Casting a Vibration
-
-Casting a stored Vibration uses it up and costs 1 Destiny Point. It needs no components. It takes your action unless its effect says otherwise, and it draws on your card's [Signature Ability](#signature-ability){ .fh-lien title="The ability tied to your Major Arcana. It powers your Vibrations." }: the save DC is 8 plus your proficiency bonus plus that ability's modifier.
-
-A rest brings no Vibration back. Only new ones can be stored.
-
-> *Example — Caracole has a Destiny Score of 11. His Arcane Potency is 3, so he rekindles 3 Points a day and can store Vibrations up to VP 3. His Vibration pool is 11. All five of his dice are in hand when he rekindles 3 Points and climbs from 7 to 10. He passes 8 and 10, so two dice should come back, but he has no empty slot: his Arcana vibrates twice. He stores a VP 3 Vibration and a VP 1 Vibration, which fill 4 of his 11. In the next fight, he spends 1 Point to release the VP 3 one.*
-
-> [!note] Vibrations and aberrants
-> The 132 Vibration powers are also the prize pool of **aberrant kills**: a slain aberrant yields a catalyst whose power is drawn from the Vibration tables — the arcana matching the aberrant's nature, VP capped by its CR tier.
-
----
 
 ## 9. Destiny Lexicon
 

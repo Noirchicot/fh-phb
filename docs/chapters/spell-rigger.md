@@ -76,7 +76,7 @@ your spellcasting — the verbal component or the somatic one, your choice, not 
 Your **[Vibration pool](fates-hand-mechanic.md#vibration-pool){ .fh-lien title="Your room for Vibrations. It equals your Destiny Score: the VP of all the Vibrations you store together cannot go above it." } grows by 1**: the VP of the
 Vibrations you store may add up to your Destiny Score plus 1.
 
-*See [The Destiny System](fates-hand-mechanic.md) §8 for storing and casting
+*See [The Destiny System](fates-hand-mechanic.md) §7 for storing and casting
 Vibrations.*
 
 ## Level 17
@@ -90,7 +90,7 @@ It is stored under the ordinary rules, and they are the whole limit — no other
 
 - **Its VP is the spell's level, one step up the ladder** — a 1st-level spell is VP 2, a
   3rd-level spell VP 4, a 5th-level spell VP 6, exactly as the Vibration tables read
-  ([The Destiny System](fates-hand-mechanic.md) §8).
+  ([The Destiny System](fates-hand-mechanic.md) §7).
 
 - **Your Arcane Potency has to reach that VP**, or the spell passes through you as it would
   through anyone else.

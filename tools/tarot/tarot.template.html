@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fate's Hand — Arcane Awakening Draw</title>
-<!-- Fate's Hand — standalone Tarot draw, the Arcane Awakening of Destiny & Arcana §7.
+<!-- Fate's Hand — standalone Tarot draw, the Arcane Awakening of Destiny & Arcana §6.
      Source: tools/tarot/tarot.template.html — docs/tarot.html is BUILT by
      tools/tarot/build_tarot.py, never edited by hand.
      Major Arcana: the builder's deck (arcana.js) and art; the Vibrations are read
@@ -13,7 +13,7 @@
      composed into the FH frame by tools/tarot/compose_minors.py.
      Eric, 2026-12-07: « Affiche les règles associées à ce tirage » and « plus de
      détails pour arcane majeur car possibilité d'en faire son arcane ou pas ».
-     ⛔ The rule text below quotes the chapter. If §7 changes, change it here too. -->
+     ⛔ The rule text below quotes the chapter. If §6 changes, change it here too. -->
 <style>
 @font-face{font-family:"FH Cinzel";src:url("{{FONT_URL}}") format("woff2");font-weight:700;font-display:swap}
 :root{--gold:#e9cd84;--gold-hi:#f6e3a8;--gold-lo:#9c7f3e;--parch:#efe4c6;--muted:#b9ae92;--line:rgba(233,205,132,.22);--panel:rgba(14,19,38,.72)}
@@ -142,13 +142,16 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px;line
   table.vib td:nth-child(2){white-space:normal}
 }
 </style>
+<link rel="stylesheet" href="stylesheets/fh-sidenav.css">
+<script src="javascripts/fh-nav.js" defer></script>
+<script src="javascripts/fh-sidenav.js" defer></script>
 </head>
 <body>
 <header>
   <a class="home" href="./">← Fate's Hand</a>
-  <div class="kicker">Destiny &amp; Arcana · §7</div>
+  <div class="kicker">Destiny &amp; Arcana · §6</div>
   <h1>Arcane Awakening</h1>
-  <p>Your Destiny Points just hit 0 on a Natural 20. Draw your card and see what fate hands you.</p>
+  <p>Fate just broke open. Draw your card and see what it hands you.</p>
 </header>
 
 <div class="controls">
@@ -175,7 +178,7 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px;line
 
 <section class="rules" aria-labelledby="rules-title">
   <h2 id="rules-title">The rule</h2>
-  <p class="trigger">When your <b>Destiny Points reach 0 after a Natural 20</b>, draw a card from the tarot deck. A Natural 20 on a d20 costs 1 Destiny Point; if that brings you to 0, the Awakening triggers.</p>
+  <p class="trigger">Four moments awaken your Arcana: a <b>Natural 20</b> or a Destiny Die's <b>max face</b> when you have exactly 1 Point left, a <b>Natural 20 on an Overreach roll</b>, or <b>12 or more on a Chaos roll</b>. Then draw a card from the tarot deck.</p>
   <div class="grid">
     <article id="rule-minor">
       <h3>Minor Arcana</h3>
@@ -188,7 +191,7 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px;line
       <p>Only one Major Arcana is ever active: powers never stack.</p>
     </article>
   </div>
-  <p class="fine">Temporary points may push you above your Score. An Arcane Critical on a Destiny Die counts as a Natural 20 for only −1 Point and triggers no Awakening. Full rules: <a href="chapters/fates-hand-mechanic/#7-arcane-awakening">Destiny &amp; Arcana, §7</a>.</p>
+  <p class="fine">Temporary points may push you above your Score. Points from an Awakening bring dice back as usual. Full rules: <a href="chapters/fates-hand-mechanic/#6-arcane-awakening">Destiny &amp; Arcana, §6</a>.</p>
 </section>
 
 <footer>Major Arcana: the Fate's Hand deck. Minor Arcana: generic placeholder cards, art by Pamela Colman Smith (1909, public domain), set in the Fate's Hand frame.</footer>
@@ -237,7 +240,7 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px;line
   let deck = "full", drawn = null;
   const NOTES = {
     full: "The whole tarot deck, as the rule says: 56 Minor and 22 Major Arcana.",
-    major: "Only the 22 Major Arcana, as the builder deals an Awakening."
+    major: "Only the 22 Major Arcana: draw your card when you create your character."
   };
   function setDeck(d){
     deck = d;
@@ -374,7 +377,7 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px;line
       "<p><b>What you owe.</b> A written story on the theme of the " + esc(c.name) + ". Its suit and its number colour the dream; they do not constrain it. No length requirement, no deadline.</p>" +
       "<p><b>What it costs.</b> Nothing in points. But the dream surfaces as tattoos across your body, in the imagery of your story. You did not choose them and you cannot remove them.</p>" +
       "<p><b>What you do not get.</b> You do not choose when the dream takes hold, where it lands, or what it becomes.</p></div>" +
-      "<a class=\"more\" href=\"chapters/fates-hand-mechanic/#71-the-brick-dreaming-something-into-being\">The Brick, in full →</a>";
+      "<a class=\"more\" href=\"chapters/fates-hand-mechanic/#61-the-brick-dreaming-something-into-being\">The Brick, in full →</a>";
   }
 
   function factsHTML(c){
@@ -386,9 +389,9 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px;line
     const v = VIB[c.numeral];
     if (!v || !v.rows.length) return "";
     return "<h3>Vibrations of " + esc(c.name) + "</h3>" +
-      "<table class=\"vib\"><thead><tr><th>Rank (vp)</th><th>Vibration</th><th>Effect</th></tr></thead><tbody>" +
+      "<table class=\"vib\"><thead><tr><th>VP</th><th>Vibration</th><th>Effect</th></tr></thead><tbody>" +
       v.rows.map(r => "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>").join("") +
-      "</tbody></table><p class=\"note\">Stored on an Arcane Critical Success while you have at least 1 Destiny Point; your Destiny Score sets the highest rank you can reach (§8).</p>";
+      "</tbody></table><p class=\"note\">Gained when a Destiny Die comes back while all five are in hand. Your Arcane Potency sets the highest VP you can store (§7).</p>";
   }
   function choiceHTML(c){
     const cur = byNumeral(mine.value);
