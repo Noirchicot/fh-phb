@@ -264,12 +264,12 @@ var MAX_FACE_AT_ZERO="cost";
 function pb(level){return Math.ceil(Math.max(1,Math.min(20,level))/4)+1;}
 function card(n){for(var i=0;i<CARDS.length;i++)if(CARDS[i].n===n)return CARDS[i];return CARDS[0];}
 function score(c){return pb(c.level)+2+card(c.arcana).impact+(c.species==="Elf"?2:0)+(c.auspicious?2:0)+(Number(c.gifts)||0)+(Number(c.awakened)||0);}
-function potency(s){if(s<=4)return 1;return Math.min(6,Math.floor((s-5)/3)+2);}
+function potency(s){return s<=4?1:s<=7?2:s<=9?3:s<=11?4:s<=13?5:6;}
 function pool(c){return score(c)+(Number(c.poolBonus)||0);}
-/* One table (Eric, 2026-12-12 01:12): Score 1–4 Potency 1 d4 · 5–7 P2 d6 · 8–10 P3 d8 · 11–13 P4 d10 · 14–16 P5 d12 · 17–20 P6 d12.
+/* One table (Eric, 2026-12-12 01:24, final): Score 1–4 Potency 1 d4 · 5–7 P2 d6 · 8–9 P3 d8 · 10–11 P4 d10 · 12–13 P5 d12 · 14–15 P6 d12 · 16 Ascension.
    Only the slots up to it are open; a new character starts with all of them; a slot that
    opens later opens EMPTY. Temporary Points above the Score read the table with the Points (Eric 01:15, Nat 1). A die still held in a slot your Score no longer opens stays until spent. */
-var OPEN_AT=[1,5,8,11,14];
+var OPEN_AT=[1,5,8,10,12];
 function slots(s){return Math.min(5,potency(s));}
 function poolUsed(c){return c.vibs.reduce(function(a,v){return a+v.vp;},0);}
 function isCrit(r,sides,c){return c.arcana==="VIII"?r>=sides-1:r===sides;}   /* Strength: critical range doubled */
@@ -621,7 +621,7 @@ async function editChar(isNew){
       c.points=pts.value===""?null:Math.max(0,parseInt(pts.value,10)||0);}
     function upd(){read();var k=card(c.arcana),sc=score(c);modLbl.textContent=k.ability+" modifier (for Vibration DCs)";
       preview.innerHTML="Destiny Score <b>"+sc+"</b> = proficiency "+pb(c.level)+" + species 2 + "+esc(k.name)+" "+(k.impact>=0?"+":"")+k.impact+(c.species==="Elf"?" + Splinter of Anon 2":"")+(c.auspicious?" + Auspicious 2":"")+(c.gifts?" + gifts "+c.gifts:"")+(c.awakened?" + Awakenings "+c.awakened:"")+
-        ". Arcane Potency <b>"+potency(sc)+"</b>. Largest die <b>d"+SIDES[slots(sc)-1]+"</b>."+(sc>20?" <b>Beyond 20 lies Ascension</b>: the character leaves the table.":"");}
+        ". Arcane Potency <b>"+potency(sc)+"</b>. Largest die <b>d"+SIDES[slots(sc)-1]+"</b>."+(sc>=16?" <b>At 16 lies Ascension</b>: the character leaves the table.":"");}
     [name,lvl,sp,ar,mod,aus,gifts,awk,pb2,pts].forEach(function(el){el.addEventListener("input",upd);el.addEventListener("change",upd);});
     f.appendChild(h("label",null,"Name",name));
     f.appendChild(h("div",{class:"two"},h("label",null,"Level",lvl),h("label",null,"Species",sp)));
@@ -783,7 +783,7 @@ function render(){
       h("div",{class:"n",html:c.points+"<small> / "+sc+"</small>"}),
       h("button",{class:"round",title:"Gain 1 Point (brings dice back)",onclick:async function(){snap();var g=gain(1,false,"by hand");save();render();if(g.back.length)toast(g.back.join(", ")+" back");await settleVibrations();save();render();}},"+")),
     h("div",{class:"stats"},h("div",null,h("b",{text:String(sc)}),"Score"),h("div",null,h("b",{text:String(pot)}),"Arcane Potency"),h("div",null,h("b",{text:String(dc)}),"Vibration DC")),
-    sc>20?h("p",{class:"hint",style:"color:var(--gold-hi)",text:"Beyond 20: Ascension, the character passes beyond mortal play."}):null,
+    sc>=16?h("p",{class:"hint",style:"color:var(--gold-hi)",text:"Score 16: Ascension, the character passes beyond mortal play."}):null,
     c.points>sc?h("p",{class:"hint",style:"color:var(--soul)",text:(c.points-sc)+" temporary Point"+(c.points-sc>1?"s":"")+" above your Score."}):null);
   var diceCard=h("div",{class:"card"},
     h("h2",null,h("span",{text:"Destiny Dice"}),h("span",{class:"sp"}),h("small",{text:"up to d"+SIDES[open-1]+" · tap a die to roll it"})),

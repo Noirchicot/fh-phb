@@ -1,7 +1,7 @@
 /* Fate's Hand — Destiny Tracker service worker. Scope: /destiny/ only.
    Keeps the tracker usable offline; refreshes files in the background.
    Bump VERSION when the shell changes. */
-var VERSION = "fh-destiny-5";
+var VERSION = "fh-destiny-6";
 var SHELL = ["./", "./index.html", "./destiny-data.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
   "../fonts/Cinzel%20Decorative%20Bold.woff2", "../javascripts/fh-static-dice.js"];
 self.addEventListener("install", function (e) {
