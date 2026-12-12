@@ -50,6 +50,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .bar .who b{display:block;font-family:"FH Cinzel",Georgia,serif;font-size:13px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
 .bar .who span{font-size:12px;color:var(--muted);white-space:nowrap}
 .bar .who span i{font-style:normal;color:var(--vib)}
+.net{display:inline-block;width:7px;height:7px;border-radius:50%;background:#59607a;margin:0 4px 1px 0;vertical-align:middle}
+.net.live{background:var(--good);box-shadow:0 0 5px var(--good)}.net.away{background:var(--ember)}.net.off{background:#59607a}
+.tblstate{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0 8px}
 .pts{flex:0 0 auto;text-align:center;line-height:1}
 .pts b{font-family:"FH Cinzel",Georgia,serif;font-size:24px;color:var(--gold-hi);text-shadow:0 0 12px rgba(233,205,132,.35)}
 .pts small{display:block;font-size:10px;color:var(--muted);letter-spacing:.06em;margin-top:2px}
@@ -279,7 +282,7 @@ function abilityKey(name){for(var i=0;i<ABIL.length;i++)if(ABIL[i][1]===name)ret
 /* ══ STORAGE — every character on this device ══ */
 var store=load();
 function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.chars)return s;}catch(e){}return {active:null,chars:{},order:[]};}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}netSoon();}
 function cur(){return store.active&&store.chars[store.active]||null;}
 function newChar(){return {id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:"",level:1,species:"Human",arcana:"0",sigMod:0,
   auspicious:false,gifts:0,awakened:0,poolBonus:0,points:null,dice:[true,true,true,true,true],exhaustion:0,humanRest:false,exhRest:false,
@@ -287,7 +290,8 @@ function newChar(){return {id:"c"+Date.now().toString(36)+Math.random().toString
 var undoStack=[];
 function snap(){var c=cur();if(!c)return;undoStack.push(JSON.stringify(c));if(undoStack.length>30)undoStack.shift();}
 function undo(){var c=cur();if(!c||!undoStack.length)return;var prev=JSON.parse(undoStack.pop());store.chars[c.id]=prev;save();render();toast("Undone");}
-function log(msg,kind){var c=cur();c.log.unshift({t:Date.now(),m:msg,k:kind||""});if(c.log.length>60)c.log.length=60;c.updated=Date.now();}
+function log(msg,kind){var c=cur();var e={t:Date.now(),m:msg,k:kind||""};c.log.unshift(e);if(c.log.length>60)c.log.length=60;c.updated=Date.now();
+  if(c.table)queueAction(c,e);}
 
 /* ══ DOM helpers — everything lives under #app so it can move to a floating window ══ */
 var app=document.getElementById("app"), host=window;
@@ -738,6 +742,134 @@ async function install(){
     "In Chrome or Edge, open the browser menu and choose <b>Install</b> (or <b>Save and share → Install page as app</b>). On a phone: menu, then <b>Add to Home screen</b>.","");
 }
 
+/* ══ TABLE LINK — the DM's table server (fh-table), reached through his Cloudflare tunnel ══
+   Local storage stays the reference: the tracker works offline and catches up later.
+   Cost on the free Worker: ONE read of /table/CODE to find the tunnel (never a list(), never a write).
+   Everything else goes to the DM's own Mac: the mini sheet and each journal line in the AboveVTT log,
+   a saved copy of the character, and "Send refresh" back to the player. */
+var WORKER="https://fh-builds.noirchicot.workers.dev";
+var OUTKEY="fh-destiny-outbox-v1";
+var CODE_RE=/^[A-Z0-9-]{2,24}$/, PSEUDO_RE=/^[\p{L}\p{N} _-]{1,40}$/u;
+var net={status:"off",url:null,charId:null,timer:null,ping:null,backoff:0,busy:false,again:false,asking:false,seenRefresh:null,err:""};
+function netLabel(){return {live:"connected to the table",away:"table unreachable, saving on this device",off:"table closed, saving on this device",looking:"looking for the table…"}[net.status]||"";}
+function outboxAll(){try{return JSON.parse(localStorage.getItem(OUTKEY))||{};}catch(e){return {};}}
+function outbox(id){return outboxAll()[id]||[];}
+function setOutbox(id,list){var all=outboxAll();if(list.length)all[id]=list.slice(-300);else delete all[id];try{localStorage.setItem(OUTKEY,JSON.stringify(all));}catch(e){}}
+function queueAction(c,e){var l=outbox(c.id);l.push({id:e.t.toString(36)+Math.random().toString(36).slice(2,7),t:e.t,m:e.m,k:e.k,points:null});setOutbox(c.id,l);}
+function sheetOf(c){var k=card(c.arcana),sc=score(c);
+  return {name:c.name,level:c.level,species:c.species,arcana:c.arcana,arcanaName:k.name,score:sc,potency:potency(sc),points:c.points,
+    dice:c.dice.slice(0,5),open:slots(Math.max(sc,c.points)),vibs:c.vibs.map(function(v){return {name:v.name,vp:v.vp};}),
+    poolUsed:poolUsed(c),pool:pool(c),exhaustion:c.exhaustion,vibDc:8+pb(c.level)+(Number(c.sigMod)||0)};}
+function charOut(c){var o=JSON.parse(JSON.stringify(c));delete o.open;delete o.tab;return o;}
+/* repaint only the status dots: a full render() would close a dialog the player has open */
+function setNet(st,err){net.status=st;net.err=err||"";app.querySelectorAll(".net").forEach(function(el){if(!el.classList.contains("fixed")){el.className="net "+st;el.title=netLabel();}});}
+function later2(fn,ms){clearTimeout(net.timer);net.timer=setTimeout(fn,ms);}
+function retryLater(){net.backoff=Math.min(net.backoff?net.backoff*2:30000,600000);later2(function(){netSend("hello");},net.backoff);}
+/* after every save: send what changed, a moment later (one request for a burst of clicks) */
+function netSoon(){var c=cur();if(!c||!c.table)return;
+  var l=outbox(c.id),dirty=false;l.forEach(function(a){if(a.points==null){a.points=c.points;dirty=true;}});if(dirty)setOutbox(c.id,l);
+  if(net.charId!==c.id){net.charId=c.id;if(net.urlCode!==c.table.code)net.url=null;net.backoff=0;net.seenRefresh=null;later2(function(){netSend("hello");},300);return;}
+  if(net.status==="live")later2(function(){netSend("sync");},700);}
+async function locate(code){
+  setNet("looking");net.urlCode=code;
+  var r=await fetch(WORKER+"/table/"+encodeURIComponent(code),{cache:"no-store"});
+  var d=await r.json();if(!r.ok)throw new Error(d&&d.error||"HTTP "+r.status);
+  return d&&d.live&&d.url?d.url.replace(/\/+$/,""):null;}
+async function netSend(kind){
+  var c=cur();if(!c||!c.table)return;
+  if(net.busy){net.again=true;return;}net.busy=true;
+  var code=c.table.code,pseudo=c.table.pseudo,id=c.id;
+  try{
+    if(!net.url){net.url=await locate(code);if(!net.url){setNet("off");retryLater();return;}kind="hello";}
+    var list=outbox(id).slice(0,100);
+    var body={kind:kind==="ping"&&list.length?"sync":kind,client:"tracker",actions:list};
+    if(body.kind!=="ping"){body.sheet=sheetOf(c);body.char=charOut(c);}
+    var r=await fetch(net.url+"/destiny/"+encodeURIComponent(code)+"/"+encodeURIComponent(pseudo),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    var d=await r.json().catch(function(){return {};});
+    if(!r.ok)throw new Error(d.error||"HTTP "+r.status);
+    var sent={};list.forEach(function(a){sent[a.id]=1;});setOutbox(id,outbox(id).filter(function(a){return !sent[a.id];}));
+    net.backoff=0;setNet("live");
+    if(d.refresh&&d.refresh.id!==net.seenRefresh)offerRefresh(d.refresh);
+    if(outbox(id).length)later2(function(){netSend("sync");},500);
+  }catch(e){net.url=null;setNet("away",e&&e.message);retryLater();}
+  finally{net.busy=false;if(net.again){net.again=false;later2(function(){netSend("sync");},300);}}}
+async function tablePost(kind,extra){var c=cur();if(!c||!c.table||!net.url)return;
+  try{await fetch(net.url+"/destiny/"+encodeURIComponent(c.table.code)+"/"+encodeURIComponent(c.table.pseudo),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({kind:kind,client:"tracker"},extra||{}))});}catch(e){}}
+function savedText(sh,at){return sh?"<b>"+esc(sh.name)+"</b> · Score "+sh.score+" · Points "+sh.points+" · Vibrations "+sh.poolUsed+"/"+sh.pool+(at?"<br><small>saved "+esc(time(Date.parse(at)))+"</small>":""):"";}
+async function offerRefresh(rf){
+  if(net.asking||app.querySelector(".veil"))return;   /* a dialog is open: offer it at the next ping */
+  net.asking=true;net.seenRefresh=rf.id;
+  var ok=await ask(function(s,done){s.appendChild(h("h3",{text:"Your DM sent your Destiny"}));
+    s.appendChild(h("p",{class:"sub",text:"This is the copy saved on your DM's table. Use it to replace what this device has?"}));
+    s.appendChild(h("div",{class:"verdict gold",html:savedText(rf.sheet,rf.at)}));
+    s.appendChild(acts(done,[{label:"Keep mine",v:false},{label:"Use the DM's copy",cls:"gold",v:true}]));});
+  net.asking=false;
+  var c=cur();if(!c)return;
+  if(ok&&rf.char){snap();var nc=JSON.parse(JSON.stringify(rf.char));nc.id=c.id;nc.table=c.table;nc.open=c.open;nc.log=Array.isArray(nc.log)?nc.log:[];
+    store.chars[c.id]=nc;log("Restored from the DM's copy","");save();render();toast("Restored from your DM's table");}
+  await tablePost(ok?"refresh-applied":"refresh-declined",{refreshId:rf.id});}
+function tableForm(s,c0){
+  var f=h("div",{class:"form"});
+  var code=h("input",{value:c0&&c0.code||"",placeholder:"FH2",maxlength:"24",autocapitalize:"characters",autocomplete:"off"});
+  var ps=h("input",{value:c0&&c0.pseudo||"",placeholder:"The pseudo you play under",maxlength:"40",autocomplete:"off"});
+  f.appendChild(h("div",{class:"two"},h("label",null,"Campaign code",code),h("label",null,"Your pseudo",ps)));s.appendChild(f);
+  return function(){var cd=code.value.trim().toUpperCase(),p=ps.value.trim();
+    if(!CODE_RE.test(cd)){code.style.borderColor="var(--bad)";code.focus();return null;}
+    if(!PSEUDO_RE.test(p)){ps.style.borderColor="var(--bad)";ps.focus();return null;}
+    return {code:cd,pseudo:p};};}
+async function fetchSaved(link){var url=await locate(link.code);if(!url)return {closed:true};net.url=url;
+  var r=await fetch(url+"/destiny/"+encodeURIComponent(link.code)+"/"+encodeURIComponent(link.pseudo));var d=await r.json();if(!r.ok)throw new Error(d.error||"HTTP "+r.status);return d;}
+/* take the DM's copy as a character of this device, under the SAME id as on the table (so the table
+   sees the same character, not a new one); replaces `oldId` if given */
+function adopt(src,oldId){var nc=JSON.parse(JSON.stringify(src));nc.log=Array.isArray(nc.log)?nc.log:[];
+  if(!nc.id||(store.chars[nc.id]&&nc.id!==oldId))nc.id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(oldId&&oldId!==nc.id){nc.open=store.chars[oldId]&&store.chars[oldId].open;delete store.chars[oldId];store.order=store.order.map(function(x){return x===oldId?nc.id:x;});}
+  store.chars[nc.id]=nc;if(store.order.indexOf(nc.id)<0)store.order.push(nc.id);store.active=nc.id;undoStack=[];return nc;}
+async function tableDialog(){
+  var c=cur();
+  var res=await ask(function(s,done){
+    s.appendChild(h("h3",{text:c.table?"Your table":"Join your DM's table"}));
+    if(c.table)s.appendChild(h("div",{class:"tblstate"},h("span",{class:"net "+net.status}),h("span",{text:"Campaign "+c.table.code+" as "+c.table.pseudo+": "+netLabel()})));
+    s.appendChild(h("p",{class:"sub",text:"While your DM's table is open, your mini sheet and every action appear in the AboveVTT log, and your DM keeps a copy. Your character stays saved on this device too, and the tracker works without the table."}));
+    var read=c.table?null:tableForm(s,null);
+    var q=outbox(c.id).length;if(c.table&&q)s.appendChild(h("p",{class:"hint",text:q+" action"+(q>1?"s":"")+" waiting to be sent."}));
+    s.appendChild(acts(done,c.table?[{label:"Leave the table",cls:"small ember",v:"leave"},{label:"Reconnect",fn:function(){done("retry");}},{label:"Close",cls:"gold",v:false}]
+      :[{label:"Cancel",v:false},{label:"Join",cls:"gold",fn:function(){var l=read();if(l)done(l);}}]));});
+  if(!res)return;
+  if(res==="leave"){snap();delete c.table;setOutbox(c.id,[]);net.charId=null;setNet("off");save();render();return;}
+  if(res==="retry"){net.url=null;net.backoff=0;netSend("hello");return;}
+  var link=res,saved=null;
+  try{saved=await fetchSaved(link);}catch(e){saved={error:e.message};}
+  if(saved&&saved.found&&saved.char&&saved.char.id!==c.id){
+    var pick=await ask(function(s,done){s.appendChild(h("h3",{text:"Your DM already has a copy"}));
+      s.appendChild(h("p",{class:"sub",text:"The table keeps this character for "+link.pseudo+". Which one do you play?"}));
+      s.appendChild(h("div",{class:"verdict gold",html:savedText(saved.sheet,saved.updatedAt)}));
+      s.appendChild(acts(done,[{label:"Cancel",v:false},{label:"Keep this device's",v:"mine"},{label:"Use the DM's copy",cls:"gold",v:"theirs"}]));});
+    if(!pick)return;
+    if(pick==="theirs"){snap();c=adopt(saved.char,c.id);}
+  }
+  snap();c.table=link;setOutbox(c.id,[]);net.charId=null;net.url=saved&&!saved.closed&&!saved.error?net.url:null;
+  log("Joined campaign "+link.code+" as "+link.pseudo,"");save();render();
+  if(saved&&saved.closed)info("The table is closed","You're in campaign <b>"+esc(link.code)+"</b>. The tracker will connect as soon as your DM opens the table. Until then everything is saved on this device.","");
+  else if(saved&&saved.error)info("Table not reached","The tracker could not reach the table ("+esc(saved.error)+"). It will keep trying; everything is saved on this device.","bad");
+  else toast("Joined "+link.code);}
+async function restoreDialog(){
+  var res=await ask(function(s,done){s.appendChild(h("h3",{text:"Restore from my DM's table"}));
+    s.appendChild(h("p",{class:"sub",text:"Lost your character on this device? If your DM's table is open, it can give it back."}));
+    var read=tableForm(s,null);
+    s.appendChild(acts(done,[{label:"Cancel",v:false},{label:"Restore",cls:"gold",fn:function(){var l=read();if(l)done(l);}}]));});
+  if(!res)return;
+  var saved;try{saved=await fetchSaved(res);}catch(e){return info("Table not reached",esc(e.message),"bad");}
+  if(saved.closed)return info("The table is closed","Ask your DM to open the table, then try again.","");
+  if(!saved.found||!saved.char)return info("No copy found","The table has no character for <b>"+esc(res.pseudo)+"</b> in campaign <b>"+esc(res.code)+"</b>. Check the spelling of your pseudo.","bad");
+  var nc=adopt(saved.char,null);nc.table=res;nc.open=true;net.charId=null;
+  log("Restored from the DM's copy","");save();render();toast("Welcome back, "+nc.name);}
+/* while the tracker is open: a light ping every minute (it also picks up a refresh from the DM) */
+net.ping=setInterval(function(){var c=cur();if(!c||!c.table||document.visibilityState==="hidden"&&!pipWin)return;
+  if(net.status==="live")netSend("ping");},60000);
+document.addEventListener("visibilitychange",function(){var c=cur();if(document.visibilityState==="visible"&&c&&c.table&&net.status!=="live"&&!net.busy){net.backoff=0;netSend("hello");}});
+window.addEventListener("online",function(){var c=cur();if(c&&c.table){net.backoff=0;netSend("hello");}});
+
 /* ══ RENDER ══ */
 function render(){
   var c=cur();app.innerHTML="";
@@ -749,6 +881,7 @@ function render(){
       h("h1",{text:"Destiny Tracker"}),
       h("p",{text:"Your Points, your five Destiny Dice and your Vibrations, kept beside your D&D Beyond sheet. It remembers your character on this device."}),
       h("div",{class:"acts",style:"display:flex;justify-content:center"},h("button",{class:"btn gold",onclick:function(){editChar(true);}},"Create my character")),
+      h("div",{class:"acts",style:"display:flex;justify-content:center"},h("button",{class:"btn",onclick:restoreDialog},"Restore from my DM's table")),
       h("p",{class:"hint",style:"text-align:center;margin-top:16px",html:"Rules: <a href=\""+RULES_URL+"\" target=\"_blank\" rel=\"noopener\">Destiny &amp; Arcana</a>"})));
     return;
   }
@@ -765,7 +898,7 @@ function render(){
   /* ── the bar ── */
   var bar=h("div",{class:"bar"},
     h("button",{class:"face",title:"Characters",onclick:chars},h("img",{src:thumb(k.n),alt:k.name})),
-    h("div",{class:"who"},h("b",{text:c.name}),h("span",{html:(wide?esc(k.name)+" · ":"")+"Score "+sc+" · <i>Vib "+used+"/"+pl+"</i>"})),
+    h("div",{class:"who"},h("b",{text:c.name}),h("span",{html:(c.table?"<span class='net "+net.status+"' title='"+esc(netLabel())+"'></span>":"")+(wide?esc(k.name)+" · ":"")+"Score "+sc+" · <i>Vib "+used+"/"+pl+"</i>"})),
     c.exhaustion?h("span",{class:"exh-badge",title:"Exhaustion",text:"Ex "+c.exhaustion}):null,
     h("div",{class:"pts"+(c.points>sc?" temp":c.points<=1?" low":""),title:"Destiny Points"},h("b",{text:String(c.points)}),h("small",{text:"PTS"})),
     wide?h("div",{class:"d3row"},SIDES.map(function(sd,i){return dieBtn(i,40,false);}))
@@ -807,6 +940,7 @@ function render(){
     h("button",{class:"btn gold",onclick:copyBeyond},wide?"Copy for Beyond":"Copy for D&D Beyond"),
     h("button",{class:"btn",onclick:function(){editChar(false);}},"Character"),
     h("button",{class:"btn",onclick:chars},"Switch"),
+    h("button",{class:"btn",title:c.table?"Campaign "+c.table.code+": "+netLabel():"Join your DM's campaign",onclick:tableDialog},h("span",{class:"net "+(c.table?net.status:"off")}),c.table?"Table":"Join table"),
     canPip?h("button",{class:"btn",onclick:popOut},pipWin?"Dock back":"Float over Beyond"):null,
     !standalone&&!pipWin?h("button",{class:"btn",onclick:install},"Install"):null);}
 
@@ -845,7 +979,7 @@ var ff=document.createElement("style");ff.textContent='@font-face{font-family:"F
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(function(){});
 if(standalone)document.body.classList.add("standalone");
 window.addEventListener("storage",function(e){if(e.key===KEY){store=load();render();}});
-render();
+render();netSoon();
 })();
 </script>
 </body>
