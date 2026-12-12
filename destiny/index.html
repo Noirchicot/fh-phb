@@ -268,7 +268,7 @@ function potency(s){if(s<=4)return 1;return Math.min(6,Math.floor((s-5)/3)+2);}
 function pool(c){return score(c)+(Number(c.poolBonus)||0);}
 /* One table (Eric, 2026-12-12 01:12): Score 1–4 Potency 1 d4 · 5–7 P2 d6 · 8–10 P3 d8 · 11–13 P4 d10 · 14–16 P5 d12 · 17–20 P6 d12.
    Only the slots up to it are open; a new character starts with all of them; a slot that
-   opens later opens EMPTY. A die still held in a slot your Score no longer opens stays until spent. */
+   opens later opens EMPTY. Temporary Points above the Score read the table with the Points (Eric 01:15, Nat 1). A die still held in a slot your Score no longer opens stays until spent. */
 var OPEN_AT=[1,5,8,11,14];
 function slots(s){return Math.min(5,potency(s));}
 function poolUsed(c){return c.vibs.reduce(function(a,v){return a+v.vp;},0);}
@@ -360,7 +360,7 @@ function gain(n,temporary,why){
   else after=Math.max(before,Math.min(s,before+n));
   c.points=after;
   var back=[],vibs=0;
-  for(var e=before+1;e<=after;e++){if(e>0&&e%2===0){var slot=-1;for(var q=0;q<slots(s);q++)if(!c.dice[q]){slot=q;break;}if(slot>=0){c.dice[slot]=true;back.push("d"+SIDES[slot]);}else vibs++;}}
+  for(var e=before+1;e<=after;e++){if(e>0&&e%2===0){var slot=-1;for(var q=0;q<slots(Math.max(s,e));q++)if(!c.dice[q]){slot=q;break;}if(slot>=0){c.dice[slot]=true;back.push("d"+SIDES[slot]);}else vibs++;}}
   if(after>before)log("+"+(after-before)+" Point"+(after-before>1?"s":"")+(why?" ("+why+")":"")+(temporary&&after>s?", temporary":"")+(back.length?" · "+back.join(", ")+" back":"")+(vibs?" · "+vibs+" Vibration"+(vibs>1?"s":""):""),"gain");
   else if(n>0)log((why||"Rekindling")+": already at your Score, no Point","");
   pendingVibs+=vibs;
@@ -487,7 +487,7 @@ async function chaosRoll(over,invoked){
 /* ══ SPENDING A DESTINY DIE ══ */
 async function useDie(i){
   var c=cur(),sides=SIDES[i];
-  if(!c.dice[i]&&i>=slots(score(c))){await info("d"+sides+" is locked","Your Destiny Score of <b>"+score(c)+"</b> opens dice up to the <b>d"+SIDES[slots(score(c))-1]+"</b>. The d"+sides+" opens at a Score of "+OPEN_AT[i]+", empty, and comes back like any other die.","");return;}
+  if(!c.dice[i]&&i>=slots(Math.max(score(c),c.points))){await info("d"+sides+" is locked","Your Destiny Score of <b>"+score(c)+"</b> opens dice up to the <b>d"+SIDES[slots(score(c))-1]+"</b>. The d"+sides+" opens at a Score of "+OPEN_AT[i]+", empty, and comes back like any other die.","");return;}
   if(!c.dice[i]){var back=await ask(function(s,done){s.appendChild(h("h3",{text:"d"+sides+" is spent"}));
       s.appendChild(h("p",{class:"sub",text:"It comes back when your Points rise to or past an even number. Put it back by hand only to correct a mistake."}));
       s.appendChild(acts(done,[{label:"Cancel",v:false},{label:"Put it back",cls:"gold",v:true}]));});
@@ -755,7 +755,7 @@ function render(){
   var k=card(c.arcana),sc=score(c),pot=potency(sc),used=poolUsed(c),pl=pool(c),dc=8+pb(c.level)+(Number(c.sigMod)||0);
   app.classList.toggle("open",!!c.open);
   function toggle(){c.open=!c.open;save();render();fitPip();}
-  var open=slots(sc);
+  var open=slots(Math.max(sc,c.points));
   function dstate(i){return c.dice[i]?"":i<open?" off":" off lock";}
   function dtitle(i){var sd=SIDES[i];return c.dice[i]?"Roll your d"+sd:i<open?"d"+sd+" spent":"d"+sd+" opens at a Score of "+OPEN_AT[i];}
   function dieBtn(i,size,label){var sd=SIDES[i];return h("button",{class:"d3"+dstate(i),title:dtitle(i),onclick:function(){useDie(i);}},
