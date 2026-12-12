@@ -588,15 +588,19 @@ async function nat1(){
 /* ══ RESTS ══ */
 async function longRest(){
   var c=cur();snap();var s=score(c),p=potency(s),before=c.points;
-  var g=gain(p,false,"Rekindling");var extra=null;
+  // Full at dawn: Points at the Score and every die in hand, nothing to
+  // rekindle, so the Arcana vibrates once instead (Destiny & Arcana §3).
+  var full=before>=s;for(var q=0;q<slots(s);q++)if(!c.dice[q])full=false;
+  var g=gain(p,false,"Rekindling");
+  if(full){g.vibs++;pendingVibs++;log("Full at dawn · 1 Vibration","gain");}var extra=null;
   if(c.arcana==="III"&&before<=2){extra=gain(1,false,"The Empress");}
   var ex=c.exhaustion>0;if(ex)c.exhaustion--;
   c.humanRest=false;c.exhRest=false;c.powerUsed=false;
   log("Long rest"+(ex?" · Exhaustion "+c.exhaustion:""),"");save();render();
-  var body="You rekindle "+p+" Point"+(p>1?"s":"")+" (Arcane Potency): <b>"+before+" → "+c.points+"</b>"+(c.points>=s?", your Score":"")+". ";
+  var body=full?"Your Points are already at your Score (<b>"+s+"</b>) and every die is in hand: nothing to rekindle, so your Arcana vibrates. ":"You rekindle "+p+" Point"+(p>1?"s":"")+" (Arcane Potency): <b>"+before+" → "+c.points+"</b>"+(c.points>=s?", your Score":"")+". ";
   if(extra)body+="The Empress adds 1 more. ";
   var allBack=g.back.concat(extra?extra.back:[]),allV=g.vibs+(extra?extra.vibs:0);
-  body+=gainText({back:allBack,vibs:allV});
+  if(!full)body+=gainText({back:allBack,vibs:allV});
   if(ex)body+=" One level of Exhaustion fades ("+c.exhaustion+" left).";
   await info("Long rest",body,"good");
   await settleVibrations();save();render();
@@ -1055,7 +1059,7 @@ function render(){
     wide?null:h("h2",null,h("span",{text:"On the d20"})),
     wide?null:h("div",{class:"grid2"},h("button",{class:"btn gold",onclick:nat20},"Natural 20"),h("button",{class:"btn ember",onclick:nat1},"Natural 1")),
     h("h2",{style:wide?"":"margin-top:12px"},h("span",{text:"Rests"}),h("span",{class:"sp"}),h("small",{text:c.species==="Human"?(c.humanRest?"Twice-Born used":"Twice-Born ready"):""})),
-    h("div",{class:"grid2"},h("button",{class:"btn",title:(c.species==="Human"?"Twice-Born: you rekindle 1 Point, once per long rest. ":"")+"A short rest also removes 1 level of Exhaustion, once between long rests.",onclick:shortRest},"Short rest"),h("button",{class:"btn",title:"You rekindle "+pot+" Point"+(pot>1?"s":"")+" (your Arcane Potency), never above your Score; a die comes back on every even total; 1 level of Exhaustion fades; your card's power is available again.",onclick:longRest},"Long rest (+"+pot+")")),
+    h("div",{class:"grid2"},h("button",{class:"btn",title:(c.species==="Human"?"Twice-Born: you rekindle 1 Point, once per long rest. ":"")+"A short rest also removes 1 level of Exhaustion, once between long rests.",onclick:shortRest},"Short rest"),h("button",{class:"btn",title:"You rekindle "+pot+" Point"+(pot>1?"s":"")+" (your Arcane Potency), never above your Score; a die comes back on every even total (already full: your Arcana vibrates once); 1 level of Exhaustion fades; your card's power is available again.",onclick:longRest},"Long rest (+"+pot+")")),
     h("h2",{style:"margin-top:10px"},h("span",{text:"Exhaustion"}),h("span",{class:"sp"}),h("small",{text:c.exhaustion?"−"+c.exhaustion+" to every d20 test":"none"})),
     h("div",{class:"exh"},[1,2,3,4,5,6].map(function(n){return h("button",{class:n<=c.exhaustion?"on":"",title:n===6?"Level 6 is death":"Exhaustion "+n+": −"+n+" to every d20 test",onclick:function(){snap();c.exhaustion=c.exhaustion===n?n-1:n;log("Exhaustion set to "+c.exhaustion,"");save();render();}},n===6?"☠":String(n));})));
   function vibList(){
