@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vibration cards</title>
+<meta name="claude:search" content="A review page of spell-style cards for a tabletop RPG's Destiny tracker: arcana powers and Vibration powers laid out like a spell card, with Copy, Send to game log and Use buttons. Clickable dice roll in place and a side column previews how each card lands in a virtual tabletop's chat log. Night blue and gold, tarot artwork.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1024;--panel:#121a36;--panel2:#0e1530;--ink:#efe4c6;--muted:#b9ae92;--gold:#e9cd84;--gold-lo:#9c7f3e;--line:rgba(233,205,132,.22);--vib:#c9a2ff;--soul:#8fd3ff;--bad:#ff8f8f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#1d2a5c 0,transparent 60%),var(--bg);color:var(--ink);font:17px/1.5 "EB Garamond","Iowan Old Style",Georgia,serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.cz{font-family:Cinzel,Georgia,serif;color:var(--gold);letter-spacing:.02em}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px}
+header{max-width:1240px;margin:auto;padding:28px 18px 8px}
+header p{margin:0;color:var(--muted);max-width:70ch}
+main{max-width:1240px;margin:auto;padding:12px 18px 60px}
+.who{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 22px}
+.who button{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:6px 14px 6px 6px;font:inherit;cursor:pointer;min-height:44px}
+.who button img{width:44px;height:44px;border-radius:10px;object-fit:cover}
+.who button b{font-family:Cinzel,serif;color:var(--gold);font-size:15px;display:block}
+.who button span{font-size:14px;color:var(--muted)}
+.who button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 24px rgba(233,205,132,.18)}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 40%),var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.card.power{border-color:rgba(233,205,132,.5)}
+.ch{display:flex;gap:14px;align-items:center}
+.ch img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;border:1px solid var(--line)}
+.ch h3{margin:0;font-size:22px;line-height:1.15}
+.sub{color:var(--muted);font-style:italic;font-size:15px}
+.vib .ch h3{color:var(--vib)}
+.vp{flex:none;margin-left:auto;font-family:Cinzel,serif;font-size:13px;color:var(--vib);border:1px solid rgba(201,162,255,.45);border-radius:999px;padding:2px 10px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 16px;margin:14px 0 10px;padding:10px 0;border-block:1px solid var(--line)}
+dl div{min-width:0}
+dt{font-family:Cinzel,serif;font-size:11px;letter-spacing:.06em;color:var(--gold-lo)}
+dd{margin:0;font-weight:600}
+.guess{text-decoration:underline dotted var(--soul);text-underline-offset:3px;cursor:help}
+.txt p{margin:0 0 8px}
+.dice{font:inherit;font-weight:600;color:#fff;background:#7a1f1f;border:1px solid #d65b5b;border-radius:5px;padding:0 6px;cursor:pointer;min-height:28px}
+.dice:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--soul);outline-offset:2px}
+table.mini{border-collapse:collapse;margin:4px 0 10px;font-size:15px}
+table.mini td{border-bottom:1px solid var(--line);padding:3px 14px 3px 0}
+.foot{font-size:14px;color:var(--muted);margin-top:6px}
+.ex{font-size:15px;font-style:italic;color:var(--muted);border-left:2px solid var(--gold-lo);padding-left:10px;margin:6px 0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.acts button{font:600 15px "EB Garamond",serif;color:var(--ink);background:transparent;border:1px solid var(--gold-lo);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer}
+.acts button.use{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.acts button.send{border-color:var(--soul);color:var(--soul)}
+.acts button:disabled{opacity:.5;cursor:default}
+.acts select{font:16px "EB Garamond",serif;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-height:40px}
+.note{font-size:14px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin-top:8px}
+@media(max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:22px;margin:30px 0 4px}
+/* AboveVTT log preview */
+.logwrap{position:sticky;top:12px}
+.log{background:#e9e6df;border-radius:12px;padding:10px;height:min(640px,78vh);overflow:auto;color:#1d1d1d;font:14px/1.4 Roboto,"Helvetica Neue",Arial,sans-serif}
+@media(max-width:860px){.logwrap{position:static}.log{height:420px}}
+.li{display:flex;gap:8px;margin:0 0 10px}
+.li img{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none}
+.li .bub{background:#fff;border-radius:8px;padding:6px 8px;flex:1;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.li .who2{font-weight:700;font-size:12px;color:#444;margin-bottom:2px}
+.li time{display:block;font-size:11px;color:#888;margin-top:3px}
+.avtt-roll-button{font:700 13px Roboto,Arial,sans-serif;color:#b0272b;background:#fff;border:1px solid #b0272b;border-radius:4px;padding:0 4px;cursor:pointer}
+.logh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.logh h2{margin:0 0 8px;font-size:18px}
+.logh button{font:14px "EB Garamond",serif;background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline;min-height:32px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--gold);color:#1a1405;padding:8px 16px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.review{margin-top:34px;border-top:1px solid var(--line);padding-top:8px}
+.review li{margin:4px 0}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Vibration cards</h1>
+<p>Preview of the Arcana power and the six Vibrations of your three players' cards, laid out like a spell card. <b>Copy</b>, <b>Send to game log</b> and <b>Use</b> work here; the right column shows what lands in the AboveVTT log. Red dice roll when clicked; every other number stays plain text.</p>
+<div class="who" id="who"></div>
+</header>
+<main>
+<div class="top">
+ <div id="power"></div>
+ <div class="logwrap"><div class="logh"><h2>AboveVTT game log</h2><button id="clr" type="button">Clear</button></div><div class="log" id="log" aria-live="polite"></div></div>
+</div>
+<h2 id="vh">Vibrations</h2>
+<p class="note">Underlined dotted fields are my guess from the one-line effect, to review. Sample save DC 13 stands in for the player's real DC (8 + proficiency + the card's ability modifier, from their sheet).</p>
+<div class="grid" id="vibs"></div>
+<section class="review" id="review"></section>
+<p class="note">Spell text from the SRD 5.2 (CC-BY-4.0) where a Vibration is built on a spell.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const D=__DATA__;
+const IMG=__IMG__;
+const PLAYERS=[["Yedrivel","the-moon","XVIII"],["Awki","the-world","XXI"],["Bruggar","the-hanged-man","XII"]];
+const DC=13;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+let cur=0;
+
+/* ---- one card model for both kinds (this is what the tracker will send) ---- */
+function vibModel(v,c){
+  return {kind:"vibration",title:v.name,sub:"VP "+v.vp+" Vibration · "+v.school,arcana:c.name,vp:v.vp,
+    fields:[["Casting Time",v.time,"time"],["Range/Area",v.range,"range"],["Components","None"],["Duration",v.duration,"duration"],
+      ["Attack/Save",v.save?(v.save.includes("DC")?v.save:v.save+" (DC "+DC+")"):"None"],["Damage/Effect",v.tag]],
+    guess:v.guess||[],school:v.school,text:v.text,
+    foot:"Costs 1 Destiny Point and uses up the stored Vibration."+(v.basedOn?" Based on "+v.basedOn+".":"")};
+}
+function powModel(c){
+  const p=c.power;
+  return {kind:"power",title:"Power of "+c.name,sub:"Arcana power · "+p.kind,arcana:c.name,
+    fields:[["Trigger",p.trigger],["Frequency",p.frequency],["Cost",p.cost],["Signature Ability",c.ability]],
+    text:p.text,table:p.table,example:p.example,use:p.use,guess:[]};
+}
+
+/* ---- AboveVTT log HTML: every text run carries ignore-abovevtt-formating, only [[rolls]] are left bare ---- */
+const IG="ignore-abovevtt-formating";
+function runs(s){ // text with [[2d10]] -> shielded spans + bare roll text
+  return String(s).split(/\[\[([^\]]+)\]\]/).map((part,i)=>i%2?esc(part):(part?'<span class="'+IG+'">'+esc(part)+'</span>':"")).join("");
+}
+function logHtml(m){
+  const acc=m.kind==="vibration"?"#5b3fa3":"#8a6a2a";
+  const head='<div class="'+IG+'" style="border-bottom:1px solid '+acc+'55;padding-bottom:3px;margin-bottom:4px">'
+    +'<b style="color:'+acc+';font-size:15px">'+esc(m.title)+'</b><br>'
+    +'<em style="color:#6b6255;font-size:12px">'+esc(m.sub)+' · '+esc(m.arcana)+'</em></div>';
+  const f='<table class="'+IG+'" style="border-collapse:collapse;font-size:12px;margin:2px 0 4px;width:100%">'
+    +m.fields.reduce((rows,f,i)=>{if(i%2===0)rows.push([]);rows[rows.length-1].push(f);return rows;},[])
+      .map(r=>'<tr>'+r.map(f=>'<td style="padding:1px 6px 1px 0;vertical-align:top"><span style="color:#8a7d66;font-size:10px">'+esc(f[0].toUpperCase())+'</span><br><b>'+esc(f[1])+'</b></td>').join("")+'</tr>').join("")
+    +'</table>';
+  const body=String(m.text).split(/\n\n/).map(p=>'<p style="margin:0 0 4px">'+runs(p)+'</p>').join("");
+  const tab=m.table?'<table style="border-collapse:collapse;font-size:12px;margin:0 0 4px">'+m.table.map(r=>'<tr><td style="padding:0 10px 0 0"><span class="'+IG+'">'+esc(r[0])+'</span></td><td>'+esc(r[1])+'</td></tr>').join("")+'</table>':"";
+  const foot=m.foot?'<div class="'+IG+'" style="color:#6b6255;font-size:11px;border-top:1px solid '+acc+'33;padding-top:3px">'+esc(m.foot)+'</div>':"";
+  return '<div style="border-left:3px solid '+acc+';padding-left:7px">'+head+f+body+tab+foot+'</div>';
+}
+function lineHtml(text,rolls){ // a one-line event, e.g. a Use with its roll result
+  return '<div style="border-left:3px solid #8a6a2a;padding-left:7px">'+runs(text)+'</div>';
+}
+
+/* ---- stand-in for AboveVTT's scanner: dice outside the shielded spans become roll buttons ---- */
+function avtt(html){
+  const t=document.createElement("template");t.innerHTML=html;
+  const walk=document.createTreeWalker(t.content,NodeFilter.SHOW_TEXT);const nodes=[];
+  while(walk.nextNode())nodes.push(walk.currentNode);
+  for(const n of nodes){
+    if(n.parentElement&&n.parentElement.closest("."+IG))continue;
+    const parts=n.nodeValue.split(/(\d*d\d+(?:\s*[+-]\s*\d+)?)/);
+    if(parts.length<2)continue;
+    const frag=document.createDocumentFragment();
+    parts.forEach((p,i)=>{if(!p)return;if(i%2){const b=document.createElement("button");b.className="avtt-roll-button";b.type="button";b.textContent=p;b.dataset.exp=p;frag.append(b);}else frag.append(p);});
+    n.replaceWith(frag);
+  }
+  return t.content;
+}
+function roll(exp){
+  const m=/^(\d*)d(\d+)(?:\s*([+-])\s*(\d+))?$/.exec(exp.trim());if(!m)return null;
+  const n=+(m[1]||1),s=+m[2];const r=[];for(let i=0;i<n;i++)r.push(1+Math.floor(Math.random()*s));
+  let tot=r.reduce((a,b)=>a+b,0);if(m[3])tot+=(m[3]==="+"?1:-1)*(+m[4]);
+  return {r,tot};
+}
+function post(who,img,html){
+  const li=document.createElement("div");li.className="li";
+  const t=new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  li.innerHTML='<img alt="" src="'+img+'"><div class="bub"><div class="who2">'+esc(who)+'</div><div class="msg"></div><time>'+t+'</time></div>';
+  li.querySelector(".msg").append(avtt(html));
+  $("log").append(li);$("log").scrollTop=$("log").scrollHeight;
+}
+function postRoll(who,img,exp,label){
+  const x=roll(exp);if(!x)return;
+  post(who,img,'<div style="border-left:3px solid #b0272b;padding-left:7px"><span class="'+IG+'"><b>'+esc(label)+'</b>: '+esc(exp)+' = '+x.r.join(" + ")+' → <b style="font-size:16px">'+x.tot+'</b></span></div>');
+  return x;
+}
+function toast(s){const t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1600);}
+
+/* ---- plain text for Copy (D&D Beyond notes) ---- */
+function plain(m){
+  const L=[m.title+" — "+m.sub+" ("+m.arcana+")",m.fields.map(f=>f[0]+": "+f[1]).join(" · "),"",String(m.text).replace(/\[\[|\]\]/g,"")];
+  if(m.table)L.push(...m.table.map(r=>"  "+r[0]+": "+r[1]));
+  if(m.foot)L.push("",m.foot);
+  return L.join("\n");
+}
+
+/* ---- tracker-side card ---- */
+function cardHtml(m,i,img){
+  const fx=m.fields.map(f=>'<div><dt>'+esc(f[0])+'</dt><dd'+(f[2]&&m.guess.includes(f[2])?' class="guess" title="My guess from the effect line, to review"':'')+'>'+esc(f[1])+'</dd></div>').join("");
+  const school=m.kind==="vibration"&&m.guess.includes("school");
+  const sub=school?esc(m.sub.replace(" · "+m.school,""))+' · <span class="guess" title="My guess, to review">'+esc(m.school)+'</span>':esc(m.sub);
+  const body=String(m.text).split(/\n\n/).map(p=>'<p>'+esc(p).replace(/\[\[([^\]]+)\]\]/g,(_,d)=>'<button class="dice" type="button" data-roll="'+d+'" title="Roll '+d+'">'+d+'</button>')+'</p>').join("");
+  const tab=m.table?'<table class="mini">'+m.table.map(r=>'<tr><td>'+esc(r[0])+'</td><td><button class="dice" type="button" data-roll="'+r[1]+'">'+r[1]+'</button></td></tr>').join("")+'</table>':"";
+  return '<article class="card '+(m.kind==="power"?"power":"vib")+'" data-i="'+i+'">'
+    +'<div class="ch">'+(m.kind==="power"?'<img alt="" src="'+img+'">':'')+'<div><h3>'+esc(m.title)+'</h3><div class="sub">'+sub+'</div></div>'+(m.vp?'<span class="vp">VP '+m.vp+'</span>':'')+'</div>'
+    +'<dl>'+fx+'</dl><div class="txt">'+body+tab+'</div>'
+    +(m.example?'<p class="ex">'+esc(m.example)+'</p>':'')
+    +(m.foot?'<div class="foot">'+esc(m.foot)+'</div>':'')
+    +'<div class="acts">'+(m.kind==="power"?useCtl(i):'')+'<button type="button" data-a="copy">Copy</button><button type="button" class="send" data-a="send">Send to game log</button></div>'
+    +(m.use?'<p class="note">'+esc(m.use)+'</p>':'')
+    +'</article>';
+}
+function useCtl(){
+  const slug=PLAYERS[cur][1];
+  if(slug==="the-moon")return '<button type="button" class="use" disabled title="Applied automatically when you spend a die">Use · automatic</button>';
+  if(slug==="the-world")return '<select id="grp" aria-label="Group size">'+[2,3,4,5,6,7,8,9,10,11,12].map(n=>'<option'+(n===4?' selected':'')+'>'+n+'</option>').join("")+'</select><button type="button" class="use" data-a="use">Use</button>';
+  return '<button type="button" class="use" data-a="use">Use</button>';
+}
+
+let models=[];
+function render(){
+  const [who,slug,num]=PLAYERS[cur];const c=D.cards[slug];const img=IMG[num];
+  $("who").innerHTML=PLAYERS.map((p,i)=>'<button type="button" data-p="'+i+'" aria-pressed="'+(i===cur)+'"><img alt="" src="'+IMG[p[2]]+'"><span><b>'+esc(p[0])+'</b><span>'+esc(D.cards[p[1]].name)+' · '+esc(D.cards[p[1]].ability)+'</span></span></button>').join("");
+  models=[powModel(c),...c.vib.map(v=>vibModel(v,c))];
+  $("power").innerHTML=cardHtml(models[0],0,img);
+  $("vh").textContent="Vibrations of "+c.name;
+  $("vibs").innerHTML=models.slice(1).map((m,i)=>cardHtml(m,i+1,img)).join("");
+  const g=[];for(const p of PLAYERS){const cc=D.cards[p[1]];cc.vib.forEach(v=>{if(v.guess&&v.guess.length)g.push('<li><b>'+esc(cc.name)+' · '+esc(v.name)+'</b> (VP '+v.vp+'): '+esc(v.guess.join(", "))+'</li>');});}
+  $("review").innerHTML='<h2>To review</h2><ul>'+g.join("")+'</ul>';
+}
+function useIt(){
+  const [who,slug,num]=PLAYERS[cur];const img=IMG[num];
+  if(slug==="the-hanged-man"){
+    post(who,img,lineHtml(who+" uses the Power of The Hanged Man: refuses the Natural 1, regains 2 Destiny Points, Chaos roll [[1d6]]"));
+    postRoll(who,img,"1d6","Chaos roll (The Hanged Man)");
+  }else if(slug==="the-world"){
+    const n=+$("grp").value;const die=n<=4?"1d4":n<=6?"1d6":n<=8?"1d8":n<=10?"1d10":"1d12";
+    const x=postRoll(who,img,die,"Power of The World ("+n+" people)");
+    post(who,img,lineHtml("Each of the other "+(n-1)+" members gains 1 Destiny Point. "+who+" loses "+x.tot+" Points."));
+  }
+  toast("Used");
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.p){cur=+b.dataset.p;render();return;}
+  if(b.id==="clr"){$("log").innerHTML="";return;}
+  const [who,,num]=PLAYERS[cur];const img=IMG[num];
+  if(b.classList.contains("avtt-roll-button")){postRoll("DM",img,b.dataset.exp,"Roll");return;}
+  if(b.dataset.roll){const x=roll(b.dataset.roll);toast(b.dataset.roll+" → "+x.tot);return;}
+  const card=b.closest("article");if(!card)return;const m=models[+card.dataset.i];
+  if(b.dataset.a==="copy"){navigator.clipboard.writeText(plain(m)).then(()=>toast("Copied"),()=>toast("Copy refused here"));}
+  if(b.dataset.a==="send"){post(who,img,logHtml(m));toast("Sent to the game log");}
+  if(b.dataset.a==="use")useIt();
+});
+render();
+post("Yedrivel",IMG.XVIII,logHtml(vibModel(D.cards["the-moon"].vib[2],D.cards["the-moon"])));
+}
+</script>
+</body>
+</html>

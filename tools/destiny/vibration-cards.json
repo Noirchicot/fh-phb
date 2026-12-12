@@ -1,0 +1,372 @@
+{
+ "note": "Spell text from SRD 5.2 (CC-BY-4.0) where a Vibration is based on a spell.",
+ "cards": {
+  "the-moon": {
+   "n": "XVIII",
+   "name": "The Moon",
+   "ability": "Dexterity",
+   "impact": 2,
+   "powerRaw": "except for a critical Fail / Success, the Destiny cost is reduced by 1.",
+   "power": {
+    "kind": "Passive",
+    "trigger": "Every time you spend a Destiny Die",
+    "frequency": "Always",
+    "cost": "None",
+    "text": "Except on an Arcane Critical Success or an Arcane Critical Failure (a max face or a 1), every Destiny Die you spend costs 1 Point less.",
+    "example": "Yedrivel adds the d6 to a save and rolls a 4: the die costs 3 Points instead of 4.",
+    "use": "Automatic in the tracker: the discount is applied when you spend a die."
+   },
+   "vib": [
+    {
+     "vp": 1,
+     "name": "Moonlit Eye",
+     "effect": "darkvision 60 ft for 1 hour",
+     "school": "Transmutation",
+     "time": "Action",
+     "range": "Self",
+     "duration": "1 hour",
+     "text": "For the duration, you have Darkvision with a range of 60 feet.",
+     "guess": [
+      "school",
+      "time"
+     ],
+     "save": null,
+     "tag": "Senses",
+     "components": "None"
+    },
+    {
+     "vp": 2,
+     "name": "Moonlit Veil",
+     "effect": "1 h: in dim light or darkness, you are invisible to creatures more than 30 ft away",
+     "school": "Illusion",
+     "time": "Action",
+     "range": "Self",
+     "duration": "1 hour",
+     "text": "For the duration, while you are in Dim Light or Darkness, you have the Invisible condition against any creature more than 30 feet away from you.",
+     "guess": [
+      "school",
+      "time"
+     ],
+     "save": null,
+     "tag": "Invisible",
+     "components": "None"
+    },
+    {
+     "vp": 3,
+     "name": "Pale Radiance",
+     "effect": "Moonbeam",
+     "school": "Evocation",
+     "time": "Action",
+     "range": "120 feet",
+     "duration": "Concentration, up to 1 minute",
+     "text": "A silvery beam of pale light shines down in a 5-foot-radius, 40-foot-high Cylinder centered on a point within range. Until the Vibration ends, Dim Light fills the Cylinder, and you can take a Magic action on later turns to move the Cylinder up to 60 feet.\n\nWhen the Cylinder appears, each creature in it makes a Constitution saving throw. On a failed save, a creature takes [[2d10]] Radiant damage, and if the creature is shape-shifted (as a result of the Polymorph spell, for example), it reverts to its true form and can’t shape-shift until it leaves the Cylinder. On a successful save, a creature takes half as much damage only. A creature also makes this save when the Vibration’s area moves into its space and when it enters the Vibration’s area or ends its turn there. A creature makes this save only once per turn.",
+     "basedOn": "Moonbeam (SRD 5.2)",
+     "guess": [],
+     "save": "CON Save",
+     "tag": "Radiant",
+     "components": "None"
+    },
+    {
+     "vp": 4,
+     "name": "Waking Dream",
+     "effect": "Hypnotic Pattern",
+     "school": "Illusion",
+     "time": "Action",
+     "range": "120 feet",
+     "duration": "Concentration, up to 1 minute",
+     "text": "You create a twisting pattern of colors in a 30-foot Cube within range. The pattern appears for a moment and vanishes. Each creature in the area who can see the pattern must succeed on a Wisdom saving throw or have the Charmed condition for the duration. While Charmed, the creature has the Incapacitated condition and a Speed of 0.\n\nThe Vibration ends for an affected creature if it takes any damage or if someone else uses an action to shake the creature out of its stupor.",
+     "basedOn": "Hypnotic Pattern (SRD 5.2)",
+     "guess": [],
+     "save": "WIS Save",
+     "tag": "Charmed",
+     "components": "None"
+    },
+    {
+     "vp": 5,
+     "name": "Tide of the Unreal",
+     "effect": "10 min: blindsight 30 ft, and you see illusions for what they are",
+     "school": "Divination",
+     "time": "Action",
+     "range": "Self (30-foot blindsight)",
+     "duration": "10 minutes",
+     "text": "For the duration, you have Blindsight with a range of 30 feet, and you see illusions for what they are: any illusion you can see is plainly an illusion to you and cannot deceive you.",
+     "guess": [
+      "school",
+      "time"
+     ],
+     "save": null,
+     "tag": "Detection",
+     "components": "None"
+    },
+    {
+     "vp": 6,
+     "name": "Court of Masks",
+     "effect": "Seeming",
+     "school": "Illusion",
+     "time": "Action",
+     "range": "30 feet",
+     "duration": "8 hours",
+     "text": "You give an illusory appearance to each creature of your choice that you can see within range. An unwilling target can make a Charisma saving throw, and if it succeeds, it is unaffected by this Vibration.\n\nYou can give the same appearance or different ones to the targets. The Vibration can change the appearance of the targets’ bodies and equipment. You can make each creature seem 1 foot shorter or taller and appear heavier or lighter. A target’s new appearance must have the same basic arrangement of limbs as the target, but the extent of the illusion is otherwise up to you. The Vibration lasts for the duration.\n\nThe changes wrought by this Vibration fail to hold up to physical inspection. For example, if you use this Vibration to add a hat to a creature’s outfit, objects pass through the hat.\n\nA creature that takes the Study action to examine a target can make an Intelligence (Investigation) check against your Vibration save DC. If it succeeds, it becomes aware that the target is disguised.",
+     "basedOn": "Seeming (SRD 5.2)",
+     "guess": [],
+     "save": "CHA Save",
+     "tag": "Deception",
+     "components": "None"
+    }
+   ]
+  },
+  "the-hanged-man": {
+   "n": "XII",
+   "name": "The Hanged Man",
+   "ability": "Dexterity",
+   "impact": 1,
+   "powerRaw": "if you invoke Chaos on a natural 1, you do not lose but immediately regain 2 Destiny Points and just roll 1d6 on the Chaos table.",
+   "power": {
+    "kind": "Triggered",
+    "trigger": "When you invoke Chaos on a Natural 1",
+    "frequency": "Every time",
+    "cost": "None",
+    "text": "When you refuse a Natural 1 and invoke Chaos, your Points do not drop to 0. Instead you immediately regain 2 Destiny Points, and you roll only [[1d6]] on the Chaos table of the ability you were using.",
+    "example": "Bruggar refuses a Natural 1 on a Dexterity save: the save succeeds, Bruggar gains 2 Points and rolls 1d6 on the Dexterity Chaos table.",
+    "use": "Use: +2 Points, then roll 1d6 on the Chaos table."
+   },
+   "vib": [
+    {
+     "vp": 1,
+     "name": "Inverted Sight",
+     "effect": "swap your initiative with a willing creature's for the encounter",
+     "school": "Divination",
+     "time": "Action",
+     "range": "30 feet",
+     "duration": "Until the encounter ends",
+     "text": "Choose a willing creature you can see within range. You and that creature swap initiative counts until the encounter ends.",
+     "guess": [
+      "school",
+      "time",
+      "range"
+     ],
+     "save": null,
+     "tag": "Initiative",
+     "components": "None"
+    },
+    {
+     "vp": 2,
+     "name": "Letting Go",
+     "effect": "Feather Fall",
+     "school": "Transmutation",
+     "time": "Reaction, when you or a creature you can see within 60 feet of you falls",
+     "range": "60 feet",
+     "duration": "1 minute",
+     "text": "Choose up to five falling creatures within range. A falling creature’s rate of descent slows to 60 feet per round until the Vibration ends. If a creature lands before the Vibration ends, the creature takes no damage from the fall, and the Vibration ends for that creature.",
+     "basedOn": "Feather Fall (SRD 5.2)",
+     "guess": [],
+     "save": null,
+     "tag": "Movement",
+     "components": "None"
+    },
+    {
+     "vp": 3,
+     "name": "Martyr's Trade",
+     "effect": "1 min: when an ally within 30 ft takes damage, your reaction lets you take it instead, reduced by 1d6",
+     "school": "Abjuration",
+     "time": "Action",
+     "range": "Self (30 feet)",
+     "duration": "1 minute",
+     "text": "For the duration, when an ally you can see within 30 feet of you takes damage, you can take a Reaction to take that damage instead. The damage you take is reduced by [[1d6]].",
+     "guess": [
+      "school",
+      "time"
+     ],
+     "save": null,
+     "tag": "Protection",
+     "components": "None"
+    },
+    {
+     "vp": 4,
+     "name": "Rope Unseen",
+     "effect": "one creature is restrained and suspended 5 ft off the ground for 1 minute, no damage (WIS save, save ends at turn end)",
+     "school": "Enchantment",
+     "time": "Action",
+     "range": "60 feet",
+     "duration": "1 minute",
+     "text": "An unseen rope seizes a creature you can see within range. It must succeed on a Wisdom saving throw against your Vibration save DC or have the Restrained condition and hang 5 feet above the ground for the duration. It takes no damage. At the end of each of its turns, it repeats the save, ending the effect on itself on a success.",
+     "guess": [
+      "school",
+      "time",
+      "range"
+     ],
+     "save": "WIS Save",
+     "tag": "Restrained",
+     "components": "None"
+    },
+    {
+     "vp": 5,
+     "name": "Eye Unbound",
+     "effect": "Arcane Eye",
+     "school": "Divination",
+     "time": "Action",
+     "range": "30 feet",
+     "duration": "Concentration, up to 1 hour",
+     "text": "You create an Invisible, invulnerable eye within range that hovers for the duration. You mentally receive visual information from the eye, which can see in every direction. It also has Darkvision with a range of 30 feet.\n\nAs a Bonus Action, you can move the eye up to 30 feet in any direction. A solid barrier blocks the eye’s movement, but the eye can pass through an opening as small as 1 inch in diameter.",
+     "basedOn": "Arcane Eye (SRD 5.2)",
+     "guess": [],
+     "save": null,
+     "tag": "Scouting",
+     "components": "None"
+    },
+    {
+     "vp": 6,
+     "name": "The Price of Knowing",
+     "effect": "Contact Other Plane",
+     "school": "Divination",
+     "time": "1 minute",
+     "range": "Self",
+     "duration": "1 minute",
+     "text": "You mentally contact a demigod, the spirit of a longdead sage, or some other knowledgeable entity from another plane. Contacting this otherworldly intelligence can break your mind. When you cast this Vibration, make a DC 15 Intelligence saving throw. On a successful save, you can ask the entity up to five questions. You must ask your questions before the Vibration ends. The GM answers each question with one word, such as “yes,” “no,” “maybe,” “never,” “irrelevant,” or “unclear” (if the entity doesn’t know the answer to the question). If a one-word answer would be misleading, the GM might instead offer a short phrase as an answer.\n\nOn a failed save, you take [[6d6]] Psychic damage and have the Incapacitated condition until you finish a Long Rest. A Greater Restoration spell cast on you ends this effect.",
+     "basedOn": "Contact Other Plane (SRD 5.2)",
+     "guess": [],
+     "save": "INT Save (DC 15)",
+     "tag": "Psychic",
+     "components": "None"
+    }
+   ]
+  },
+  "the-world": {
+   "n": "XXI",
+   "name": "The World",
+   "ability": "Constitution",
+   "impact": 1,
+   "powerRaw": "after a long rest, restore one Destiny Point to group members excluding yourself. Roll a die of your choice: - 1d4 for 1 to 4 people - 1d6 for 5 to 6 people - 1d8 for 7 to 8 people - 1d10 for 9 to 10 people - 1d12 for 11 to 12 people You pay the price rolled by your die.",
+   "power": {
+    "kind": "Once per long rest",
+    "trigger": "After a long rest",
+    "frequency": "Once per long rest",
+    "cost": "The die you roll",
+    "text": "After a long rest, you restore 1 Destiny Point to every member of your group except yourself. Roll one die for the size of the group, then lose as many Points as it shows:",
+    "table": [
+     [
+      "1–4 people",
+      "1d4"
+     ],
+     [
+      "5–6 people",
+      "1d6"
+     ],
+     [
+      "7–8 people",
+      "1d8"
+     ],
+     [
+      "9–10 people",
+      "1d10"
+     ],
+     [
+      "11–12 people",
+      "1d12"
+     ]
+    ],
+    "example": "Awki's group has 4 members: each of the other 3 gains 1 Point, Awki rolls 1d4 and loses that many.",
+    "use": "Use: choose the group size, roll the die, lose the Points; the log tells the others to add 1 Point."
+   },
+   "vib": [
+    {
+     "vp": 1,
+     "name": "Well-Rounded",
+     "effect": "advantage on one check with a skill you lack proficiency in",
+     "school": "Divination",
+     "time": "Action",
+     "range": "Self",
+     "duration": "1 hour",
+     "text": "The next ability check you make before the Vibration ends, using a skill you lack proficiency in, has Advantage.",
+     "guess": [
+      "school",
+      "time",
+      "duration"
+     ],
+     "save": null,
+     "tag": "Advantage",
+     "components": "None"
+    },
+    {
+     "vp": 2,
+     "name": "Every Tongue",
+     "effect": "Comprehend Languages",
+     "school": "Divination",
+     "time": "Action",
+     "range": "Self",
+     "duration": "1 hour",
+     "text": "For the duration, you understand the literal meaning of any language that you hear or see signed. You also understand any written language that you see, but you must be touching the surface on which the words are written. It takes about 1 minute to read one page of text. This Vibration doesn’t decode symbols or secret messages.",
+     "basedOn": "Comprehend Languages (SRD 5.2)",
+     "guess": [],
+     "save": null,
+     "tag": "Language",
+     "components": "None"
+    },
+    {
+     "vp": 3,
+     "name": "Wayfarer's Gift",
+     "effect": "1 h: swim and climb speeds, and you can breathe water",
+     "school": "Transmutation",
+     "time": "Action",
+     "range": "Self",
+     "duration": "1 hour",
+     "text": "For the duration, you have a Swim Speed and a Climb Speed equal to your Speed, and you can breathe water.",
+     "guess": [
+      "school",
+      "time"
+     ],
+     "save": null,
+     "tag": "Movement",
+     "components": "None"
+    },
+    {
+     "vp": 4,
+     "name": "The World Beneath",
+     "effect": "1 h: fly speed 30 ft",
+     "school": "Transmutation",
+     "time": "Action",
+     "range": "Self",
+     "duration": "1 hour",
+     "text": "For the duration, you have a Fly Speed of 30 feet.",
+     "guess": [
+      "school",
+      "time"
+     ],
+     "save": null,
+     "tag": "Flight",
+     "components": "None"
+    },
+    {
+     "vp": 5,
+     "name": "The Four Corners",
+     "effect": "Conjure Minor Elementals",
+     "school": "Conjuration",
+     "time": "Action",
+     "range": "Self",
+     "duration": "Concentration, up to 10 minutes",
+     "text": "You conjure spirits from the Elemental Planes that flit around you in a 15-foot Emanation for the duration. Until the Vibration ends, any attack you make deals an extra [[2d8]] damage when you hit a creature in the Emanation. This damage is Acid, Cold, Fire, or Lightning (your choice when you make the attack).\n\nIn addition, the ground in the Emanation is Difficult Terrain for your enemies.",
+     "basedOn": "Conjure Minor Elementals (SRD 5.2)",
+     "guess": [],
+     "save": null,
+     "tag": "Acid, Cold, Fire or Lightning",
+     "components": "None"
+    },
+    {
+     "vp": 6,
+     "name": "The Crown Traversed",
+     "effect": "Teleportation Circle",
+     "school": "Conjuration",
+     "time": "1 minute",
+     "range": "10 feet",
+     "duration": "1 round",
+     "text": "As you cast the Vibration, you draw a 5-foot-radius circle on the ground inscribed with sigils that link your location to a permanent teleportation circle of your choice whose sigil sequence you know and that is on the same plane of existence as you. A shimmering portal opens within the circle you drew and remains open until the end of your next turn. Any creature that enters the portal instantly appears within 5 feet of the destination circle or in the nearest unoccupied space if that space is occupied. Many major temples, guildhalls, and other important places have permanent teleportation circles. Each circle includes a unique sigil sequence—a string of runes arranged in a particular pattern.\n\nWhen you first store this Vibration, you learn the sigil sequences for two destinations on the Material Plane, determined by the GM. You might learn additional sigil sequences during your adventures. You can commit a new sigil sequence to memory after studying it for 1 minute.",
+     "basedOn": "Teleportation Circle (SRD 5.2)",
+     "guess": [],
+     "save": null,
+     "tag": "Teleportation",
+     "components": "None"
+    }
+   ]
+  }
+ }
+}
