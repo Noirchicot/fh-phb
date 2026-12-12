@@ -265,6 +265,8 @@ var RULES_URL=abs("../chapters/fates-hand-mechanic/");
    Eric, 2026-12-11: "cost". */
 var MAX_FACE_AT_ZERO="cost";
 function pb(level){return Math.ceil(Math.max(1,Math.min(20,level))/4)+1;}
+/* Vibration save DC = 8 + Signature Ability modifier + Arcane Potency (Eric 2026-12-12). */
+function vibDc(c){return 8+(Number(c.sigMod)||0)+potency(score(c));}
 function card(n){for(var i=0;i<CARDS.length;i++)if(CARDS[i].n===n)return CARDS[i];return CARDS[0];}
 function score(c){return pb(c.level)+2+card(c.arcana).impact+(c.species==="Elf"?2:0)+(c.auspicious?2:0)+(Number(c.gifts)||0)+(Number(c.awakened)||0);}
 function potency(s){return s<=4?1:s<=7?2:s<=9?3:s<=11?4:s<=13?5:6;}
@@ -587,12 +589,12 @@ async function shortRest(){
 
 /* ══ VIBRATIONS ══ */
 async function castVib(idx){
-  var c=cur(),v=c.vibs[idx],k=card(v.card),sig=card(c.arcana).ability,dc=8+pb(c.level)+(Number(c.sigMod)||0);
+  var c=cur(),v=c.vibs[idx],k=card(v.card),sig=card(c.arcana).ability,dc=vibDc(c);
   var ok=await ask(function(s,done){
     s.appendChild(h("h3",{text:v.name}));
     s.appendChild(h("p",{class:"sub",text:"VP "+v.vp+" · "+k.name}));
     s.appendChild(h("div",{class:"verdict vib",text:v.effect}));
-    s.appendChild(h("p",{class:"hint",html:"Casting uses it up and costs <b>1 Destiny Point</b>. No components; it takes your action unless the effect says otherwise. Save DC <b>"+dc+"</b> (8 + proficiency "+pb(c.level)+" + "+esc(sig)+" "+(c.sigMod>=0?"+":"")+c.sigMod+")."}));
+    s.appendChild(h("p",{class:"hint",html:"Casting uses it up and costs <b>1 Destiny Point</b>. No components; it takes your action unless the effect says otherwise. Save DC <b>"+dc+"</b> (8 + "+esc(sig)+" "+(c.sigMod>=0?"+":"")+c.sigMod+" + Arcane Potency "+potency(score(c))+")."}));
     if(c.points<1)s.appendChild(h("div",{class:"verdict bad",text:"You have no Point to pay for it."}));
     s.appendChild(acts(done,[{label:"Remove it",cls:"small",fn:function(){done("drop");}},{label:"Cancel",v:false},{label:"Cast (−1 Point)",cls:"vib",disabled:c.points<1,v:true}]));
   });
@@ -688,7 +690,7 @@ function beyondText(c){
     "Dice: "+dice+"   (● in hand, ○ spent · largest die d"+SIDES[slots(sc)-1]+")",
     "Vibrations "+poolUsed(c)+"/"+pool(c)+(c.vibs.length?":":": none"),];
   c.vibs.forEach(function(v){lines.push("  • "+v.name+" (VP "+v.vp+") — "+v.effect);});
-  lines.push("Vibration save DC "+(8+pb(c.level)+(Number(c.sigMod)||0))+" · cast = 1 Point");
+  lines.push("Vibration save DC "+(vibDc(c))+" · cast = 1 Point");
   lines.push("Power: "+k.power);
   if(c.exhaustion)lines.push("Exhaustion "+c.exhaustion+" (−"+c.exhaustion+" to every d20 test)");
   lines.push("Updated "+new Date().toLocaleString(undefined,{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}));
@@ -759,7 +761,7 @@ function queueAction(c,e){var l=outbox(c.id);l.push({id:e.t.toString(36)+Math.ra
 function sheetOf(c){var k=card(c.arcana),sc=score(c);
   return {name:c.name,level:c.level,species:c.species,arcana:c.arcana,arcanaName:k.name,score:sc,potency:potency(sc),points:c.points,
     dice:c.dice.slice(0,5),open:slots(Math.max(sc,c.points)),vibs:c.vibs.map(function(v){return {name:v.name,vp:v.vp};}),
-    poolUsed:poolUsed(c),pool:pool(c),exhaustion:c.exhaustion,vibDc:8+pb(c.level)+(Number(c.sigMod)||0)};}
+    poolUsed:poolUsed(c),pool:pool(c),exhaustion:c.exhaustion,vibDc:vibDc(c)};}
 function charOut(c){var o=JSON.parse(JSON.stringify(c));delete o.open;delete o.tab;return o;}
 /* repaint only the status dots: a full render() would close a dialog the player has open */
 function setNet(st,err){net.status=st;net.err=err||"";app.querySelectorAll(".net").forEach(function(el){if(!el.classList.contains("fixed")){el.className="net "+st;el.title=netLabel();}});}
@@ -885,7 +887,7 @@ function render(){
       h("p",{class:"hint",style:"text-align:center;margin-top:16px",html:"Rules: <a href=\""+RULES_URL+"\" target=\"_blank\" rel=\"noopener\">Destiny &amp; Arcana</a>"})));
     return;
   }
-  var k=card(c.arcana),sc=score(c),pot=potency(sc),used=poolUsed(c),pl=pool(c),dc=8+pb(c.level)+(Number(c.sigMod)||0);
+  var k=card(c.arcana),sc=score(c),pot=potency(sc),used=poolUsed(c),pl=pool(c),dc=vibDc(c);
   app.classList.toggle("open",!!c.open);
   function toggle(){c.open=!c.open;save();render();fitPip();}
   var open=slots(Math.max(sc,c.points));
@@ -915,7 +917,7 @@ function render(){
     h("div",{class:"big-pts"},h("button",{class:"round",title:"Spend 1 Point by hand",onclick:function(){snap();if(c.points>0){c.points--;log("−1 Point (by hand)","loss");save();render();}}},"−"),
       h("div",{class:"n",html:c.points+"<small> / "+sc+"</small>"}),
       h("button",{class:"round",title:"Gain 1 Point (brings dice back)",onclick:async function(){snap();var g=gain(1,false,"by hand");save();render();if(g.back.length)toast(g.back.join(", ")+" back");await settleVibrations();save();render();}},"+")),
-    h("div",{class:"stats"},h("div",null,h("b",{text:String(sc)}),"Score"),h("div",null,h("b",{text:String(pot)}),"Arcane Potency"),h("div",null,h("b",{text:String(dc)}),"Vibration DC")),
+    h("div",{class:"stats"},h("div",{title:"Destiny Score: proficiency + species + your card's Impact + gifts. Your Points cannot rekindle above it."},h("b",{text:String(sc)}),"Score"),h("div",{title:"Arcane Potency, set by your Score: Points rekindled per long rest, highest Vibration Power you can store, bonus to your Vibration DC, and your largest die."},h("b",{text:String(pot)}),"Arcane Potency"),h("div",{title:"Vibration save DC = 8 + "+k.ability+" modifier ("+((Number(c.sigMod)||0)>=0?"+":"")+(Number(c.sigMod)||0)+") + Arcane Potency ("+pot+")"},h("b",{text:String(dc)}),"Vibration DC")),
     sc>=16?h("p",{class:"hint",style:"color:var(--gold-hi)",text:"Score 16: Ascension, the character passes beyond mortal play."}):null,
     c.points>sc?h("p",{class:"hint",style:"color:var(--soul)",text:(c.points-sc)+" temporary Point"+(c.points-sc>1?"s":"")+" above your Score."}):null);
   var diceCard=h("div",{class:"card"},
