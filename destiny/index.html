@@ -117,7 +117,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .log{list-style:none;margin:0;padding:0;font-size:12.5px;max-height:190px;overflow:auto}
 .log li{padding:4px 0;border-top:1px solid rgba(233,205,132,.08);color:var(--muted)}
 .log li time{color:rgba(185,174,146,.6);margin-right:8px;font-size:11.5px}
-.log li.gain{color:#cfe9c9}.log li.loss{color:#ffd2b3}.log li.awake{color:var(--gold-hi)}.log li.vib{color:#e7d8ff}.log li.chaos{color:#ffb3b3}
+.log li.gain{color:#cfe9c9}.log li.loss{color:#ffd2b3}.log li.awake{color:var(--gold-hi)}.log li.vib{color:#e7d8ff}.log li.chaos{color:#ffb3b3}.log li.rolled{color:#ffc9c9}.log li.power{color:var(--gold-hi)}
 .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px}
 .empty{text-align:center;color:var(--muted);font-size:13px;padding:6px 0}
 
@@ -238,6 +238,29 @@ textarea.copy{width:100%;min-height:170px;font:12.5px/1.45 ui-monospace,Menlo,Co
 .wide .exh button{width:24px;height:24px}
 .wide .panel .d3row .d3 small{font-size:10.5px}
 .narrowcard .bigcard{width:96px;flex:0 0 auto}
+/* spell cards (Vibrations, Arcana powers) */
+.scard{border:1px solid rgba(201,162,255,.45);border-radius:14px;padding:12px 14px;background:linear-gradient(180deg,rgba(201,162,255,.06),transparent 45%),rgba(255,255,255,.02)}
+.scard.power{border-color:rgba(233,205,132,.55);background:linear-gradient(180deg,rgba(233,205,132,.07),transparent 45%),rgba(255,255,255,.02)}
+.scard .ch{display:flex;gap:11px;align-items:center}
+.scard .ch img{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none;border:1px solid var(--line)}
+.scard h3{margin:0;font:700 18px/1.15 "FH Cinzel",Georgia,serif;color:#e7d8ff}
+.scard.power h3{color:var(--gold)}
+.scard .sb{color:var(--muted);font-size:12.5px;font-style:italic}
+.scard .vpp{flex:none;margin-left:auto;font:700 11px "FH Cinzel",Georgia,serif;color:var(--vib);border:1px solid rgba(201,162,255,.45);border-radius:999px;padding:2px 9px}
+.scard dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px 14px;margin:10px 0 8px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.scard dt{font:700 9.5px "FH Cinzel",Georgia,serif;letter-spacing:.06em;color:var(--gold-lo);text-transform:uppercase}
+.scard dd{margin:0;font-weight:600;font-size:13.5px}
+.scard .guess{text-decoration:underline dotted var(--soul);text-underline-offset:3px;cursor:help}
+.scard .tx p{margin:0 0 7px;font-size:14px}
+.scard .note{font-style:italic;color:var(--parch)}
+.scard .ft{font-size:12px;color:var(--muted);margin-top:4px}
+.scard table{border-collapse:collapse;margin:2px 0 8px;font-size:13.5px}.scard td{border-bottom:1px solid var(--line);padding:3px 14px 3px 0}
+.roll{font:700 13px/1 inherit;color:#fff;background:#7a1f1f;border:1px solid #d65b5b;border-radius:5px;padding:3px 6px;cursor:pointer}
+.roll:hover{filter:brightness(1.15)}
+.acts.share .btn.send{border-color:rgba(143,211,255,.6);color:var(--soul)}
+.vname{all:unset;cursor:pointer;color:#e7d8ff;font-weight:600}.vname:hover,.vname:focus-visible{text-decoration:underline}
+.vbrowse li{cursor:pointer}.vbrowse li:hover .t b{text-decoration:underline}
+h3.vh{margin:14px 0 4px;font:700 14px "FH Cinzel",Georgia,serif;color:var(--gold)}
 </style>
 </head>
 <body>
@@ -384,7 +407,7 @@ function chooseVibration(title,manual){
     s.appendChild(h("p",{class:"sub",html:"Store one Vibration of <b>"+esc(k.name)+"</b>. Highest VP: <b>"+pot+"</b> (your Arcane Potency). Room left in your pool: <b>"+free+"</b> of "+pool(c)+"."}));
     var ul=h("ul",{class:"vibs"});
     k.vib.forEach(function(v){var ok=v.vp<=pot&&v.vp<=free;
-      ul.appendChild(h("li",null,h("span",{class:"vp",text:"VP "+v.vp}),h("div",{class:"t"},h("b",{text:v.name}),h("div",{text:v.effect})),
+      ul.appendChild(h("li",null,h("span",{class:"vp",text:"VP "+v.vp}),h("div",{class:"t"},h("button",{class:"vname",title:"Read its card",onclick:function(){cardDialog(vibModel(k,v));}},v.name),h("div",{text:v.effect})),
         h("button",{class:"btn small vib",disabled:!ok,onclick:function(){c.vibs.push({card:k.n,vp:v.vp,name:v.name,effect:v.effect});log("Stored "+v.name+" (VP "+v.vp+")","vib");save();done(true);}},"Store")));});
     s.appendChild(ul);
     var any=k.vib.some(function(v){return v.vp<=pot&&v.vp<=free;});
@@ -469,11 +492,12 @@ async function chaosRoll(over,invoked){
   var c=cur(),at=awakensAt(c),death=c.arcana==="XIII";
   var total=await ask(function(s,done){
     s.appendChild(h("h3",{text:"Chaos roll"}));
-    s.appendChild(h("p",{class:"sub",html:invoked?"You invoked Chaos: roll <b>2d6</b> on the table of the ability you were using.":"Roll <b>1d6 + "+over+"</b> (your Overreach) on the table of the ability you were using."}));
+    var hanged=invoked==="hanged";
+    s.appendChild(h("p",{class:"sub",html:hanged?"The Hanged Man: roll only <b>1d6</b> on the table of the ability you were using.":invoked?"You invoked Chaos: roll <b>2d6</b> on the table of the ability you were using.":"Roll <b>1d6 + "+over+"</b> (your Overreach) on the table of the ability you were using."}));
     s.appendChild(abilityPicker(c));
-    var lo=invoked?2:1+over,hi=invoked?12:6+over;
-    rollOrEnter(s,6,invoked?"2d6":"d6",function(r){done(r);},{rollLabel:invoked?"Roll 2d6":"Roll 1d6 + "+over,
-      dice:invoked?[6,6]:[6],add:invoked?0:over,material:"crimson",min:lo,max:Math.min(hi,lo+17)});
+    var lo=hanged?1:invoked?2:1+over,hi=hanged?6:invoked?12:6+over;
+    rollOrEnter(s,6,invoked&&!hanged?"2d6":"d6",function(r){done(r);},{rollLabel:hanged?"Roll 1d6":invoked?"Roll 2d6":"Roll 1d6 + "+over,
+      dice:invoked&&!hanged?[6,6]:[6],add:invoked?0:over,material:"crimson",min:lo,max:Math.min(hi,lo+17)});
   });
   var tbl=CHAOS[c.ability],row=String(Math.max(1,Math.min(12,total)));
   log("Chaos roll "+total+" on "+tbl.name,"chaos");save();render();
@@ -528,9 +552,9 @@ async function useDie(i){
     if(acc){log("d"+sides+" rolled 1: accepted","");var g=gain(1,false,"accepted a 1");save();render();if(g.back.length||g.vibs)await info("You gain 1 Point",gainText(g),"good");}
     else{log("d"+sides+" rolled 1: Chaos invoked, Points to 0","chaos");c.points=0;save();render();await chaosRoll(0,true);}
   }else{
-    var left=before-r;
-    log("d"+sides+" rolled "+r+": −"+r+" Points","loss");
-    if(left>0){c.points=left;save();render();toast("+"+r+" to your d20 test · "+left+" Point"+(left>1?"s":"")+" left");}
+    var moon=c.arcana==="XVIII",cost=moon?r-1:r,left=before-cost;   /* The Moon: costs 1 less, except on a 1 or a max face */
+    log("d"+sides+" rolled "+r+": −"+cost+" Point"+(cost===1?"":"s")+(moon?" (The Moon: −1)":""),"loss");
+    if(left>0){c.points=left;save();render();toast("+"+r+" to your d20 test · "+left+" Point"+(left>1?"s":"")+" left"+(moon?" · The Moon":""));}
     else{c.points=0;save();render();await overreach(-left);}
   }
   await settleVibrations();save();render();
@@ -550,11 +574,13 @@ async function nat1(){
     s.appendChild(h("h3",{text:"Natural 1"}));
     s.appendChild(h("p",{class:"sub",text:"A 1 is an offer. Choose:"}));
     s.appendChild(h("div",{class:"verdict",html:"<b>Accept.</b> The test fails. You gain 1 temporary Destiny Point, which can carry you above your Score."}));
-    s.appendChild(h("div",{class:"verdict bad",html:"<b>Refuse: invoke Chaos.</b> The test succeeds, as a Natural 20. Your Points drop to 0 and you make a Chaos roll with 2d6."}));
+    s.appendChild(h("div",{class:"verdict bad",html:c.arcana==="XII"?"<b>Refuse: invoke Chaos.</b> The test succeeds, as a Natural 20. <b>The Hanged Man:</b> your Points do not drop, you regain 2, and you roll only 1d6 on the Chaos table.":"<b>Refuse: invoke Chaos.</b> The test succeeds, as a Natural 20. Your Points drop to 0 and you make a Chaos roll with 2d6."}));
     s.appendChild(acts(done,[{label:"Cancel",v:null},{label:"Accept",cls:"gold",v:true},{label:"Invoke Chaos",cls:"ember",v:false}]));
   });
   if(acc==null)return;snap();
   if(acc){log("Natural 1 accepted","");var g=gain(1,true,"Natural 1");save();render();if(g.back.length||g.vibs)await info("You gain 1 Point",gainText(g),"good");else toast("+1 temporary Point");}
+  else if(c.arcana==="XII"){log("Natural 1 refused, Chaos invoked · The Hanged Man: no loss, Chaos roll on 1d6","chaos");var g2=gain(2,false,"The Hanged Man");save();render();
+    if(g2.back.length)toast(g2.back.join(", ")+" back");await chaosRoll(0,"hanged");}
   else{log("Natural 1 refused: Chaos invoked, Points to 0","chaos");c.points=0;save();render();await chaosRoll(0,true);}
   await settleVibrations();save();render();
 }
@@ -565,7 +591,7 @@ async function longRest(){
   var g=gain(p,false,"Rekindling");var extra=null;
   if(c.arcana==="III"&&before<=2){extra=gain(1,false,"The Empress");}
   var ex=c.exhaustion>0;if(ex)c.exhaustion--;
-  c.humanRest=false;c.exhRest=false;
+  c.humanRest=false;c.exhRest=false;c.powerUsed=false;
   log("Long rest"+(ex?" · Exhaustion "+c.exhaustion:""),"");save();render();
   var body="You rekindle "+p+" Point"+(p>1?"s":"")+" (Arcane Potency): <b>"+before+" → "+c.points+"</b>"+(c.points>=s?", your Score":"")+". ";
   if(extra)body+="The Empress adds 1 more. ";
@@ -581,6 +607,7 @@ async function shortRest(){
   else if(c.species==="Human")lines.push("Twice-Born is already used until your next long rest.");
   if(c.exhaustion>0&&!c.exhRest){c.exhRest=true;c.exhaustion--;lines.push("One level of Exhaustion fades ("+c.exhaustion+" left).");}
   else if(c.exhaustion>0)lines.push("Exhaustion: a short rest already removed a level since your last long rest.");
+  var pc=card(c.arcana).pc||{};if(c.powerUsed&&/short rest/.test(pc.frequency||"")){c.powerUsed=false;lines.push("The power of "+card(c.arcana).name+" is available again.");}
   if(!lines.length)lines.push("Nothing for Destiny on this short rest.");
   log("Short rest","");save();render();
   await info("Short rest",lines.join("<br>"),"");
@@ -589,18 +616,119 @@ async function shortRest(){
 
 /* ══ VIBRATIONS ══ */
 async function castVib(idx){
-  var c=cur(),v=c.vibs[idx],k=card(v.card),sig=card(c.arcana).ability,dc=vibDc(c);
-  var ok=await ask(function(s,done){
-    s.appendChild(h("h3",{text:v.name}));
-    s.appendChild(h("p",{class:"sub",text:"VP "+v.vp+" · "+k.name}));
-    s.appendChild(h("div",{class:"verdict vib",text:v.effect}));
-    s.appendChild(h("p",{class:"hint",html:"Casting uses it up and costs <b>1 Destiny Point</b>. No components; it takes your action unless the effect says otherwise. Save DC <b>"+dc+"</b> (8 + "+esc(sig)+" "+(c.sigMod>=0?"+":"")+c.sigMod+" + Arcane Potency "+potency(score(c))+")."}));
-    if(c.points<1)s.appendChild(h("div",{class:"verdict bad",text:"You have no Point to pay for it."}));
-    s.appendChild(acts(done,[{label:"Remove it",cls:"small",fn:function(){done("drop");}},{label:"Cancel",v:false},{label:"Cast (−1 Point)",cls:"vib",disabled:c.points<1,v:true}]));
+  var c=cur(),v=c.vibs[idx],k=card(v.card),m=vibModel(k,vibByName(k,v.name)||v);
+  var r=await cardDialog(m,[{label:"Remove it",cls:"small",v:"drop",title:"Take it out of your pool without casting it"},{label:"Cast (−1 Point)",cls:"vib",v:"cast",disabled:c.points<1}],c.points<1?"You have no Point to pay for it.":null);
+  if(r==="cast"){snap();c.vibs.splice(idx,1);c.points--;log("Cast "+v.name+" (VP "+v.vp+"), −1 Point","vib");save();render();
+    /* every Vibration cast prints its card in the AboveVTT log */
+    if(c.table){var ok=await shareCard(m,true);toast(ok?"Cast · card sent to the game log":"Cast · the table is not reachable, the journal line will follow");}}
+  else if(r==="drop"){snap();c.vibs.splice(idx,1);log("Removed "+v.name,"");save();render();}
+}
+
+/* ══ SPELL CARDS — a Vibration or an Arcana power laid out like a D&D Beyond spell card ══
+   Data: destiny-data.js, v.c (Vibration) and k.pc (power), built by tools/destiny/build_data.py.
+   In a card's text, [[2d10]] is a real roll: a red button here, a roll button in AboveVTT. */
+function vibByName(k,name){for(var i=0;i<k.vib.length;i++)if(k.vib[i].name===name)return k.vib[i];return null;}
+function vibModel(k,v){
+  var x=v.c||{},c=cur(),dc=c?vibDc(c):null,srd=!!x.spell,text=x.text||v.effect;
+  if(x.alt)text+="\n\nOr "+x.alt.spell+" — "+x.alt.time+" · "+x.alt.range+" · "+x.alt.duration+".\n\n"+x.alt.text;
+  var save=x.save?(/DC/.test(x.save)?x.save:x.save+(dc!=null?" (DC "+dc+")":"")):"None";
+  return {kind:"vibration",title:v.name,n:k.n,arcana:k.name,vp:v.vp,
+    sub:"VP "+v.vp+" Vibration"+(srd?" · "+x.spell+" · "+(x.level==="Cantrip"?x.school+" cantrip":x.level+" "+x.school):x.school?" · "+x.school:""),
+    fields:[["Casting Time",x.time||"Action","time"],["Range/Area",x.range||"Self","range"],["Components",x.components||"None"],["Duration",x.duration||"Instantaneous","duration"],["Attack/Save",save],["Damage/Effect",x.tag||"Utility"]],
+    guess:x.guess||[],text:text,note:x.note||"",
+    foot:srd?"Cast as a Vibration: costs 1 Destiny Point and uses up the stored Vibration. No components needed; saves use your Vibration DC"+(dc!=null?" ("+dc+")":"")+". Spell text from the SRD 5.2 (CC-BY-4.0).":"Costs 1 Destiny Point and uses up the stored Vibration."+(dc!=null&&x.save?" Save DC "+dc+".":"")};}
+function powerResets(p){return /short rest/.test(p.frequency)?"a short or long rest":"your next long rest";}
+function powModel(k){var p=k.pc||{};
+  return {kind:"power",title:"Power of "+k.name,n:k.n,arcana:k.name,sub:"Arcana power · "+(p.kind||""),
+    fields:[["Trigger",p.trigger||"—"],["Frequency",p.frequency||"—"],["Cost",p.cost||"None"],["Signature Ability",k.ability]],
+    guess:[],text:p.text||k.power,table:p.table||null,note:p.example||"",foot:p.use||""};}
+function rollFormula(exp,label){
+  var m=/^(\d*)d(\d+)(?:\s*([+-])\s*(\d+))?$/.exec(String(exp).trim());if(!m)return;
+  var n=+(m[1]||1),sd=+m[2],vals=[];for(var i=0;i<n;i++)vals.push(rnd(sd));
+  var tot=vals.reduce(function(a,b){return a+b;},0)+(m[3]?(m[3]==="+"?1:-1)*(+m[4]):0);
+  log((label?label+": ":"")+exp+" rolled "+tot+(n>1||m[3]?" ("+vals.join(" + ")+(m[3]?" "+m[3]+" "+m[4]:"")+")":""),"rolled");save();
+  toast(exp+" → "+tot);}
+function runsInto(el,text,label){String(text).split(/\[\[([^\]]+)\]\]/).forEach(function(part,i){
+  if(i%2)el.appendChild(h("button",{class:"roll",title:"Roll "+part,onclick:function(){rollFormula(part,label);}},part));else if(part)el.appendChild(host.document.createTextNode(part));});return el;}
+function cardView(m){
+  var dl=h("dl");m.fields.forEach(function(f){var g=f[2]&&m.guess.indexOf(f[2])>=0;dl.appendChild(h("div",null,h("dt",{text:f[0]}),h("dd",g?{class:"guess",title:"Read off the one-line effect: to confirm with your DM",text:f[1]}:{text:f[1]})));});
+  var tx=h("div",{class:"tx"});String(m.text||"").split(/\n\n+/).forEach(function(p){if(p.trim())tx.appendChild(runsInto(h("p"),p,m.title));});
+  if(m.table){var tb=h("table");m.table.forEach(function(r){tb.appendChild(h("tr",null,h("td",{text:r[0]}),h("td",null,h("button",{class:"roll",title:"Roll "+r[1],onclick:function(){rollFormula(r[1],m.title);}},r[1]))));});tx.appendChild(tb);}
+  if(m.note)tx.appendChild(runsInto(h("p",{class:"note"}),m.note,m.title));
+  return h("div",{class:"scard "+m.kind},
+    h("div",{class:"ch"},h("img",{src:thumb(m.n),alt:""}),h("div",null,h("h3",{text:m.title}),h("div",{class:"sb",text:m.sub+(m.kind==="vibration"?" · "+m.arcana:"")})),m.vp?h("span",{class:"vpp",text:"VP "+m.vp}):null),
+    dl,tx,m.foot?h("div",{class:"ft",text:m.foot}):null);}
+function plainCard(m){
+  var L=[m.title+" — "+m.sub+" ("+m.arcana+")",m.fields.map(function(f){return f[0]+": "+f[1];}).join(" · "),"",String(m.text).replace(/\[\[|\]\]/g,"")];
+  if(m.table)m.table.forEach(function(r){L.push("  "+r[0]+": "+r[1]);});
+  if(m.note)L.push("",m.note.replace(/\[\[|\]\]/g,""));if(m.foot)L.push("",m.foot);return L.join("\n");}
+async function copyCard(m){try{await host.navigator.clipboard.writeText(plainCard(m));toast("Copied");}catch(e){toast("The browser refused the copy");}}
+function wireCard(m){var c=cur();return {kind:m.kind,title:m.title,sub:m.sub,arcana:m.arcana,n:m.n,by:c?c.name:"",
+  fields:m.fields.map(function(f){return [f[0],f[1]];}),text:m.text,table:m.table||[],note:m.note||"",foot:m.foot||""};}
+/* "Send to game log": straight to the DM's table, which prints the card in the AboveVTT log */
+async function shareCard(m,quiet){
+  var c=cur();if(!c||!c.table){if(!quiet)toast("Join your DM's table to send it to the game log");return false;}
+  try{if(!net.url)net.url=await locate(c.table.code);}catch(e){net.url=null;}
+  if(!net.url){setNet("off");if(!quiet)toast("The table is closed right now");return false;}
+  try{var r=await fetch(net.url+"/destiny/"+encodeURIComponent(c.table.code)+"/"+encodeURIComponent(c.table.pseudo),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"share",client:"tracker",card:wireCard(m)})});
+    if(!r.ok)throw new Error("HTTP "+r.status);setNet("live");if(!quiet)toast("Sent to the game log");return true;}
+  catch(e){net.url=null;setNet("away",e&&e.message);if(!quiet)toast("Could not reach the table");return false;}}
+/* Copy + Send to game log: the same two buttons, in the same place, on every card */
+function shareBtns(m){var c=cur();return [
+  h("button",{class:"btn",title:"Copy the card as text (for D&D Beyond notes)",onclick:function(){copyCard(m);}},"Copy"),
+  h("button",{class:"btn send",title:c&&c.table?"Print this card in the AboveVTT game log":"Join your DM's table first",disabled:!(c&&c.table),onclick:function(){shareCard(m);}},"Send to game log")];}
+function cardDialog(m,extra,warn){return ask(function(s,done){
+  s.appendChild(cardView(m));
+  if(warn)s.appendChild(h("div",{class:"verdict bad",text:warn}));
+  s.appendChild(h("div",{class:"acts share"},(extra||[]).map(function(b){return h("button",{class:"btn "+(b.cls||""),disabled:b.disabled,title:b.title,onclick:function(){done(b.v);}},b.label);}),shareBtns(m),
+    h("button",{class:"btn",onclick:function(){done(null);}},"Close")));});}
+function vibRows(k,onPick){var ul=h("ul",{class:"vibs vbrowse"});
+  k.vib.forEach(function(v){ul.appendChild(h("li",{onclick:function(){onPick(v);}},h("span",{class:"vp",text:"VP "+v.vp}),h("div",{class:"t"},h("b",{text:v.name}),h("div",{text:v.effect}))));});return ul;}
+async function browseVibs(k){k=k||card(cur().arcana);
+  var v=await ask(function(s,done){s.appendChild(h("h3",{text:"Vibrations of "+k.name}));
+    s.appendChild(h("p",{class:"sub",text:"Tap one to read its card. You store one when your Arcana vibrates."}));
+    s.appendChild(vibRows(k,function(v){done(v);}));s.appendChild(acts(done,[{label:"Close",v:null}]));});
+  if(v){await cardDialog(vibModel(k,v));return browseVibs(k);}}
+/* The card itself: its power (with Use), its six Vibrations, a link to the full entry */
+async function showCard(){
+  var c=cur(),k=card(c.arcana),p=k.pc||{},m=powModel(k),used=!!c.powerUsed&&p.mode!=="log";
+  var use=p.mode==="auto"?{label:"Automatic",cls:"small",disabled:true,title:p.use||"The tracker applies it for you"}
+    :{label:used?"Used · back after "+powerResets(p):"Use",cls:used?"small":"gold",disabled:used,v:"use",title:used?"Correct it by hand if this is wrong":"Use this power now"};
+  var r=await ask(function(s,done){
+    s.appendChild(cardView(m));
+    s.appendChild(h("div",{class:"acts share"},h("button",{class:"btn "+use.cls,disabled:use.disabled,title:use.title,onclick:function(){done("use");}},use.label),shareBtns(m)));
+    if(used)s.appendChild(h("p",{class:"hint",html:"Used since your last rest. <a href='#' role='button'>Make it available again</a>"},null));
+    var again=s.querySelector(".hint a");if(again)again.addEventListener("click",function(e){e.preventDefault();done("reset");});
+    s.appendChild(h("h3",{class:"vh",text:"Vibrations of "+k.name}));
+    s.appendChild(vibRows(k,function(v){done({vib:v});}));
+    s.appendChild(h("p",{class:"hint",html:"The full entry in the Player's Handbook: <a href=\""+abs("../chapters/arcana/"+k.slug+"/")+"\" target=\"_blank\" rel=\"noopener\">"+esc(k.n+". "+k.name)+"</a>"}));
+    s.appendChild(acts(done,[{label:"Close",cls:"gold",v:null}]));
   });
-  if(ok===true){snap();c.vibs.splice(idx,1);c.points--;log("Cast "+v.name+" (VP "+v.vp+"), −1 Point","vib");}
-  else if(ok==="drop"){snap();c.vibs.splice(idx,1);log("Removed "+v.name,"");}
-  save();render();
+  if(r==="use"){await usePower();}
+  else if(r==="reset"){snap();c.powerUsed=false;log("Power of "+k.name+" made available again (by hand)","");save();render();showCard();}
+  else if(r&&r.vib){await cardDialog(vibModel(k,r.vib));showCard();}
+}
+async function usePower(){
+  var c=cur(),k=card(c.arcana),p=k.pc||{};
+  if(p.mode==="world"){
+    var n=await ask(function(s,done){s.appendChild(h("h3",{text:"Power of The World"}));
+      s.appendChild(h("p",{class:"sub",text:"How many people are in your group, you included? Each of the others gains 1 Destiny Point; you pay what your die shows."}));
+      var sel=h("select",{style:"font-size:16px;padding:6px 10px;border-radius:10px"},[2,3,4,5,6,7,8,9,10,11,12].map(function(x){return h("option",{value:x,selected:x===(c.groupSize||4)},x+" people");}));
+      s.appendChild(sel);s.appendChild(acts(done,[{label:"Cancel",v:null},{label:"Choose",cls:"gold",fn:function(){done(+sel.value);}}]));});
+    if(!n)return;c.groupSize=n;
+    var die=n<=4?4:n<=6?6:n<=8?8:n<=10?10:12;
+    var r=await ask(function(s,done){s.appendChild(h("h3",{text:"The World · "+n+" people"}));s.appendChild(h("p",{class:"sub",text:"Roll 1d"+die+". You lose that many Points."}));
+      rollOrEnter(s,die,"d"+die,function(v){done(v);},{material:"gold"});s.appendChild(acts(done,[{label:"Cancel",v:null}]));});
+    if(r==null)return;
+    snap();c.powerUsed=true;var before=c.points,left=before-r;
+    log("Power of The World ("+n+" people): 1d"+die+" rolled "+r+", −"+r+" Points · each of the other "+(n-1)+" gains 1 Destiny Point","power");
+    if(left>0){c.points=left;save();render();await info("The World","Each of the other <b>"+(n-1)+"</b> gains 1 Destiny Point (the game log tells them). You pay <b>"+r+"</b>: "+before+" → "+left+".","gold");}
+    else{c.points=0;save();render();await overreach(-left);}
+    await settleVibrations();save();render();return;
+  }
+  snap();if(p.mode==="mark")c.powerUsed=true;
+  log("Used the power of "+k.name,"power");save();render();
+  toast(p.mode==="mark"?"Power used · back after "+powerResets(p):"Power used");
 }
 
 /* ══ CHARACTER SHEET ══ */
@@ -895,14 +1023,13 @@ function render(){
   function dtitle(i){var sd=SIDES[i];return c.dice[i]?"Roll your d"+sd:i<open?"d"+sd+" spent":"d"+sd+" opens at a Score of "+OPEN_AT[i];}
   function dieBtn(i,size,label){var sd=SIDES[i];return h("button",{class:"d3"+dstate(i),title:dtitle(i),onclick:function(){useDie(i);}},
     die3d(sd,{size:size,material:"gold",index:i}),label?h("small",{text:c.dice[i]||i<open?"d"+sd:"Score "+OPEN_AT[i]}):null);}
-  function showCard(){info(k.n+". "+k.name,"<b>Signature Ability</b> "+esc(k.ability)+" · <b>Destiny Impact</b> "+(k.impact>=0?"+":"")+k.impact+"<br><br><b>Power.</b> "+esc(k.power),"");}
 
   /* ── the bar ── */
   var bar=h("div",{class:"bar"},
     h("button",{class:"face",title:"Characters",onclick:chars},h("img",{src:thumb(k.n),alt:k.name})),
     h("div",{class:"who"},h("b",{text:c.name}),h("span",{html:(c.table?"<span class='net "+net.status+"' title='"+esc(netLabel())+"'></span>":"")+(wide?esc(k.name)+" · ":"")+"Score "+sc+" · <i>Vib "+used+"/"+pl+"</i>"})),
     c.exhaustion?h("span",{class:"exh-badge",title:"Exhaustion",text:"Ex "+c.exhaustion}):null,
-    h("div",{class:"pts"+(c.points>sc?" temp":c.points<=1?" low":""),title:"Destiny Points"},h("b",{text:String(c.points)}),h("small",{text:"PTS"})),
+    h("div",{class:"pts"+(c.points>sc?" temp":c.points<=1?" low":""),title:"Destiny Points: "+c.points+" of your Score "+sc+(c.points>sc?" (temporary Points above it)":"")},h("b",{text:String(c.points)}),h("small",{text:"PTS"})),
     wide?h("div",{class:"d3row"},SIDES.map(function(sd,i){return dieBtn(i,40,false);}))
         :h("div",{class:"minis"},SIDES.map(function(sd,i){return h("button",{class:"mn"+dstate(i),title:dtitle(i),onclick:function(){useDie(i);}},String(sd));})),
     wide?h("button",{class:"qbtn g",title:"Natural 20 on the d20",onclick:nat20},"Nat 20"):null,
@@ -928,14 +1055,15 @@ function render(){
     wide?null:h("h2",null,h("span",{text:"On the d20"})),
     wide?null:h("div",{class:"grid2"},h("button",{class:"btn gold",onclick:nat20},"Natural 20"),h("button",{class:"btn ember",onclick:nat1},"Natural 1")),
     h("h2",{style:wide?"":"margin-top:12px"},h("span",{text:"Rests"}),h("span",{class:"sp"}),h("small",{text:c.species==="Human"?(c.humanRest?"Twice-Born used":"Twice-Born ready"):""})),
-    h("div",{class:"grid2"},h("button",{class:"btn",onclick:shortRest},"Short rest"),h("button",{class:"btn",onclick:longRest},"Long rest (+"+pot+")")),
+    h("div",{class:"grid2"},h("button",{class:"btn",title:(c.species==="Human"?"Twice-Born: you rekindle 1 Point, once per long rest. ":"")+"A short rest also removes 1 level of Exhaustion, once between long rests.",onclick:shortRest},"Short rest"),h("button",{class:"btn",title:"You rekindle "+pot+" Point"+(pot>1?"s":"")+" (your Arcane Potency), never above your Score; a die comes back on every even total; 1 level of Exhaustion fades; your card's power is available again.",onclick:longRest},"Long rest (+"+pot+")")),
     h("h2",{style:"margin-top:10px"},h("span",{text:"Exhaustion"}),h("span",{class:"sp"}),h("small",{text:c.exhaustion?"−"+c.exhaustion+" to every d20 test":"none"})),
-    h("div",{class:"exh"},[1,2,3,4,5,6].map(function(n){return h("button",{class:n<=c.exhaustion?"on":"",title:n===6?"Level 6 is death":"Level "+n,onclick:function(){snap();c.exhaustion=c.exhaustion===n?n-1:n;log("Exhaustion set to "+c.exhaustion,"");save();render();}},n===6?"☠":String(n));})));
+    h("div",{class:"exh"},[1,2,3,4,5,6].map(function(n){return h("button",{class:n<=c.exhaustion?"on":"",title:n===6?"Level 6 is death":"Exhaustion "+n+": −"+n+" to every d20 test",onclick:function(){snap();c.exhaustion=c.exhaustion===n?n-1:n;log("Exhaustion set to "+c.exhaustion,"");save();render();}},n===6?"☠":String(n));})));
   function vibList(){
     var box=h("div");
     box.appendChild(h("div",{class:"meter"},h("i",{style:"width:"+Math.min(100,pl?used/pl*100:0)+"%"})));
     if(!c.vibs.length)box.appendChild(h("div",{class:"empty",text:"No Vibration stored. One comes when a die would return with every die your Score allows in hand."}));
-    else{var ul=h("ul",{class:"vibs"});c.vibs.forEach(function(v,i){ul.appendChild(h("li",null,h("span",{class:"vp",text:"VP "+v.vp}),h("div",{class:"t"},h("b",{text:v.name}),h("div",{text:v.effect})),h("button",{class:"btn small vib",onclick:function(){castVib(i);}},"Cast")));});box.appendChild(ul);}
+    else{var ul=h("ul",{class:"vibs"});c.vibs.forEach(function(v,i){ul.appendChild(h("li",null,h("span",{class:"vp",text:"VP "+v.vp}),h("div",{class:"t"},h("button",{class:"vname",title:"Read its card",onclick:function(){castVib(i);}},v.name),h("div",{text:v.effect})),h("button",{class:"btn small vib",onclick:function(){castVib(i);}},"Cast")));});box.appendChild(ul);}
+    box.appendChild(h("div",{class:"acts",style:"margin-top:8px"},h("button",{class:"btn small",title:"Read the cards of all six, stored or not",onclick:function(){browseVibs(k);}},"The six Vibrations of "+k.name)));
     return box;}
   function logList(){var lg=h("ul",{class:"log"});c.log.slice(0,40).forEach(function(e){lg.appendChild(h("li",{class:e.k},h("time",{text:time(e.t)}),e.m));});return c.log.length?lg:h("div",{class:"empty",text:"Nothing yet."});}
   function footBtns(cls){return h("div",{class:cls},
@@ -950,8 +1078,7 @@ function render(){
   if(wide){
     /* column 1: the card, large */
     panel.appendChild(h("div",{class:"col cardcol"},
-      h("button",{class:"bigcard",title:k.name+": power and details",onclick:showCard},h("img",{src:fullMajor(k.n),alt:k.name})),
-      h("div",{class:"cap",text:k.ability+" · Impact "+(k.impact>=0?"+":"")+k.impact})));
+      h("button",{class:"bigcard",title:k.name+": its power, its Vibrations ("+k.ability+", Destiny Impact "+(k.impact>=0?"+":"")+k.impact+")",onclick:showCard},h("img",{src:fullMajor(k.n),alt:k.name}))));
     /* column 2: Points, dice, rests */
     panel.appendChild(h("div",{class:"col"},pointsCard,diceCard,actsCard));
     /* column 3: Vibrations / Journal, then the tools */
@@ -967,12 +1094,13 @@ function render(){
     panel.appendChild(h("div",{class:"card"},h("h2",null,h("span",{text:"Arcane Vibrations"}),h("span",{class:"sp"}),h("small",{text:used+" / "+pl+" · VP ≤ "+pot})),vibList()));
     panel.appendChild(h("div",{class:"card"},h("h2",null,h("span",{text:k.n+". "+k.name}),h("span",{class:"sp"}),h("small",{text:k.ability+" · Impact "+(k.impact>=0?"+":"")+k.impact})),
       h("div",{class:"narrowcard"},h("button",{class:"bigcard",title:k.name,onclick:showCard},h("img",{src:fullMajor(k.n),alt:k.name})),
-        h("p",{style:"margin:0;font-size:13.5px",html:"<b style='color:var(--gold)'>Power.</b> "+esc(k.power)}))));
+        h("p",{style:"margin:0;font-size:13.5px",html:"<b style='color:var(--gold)'>Power.</b> "+esc(k.power)+" <a href='#' class='more'>Card, Use and Vibrations</a>"}))));
     panel.appendChild(h("div",{class:"card"},h("h2",null,h("span",{text:"Journal"})),logList()));
     panel.appendChild(footBtns("foot"));
     panel.appendChild(h("p",{class:"hint",style:"text-align:center;margin-top:12px",html:"Rules: <a href=\""+RULES_URL+"\" target=\"_blank\" rel=\"noopener\">Destiny &amp; Arcana</a> · <a href=\""+abs("../chapters/chaos-tables/")+"\" target=\"_blank\" rel=\"noopener\">Chaos Tables</a>"}));
   }
   app.appendChild(panel);
+  panel.querySelectorAll("a.more").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();showCard();});});
   mountDice(app);
 }
 
