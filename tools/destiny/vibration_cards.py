@@ -19,23 +19,23 @@ ROLLS = {"moonbeam": ["2d10"], "contact-other-plane": ["6d6"], "conjure-minor-el
 
 
 def srd(slug):
-    m = re.search(r'<dt id="spell-%s">(.*?)</dt>\s*<dd><span class="fh-spell-meta">(.*?)</span>'
-                  r'<span class="fh-spell-classes">.*?</span>(.*?)</dd>' % slug, SPELLS, re.S)
+    """The SRD spell as printed (Eric 2026-12-12: "colle au spell"): school, level, casting
+    time, range, components, duration and text are quoted verbatim. Only [[rolls]] are marked.
+    The Vibration rules (no components, 1 Point, Vibration save DC) go in the card's footer."""
+    i = SPELLS.index('<dt id="spell-%s">' % slug)
+    level = re.findall(r'<p class="fh-srd-cite__group">(.*?)</p>', SPELLS[:i])[-1]
+    m = re.match(r'<dt id="spell-%s">(.*?)</dt>\s*<dd><span class="fh-spell-meta">(.*?)</span>'
+                 r'<span class="fh-spell-classes">.*?</span>(.*?)</dd>' % slug, SPELLS[i:], re.S)
     name, meta, text = m.group(1), m.group(2), m.group(3)
-    school, time, rng, _components, duration = [p.strip() for p in meta.split(" · ")]
+    school, time, rng, components, duration = [p.strip() for p in meta.split(" · ")]
+    tags = [t.strip() for t in school.split(",")[1:]]
     school = school.split(",")[0].strip().capitalize()
-    time = re.sub(r"\s+or Ritual$", "", time).replace("Reaction, which you take when", "Reaction, when")
-    paras = [p.strip() for p in text.split("\n\n") if p.strip()]
-    paras = [p for p in paras if not p.startswith("Using a Higher-Level Spell Slot")]
-    if slug == "teleportation-circle":  # one-shot: learning sigils over 365 days does not apply
-        paras = [p for p in paras if not p.startswith("You can create a permanent")]
-    body = "\n\n".join(paras).replace("your spell save DC", "your Vibration save DC")
-    body = body.replace("When you first gain the ability to cast this spell", "When you first store this Vibration")
-    body = re.sub(r"\b([Tt]h(?:e|is)) spell\b", r"\1 Vibration", body)
+    body = text.strip()
     for r in ROLLS.get(slug, []):
         body = body.replace(r, "[[%s]]" % r, 1)
-    return {"school": school, "time": time, "range": rng, "duration": duration,
-            "text": body, "basedOn": name + " (SRD 5.2)"}
+    return {"school": school, "level": level.replace("Level ", "Level ") , "time": time, "range": rng,
+            "components": components, "duration": duration, "ritual": "ritual" in tags,
+            "concentration": "concentration" in tags, "text": body, "spell": name, "basedOn": name + " (SRD 5.2)"}
 
 
 # Invented Vibrations and the save/effect tags of every Vibration.
@@ -129,7 +129,7 @@ for slug, vibs in VIBS.items():
             row.update({k: v[k] for k in ("school", "time", "range", "duration", "text", "guess")})
         row["save"] = v["save"]
         row["tag"] = v["tag"]
-        row["components"] = "None"
+        row.setdefault("components", "None")
         rows.append(row)
     out["cards"][slug] = {"n": c["n"], "name": c["name"], "ability": c["ability"], "impact": c["impact"],
                           "powerRaw": c["power"], "power": POWERS[slug], "vib": rows}

@@ -86,7 +86,7 @@ h2{font-size:22px;margin:30px 0 4px}
  <div class="logwrap"><div class="logh"><h2>AboveVTT game log</h2><button id="clr" type="button">Clear</button></div><div class="log" id="log" aria-live="polite"></div></div>
 </div>
 <h2 id="vh">Vibrations</h2>
-<p class="note">Underlined dotted fields are my guess from the one-line effect, to review. Sample save DC 13 stands in for the player's real DC (8 + proficiency + the card's ability modifier, from their sheet).</p>
+<p class="note">Vibrations built on an SRD spell quote that spell as printed. Underlined dotted fields on the others are my guess from the one-line effect, to review. Sample save DC 13 stands in for the player's real DC (8 + proficiency + the card's ability modifier, from their sheet).</p>
 <div class="grid" id="vibs"></div>
 <section class="review" id="review"></section>
 <p class="note">Spell text from the SRD 5.2 (CC-BY-4.0) where a Vibration is built on a spell.</p>
@@ -104,11 +104,12 @@ let cur=0;
 
 /* ---- one card model for both kinds (this is what the tracker will send) ---- */
 function vibModel(v,c){
-  return {kind:"vibration",title:v.name,sub:"VP "+v.vp+" Vibration · "+v.school,arcana:c.name,vp:v.vp,
-    fields:[["Casting Time",v.time,"time"],["Range/Area",v.range,"range"],["Components","None"],["Duration",v.duration,"duration"],
+  const srd=!!v.spell;
+  return {kind:"vibration",title:v.name,sub:"VP "+v.vp+" Vibration · "+(srd?v.spell+" · "+v.level+" "+v.school:v.school),arcana:c.name,vp:v.vp,
+    fields:[["Casting Time",v.time,"time"],["Range/Area",v.range,"range"],["Components",v.components],["Duration",v.duration,"duration"],
       ["Attack/Save",v.save?(v.save.includes("DC")?v.save:v.save+" (DC "+DC+")"):"None"],["Damage/Effect",v.tag]],
     guess:v.guess||[],school:v.school,text:v.text,
-    foot:"Costs 1 Destiny Point and uses up the stored Vibration."+(v.basedOn?" Based on "+v.basedOn+".":"")};
+    foot:srd?"Cast as a Vibration: costs 1 Destiny Point and uses up the stored Vibration. No components needed; saves use your Vibration DC. Spell text: "+v.basedOn+".":"Costs 1 Destiny Point and uses up the stored Vibration."};
 }
 function powModel(c){
   const p=c.power;
