@@ -18,7 +18,7 @@ Your card gives you:
 - a [Signature Ability](#signature-ability){ .fh-lien title="The ability tied to your Major Arcana. It powers your Vibrations." }, the ability that powers its Vibrations;
 - a [Destiny Impact](#destiny-impact){ .fh-lien title="What your Major Arcana adds to your Destiny Score, from +0 to +2." }, from +0 to +2 to your Destiny Score;
 - a **Power** you can use in play, like a species trait;
-- six [Vibrations](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand." }, one-shot powers you can store later in play.
+- six [Vibrations](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand." }, one-shot powers you can store later in play.
 
 You hold one card at a time. Later in play, an [Arcane Awakening](#arcane-awakening){ .fh-lien title="Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's max face with exactly 1 Point left, on a Natural 20 on an Overreach roll, or on 12 or more on a Chaos roll." } may offer you another.
 
@@ -32,7 +32,7 @@ Write your card, its Destiny Impact and its Power on your sheet. That is all you
 
 ## 2. The Rules of Destiny
 
-Destiny is counted three ways. Your [Destiny Score](#destiny-score){ .fh-lien title="Your ceiling of Destiny: your proficiency bonus, 2 for your species, your card's Destiny Impact and any other gift of fate. Beyond 20 lies Ascension." } is your ceiling. Your [Destiny Points](#destiny-points){ .fh-lien title="The Destiny you hold right now. You spend them on Destiny Dice and regain them through Rekindling." } are what you hold right now. Your [Destiny Dice](#destiny-dice){ .fh-lien title="The d4, d6, d8, d10 and d12 you roll to bend a d20 test, one of each at most. A die comes back each time your Points rise to or past an even number." } are how you spend them.
+Destiny is counted three ways. Your [Destiny Score](#destiny-score){ .fh-lien title="Your ceiling of Destiny: your proficiency bonus, 2 for your species, your card's Destiny Impact and any other gift of fate. It sets your Arcane Potency and your largest die. Beyond 20 lies Ascension." } is your ceiling. Your [Destiny Points](#destiny-points){ .fh-lien title="The Destiny you hold right now. You spend them on Destiny Dice and regain them through Rekindling." } are what you hold right now. Your [Destiny Dice](#destiny-dice){ .fh-lien title="The d4, d6, d8, d10 and d12 you roll to bend a d20 test, one of each at most, up to your largest die. A die comes back each time your Points rise to or past an even number." } are how you spend them.
 
 ### Your Score
 
@@ -72,15 +72,29 @@ Your Points never climb above your Score, except as [temporary Points](#temporar
 
 ### Your dice
 
-Your Destiny Dice sit in a row of slots: d4, d6, d8, d10, d12. A die you spend leaves its slot empty.
+Your Destiny Dice sit in a row of slots: d4, d6, d8, d10, d12. Your Destiny Score sets your [largest die](#largest-die){ .fh-lien title="The biggest Destiny Die your Score lets you hold: a d4 up to a Score of 4, a d6 at 5 or 6, a d8 at 7 or 8, a d10 at 9 or 10, and a d12 at 11 or more." }, and only the slots up to it are open to you.
+
+| Destiny Score | Largest die | Your dice |
+|---|---|---|
+| 1–4 | d4 | d4 |
+| 5–6 | d6 | d4, d6 |
+| 7–8 | d8 | d4, d6, d8 |
+| 9–10 | d10 | d4, d6, d8, d10 |
+| 11 or more | d12 | all five |
+
+You start play with every die your Score allows. A die you spend leaves its slot empty.
 
 Each time your Points rise to or past an even number, one die comes back, always into the lowest empty slot. If your Points climb past several even numbers at once, you get a die back for each.
 
-You hold at most one die of each size, five in all. When every slot is full, a die that would come back turns into an [Arcane Vibration](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand." } instead (section 7).
+You hold at most one die of each size, up to your largest die. When every slot open to you is full, a die that would come back turns into an [Arcane Vibration](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand." } instead (section 7).
+
+When your Score rises enough to open a new slot, that slot opens empty. Its die comes back like any other, the next time your Points rise to or past an even number.
 
 Your Points rise and fall during play, so a given total does not mean a given die. Only the lowest empty slot matters.
 
-> *Example — Lirien has 3 Points. She still holds her d8 and her d10; her d4 and d6 are spent. After a long rest she rekindles 2 Points and climbs to 5. She passed 4, so her d4 comes back. Later that day, accepting a Natural 1 lifts her to 6, and her d6 returns as well.*
+> *Example — Lirien has a Destiny Score of 10 and 3 Points. She still holds her d8 and her d10; her d4 and d6 are spent. After a long rest she rekindles 2 Points and climbs to 5. She passed 4, so her d4 comes back. Later that day, accepting a Natural 1 lifts her to 6, and her d6 returns as well.*
+
+> *Example — Tamsin starts with a Destiny Score of 6, so her largest die is the d6: she holds a d4 and a d6. At level 5 her proficiency bonus rises and her Score reaches 7. Her d8 slot opens, empty, and fills the next time her Points pass an even number.*
 
 ### Species and Destiny
 
@@ -244,11 +258,11 @@ fusion — in Les Forces Primordiales de Nymedes.)*
 
 ## 7. Arcane Vibrations
 
-Each Major Arcana holds six [Vibrations](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand." }, listed under the card in the Deck (section 8). A Vibration is a one-shot power that you store in your soul and release when you choose. Its strength is its [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } (VP), from 1 to 6.
+Each Major Arcana holds six [Vibrations](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand." }, listed under the card in the Deck (section 8). A Vibration is a one-shot power that you store in your soul and release when you choose. Its strength is its [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } (VP), from 1 to 6.
 
 ### Gaining a Vibration
 
-Your Arcana vibrates when fate has nothing more to give you. Each time a Destiny Die would come back while all five of your dice are already in hand, it turns into a Vibration instead: store one Vibration of your choice.
+Your Arcana vibrates when fate has nothing more to give you. Each time a Destiny Die would come back while every die your Score allows is already in hand, it turns into a Vibration instead: store one Vibration of your choice.
 
 - **Highest VP.** A Vibration's VP can be at most your Arcane Potency. You can always choose a weaker one.
 - **[Vibration pool](#vibration-pool){ .fh-lien title="Your room for Vibrations. It equals your Destiny Score: the VP of all the Vibrations you store together cannot go above it." }.** It equals your Destiny Score. The VP of all the Vibrations you hold together cannot go above it. A Vibration that does not fit is lost.
@@ -470,7 +484,7 @@ The max face on a Destiny Die. The test counts as a Natural 20 and costs only 1 
 A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration Power you can store.
 
 #### Arcane Vibration
-A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while all five of your dice are in hand.
+A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand.
 
 #### Brick
 What a Minor Arcana gives you besides Points: the chance to dream something into being, in a story you write.
@@ -482,7 +496,7 @@ What happens when spending a Destiny Die drops your Points to 0 or below: an Ove
 The roll on the Chaos table of the ability involved: 1d6 plus your Overreach after a failed Overreach roll, or 2d6 when you invoke Chaos. Up to 8 the harm passes, 9 and 10 leave a permanent mark, 11 can kill, and 12 or more awakens you.
 
 #### Destiny Dice
-The d4, d6, d8, d10 and d12 you roll to bend a d20 test, one of each at most. A die comes back each time your Points rise to or past an even number.
+The d4, d6, d8, d10 and d12 you roll to bend a d20 test, one of each at most, up to your largest die. A die comes back each time your Points rise to or past an even number.
 
 #### Destiny Impact
 What your Major Arcana adds to your Destiny Score, from +0 to +2.
@@ -491,13 +505,16 @@ What your Major Arcana adds to your Destiny Score, from +0 to +2.
 The Destiny you hold right now. You spend them on Destiny Dice and regain them through Rekindling.
 
 #### Destiny Score
-Your ceiling of Destiny: your proficiency bonus, 2 for your species, your card's Destiny Impact and any other gift of fate. Beyond 20 lies Ascension.
+Your ceiling of Destiny: your proficiency bonus, 2 for your species, your card's Destiny Impact and any other gift of fate. It sets your Arcane Potency and your largest die. Beyond 20 lies Ascension.
 
 #### Exhaustion
 In Fate's Hand, each level is −1 to every d20 test, and level 6 is death. A long rest removes a level, and a short rest removes one more once per long rest.
 
 #### Invoking Chaos
 Refusing a 1, on a d20 or a Destiny Die. The test succeeds, but there is no Overreach roll: your Points drop to 0 and you make a Chaos roll with 2d6.
+
+#### Largest Die
+The biggest Destiny Die your Score lets you hold: a d4 up to a Score of 4, a d6 at 5 or 6, a d8 at 7 or 8, a d10 at 9 or 10, and a d12 at 11 or more.
 
 #### Major Arcana
 One of the 22 trump cards. You hold one at a time. It gives you a Signature Ability, a Destiny Impact, a Power and six Vibrations.

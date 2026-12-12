@@ -396,7 +396,7 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px;line
     return "<h3>Vibrations of " + esc(c.name) + "</h3>" +
       "<table class=\"vib\"><thead><tr><th>VP</th><th>Vibration</th><th>Effect</th></tr></thead><tbody>" +
       v.rows.map(r => "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>").join("") +
-      "</tbody></table><p class=\"note\">Gained when a Destiny Die comes back while all five are in hand. Your Arcane Potency sets the highest VP you can store (§7).</p>";
+      "</tbody></table><p class=\"note\">Gained when a Destiny Die would come back while every die your Score allows is in hand. Your Arcane Potency sets the highest VP you can store (§7).</p>";
   }
   function choiceHTML(c){
     const cur = byNumeral(mine.value);

@@ -59,6 +59,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .mn{all:unset;cursor:pointer;width:25px;height:28px;display:grid;place-items:center;font-size:10.5px;font-weight:700;
   border-radius:6px;color:#1a1408;background:linear-gradient(180deg,#f6e3a8,#c9a85c 65%,#a5853f);box-shadow:0 0 0 1px #6f5523}
 .mn.off{background:rgba(255,255,255,.04);color:rgba(185,174,146,.45);box-shadow:inset 0 0 0 1px rgba(156,127,62,.45)}
+.mn.lock{background:none;color:rgba(185,174,146,.25);box-shadow:inset 0 0 0 1px rgba(156,127,62,.2);border:1px dashed rgba(156,127,62,.3);width:23px;height:26px}
 .iconbtn{all:unset;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;color:var(--gold);font-size:17px;flex:0 0 auto}
 .iconbtn:hover{background:rgba(233,205,132,.1)}
 .iconbtn[disabled]{opacity:.3;cursor:default}
@@ -187,6 +188,8 @@ textarea.copy{width:100%;min-height:170px;font:12.5px/1.45 ui-monospace,Menlo,Co
 .d3 small{font-size:11px;color:var(--muted);letter-spacing:.04em}
 .d3.off .fh-cd-static-die{opacity:.2;filter:grayscale(1)}
 .d3.off small{opacity:.5}
+.d3.lock .fh-cd-static-die{opacity:.07}
+.d3.lock small{opacity:.45;font-size:9.5px}
 .d3row{display:flex;justify-content:space-between;gap:2px}
 .stage{display:flex;justify-content:center;align-items:center;gap:14px;min-height:120px;margin:4px 0;border-radius:14px;
   background:radial-gradient(70% 90% at 50% 60%,rgba(233,205,132,.12),rgba(0,0,0,0) 70%)}
@@ -263,6 +266,11 @@ function card(n){for(var i=0;i<CARDS.length;i++)if(CARDS[i].n===n)return CARDS[i
 function score(c){return pb(c.level)+2+card(c.arcana).impact+(c.species==="Elf"?2:0)+(c.auspicious?2:0)+(Number(c.gifts)||0)+(Number(c.awakened)||0);}
 function potency(s){if(s<=5)return 1;return Math.min(6,Math.floor((s-6)/3)+2);}
 function pool(c){return score(c)+(Number(c.poolBonus)||0);}
+/* Largest die (Eric, 2026-12-12): Score 1–4 d4 · 5–6 d6 · 7–8 d8 · 9–10 d10 · 11+ d12.
+   Only the slots up to it are open; a new character starts with all of them; a slot that
+   opens later opens EMPTY. A die still held in a slot your Score no longer opens stays until spent. */
+var OPEN_AT=[1,5,7,9,11];
+function slots(s){return s<=4?1:s<=6?2:s<=8?3:s<=10?4:5;}
 function poolUsed(c){return c.vibs.reduce(function(a,v){return a+v.vp;},0);}
 function isCrit(r,sides,c){return c.arcana==="VIII"?r>=sides-1:r===sides;}   /* Strength: critical range doubled */
 function awakensAt(c){return c.arcana==="XIII"?10:12;}                         /* Death: Awakening on 10+ */
@@ -352,13 +360,13 @@ function gain(n,temporary,why){
   else after=Math.max(before,Math.min(s,before+n));
   c.points=after;
   var back=[],vibs=0;
-  for(var e=before+1;e<=after;e++){if(e>0&&e%2===0){var slot=c.dice.indexOf(false);if(slot>=0){c.dice[slot]=true;back.push("d"+SIDES[slot]);}else vibs++;}}
+  for(var e=before+1;e<=after;e++){if(e>0&&e%2===0){var slot=-1;for(var q=0;q<slots(s);q++)if(!c.dice[q]){slot=q;break;}if(slot>=0){c.dice[slot]=true;back.push("d"+SIDES[slot]);}else vibs++;}}
   if(after>before)log("+"+(after-before)+" Point"+(after-before>1?"s":"")+(why?" ("+why+")":"")+(temporary&&after>s?", temporary":"")+(back.length?" · "+back.join(", ")+" back":"")+(vibs?" · "+vibs+" Vibration"+(vibs>1?"s":""):""),"gain");
   else if(n>0)log((why||"Rekindling")+": already at your Score, no Point","");
   pendingVibs+=vibs;
   return {gained:after-before,back:back,vibs:vibs};
 }
-function gainText(g){var t=[];if(g.back.length)t.push("Back in hand: <b>"+g.back.join(", ")+"</b>.");if(g.vibs)t.push("All five dice already in hand: your Arcana vibrates"+(g.vibs>1?" "+g.vibs+" times":"")+".");return t.join(" ");}
+function gainText(g){var t=[];if(g.back.length)t.push("Back in hand: <b>"+g.back.join(", ")+"</b>.");if(g.vibs)t.push("Every die your Score allows is already in hand: your Arcana vibrates"+(g.vibs>1?" "+g.vibs+" times":"")+".");return t.join(" ");}
 
 async function settleVibrations(){
   while(pendingVibs>0){pendingVibs--;await chooseVibration("Your Arcana vibrates");}
@@ -479,6 +487,7 @@ async function chaosRoll(over,invoked){
 /* ══ SPENDING A DESTINY DIE ══ */
 async function useDie(i){
   var c=cur(),sides=SIDES[i];
+  if(!c.dice[i]&&i>=slots(score(c))){await info("d"+sides+" is locked","Your Destiny Score of <b>"+score(c)+"</b> opens dice up to the <b>d"+SIDES[slots(score(c))-1]+"</b>. The d"+sides+" opens at a Score of "+OPEN_AT[i]+", empty, and comes back like any other die.","");return;}
   if(!c.dice[i]){var back=await ask(function(s,done){s.appendChild(h("h3",{text:"d"+sides+" is spent"}));
       s.appendChild(h("p",{class:"sub",text:"It comes back when your Points rise to or past an even number. Put it back by hand only to correct a mistake."}));
       s.appendChild(acts(done,[{label:"Cancel",v:false},{label:"Put it back",cls:"gold",v:true}]));});
@@ -612,7 +621,7 @@ async function editChar(isNew){
       c.points=pts.value===""?null:Math.max(0,parseInt(pts.value,10)||0);}
     function upd(){read();var k=card(c.arcana),sc=score(c);modLbl.textContent=k.ability+" modifier (for Vibration DCs)";
       preview.innerHTML="Destiny Score <b>"+sc+"</b> = proficiency "+pb(c.level)+" + species 2 + "+esc(k.name)+" "+(k.impact>=0?"+":"")+k.impact+(c.species==="Elf"?" + Splinter of Anon 2":"")+(c.auspicious?" + Auspicious 2":"")+(c.gifts?" + gifts "+c.gifts:"")+(c.awakened?" + Awakenings "+c.awakened:"")+
-        ". Arcane Potency <b>"+potency(sc)+"</b>."+(sc>20?" <b>Beyond 20 lies Ascension</b>: the character leaves the table.":"");}
+        ". Arcane Potency <b>"+potency(sc)+"</b>. Largest die <b>d"+SIDES[slots(sc)-1]+"</b>."+(sc>20?" <b>Beyond 20 lies Ascension</b>: the character leaves the table.":"");}
     [name,lvl,sp,ar,mod,aus,gifts,awk,pb2,pts].forEach(function(el){el.addEventListener("input",upd);el.addEventListener("change",upd);});
     f.appendChild(h("label",null,"Name",name));
     f.appendChild(h("div",{class:"two"},h("label",null,"Level",lvl),h("label",null,"Species",sp)));
@@ -627,6 +636,7 @@ async function editChar(isNew){
   });
   if(!ok)return;
   if(c.points==null)c.points=score(c);
+  if(isNew)c.dice=SIDES.map(function(x,i){return i<slots(score(c));});
   if(!isNew)snap();
   store.chars[c.id]=c;if(store.order.indexOf(c.id)<0)store.order.push(c.id);store.active=c.id;
   if(isNew)log("Character created: Score "+score(c),"");
@@ -667,11 +677,11 @@ async function correct(){
 /* ══ COPY FOR D&D BEYOND ══ */
 function beyondText(c){
   var k=card(c.arcana),sc=score(c);
-  var dice=SIDES.map(function(sd,i){return "d"+sd+(c.dice[i]?" ●":" ○");}).join("  ");
+  var dice=SIDES.filter(function(sd,i){return i<slots(sc)||c.dice[i];}).map(function(sd){var i=SIDES.indexOf(sd);return "d"+sd+(c.dice[i]?" ●":" ○");}).join("  ");
   var lines=["✦ DESTINY — "+c.name,
     "Level "+c.level+" "+c.species+" · "+k.n+". "+k.name+" ("+k.ability+")",
     "Score "+sc+" · Points "+c.points+(c.points>sc?" (temporary above Score)":"")+" · Arcane Potency "+potency(sc),
-    "Dice: "+dice+"   (● in hand, ○ spent)",
+    "Dice: "+dice+"   (● in hand, ○ spent · largest die d"+SIDES[slots(sc)-1]+")",
     "Vibrations "+poolUsed(c)+"/"+pool(c)+(c.vibs.length?":":": none"),];
   c.vibs.forEach(function(v){lines.push("  • "+v.name+" (VP "+v.vp+") — "+v.effect);});
   lines.push("Vibration save DC "+(8+pb(c.level)+(Number(c.sigMod)||0))+" · cast = 1 Point");
@@ -745,8 +755,11 @@ function render(){
   var k=card(c.arcana),sc=score(c),pot=potency(sc),used=poolUsed(c),pl=pool(c),dc=8+pb(c.level)+(Number(c.sigMod)||0);
   app.classList.toggle("open",!!c.open);
   function toggle(){c.open=!c.open;save();render();fitPip();}
-  function dieBtn(i,size,label){var sd=SIDES[i];return h("button",{class:"d3"+(c.dice[i]?"":" off"),title:c.dice[i]?"Roll your d"+sd:"d"+sd+" spent",onclick:function(){useDie(i);}},
-    die3d(sd,{size:size,material:"gold",index:i}),label?h("small",{text:"d"+sd}):null);}
+  var open=slots(sc);
+  function dstate(i){return c.dice[i]?"":i<open?" off":" off lock";}
+  function dtitle(i){var sd=SIDES[i];return c.dice[i]?"Roll your d"+sd:i<open?"d"+sd+" spent":"d"+sd+" opens at a Score of "+OPEN_AT[i];}
+  function dieBtn(i,size,label){var sd=SIDES[i];return h("button",{class:"d3"+dstate(i),title:dtitle(i),onclick:function(){useDie(i);}},
+    die3d(sd,{size:size,material:"gold",index:i}),label?h("small",{text:c.dice[i]||i<open?"d"+sd:"Score "+OPEN_AT[i]}):null);}
   function showCard(){info(k.n+". "+k.name,"<b>Signature Ability</b> "+esc(k.ability)+" · <b>Destiny Impact</b> "+(k.impact>=0?"+":"")+k.impact+"<br><br><b>Power.</b> "+esc(k.power),"");}
 
   /* ── the bar ── */
@@ -756,7 +769,7 @@ function render(){
     c.exhaustion?h("span",{class:"exh-badge",title:"Exhaustion",text:"Ex "+c.exhaustion}):null,
     h("div",{class:"pts"+(c.points>sc?" temp":c.points<=1?" low":""),title:"Destiny Points"},h("b",{text:String(c.points)}),h("small",{text:"PTS"})),
     wide?h("div",{class:"d3row"},SIDES.map(function(sd,i){return dieBtn(i,40,false);}))
-        :h("div",{class:"minis"},SIDES.map(function(sd,i){return h("button",{class:"mn"+(c.dice[i]?"":" off"),title:c.dice[i]?"Roll your d"+sd:"d"+sd+" spent",onclick:function(){useDie(i);}},String(sd));})),
+        :h("div",{class:"minis"},SIDES.map(function(sd,i){return h("button",{class:"mn"+dstate(i),title:dtitle(i),onclick:function(){useDie(i);}},String(sd));})),
     wide?h("button",{class:"qbtn g",title:"Natural 20 on the d20",onclick:nat20},"Nat 20"):null,
     wide?h("button",{class:"qbtn e",title:"Natural 1 on the d20",onclick:nat1},"Nat 1"):null,
     h("button",{class:"iconbtn",title:"Undo",disabled:!undoStack.length,onclick:undo},"↶"),
@@ -773,9 +786,9 @@ function render(){
     sc>20?h("p",{class:"hint",style:"color:var(--gold-hi)",text:"Beyond 20: Ascension, the character passes beyond mortal play."}):null,
     c.points>sc?h("p",{class:"hint",style:"color:var(--soul)",text:(c.points-sc)+" temporary Point"+(c.points-sc>1?"s":"")+" above your Score."}):null);
   var diceCard=h("div",{class:"card"},
-    h("h2",null,h("span",{text:"Destiny Dice"}),h("span",{class:"sp"}),h("small",{text:"tap a die to roll it"})),
+    h("h2",null,h("span",{text:"Destiny Dice"}),h("span",{class:"sp"}),h("small",{text:"up to d"+SIDES[open-1]+" · tap a die to roll it"})),
     h("div",{class:"d3row"},SIDES.map(function(sd,i){return dieBtn(i,wide?40:58,true);})),
-    wide?null:h("p",{class:"hint",text:"A die comes back for every even total your Points reach or pass, into the lowest empty slot. With all five in hand, it becomes a Vibration."}));
+    wide?null:h("p",{class:"hint",text:"Your Score opens dice up to the d"+SIDES[open-1]+". A die comes back for every even total your Points reach or pass, into the lowest empty open slot. With every open slot full, it becomes a Vibration."}));
   var actsCard=h("div",{class:"card"},
     wide?null:h("h2",null,h("span",{text:"On the d20"})),
     wide?null:h("div",{class:"grid2"},h("button",{class:"btn gold",onclick:nat20},"Natural 20"),h("button",{class:"btn ember",onclick:nat1},"Natural 1")),
@@ -786,7 +799,7 @@ function render(){
   function vibList(){
     var box=h("div");
     box.appendChild(h("div",{class:"meter"},h("i",{style:"width:"+Math.min(100,pl?used/pl*100:0)+"%"})));
-    if(!c.vibs.length)box.appendChild(h("div",{class:"empty",text:"No Vibration stored. One comes when a die would return with all five in hand."}));
+    if(!c.vibs.length)box.appendChild(h("div",{class:"empty",text:"No Vibration stored. One comes when a die would return with every die your Score allows in hand."}));
     else{var ul=h("ul",{class:"vibs"});c.vibs.forEach(function(v,i){ul.appendChild(h("li",null,h("span",{class:"vp",text:"VP "+v.vp}),h("div",{class:"t"},h("b",{text:v.name}),h("div",{text:v.effect})),h("button",{class:"btn small vib",onclick:function(){castVib(i);}},"Cast")));});box.appendChild(ul);}
     return box;}
   function logList(){var lg=h("ul",{class:"log"});c.log.slice(0,40).forEach(function(e){lg.appendChild(h("li",{class:e.k},h("time",{text:time(e.t)}),e.m));});return c.log.length?lg:h("div",{class:"empty",text:"Nothing yet."});}
