@@ -67,7 +67,7 @@ The table ends at 15. At 16, the character reaches Ascension: they pass beyond m
 
 ### Your Points
 
-You begin play with as many Destiny Points as your Score. You spend them when you roll Destiny Dice, and you win some back each day through [Rekindling](#rekindling){ .fh-lien title="The Destiny Points you regain when you finish a long rest, equal to your Arcane Potency. Humans rekindle 1 more on a short rest, once per long rest." }.
+You begin play with as many Destiny Points as your Score. You spend them when you roll Destiny Dice, and you win some back each day through [Rekindling](#rekindling){ .fh-lien title="The Destiny Points you regain when you finish a long rest, equal to your Arcane Potency. Humans rekindle 1 more on a short rest, once per long rest. At full Destiny (at your Score, every die in hand), a long rest gives one Vibration instead." }.
 
 Your Points never climb above your Score, except as [temporary Points](#temporary-points){ .fh-lien title="Destiny Points that can carry you above your Score. They come from accepting a Natural 1, from Arcane Awakenings, and from a few spells and cards." }. Those come from accepting a Natural 1 and from Arcane Awakenings, and a few spells and cards grant them too. You spend them like any others.
 
@@ -110,6 +110,8 @@ Every species starts with the same base of 2. Three of them also carry a Destiny
 Fate does not stay spent. When you finish a long rest, your Destiny **rekindles**: you regain as many Destiny Points as your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 4, 2 from 5 to 7, then one more for every two points, up to 6 at a Score of 14 or 15. It is how many Points you rekindle after a long rest, the highest Vibration Power you can store and a bonus to your Vibration save DC, and it sets your largest die." }.
 
 Rekindling never takes you above your Score. Every even number you pass on the way brings a die back, as usual.
+
+**Full Destiny.** If you finish a long rest at your Score (or above it), with every die your Score allows already in hand, your Destiny has nowhere to go: your Arcana vibrates once and you gain an [Arcane Vibration](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand." } instead (section 7).
 
 **Human — Twice-Born.** Once per long rest, when a human finishes a short rest, they rekindle 1 more Destiny Point.
 
@@ -526,7 +528,7 @@ How far below 0 your Points fell when you spent a Destiny Die. It raises the DC 
 The saving throw that can spare you the Chaos roll: the ability you were using, against DC 10 plus your Overreach. A success costs one level of Exhaustion instead. A Natural 20 awakens you.
 
 #### Rekindling
-The Destiny Points you regain when you finish a long rest, equal to your Arcane Potency. Humans rekindle 1 more on a short rest, once per long rest.
+The Destiny Points you regain when you finish a long rest, equal to your Arcane Potency. Humans rekindle 1 more on a short rest, once per long rest. At full Destiny (at your Score, every die in hand), a long rest gives one Vibration instead.
 
 #### Signature Ability
 The ability tied to your Major Arcana. It powers your Vibrations.

@@ -588,12 +588,14 @@ async function nat1(){
 /* ══ RESTS ══ */
 async function longRest(){
   var c=cur();snap();var s=score(c),p=potency(s),before=c.points;
+  var full=before>=s;for(var q=0;q<slots(s);q++)if(!c.dice[q])full=false;
   var g=gain(p,false,"Rekindling");var extra=null;
+  if(full){pendingVibs++;g.vibs++;log("Full Destiny: your Arcana vibrates","gain");}
   if(c.arcana==="III"&&before<=2){extra=gain(1,false,"The Empress");}
   var ex=c.exhaustion>0;if(ex)c.exhaustion--;
   c.humanRest=false;c.exhRest=false;c.powerUsed=false;
   log("Long rest"+(ex?" · Exhaustion "+c.exhaustion:""),"");save();render();
-  var body="You rekindle "+p+" Point"+(p>1?"s":"")+" (Arcane Potency): <b>"+before+" → "+c.points+"</b>"+(c.points>=s?", your Score":"")+". ";
+  var body=full?"You are at your Score with every die in hand: <b>Full Destiny</b>. ":"You rekindle "+p+" Point"+(p>1?"s":"")+" (Arcane Potency): <b>"+before+" → "+c.points+"</b>"+(c.points>=s?", your Score":"")+". ";
   if(extra)body+="The Empress adds 1 more. ";
   var allBack=g.back.concat(extra?extra.back:[]),allV=g.vibs+(extra?extra.vibs:0);
   body+=gainText({back:allBack,vibs:allV});
