@@ -49,20 +49,20 @@ Your Score grows with your proficiency bonus.
 
 ### Your Arcane Potency
 
-Your Destiny Score sets your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration Power you can store." }, from 1 to 6. It is how many Points you rekindle after a long rest (section 3), and the highest [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } you can store (section 7).
+Your Destiny Score sets your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 4, then one more for every three points, up to 6 at a Score of 17 to 20. It is how many Points you rekindle after a long rest, the highest Vibration Power you can store, and it sets your largest die." }, from 1 to 6. It is how many Points you rekindle after a long rest (section 3), and the highest [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } you can store (section 7). It also sets your [largest die](#largest-die){ .fh-lien title="The biggest Destiny Die you can hold, set by your Arcane Potency: d4 at Potency 1, d6 at 2, d8 at 3, d10 at 4, d12 at 5 and 6." } (see Your dice, below).
 
-| Destiny Score | Arcane Potency |
-| --- | --- |
-| 1–5 | 1 |
-| 6–8 | 2 |
-| 9–11 | 3 |
-| 12–14 | 4 |
-| 15–17 | 5 |
-| 18–20 | 6 |
+| Destiny Score | Arcane Potency | Largest die | Your dice |
+| --- | --- | --- | --- |
+| 1–4 | 1 | d4 | d4 |
+| 5–7 | 2 | d6 | d4, d6 |
+| 8–10 | 3 | d8 | d4, d6, d8 |
+| 11–13 | 4 | d10 | d4, d6, d8, d10 |
+| 14–16 | 5 | d12 | all five |
+| 17–20 | 6 | d12 | all five |
 
 The table ends at 20. Beyond it lies Ascension: the character passes beyond mortal play and leaves the table.
 
-> *Example — Sir Gawain's Score of 9 gives him an Arcane Potency of 3.*
+> *Example — Sir Gawain's Score of 9 gives him an Arcane Potency of 3 and a d8 as his largest die.*
 
 ### Your Points
 
@@ -72,15 +72,7 @@ Your Points never climb above your Score, except as [temporary Points](#temporar
 
 ### Your dice
 
-Your Destiny Dice sit in a row of slots: d4, d6, d8, d10, d12. Your Destiny Score sets your [largest die](#largest-die){ .fh-lien title="The biggest Destiny Die your Score lets you hold: a d4 up to a Score of 4, a d6 at 5 or 6, a d8 at 7 or 8, a d10 at 9 or 10, and a d12 at 11 or more." }, and only the slots up to it are open to you.
-
-| Destiny Score | Largest die | Your dice |
-|---|---|---|
-| 1–4 | d4 | d4 |
-| 5–6 | d6 | d4, d6 |
-| 7–8 | d8 | d4, d6, d8 |
-| 9–10 | d10 | d4, d6, d8, d10 |
-| 11 or more | d12 | all five |
+Your Destiny Dice sit in a row of slots: d4, d6, d8, d10, d12. Your Arcane Potency sets your [largest die](#largest-die){ .fh-lien title="The biggest Destiny Die you can hold, set by your Arcane Potency: d4 at Potency 1, d6 at 2, d8 at 3, d10 at 4, d12 at 5 and 6." } (table above), and only the slots up to it are open to you.
 
 You start play with every die your Score allows. A die you spend leaves its slot empty.
 
@@ -92,9 +84,9 @@ When your Score rises enough to open a new slot, that slot opens empty. Its die 
 
 Your Points rise and fall during play, so a given total does not mean a given die. Only the lowest empty slot matters.
 
-> *Example — Lirien has a Destiny Score of 10 and 3 Points. She still holds her d8 and her d10; her d4 and d6 are spent. After a long rest she rekindles 2 Points and climbs to 5. She passed 4, so her d4 comes back. Later that day, accepting a Natural 1 lifts her to 6, and her d6 returns as well.*
+> *Example — Lirien has a Destiny Score of 12 and 3 Points. She still holds her d8 and her d10; her d4 and d6 are spent. After a long rest she rekindles 2 Points and climbs to 5. She passed 4, so her d4 comes back. Later that day, accepting a Natural 1 lifts her to 6, and her d6 returns as well.*
 
-> *Example — Tamsin starts with a Destiny Score of 6, so her largest die is the d6: she holds a d4 and a d6. At level 5 her proficiency bonus rises and her Score reaches 7. Her d8 slot opens, empty, and fills the next time her Points pass an even number.*
+> *Example — Tamsin, an elf, starts with a Destiny Score of 7, so her largest die is the d6: she holds a d4 and a d6. At level 5 her proficiency bonus rises and her Score reaches 8. Her d8 slot opens, empty, and fills the next time her Points pass an even number.*
 
 ### Species and Destiny
 
@@ -110,7 +102,7 @@ Every species starts with the same base of 2. Three of them also carry a Destiny
 
 ## 3. Rekindling
 
-Fate does not stay spent. When you finish a long rest, your Destiny **rekindles**: you regain as many Destiny Points as your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration Power you can store." }.
+Fate does not stay spent. When you finish a long rest, your Destiny **rekindles**: you regain as many Destiny Points as your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 4, then one more for every three points, up to 6 at a Score of 17 to 20. It is how many Points you rekindle after a long rest, the highest Vibration Power you can store, and it sets your largest die." }.
 
 Rekindling never takes you above your Score. Every even number you pass on the way brings a die back, as usual.
 
@@ -274,7 +266,7 @@ Casting a stored Vibration uses it up and costs 1 Destiny Point. It needs no com
 
 A rest brings no Vibration back. Only new ones can be stored.
 
-> *Example — Caracole has a Destiny Score of 11. His Arcane Potency is 3, so he rekindles 3 Points a day and can store Vibrations up to VP 3. His Vibration pool is 11. All five of his dice are in hand when he rekindles 3 Points and climbs from 7 to 10. He passes 8 and 10, so two dice should come back, but he has no empty slot: his Arcana vibrates twice. He stores a VP 3 Vibration and a VP 1 Vibration, which fill 4 of his 11. In the next fight, he spends 1 Point to release the VP 3 one.*
+> *Example — Caracole has a Destiny Score of 8. His Arcane Potency is 3, so he rekindles 3 Points a day, his largest die is the d8, and he can store Vibrations up to VP 3. His Vibration pool is 8. His d4, d6 and d8 are all in hand when he rekindles 3 Points and climbs from 5 to 8. He passes 6 and 8, so two dice should come back, but he has no empty slot: his Arcana vibrates twice. He stores a VP 3 Vibration and a VP 1 Vibration, which fill 4 of his 8. In the next fight, he spends 1 Point to release the VP 3 one.*
 
 > [!note] Vibrations and aberrants
 > The 132 Vibration powers are also the prize pool of **aberrant kills**: a slain aberrant yields a catalyst whose power is drawn from the Vibration tables — the arcana matching the aberrant's nature, VP capped by its CR tier.
@@ -481,7 +473,7 @@ A 1 on a Destiny Die. Accept it, and the test fails, the die is lost and you gai
 The max face on a Destiny Die. The test counts as a Natural 20 and costs only 1 Point.
 
 #### Arcane Potency
-A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 5, then one more for every three points, up to 6 at a Score of 18 to 20. It is how many Points you rekindle after a long rest, and the highest Vibration Power you can store.
+A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 4, then one more for every three points, up to 6 at a Score of 17 to 20. It is how many Points you rekindle after a long rest, the highest Vibration Power you can store, and it sets your largest die.
 
 #### Arcane Vibration
 A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand.
@@ -514,7 +506,7 @@ In Fate's Hand, each level is −1 to every d20 test, and level 6 is death. A lo
 Refusing a 1, on a d20 or a Destiny Die. The test succeeds, but there is no Overreach roll: your Points drop to 0 and you make a Chaos roll with 2d6.
 
 #### Largest Die
-The biggest Destiny Die your Score lets you hold: a d4 up to a Score of 4, a d6 at 5 or 6, a d8 at 7 or 8, a d10 at 9 or 10, and a d12 at 11 or more.
+The biggest Destiny Die you can hold, set by your Arcane Potency: d4 at Potency 1, d6 at 2, d8 at 3, d10 at 4, d12 at 5 and 6.
 
 #### Major Arcana
 One of the 22 trump cards. You hold one at a time. It gives you a Signature Ability, a Destiny Impact, a Power and six Vibrations.

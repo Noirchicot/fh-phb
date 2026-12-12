@@ -264,13 +264,13 @@ var MAX_FACE_AT_ZERO="cost";
 function pb(level){return Math.ceil(Math.max(1,Math.min(20,level))/4)+1;}
 function card(n){for(var i=0;i<CARDS.length;i++)if(CARDS[i].n===n)return CARDS[i];return CARDS[0];}
 function score(c){return pb(c.level)+2+card(c.arcana).impact+(c.species==="Elf"?2:0)+(c.auspicious?2:0)+(Number(c.gifts)||0)+(Number(c.awakened)||0);}
-function potency(s){if(s<=5)return 1;return Math.min(6,Math.floor((s-6)/3)+2);}
+function potency(s){if(s<=4)return 1;return Math.min(6,Math.floor((s-5)/3)+2);}
 function pool(c){return score(c)+(Number(c.poolBonus)||0);}
-/* Largest die (Eric, 2026-12-12): Score 1–4 d4 · 5–6 d6 · 7–8 d8 · 9–10 d10 · 11+ d12.
+/* One table (Eric, 2026-12-12 01:12): Score 1–4 Potency 1 d4 · 5–7 P2 d6 · 8–10 P3 d8 · 11–13 P4 d10 · 14–16 P5 d12 · 17–20 P6 d12.
    Only the slots up to it are open; a new character starts with all of them; a slot that
    opens later opens EMPTY. A die still held in a slot your Score no longer opens stays until spent. */
-var OPEN_AT=[1,5,7,9,11];
-function slots(s){return s<=4?1:s<=6?2:s<=8?3:s<=10?4:5;}
+var OPEN_AT=[1,5,8,11,14];
+function slots(s){return Math.min(5,potency(s));}
 function poolUsed(c){return c.vibs.reduce(function(a,v){return a+v.vp;},0);}
 function isCrit(r,sides,c){return c.arcana==="VIII"?r>=sides-1:r===sides;}   /* Strength: critical range doubled */
 function awakensAt(c){return c.arcana==="XIII"?10:12;}                         /* Death: Awakening on 10+ */
