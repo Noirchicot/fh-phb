@@ -18,7 +18,7 @@ Your card gives you:
 - a [Signature Ability](#signature-ability){ .fh-lien title="The ability tied to your Major Arcana. It powers your Vibrations." }, the ability that powers its Vibrations;
 - a [Destiny Impact](#destiny-impact){ .fh-lien title="What your Major Arcana adds to your Destiny Score, from +0 to +2." }, from +0 to +2 to your Destiny Score;
 - a **Power** you can use in play, like a species trait;
-- six [Vibrations](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand." }, one-shot powers you can store later in play.
+- six [Vibrations](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand, and on a long rest at Full Destiny." }, one-shot powers you can store later in play.
 
 You hold one card at a time. Later in play, an [Arcane Awakening](#arcane-awakening){ .fh-lien title="Your Arcana breaks open and you draw from the 78-card tarot deck. It happens on a Natural 20 or a Destiny Die's max face with exactly 1 Point left, on a Natural 20 on an Overreach roll, or on 12 or more on a Chaos roll." } may offer you another.
 
@@ -79,7 +79,7 @@ You start play with every die your Score allows. A die you spend leaves its slot
 
 Each time your Points rise to or past an even number, one die comes back, always into the lowest empty slot. If your Points climb past several even numbers at once, you get a die back for each.
 
-You hold at most one die of each size, up to your largest die. When every slot open to you is full, a die that would come back turns into an [Arcane Vibration](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand." } instead (section 7).
+You hold at most one die of each size, up to your largest die. When every slot open to you is full, a die that would come back turns into an [Arcane Vibration](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand, and on a long rest at Full Destiny." } instead (section 7).
 
 [Temporary Points](#temporary-points){ .fh-lien title="Destiny Points that can carry you above your Score. They come from accepting a Natural 1, from Arcane Awakenings, and from a few spells and cards." } stretch your reach. While your Points stand above your Score, they set your largest die instead, as if they were your Score. A die that comes back this way stays yours until you spend it.
 
@@ -111,7 +111,7 @@ Fate does not stay spent. When you finish a long rest, your Destiny **rekindles*
 
 Rekindling never takes you above your Score. Every even number you pass on the way brings a die back, as usual.
 
-**Full Destiny.** If you finish a long rest at your Score (or above it), with every die your Score allows already in hand, your Destiny has nowhere to go: your Arcana vibrates once and you gain an [Arcane Vibration](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand." } instead (section 7).
+**Full Destiny.** If you finish a long rest at your Score (or above it), with every die your Score allows already in hand, your Destiny has nowhere to go: your Arcana vibrates once and you gain an [Arcane Vibration](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand, and on a long rest at Full Destiny." } instead (section 7).
 
 **Human — Twice-Born.** Once per long rest, when a human finishes a short rest, they rekindle 1 more Destiny Point.
 
@@ -257,12 +257,13 @@ fusion — in Les Forces Primordiales de Nymedes.)*
 
 ## 7. Arcane Vibrations
 
-Each Major Arcana holds six [Vibrations](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand." }, listed under the card in the Deck (section 8). A Vibration is a one-shot power that you store in your soul and release when you choose. Its strength is its [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } (VP), from 1 to 6.
+Each Major Arcana holds six [Vibrations](#arcane-vibration){ .fh-lien title="A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand, and on a long rest at Full Destiny." }, listed under the card in the Deck (section 8). A Vibration is a one-shot power that you store in your soul and release when you choose. Its strength is its [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } (VP), from 1 to 6.
 
 ### Gaining a Vibration
 
 Your Arcana vibrates when fate has nothing more to give you. Each time a Destiny Die would come back while every die your Score allows is already in hand, it turns into a Vibration instead: store one Vibration of your choice.
 
+- **Full Destiny.** A long rest at your Score, with every die your Score allows in hand, also makes your Arcana vibrate once (section 3).
 - **Highest VP.** A Vibration's VP can be at most your Arcane Potency. You can always choose a weaker one.
 - **[Vibration pool](#vibration-pool){ .fh-lien title="Your room for Vibrations. It equals your Destiny Score: the VP of all the Vibrations you store together cannot go above it." }.** It equals your Destiny Score. The VP of all the Vibrations you hold together cannot go above it. A Vibration that does not fit is lost.
 - You may store the same Vibration more than once.
@@ -271,7 +272,7 @@ Your Arcana vibrates when fate has nothing more to give you. Each time a Destiny
 
 Casting a stored Vibration uses it up and costs 1 Destiny Point. It needs no components. It takes your action unless its effect says otherwise, and it draws on your card's [Signature Ability](#signature-ability){ .fh-lien title="The ability tied to your Major Arcana. It powers your Vibrations." }: the save DC is 8 plus that ability's modifier plus your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 4, 2 from 5 to 7, then one more for every two points, up to 6 at a Score of 14 or 15. It is how many Points you rekindle after a long rest, the highest Vibration Power you can store and a bonus to your Vibration save DC, and it sets your largest die." }.
 
-A rest brings no Vibration back. Only new ones can be stored.
+A rest brings no spent Vibration back. Only new ones can be stored.
 
 > *Example — Caracole has a Destiny Score of 8. His Arcane Potency is 3, so he rekindles 3 Points a day, his largest die is the d8, and he can store Vibrations up to VP 3. His Vibration pool is 8. His d4, d6 and d8 are all in hand when he rekindles 3 Points and climbs from 5 to 8. He passes 6 and 8, so two dice should come back, but he has no empty slot: his Arcana vibrates twice. He stores a VP 3 Vibration and a VP 1 Vibration, which fill 4 of his 8. In the next fight, he spends 1 Point to release the VP 3 one. His Signature Ability modifier is +2, so its save DC is 13: 8, plus 2, plus 3 for his Potency.*
 
@@ -483,7 +484,7 @@ The max face on a Destiny Die. The test counts as a Natural 20 and costs only 1 
 A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 4, 2 from 5 to 7, then one more for every two points, up to 6 at a Score of 14 or 15. It is how many Points you rekindle after a long rest, the highest Vibration Power you can store and a bonus to your Vibration save DC, and it sets your largest die.
 
 #### Arcane Vibration
-A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand.
+A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand, and on a long rest at Full Destiny.
 
 #### Brick
 What a Minor Arcana gives you besides Points: the chance to dream something into being, in a story you write.
