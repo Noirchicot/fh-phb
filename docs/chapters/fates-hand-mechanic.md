@@ -49,7 +49,7 @@ Your Score grows with your proficiency bonus.
 
 ### Your Arcane Potency
 
-Your Destiny Score sets your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 4, 2 from 5 to 7, then one more for every two points, up to 6 at a Score of 14 or 15. It is how many Points you rekindle after a long rest, the highest Vibration Power you can store, and it sets your largest die." }, from 1 to 6. It is how many Points you rekindle after a long rest (section 3), and the highest [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } you can store (section 7). It also sets your [largest die](#largest-die){ .fh-lien title="The biggest Destiny Die you can hold, set by your Arcane Potency: d4 at Potency 1, d6 at 2, d8 at 3, d10 at 4, d12 at 5 and 6. While temporary Points carry you above your Score, read the table with your Points instead." } (see Your dice, below).
+Your Destiny Score sets your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 4, 2 from 5 to 7, then one more for every two points, up to 6 at a Score of 14 or 15. It is how many Points you rekindle after a long rest, the highest Vibration Power you can store and a bonus to your Vibration save DC, and it sets your largest die." }, from 1 to 6. It is how many Points you rekindle after a long rest (section 3), the highest [Vibration Power](#vibration-power){ .fh-lien title="How strong a Vibration is, from 1 to 6, written VP. You can store a Vibration up to your Arcane Potency, and it fills as much of your Vibration pool as its VP." } you can store, and a bonus to the save DC of your Vibrations (section 7). It also sets your [largest die](#largest-die){ .fh-lien title="The biggest Destiny Die you can hold, set by your Arcane Potency: d4 at Potency 1, d6 at 2, d8 at 3, d10 at 4, d12 at 5 and 6. While temporary Points carry you above your Score, read the table with your Points instead." } (see Your dice, below).
 
 | Destiny Score | Arcane Potency | Largest die | Your dice |
 | --- | --- | --- | --- |
@@ -107,7 +107,7 @@ Every species starts with the same base of 2. Three of them also carry a Destiny
 
 ## 3. Rekindling
 
-Fate does not stay spent. When you finish a long rest, your Destiny **rekindles**: you regain as many Destiny Points as your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 4, 2 from 5 to 7, then one more for every two points, up to 6 at a Score of 14 or 15. It is how many Points you rekindle after a long rest, the highest Vibration Power you can store, and it sets your largest die." }.
+Fate does not stay spent. When you finish a long rest, your Destiny **rekindles**: you regain as many Destiny Points as your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 4, 2 from 5 to 7, then one more for every two points, up to 6 at a Score of 14 or 15. It is how many Points you rekindle after a long rest, the highest Vibration Power you can store and a bonus to your Vibration save DC, and it sets your largest die." }.
 
 Rekindling never takes you above your Score. Every even number you pass on the way brings a die back, as usual.
 
@@ -267,11 +267,11 @@ Your Arcana vibrates when fate has nothing more to give you. Each time a Destiny
 
 ### Casting a Vibration
 
-Casting a stored Vibration uses it up and costs 1 Destiny Point. It needs no components. It takes your action unless its effect says otherwise, and it draws on your card's [Signature Ability](#signature-ability){ .fh-lien title="The ability tied to your Major Arcana. It powers your Vibrations." }: the save DC is 8 plus your proficiency bonus plus that ability's modifier.
+Casting a stored Vibration uses it up and costs 1 Destiny Point. It needs no components. It takes your action unless its effect says otherwise, and it draws on your card's [Signature Ability](#signature-ability){ .fh-lien title="The ability tied to your Major Arcana. It powers your Vibrations." }: the save DC is 8 plus that ability's modifier plus your [Arcane Potency](#arcane-potency){ .fh-lien title="A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 4, 2 from 5 to 7, then one more for every two points, up to 6 at a Score of 14 or 15. It is how many Points you rekindle after a long rest, the highest Vibration Power you can store and a bonus to your Vibration save DC, and it sets your largest die." }.
 
 A rest brings no Vibration back. Only new ones can be stored.
 
-> *Example — Caracole has a Destiny Score of 8. His Arcane Potency is 3, so he rekindles 3 Points a day, his largest die is the d8, and he can store Vibrations up to VP 3. His Vibration pool is 8. His d4, d6 and d8 are all in hand when he rekindles 3 Points and climbs from 5 to 8. He passes 6 and 8, so two dice should come back, but he has no empty slot: his Arcana vibrates twice. He stores a VP 3 Vibration and a VP 1 Vibration, which fill 4 of his 8. In the next fight, he spends 1 Point to release the VP 3 one.*
+> *Example — Caracole has a Destiny Score of 8. His Arcane Potency is 3, so he rekindles 3 Points a day, his largest die is the d8, and he can store Vibrations up to VP 3. His Vibration pool is 8. His d4, d6 and d8 are all in hand when he rekindles 3 Points and climbs from 5 to 8. He passes 6 and 8, so two dice should come back, but he has no empty slot: his Arcana vibrates twice. He stores a VP 3 Vibration and a VP 1 Vibration, which fill 4 of his 8. In the next fight, he spends 1 Point to release the VP 3 one. His Signature Ability modifier is +2, so its save DC is 13: 8, plus 2, plus 3 for his Potency.*
 
 > [!note] Vibrations and aberrants
 > The 132 Vibration powers are also the prize pool of **aberrant kills**: a slain aberrant yields a catalyst whose power is drawn from the Vibration tables — the arcana matching the aberrant's nature, VP capped by its CR tier.
@@ -478,7 +478,7 @@ A 1 on a Destiny Die. Accept it, and the test fails, the die is lost and you gai
 The max face on a Destiny Die. The test counts as a Natural 20 and costs only 1 Point.
 
 #### Arcane Potency
-A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 4, 2 from 5 to 7, then one more for every two points, up to 6 at a Score of 14 or 15. It is how many Points you rekindle after a long rest, the highest Vibration Power you can store, and it sets your largest die.
+A number from 1 to 6 set by your Destiny Score: 1 up to a Score of 4, 2 from 5 to 7, then one more for every two points, up to 6 at a Score of 14 or 15. It is how many Points you rekindle after a long rest, the highest Vibration Power you can store and a bonus to your Vibration save DC, and it sets your largest die.
 
 #### Arcane Vibration
 A one-shot power of your Major Arcana, stored in your soul. You gain one each time a Destiny Die would come back while every die your Score allows is in hand.
