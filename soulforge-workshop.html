@@ -82,10 +82,12 @@ h3.t{font-family:"FH Cinzel",Georgia,serif;color:var(--gold);font-size:17px;marg
 .pill.cat{border-color:rgba(255,138,61,.5);background:rgba(255,138,61,.08)}.pill.cat b{color:var(--ember)}
 
 /* ── Index ── */
-.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin-bottom:12px}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(5,minmax(0,1fr));gap:10px;align-items:end;margin-bottom:12px}
 .count{font-size:14px;color:var(--muted);margin:0 0 10px}
-.idx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:18px;align-items:start}
+.idx{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2fr);gap:18px;align-items:start}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.cards .folder{grid-column:1/-1;margin:8px 0 0;font:600 13px/1.2 var(--sans,inherit);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid currentColor;padding-bottom:4px}
+.nymbox{display:flex;gap:6px;align-items:center;min-height:38px;color:var(--ink,inherit)}
 .card{all:unset;cursor:pointer;display:grid;gap:6px;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
 .card:hover{border-color:var(--gold-lo)}
 .card[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px rgba(233,205,132,.35),0 0 22px rgba(233,205,132,.12)}
@@ -212,6 +214,7 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px}
       <label class="f">Creature type<select id="fType"><option value="">All types</option></select></label>
       <label class="f">Essence tier<select id="fPP"><option value="">All tiers</option></select></label>
       <label class="f">Catalyst slot<select id="fSlot"><option value="">Any slot</option><option value="weapon">Weapon</option><option value="armor">Armor</option><option value="wondrous">Wondrous</option></select></label>
+      <label class="f nym" title="Creatures of the Fate's Hand campaign, kept apart from the SRD"><span>Nymedes bestiary</span><span class="nymbox"><input type="checkbox" id="fNym"> Include</span></label>
       <label class="f">Sort<select id="fSort"><option value="cr">By CR</option><option value="name">By name</option><option value="cats">Most catalysts</option></select></label>
     </div>
     <p class="count" id="count"></p>
@@ -293,6 +296,10 @@ const crNum=s=>{const [a,b]=String(s).split("/");return b?(+a)/(+b):+a};
 const CRE={};
 for(const c of CATS){const k=c.creature;(CRE[k]=CRE[k]||{name:k,type:c.type,cr:c.cr,crn:crNum(c.cr),pp:Math.max(1,c.pp_cap),tier:c.tier,cats:[]}).cats.push(c)}
 const CREATURES=Object.values(CRE);
+for(const c of CATS)CRE[c.creature].bestiary=c.bestiary||"SRD";
+/* Nymedes bestiary (Eric, 2026-12-14): its own folder, ticked in or out. One switch for the whole Soulforge (Workshop, Inventory, Soulforge). */
+let NYM=FHSoulforgeCore.nymedesEnabled();
+const inBook=x=>NYM||(x&&x.bestiary)!=="Nymedes";
 const kDC=c=>12+Math.floor(c.crn);
 const isRider=c=>!!(c&&c.power&&c.power.flat_key==="rider");
 function mishapText(n,k){
@@ -314,7 +321,7 @@ $("#fPP").insertAdjacentHTML("beforeend",`<option value="12">12+ PP · Beyond Ep
 let shown=60,sel=null;
 function filtered(){
   const q=$("#q").value.trim().toLowerCase(),t=$("#fType").value,p=+$("#fPP").value,sl=$("#fSlot").value,so=$("#fSort").value;
-  let L=CREATURES.filter(c=>(!t||c.type===t)&&(!p||(p===12?c.pp>=12:c.pp===p))&&(!sl||c.cats.some(x=>x.slot_hint===sl))&&
+  let L=CREATURES.filter(c=>inBook(c)&&(!t||c.type===t)&&(!p||(p===12?c.pp>=12:c.pp===p))&&(!sl||c.cats.some(x=>x.slot_hint===sl))&&
     (!q||c.name.toLowerCase().includes(q)||c.type.toLowerCase().includes(q)||c.cats.some(x=>(x.catalyst_name+" "+x.power.name+" "+x.power.text).toLowerCase().includes(q))));
   L.sort(so==="name"?(a,b)=>a.name.localeCompare(b.name):so==="cats"?(a,b)=>b.cats.length-a.cats.length||a.crn-b.crn:(a,b)=>a.crn-b.crn||a.name.localeCompare(b.name));
   return L;
@@ -322,9 +329,13 @@ function filtered(){
 function renderIndex(){
   const L=filtered();
   $("#count").textContent=`${L.length} creature${L.length===1?"":"s"} · ${L.reduce((n,c)=>n+c.cats.length,0)} catalysts`;
-  $("#cards").innerHTML=L.slice(0,shown).map(c=>`<button class="card" data-cr="${esc(c.name)}" aria-pressed="${sel===c.name}">
+  const ny=L.filter(c=>c.bestiary==="Nymedes"),srd=L.filter(c=>c.bestiary!=="Nymedes"),vis=[...ny,...srd].slice(0,shown);
+  const card=c=>`<button class="card" data-cr="${esc(c.name)}" aria-pressed="${sel===c.name}">
     <span class="nm">${esc(c.name)}</span><span class="meta">${esc(c.type)} · CR ${esc(c.cr)}</span>
-    <span class="row"><span class="pill ess">${c.crn<1?"Rider":`Essence <b>${c.pp} PP</b>`}</span><span class="pill cat"><b>${c.cats.length}</b> catalyst${c.cats.length>1?"s":""}</span></span></button>`).join("")
+    <span class="row"><span class="pill ess">${c.crn<1?"Rider":`Essence <b>${c.pp} PP</b>`}</span><span class="pill cat"><b>${c.cats.length}</b> catalyst${c.cats.length>1?"s":""}</span></span></button>`;
+  const vn=vis.filter(c=>c.bestiary==="Nymedes"),vs=vis.filter(c=>c.bestiary!=="Nymedes");
+  $("#cards").innerHTML=(vn.length?`<div class="folder" role="heading" aria-level="3">Nymedes bestiary · ${ny.length}</div>`+vn.map(card).join(""):"")
+    +(vs.length?(vn.length?`<div class="folder" role="heading" aria-level="3">SRD 5.2.1 · ${srd.length}</div>`:"")+vs.map(card).join(""):"")
     +(L.length>shown?`<button class="btn more" id="more">Show ${Math.min(60,L.length-shown)} more</button>`:"")
     +(L.length?"":`<p class="empty">No creature matches. Clear a filter.</p>`);
 }
@@ -366,6 +377,8 @@ $("#detail").addEventListener("click",e=>{
   renderCase();
 });
 for(const id of ["#q","#fType","#fPP","#fSlot","#fSort"])$(id).addEventListener("input",()=>{shown=60;renderIndex()});
+$("#fNym").checked=NYM;
+$("#fNym").addEventListener("change",e=>{NYM=e.target.checked;FHSoulforgeCore.setNymedesEnabled(NYM);shown=60;renderIndex();renderPowers();renderForge();toast(NYM?"Nymedes bestiary included":"Nymedes bestiary set aside")});
 
 /* ── Forge: derived numbers ── */
 function calc(){
@@ -407,7 +420,7 @@ function renderCase(){
 const STEPS=["The frame","Soulgems","Catalysts","Equilibrium","The ritual","The piece"];
 function creatureOptions(filter,act,label){
   const q=(S._q||"").toLowerCase();
-  const L=CREATURES.filter(c=>!q||c.name.toLowerCase().includes(q)||c.type.toLowerCase().includes(q)).filter(filter).sort((a,b)=>a.crn-b.crn).slice(0,80);
+  const L=CREATURES.filter(inBook).filter(c=>!q||c.name.toLowerCase().includes(q)||c.type.toLowerCase().includes(q)).filter(filter).sort((a,b)=>a.crn-b.crn).slice(0,80);
   return `<div class="pick">${L.map(c=>`<div class="opt"><span class="o1"><b>${esc(c.name)}</b> · ${c.pp} PP</span><span class="o2">${esc(c.type)} · CR ${esc(c.cr)} · ${esc(act==="gem"?TYPES[c.type].ess:TYPES[c.type].str)}</span>
     <button class="btn sm" data-${act}="${esc(c.name)}">${label}</button></div>`).join("")||`<p class="empty">No creature matches.</p>`}</div>`;
 }
@@ -429,7 +442,7 @@ function stepHTML(){
    ${k.gems.length<3?`<h3 class="t">Add a Soulgem${k.frame?` (up to ${k.frame} PP)`:""}</h3><input type="search" id="sq" value="${esc(S._q||"")}" placeholder="Search creatures" style="width:100%">${creatureOptions(c=>c.crn>=1&&(!k.frame||c.pp<=k.frame),"gem","Infuse")}`:`<p class="empty">Three gems, no more.</p>`}`;
   if(S.step===2){
     const q=(S._cq||"").toLowerCase();
-    const L=CATS.filter(c=>!S.cats.includes(c.id)&&(!q||(c.creature+" "+c.catalyst_name+" "+c.power.name+" "+c.power.text).toLowerCase().includes(q))&&(!S._fit||!k.frame||c.power.pp<=k.frame)&&(!S._slot||c.slot_hint===S.form))
+    const L=CATS.filter(c=>inBook(c)&&!S.cats.includes(c.id)&&(!q||(c.creature+" "+c.catalyst_name+" "+c.power.name+" "+c.power.text).toLowerCase().includes(q))&&(!S._fit||!k.frame||c.power.pp<=k.frame)&&(!S._slot||c.slot_hint===S.form))
       .sort((a,b)=>a.power.pp-b.power.pp).slice(0,80);
     return `<h2 class="t">3 · Catalysts</h2>
    <p class="rule">The power itself, slotted in as is — no check. Only an <i>identify</i> spell reveals what it will do. Their PP together is the <b>Power Consumption</b>. A <b>rider</b> (from a CR 0–½ creature) costs 0 PP: one per item, on top of a real catalyst, for +1 to the Soulforge DC and +1 day of work.</p>
@@ -597,7 +610,7 @@ function pMatch(x,skip){
   return true;
 }
 function pOptions(id,key,all,label,get){
-  const base=PW.filter(x=>pMatch(x,key)),n={};
+  const base=PW.filter(x=>inBook(x.c)&&pMatch(x,key)),n={};
   for(const x of base)for(const v of [].concat(get(x)))if(v)n[v]=(n[v]||0)+1;
   const cur=PF[key];
   $(id).innerHTML=`<option value="">${label} (${base.length})</option>`+all.filter(v=>n[v]||v===cur).map(v=>`<option value="${esc(v)}"${v===cur?" selected":""}>${esc(v)} (${n[v]||0})</option>`).join("");
@@ -614,7 +627,7 @@ function renderPowers(){
   pOptions("#pType","type",Object.keys(TYPES),"Any creature type",x=>x.c.type);
   const ppo=(v,lab)=>Array.from({length:PMAX+1},(_,i)=>`<option value="${i}"${i===v?" selected":""}>${i===0?"0 (rider)":i+" PP"}</option>`).join("");
   $("#pMin").innerHTML=ppo(PF.min);$("#pMax").innerHTML=ppo(Math.min(PF.max,PMAX));
-  const L=PW.filter(x=>pMatch(x));
+  const L=PW.filter(x=>inBook(x.c)&&pMatch(x));
   const by={pp:(a,b)=>a.c.power.pp-b.c.power.pp||a.c.power.name.localeCompare(b.c.power.name),ppd:(a,b)=>b.c.power.pp-a.c.power.pp||a.c.power.name.localeCompare(b.c.power.name),
     name:(a,b)=>a.c.power.name.localeCompare(b.c.power.name),cre:(a,b)=>a.c.creature.localeCompare(b.c.creature)||a.c.power.pp-b.c.power.pp}[PF.sort];
   L.sort(by);
