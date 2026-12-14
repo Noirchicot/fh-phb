@@ -16,6 +16,50 @@ Kin to soul harvesting and the [Harvest Chalice](magic-items.md#harvest-chalice)
 
 ---
 
+## Ingredient notation
+
+Everywhere (character sheets, loot pages, AboveVTT chest, log, Discord, D&D Beyond sheet, the site's inventory and workshop), an ingredient is written like this — spaces, order and bold exactly:
+
+```
+◆  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon
+**Origin** Ceratosaurus Alpha (Beast) · **Target** weapon · **Stability** 30d · **Soulforging DC** 16
+**Effect** +1 weapon
+*A curved horn of translucent blue crystal, as long as a forearm. Held against the light, a pale vein runs unbroken from root to tip.*
+```
+
+On a sheet, it reads:
+
+◆&nbsp; **Catalyst** - Blue Crystal Horn - 2 PP Uncommon  
+**Origin** Ceratosaurus Alpha (Beast) · **Target** weapon · **Stability** 30d · **Soulforging DC** 16  
+**Effect** +1 weapon  
+*A curved horn of translucent blue crystal, as long as a forearm. Held against the light, a pale vein runs unbroken from root to tip.*
+
+- **Line 1**: symbol, **two spaces**, the **type** in bold, ` - ` name ` - ` PP and rarity (` - ` value for a Soulgem).
+- **Line 2**: the fields, separated by ` · `, labels in bold.
+- **Line 3**: **Effect** (catalyst; `unidentified` until *Identify* is cast) or **To infuse** (Essence). **Line 4**: the description, in italics.
+- **◆ ready for Soulforging**: identified catalyst, Frame, Soulgem. **◇ raw**: Structure, Essence, unidentified catalyst. Both are plain text characters: they show in AboveVTT and on a D&D Beyond sheet.
+- **Effect**: `unidentified` until an *Identify* spell is cast; then the effect (e.g. `+1 weapon`), and the symbol turns to ◆.
+- **Description**: in *italics*, below, 3 lines at most. It describes the object, without presuming how it will be used.
+- **Stability** = a duration only, never a date, on Catalyst and Structure: `30d` (*Gentle Repose* every 10 days: no limit). An Essence must be infused within the hour (10 h under *Gentle Repose*); Frame and Soulgem are stable.
+- **Soulforging DC** on the Catalyst only (the forge DC follows the strongest catalyst).
+- **Origin** on every part, Essence included (it counts for the purity bonus). For a spirit creature: `(Beast Spirit)`. A Structure's description hints at its origin; a Frame's reminds, in one line, that it is mostly made of a suitable material and carries fragments of the structure's bone.
+- **Essence** (before infusion): a liquid, usually blood, bile or the like. Notation:
+
+    ◇&nbsp; **Essence** - 3 PP Uncommon+  
+    **Origin** Mammoth (Beast)  
+    **To infuse** minimum gem value 250gp
+
+- **Soulgem** (infused essence): 
+
+    ◆&nbsp; **Soulgem** - 3 PP Uncommon+ - 250gp  
+    **Origin** Mammoth (Beast)
+
+- **Spirit creatures**: a sub-category, not a type (a spirit beast stays a Beast for rolls and organs; its name is unchanged). They are spiritual creatures native to a region. Their gem is **already included**: no *Transfer Essence* needed, it allows **Body Forging**, and the bounty sheet ticks the Soulgem by default. Origin reads `(Beast Spirit)`. In the engine: `"spirit": true` on the catalysts JSON entry (or on the encounter group).
+
+Examples: ◇&nbsp; **Structure** - Bone - 3 PP Uncommon+ · ◆&nbsp; **Frame** - Sword - 3 PP Uncommon+.
+
+---
+
 ## Power Budget & Item Equilibrium
 
 Three ingredients make a piece; the fourth phase fuses them. Each ingredient brings its own number, and all three are measured in PP:

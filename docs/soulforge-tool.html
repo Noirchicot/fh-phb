@@ -39,6 +39,7 @@
   th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding:6px 8px;border-bottom:1px solid var(--line)}
   td{padding:5px 8px;border-bottom:1px solid #2a241f;font-size:12px;vertical-align:top}
   .nm{font-weight:600}
+  .sf-note{line-height:1.45}.sf-note .sf-l1 b{font-weight:800}.sf-note i{color:var(--muted)}
   .dsc{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.3;max-width:420px}
   .pill{display:inline-block;font-size:10px;border:1px solid var(--line);border-radius:10px;padding:1px 7px;color:var(--muted);margin-left:5px;vertical-align:middle}
   .pill.pp{border-color:var(--gold);color:var(--gold)}
@@ -336,17 +337,13 @@ let INCOMING_APPLIED=false;
 function applyIncomingPart(){ if(INCOMING_APPLIED)return; const id=new URLSearchParams(location.search).get("part"); if(id){selectWorkbenchPart(id);TAB="forge"; $$("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab==="forge"));} INCOMING_APPLIED=true; }
 
 /* ---- inventory rendering (shared for char & party) ---- */
-function partLine(p){
-  const idTag = p.role==="Catalyst" ? (p.identified?`<span class="pill okp">identified</span>`:`<span class="pill warnp">unidentified — cast <i>Identify</i></span>`) : "";
-  const craft = p.role==="Structure" ? (p.crafted?`<span class="pill okp">crafted body${p.baseItem?": "+esc(p.baseItem):""}</span>`:`<span class="pill">raw part</span>`) : "";
-  const pw = p.role==="Catalyst"&&p.identified&&p.power ? `<div class="dsc"><b>${esc(p.power.name)}</b>${p.power.family==="Flat"?" · passive":(p.power.uses?` · ${p.power.uses}/rest`:"")} — ${esc(p.power.text||"")}</div>` : "";
-  return `<span class="nm">${esc(p.name||p.creature+" "+p.role.toLowerCase())}</span>
-    <span class="pill role-${p.role}">${p.role}</span> ${ppPill(p.pp)}
-    <span class="pill">${esc(p.ctype)} · CR ${esc(p.cr)}</span>
-    <span class="pill">${esc(p.creature)}</span> ${idTag} ${craft} ${pw}`;
+function partLine(p){ /* ingredient notation (Eric, 2026-12-14): FHSoulforgeCore.notationHtml */
+  const craft = p.role==="Structure"&&!p.crafted ? ` <span class="pill">raw part</span>` : "";
+  const idTag = p.role==="Catalyst"&&!p.identified ? ` <span class="pill warnp">cast <i>Identify</i></span>` : "";
+  return FHSoulforgeCore.notationHtml(p,CATS,esc).replace(/(<div class="sf-l1">[\s\S]*?)<\/div>/,`$1${craft}${idTag}</div>`);
 }
 function gemLine(g){ return `<span class="nm">${esc(g.name)}</span> <span class="pill">${gp(g.value)}</span> <span class="pill pp">holds up to ${gemCapacity(g.value)} PP</span>`; }
-function soulgemLine(g){ return `<span class="nm">Soulgem — ${esc(g.gemName)}</span> ${ppPill(g.pp)} <span class="pill role-Essence">${esc(g.ctype)}</span> <span class="pill">${esc(g.creature)}</span>${g.upgraded?` <span class="pill warnp">upgraded (once, done)</span>`:""}`; }
+function soulgemLine(g){ return FHSoulforgeCore.notationHtml(g,CATS,esc).replace(/(<div class="sf-l1">[\s\S]*?)<\/div>/,`$1${g.upgraded?` <span class="pill warnp">upgraded (once, done)</span>`:""}</div>`); }
 function itemLine(it){ return `<span class="nm">${esc(it.name)}</span> <span class="pill pp">${tierName(itemHighestCat(it))}</span> <span class="pill">Frame ${it.structure.pp} · Supply ${itemSupply(it)} · Cons. ${itemConsumption(it)}</span>`; }
 
 function invTable(inv, owner){ /* owner: "char" | "party" */

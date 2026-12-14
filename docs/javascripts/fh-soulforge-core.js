@@ -183,6 +183,122 @@
     return inventory;
   }
 
+
+  /* ---- Ingredient notation (Eric, 2026-12-14) -------------------------------
+     One way to write a Soulforge ingredient everywhere (site, loot pages,
+     AboveVTT, D&D Beyond). Rule: chapter "Soulforge Crafting", § Ingredient
+     notation. ◆ = ready for Soulforging (identified catalyst, Frame, Soulgem),
+     ◇ = raw (Structure, Essence, unidentified catalyst).
+       ◆  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon
+       **Origin** Ceratosaurus Alpha (Beast) · **Target** weapon · **Stability** 30d · **Soulforging DC** 16
+       **Effect** +1 weapon
+       *description* */
+  var READY = "◆", RAW = "◇";
+  var PP_TIER = [null,"Common","Uncommon","Uncommon+","Rare","Rare+","Very Rare","Very Rare+","Legendary","Legendary+","Epic","Epic+"];
+  var GEM_MIN = [null,50,100,250,500,750,1000,2500,5000,10000,25000,50000];
+  var FORGE_DC = [null,13,16,18,20,22,24,26,28,30,32,34];
+  var FRAME_NOTE = "Mostly made of a suitable material, it carries fragments of the structure's bone.";
+
+  function ppTier(pp) { return PP_TIER[Math.max(1, Math.min(11, Math.round(numberOr(pp, 1))))]; }
+  function gemMinimum(pp) { return GEM_MIN[Math.max(1, Math.min(11, Math.round(numberOr(pp, 1))))]; }
+  function forgeDc(pp) { return FORGE_DC[Math.max(1, Math.min(11, Math.round(numberOr(pp, 1))))]; }
+
+  /* power.desc / power.effect win; otherwise the first sentence of the text
+     describes the object and the rest is the effect (same split as the vault's
+     soulforge_harvest.py). */
+  function splitPowerText(power) {
+    power = power || {};
+    var text = String(power.text || "").trim();
+    var m = /^([\s\S]+?[.!?])\s+(?=[A-Z0-9])([\s\S]*)$/.exec(text);
+    var desc = m ? m[1] : text, effect = m ? m[2] : "";
+    return {desc: power.desc != null ? power.desc : desc, effect: power.effect != null ? power.effect : (effect || power.name || "")};
+  }
+
+  function catalogueEntry(catalogue, creature, partName) {
+    var list = Array.isArray(catalogue) ? catalogue : [];
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (partName && c.catalyst_name === partName && (!creature || c.creature === creature)) return c;
+    }
+    return null;
+  }
+  function isSpirit(catalogue, creature, item) {
+    if (item && item.spirit) return true;
+    var list = Array.isArray(catalogue) ? catalogue : [];
+    for (var i = 0; i < list.length; i++) if (list[i].creature === creature && list[i].spirit) return true;
+    return false;
+  }
+
+  /* item: a server inventory record (kind/partType/stage/creatureType) or a
+     workshop part (role/ctype/crafted/identified) or a workshop soulgem
+     (gemName/ctype). Returns the notation pieces, or null for a non-ingredient. */
+  function ingredientNotation(item, catalogue) {
+    if (!item) return null;
+    var part = String(item.partType || item.role || "").toLowerCase();
+    var stage = item.stage || "";
+    if (stage === "soulgem" || item.gemName) part = "soulgem";
+    else if (part === "structure" && (stage === "body" || item.crafted)) part = "frame";
+    if (["structure","frame","essence","soulgem","catalyst"].indexOf(part) < 0) return null;
+    var creature = item.creature || "Unknown creature";
+    var ctype = item.creatureType || item.ctype || "";
+    var origin = creature + (ctype ? " (" + ctype + (isSpirit(catalogue, creature, item) ? " Spirit" : "") + ")" : "");
+    var defaultName = function (n) { return !n || n === creature + " " + part || /^Soulgem/.test(n) ? "" : n; };
+    var pp = numberOr(item.pp, 1);
+    var n = {sym: RAW, kind: "", name: "", pp: pp, tier: ppTier(pp), value: "", fields: [["Origin", origin]], extra: [], effect: null, desc: ""};
+    if (part === "structure") { n.kind = "Structure"; n.name = defaultName(item.name) || "Bone, pelt or horn"; n.fields.push(["Stability", "30d"]); }
+    if (part === "frame") { n.sym = READY; n.kind = "Frame"; n.name = item.baseItem || defaultName(item.name) || "Body"; n.desc = FRAME_NOTE; }
+    if (part === "essence") { n.kind = "Essence"; n.extra.push(["To infuse", "minimum gem value " + gemMinimum(pp) + "gp"]); }
+    if (part === "soulgem") { n.sym = READY; n.kind = "Soulgem"; n.value = (numberOr(item.valueGp != null ? item.valueGp : item.value, 0) || gemMinimum(pp)) + "gp"; }
+    if (part === "catalyst") {
+      var identified = stage === "identified" || !!item.identified;
+      var power = item.power || null;
+      var cpp = identified && power && power.pp != null ? numberOr(power.pp, pp) : pp;
+      var entry = catalogueEntry(catalogue, item.creature, item.name);
+      var rider = identified && power && (power.flat_key === "rider" || cpp === 0);
+      n.kind = "Catalyst"; n.name = defaultName(item.name); n.pp = cpp; n.tier = ppTier(cpp); n.rider = rider;
+      if (entry && entry.slot_hint) n.fields.push(["Target", entry.slot_hint]);
+      n.fields.push(["Stability", "30d"]);
+      if (!rider) n.fields.push(["Soulforging DC", String(forgeDc(cpp))]);
+      if (identified) {
+        n.sym = READY;
+        var split = splitPowerText(power || (entry && entry.power));
+        var uses = power && power.family !== "Flat" && power.uses ? " (" + power.uses + "/rest)" : "";
+        n.effect = (power && power.name ? power.name + uses + " — " : "") + split.effect;
+        if (power && power.name && split.effect === power.name) n.effect = power.name + uses;
+        n.desc = split.desc;
+      } else {
+        n.effect = "unidentified";
+      }
+    }
+    return n;
+  }
+
+  function notationLines(n, esc) {
+    esc = esc || function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+    var l1 = '<span class="sf-sym">' + n.sym + '</span>&nbsp; <b>' + n.kind + '</b>' + (n.name ? " - " + esc(n.name) : "") +
+      " - " + (n.rider ? "Rider" : n.pp + " PP " + esc(n.tier)) + (n.value ? " - " + esc(n.value) : "");
+    var lines = [l1, n.fields.map(function (f) { return "<b>" + esc(f[0]) + "</b> " + esc(f[1]); }).join(" · ")];
+    n.extra.forEach(function (f) { lines.push("<b>" + esc(f[0]) + "</b> " + esc(f[1])); });
+    if (n.effect != null) lines.push("<b>Effect</b> " + esc(n.effect));
+    if (n.desc) lines.push("<i>" + esc(n.desc) + "</i>");
+    return lines;
+  }
+  function notationHtml(item, catalogue, esc) {
+    var n = ingredientNotation(item, catalogue);
+    if (!n) return "";
+    return '<div class="sf-note">' + notationLines(n, esc).map(function (l, i) { return '<div class="sf-l' + (i + 1) + '">' + l + "</div>"; }).join("") + "</div>";
+  }
+  function notationText(item, catalogue) {
+    var n = ingredientNotation(item, catalogue);
+    if (!n) return "";
+    var L = [n.sym + "  **" + n.kind + "**" + (n.name ? " - " + n.name : "") + " - " + (n.rider ? "Rider" : n.pp + " PP " + n.tier) + (n.value ? " - " + n.value : ""),
+      n.fields.map(function (f) { return "**" + f[0] + "** " + f[1]; }).join(" · ")];
+    n.extra.forEach(function (f) { L.push("**" + f[0] + "** " + f[1]); });
+    if (n.effect != null) L.push("**Effect** " + n.effect);
+    if (n.desc) L.push("*" + n.desc + "*");
+    return L.join("\n");
+  }
+
   function groupInventory(items) {
     var groups = {raw:[],part:[],other:[]};
     (Array.isArray(items) ? items : []).forEach(function (item) {
@@ -194,7 +310,14 @@
   }
 
   return {
+    forgeDc:forgeDc,
+    gemMinimum:gemMinimum,
     groupInventory:groupInventory,
+    ingredientNotation:ingredientNotation,
+    notationHtml:notationHtml,
+    notationText:notationText,
+    ppTier:ppTier,
+    splitPowerText:splitPowerText,
     isSoulforging:isSoulforging,
     normalizedLabel:normalizedLabel,
     proficiencyBonus:proficiencyBonus,

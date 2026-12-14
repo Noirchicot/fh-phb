@@ -40,6 +40,7 @@
   .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;z-index:30}.modal{background:var(--parchment);border:2px solid var(--gold);border-radius:9px;max-width:720px;width:100%;max-height:90vh;overflow:auto;padding:20px;position:relative}.modal h2{margin-right:28px}.close{position:absolute;right:10px;top:8px;border:0;background:none;font-size:21px;color:var(--muted);cursor:pointer}
   .homelink{display:block;text-align:center;margin-top:18px;font:15px var(--caps);color:#d8b65a;text-decoration:none;letter-spacing:.08em}.homelink:hover{color:#f0dfae}
   @media(max-width:680px){.wrap{padding:14px 9px 86px}h1{font-size:32px}.sub{font-size:13px;margin-bottom:14px}.card{padding:12px;margin-bottom:9px}.item-top{align-items:flex-start}.item-top .sp{display:none}.owner{max-width:120px}.btn{padding:7px 10px}.item{padding:9px 0}.nm{flex-basis:100%;font-size:14px}.desc{font-size:12px}.toolbar{gap:5px}}
+  .sf-note{font:13px/1.45 var(--sans);margin-top:3px}.sf-note b{font-weight:700}.sf-note i{color:#4a3d2d}.sf-item .nm{font-weight:500}.sf-item .nm b{font-weight:800}.sf-sym{font-weight:400}
 </style>
 <link rel="stylesheet" href="stylesheets/tool-ui.css">
 </head>
@@ -73,8 +74,8 @@
     <p class="note" id="note"></p>
   </div>
 
-  <div class="card"><h2>Raw ingredients <span class="count" id="rawCount"></span></h2><div id="raw"><div class="empty">Enter your campaign code above.</div></div></div>
-  <div class="card"><h2>Forgable parts <span class="count" id="partCount"></span></h2><div class="hint">Crafted bodies, Soulgems and identified catalysts ready for the Workbench.</div><div id="part"></div></div>
+  <div class="card"><h2>◇ Raw ingredients <span class="count" id="rawCount"></span></h2><div id="raw"><div class="empty">Enter your campaign code above.</div></div></div>
+  <div class="card"><h2>◆ Forgable parts <span class="count" id="partCount"></span></h2><div class="hint">Crafted bodies, Soulgems and identified catalysts ready for the Workbench.</div><div id="part"></div></div>
   <div class="card"><h2>Other equipment <span class="count" id="otherCount"></span></h2><div id="other"></div></div>
   <a class="homelink" href="./" target="_top">⌂ Back to the Handbook</a>
 </div>
@@ -149,6 +150,9 @@ function itemHtml(item){
   if(kind==="raw"&&item.partType==="essence")action=`<button class="btn small" data-action="infuse">Infuse → Soulgem</button>`;
   if(kind==="raw"&&item.partType==="catalyst")action=`<button class="btn small" data-action="identify">Identify</button>`;
   if(kind==="part")action=`<a class="btn small soul" href="soulforge-tool.html?campaign=${encodeURIComponent(CODE)}&part=${encodeURIComponent(item.id)}">Send to the Soulforge</a>`;
+  const sfn=(kind==="raw"||kind==="part")?FHSoulforgeCore.notationHtml(item,CATS,esc):"";
+  if(sfn){const lines=sfn.replace(/^<div class="sf-note">|<\/div>$/g,"");const cut=lines.indexOf('</div>')+6;
+    return `<div class="item sf-item" data-id="${esc(item.id)}"><div class="item-top"><span class="nm">${lines.slice(0,cut)}</span>${item.qty>1?`<span>×${item.qty}</span>`:""}<span class="sp"></span><select class="owner" data-owner>${ownerOptions(item)}</select>${action}<button class="btn small danger" data-delete>Delete</button></div><div class="sf-note">${lines.slice(cut)}</div>${item.note?`<div class="meta">${esc(item.note)}</div>`:""}</div>`;}
   return `<div class="item" data-id="${esc(item.id)}"><div class="item-top"><span class="nm">${esc(item.name)}</span>${item.qty>1?`<span>×${item.qty}</span>`:""}<span class="pill ${badge}">${esc(label)}</span>${item.pp!=null?`<span class="pill pp">${item.pp} PP</span>`:""}<span class="sp"></span><select class="owner" data-owner>${ownerOptions(item)}</select>${action}<button class="btn small danger" data-delete>Delete</button></div><div class="meta">${provenance(item)}${item.valueGp!=null?`${provenance(item)?" · ":""}${gp(item.valueGp)}`:""}${item.note?` · ${esc(item.note)}`:""}</div>${power}${sf}</div>`;
 }
 function render(){
