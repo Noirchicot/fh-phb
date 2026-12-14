@@ -1064,7 +1064,7 @@ function itemCard(it,withExport){
     </div>
     <div class="sec"><b>Structure:</b> ${esc(it.structure.creature)} (${esc(it.structure.ctype)}, CR ${esc(it.structure.cr)}) — ${it.structure.pp} PP frame</div>
     <div class="sec"><b>Soulgems (${it.soulgems.length}/3):</b> ${it.soulgems.map(g=>`${esc(g.gemName)} ${g.pp} PP (${esc(g.creature)})${g.upgraded?" ⬆":""}`).join(" · ")||"—"}${it.supplyBonus?` · <span class="boon">+${it.supplyBonus} PP overcharge</span>`:""}</div>
-    <div class="sec"><b>Catalysts:</b><br>${it.catalysts.map(c=>`• <b>${esc(c.name)}</b> — ${c.pp} PP, ${c.family==="Flat"?"passive":`${c.uses}×/rest`}${c.effBind?' <span class="boon">(efficient bind −1 PP)</span>':""}${c.text?`<span class="dsc">${esc(c.text)}</span>`:""}`).join("<br>")||"—"}</div>
+    <div class="sec"><b>Catalysts:</b><br>${it.catalysts.map(c=>`• <b>${esc(c.name)}</b> — ${c.pp} PP, ${c.family==="Flat"?"passive":`${c.uses}×/rest`}${c.effBind?' <span class="boon">(efficient bind −1 PP)</span>':""}${c.text?(sp=>`<br><span class="dsc"><b>Effect</b> ${esc(sp.effect)}</span>${sp.desc?`<br><span class="dsc"><i>${esc(sp.desc)}</i></span>`:""}`)(FHSoulforgeCore.splitPowerText({text:c.text})):""}`).join("<br>")||"—"}</div>
     ${it.boons.length?`<div class="sec boon"><b>Boons:</b> ${it.boons.map(esc).join(" · ")}</div>`:""}
     ${it.flaws.length?`<div class="sec flaw"><b>Flaws:</b> ${it.flaws.map(esc).join(" · ")}</div>`:""}
     ${it.history?.length?`<div class="sec hint">${it.history.map(h=>`${h.d} — ${esc(h.e)}`).join("<br>")}</div>`:""}
