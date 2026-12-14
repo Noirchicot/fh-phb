@@ -1314,6 +1314,16 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#ingredient-notation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ingredient notation
+      
+    </span>
+  </a>
+  
+</li>
+              <li class="md-nav__item">
   <a href="#power-budget-item-equilibrium" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1860,6 +1870,16 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#ingredient-notation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ingredient notation
+      
+    </span>
+  </a>
+  
+</li>
+              <li class="md-nav__item">
   <a href="#power-budget-item-equilibrium" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2070,6 +2090,45 @@
 <li><strong>Soulforging</strong> <em>(check)</em> — fuse structure + gem + catalyst with a <strong>Soulforging Tools (CHA)</strong> check → the soulforged item.</li>
 </ol>
 </div>
+<hr />
+<h2 id="ingredient-notation">Ingredient notation<a class="headerlink" href="#ingredient-notation" title="Permanent link">&para;</a></h2>
+<p>Everywhere (character sheets, loot pages, AboveVTT chest, log, Discord, D&amp;D Beyond sheet, the site's inventory and workshop), an ingredient is written like this — spaces, order and bold exactly:</p>
+<div class="highlight"><pre><span></span><code>◆  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon
+**Origin** Ceratosaurus Alpha (Beast) · **Target** weapon · **Stability** 30d · **Soulforging DC** 16
+**Effect** +1 weapon
+*A curved horn of translucent blue crystal, as long as a forearm. Held against the light, a pale vein runs unbroken from root to tip.*
+</code></pre></div>
+<p>On a sheet, it reads:</p>
+<p>◆&nbsp; <strong>Catalyst</strong> - Blue Crystal Horn - 2 PP Uncommon<br />
+<strong>Origin</strong> Ceratosaurus Alpha (Beast) · <strong>Target</strong> weapon · <strong>Stability</strong> 30d · <strong>Soulforging DC</strong> 16<br />
+<strong>Effect</strong> +1 weapon<br />
+<em>A curved horn of translucent blue crystal, as long as a forearm. Held against the light, a pale vein runs unbroken from root to tip.</em></p>
+<ul>
+<li><strong>Line 1</strong>: symbol, <strong>two spaces</strong>, the <strong>type</strong> in bold, <code>-</code> name <code>-</code> PP and rarity (<code>-</code> value for a Soulgem).</li>
+<li><strong>Line 2</strong>: the fields, separated by <code>·</code>, labels in bold.</li>
+<li><strong>Line 3</strong>: <strong>Effect</strong> (catalyst; <code>unidentified</code> until <em>Identify</em> is cast) or <strong>To infuse</strong> (Essence). <strong>Line 4</strong>: the description, in italics.</li>
+<li><strong>◆ ready for Soulforging</strong>: identified catalyst, Frame, Soulgem. <strong>◇ raw</strong>: Structure, Essence, unidentified catalyst. Both are plain text characters: they show in AboveVTT and on a D&amp;D Beyond sheet.</li>
+<li><strong>Effect</strong>: <code>unidentified</code> until an <em>Identify</em> spell is cast; then the effect (e.g. <code>+1 weapon</code>), and the symbol turns to ◆.</li>
+<li><strong>Description</strong>: in <em>italics</em>, below, 3 lines at most. It describes the object, without presuming how it will be used.</li>
+<li><strong>Stability</strong> = a duration only, never a date, on Catalyst and Structure: <code>30d</code> (<em>Gentle Repose</em> every 10 days: no limit). An Essence must be infused within the hour (10 h under <em>Gentle Repose</em>); Frame and Soulgem are stable.</li>
+<li><strong>Soulforging DC</strong> on the Catalyst only (the forge DC follows the strongest catalyst).</li>
+<li><strong>Origin</strong> on every part, Essence included (it counts for the purity bonus). For a spirit creature: <code>(Beast Spirit)</code>. A Structure's description hints at its origin; a Frame's reminds, in one line, that it is mostly made of a suitable material and carries fragments of the structure's bone.</li>
+<li>
+<p><strong>Essence</strong> (before infusion): a liquid, usually blood, bile or the like. Notation:</p>
+<p>◇&nbsp; <strong>Essence</strong> - 3 PP Uncommon+<br />
+<strong>Origin</strong> Mammoth (Beast)<br />
+<strong>To infuse</strong> minimum gem value 250gp</p>
+</li>
+<li>
+<p><strong>Soulgem</strong> (infused essence): </p>
+<p>◆&nbsp; <strong>Soulgem</strong> - 3 PP Uncommon+ - 250gp<br />
+<strong>Origin</strong> Mammoth (Beast)</p>
+</li>
+<li>
+<p><strong>Spirit creatures</strong>: a sub-category, not a type (a spirit beast stays a Beast for rolls and organs; its name is unchanged). They are spiritual creatures native to a region. Their gem is <strong>already included</strong>: no <em>Transfer Essence</em> needed, it allows <strong>Body Forging</strong>, and the bounty sheet ticks the Soulgem by default. Origin reads <code>(Beast Spirit)</code>. In the engine: <code>"spirit": true</code> on the catalysts JSON entry (or on the encounter group).</p>
+</li>
+</ul>
+<p>Examples: ◇&nbsp; <strong>Structure</strong> - Bone - 3 PP Uncommon+ · ◆&nbsp; <strong>Frame</strong> - Sword - 3 PP Uncommon+.</p>
 <hr />
 <h2 id="power-budget-item-equilibrium">Power Budget &amp; Item Equilibrium<a class="headerlink" href="#power-budget-item-equilibrium" title="Permanent link">&para;</a></h2>
 <p>Three ingredients make a piece; the fourth phase fuses them. Each ingredient brings its own number, and all three are measured in PP:</p>
