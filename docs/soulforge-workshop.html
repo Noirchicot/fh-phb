@@ -170,6 +170,7 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px}
 .chip{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center;border:1px solid var(--gold-lo);border-radius:999px;padding:3px 10px;font-size:14px;background:rgba(233,205,132,.08)}
 .chip:hover{border-color:var(--gold)}
 .pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.pc .fx,.pc .ds{margin:0}.pc .ds{opacity:.8}
 .pc{display:grid;gap:6px;align-content:start;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
 .pc .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .pc h4{margin:0;font-family:"FH Cinzel",Georgia,serif;color:var(--gold-hi);font-size:16px;line-height:1.2}
@@ -641,7 +642,7 @@ function renderPowers(){
     return `<article class="pc"><div class="top"><h4>${esc(p.name)}</h4><span class="pp${rd?" rd":""}">${rd?"rider":p.pp+" PP"}</span></div>
      <div class="sub">${esc(c.catalyst_name)} · <b>${esc(c.creature)}</b> (${esc(c.type)}, CR ${esc(c.cr)})${p.dice?` · ${esc(p.dice)}, DC ${p.dc}`:""}</div>
      <div class="tags">${tags.map(v=>`<span>${esc(v)}</span>`).join("")}</div>
-     <p>${esc(p.text)}</p>
+     ${(sp=>`<p class="fx"><b>Effect</b> ${esc(sp.effect)}</p>${sp.desc?`<p class="ds"><i>${esc(sp.desc)}</i></p>`:""}`)(FHSoulforgeCore.splitPowerText(p))}
      <div class="acts"><button class="btn sm" data-padd="${c.id}">Add to the forge</button><button class="btn sm" data-peq="${c.id}">Same power elsewhere</button><button class="btn sm" data-pcre="${esc(c.creature)}">Creature</button></div></article>`}).join("")
     +(L.length>pShown?`<button class="btn more" id="pMore">Show ${Math.min(60,L.length-pShown)} more</button>`:"")
     +(L.length?"":`<p class="empty">No catalyst matches. Clear a filter.</p>`);
