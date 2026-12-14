@@ -218,7 +218,7 @@ const CATS = (window.SF_DATA&&SF_DATA.catalysts)||[];
 const INGS = (window.SF_DATA&&SF_DATA.ingredients)||[];
 const CREATURES = {};
 CATS.forEach(c=>{ (CREATURES[c.creature] ||= {type:c.type, cr:c.cr, entries:[]}).entries.push(c); });
-const CREATURE_NAMES = Object.keys(CREATURES).sort();
+const CREATURE_NAMES = [...new Set(FHSoulforgeCore.catalogue(CATS).map(c=>c.creature))].sort(); /* Nymedes bestiary: offered only when ticked in the Workshop */
 
 /* ================= State ================= */
 const API="https://fh-builds.noirchicot.workers.dev";

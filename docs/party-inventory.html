@@ -99,7 +99,7 @@ const GEM_CATALOG=[
 const CATS=(window.SF_DATA&&SF_DATA.catalysts)||[];
 const CREATURES={};
 CATS.forEach(c=>{(CREATURES[c.creature]||={type:c.type,cr:String(c.cr),entries:[]}).entries.push(c)});
-const CREATURE_NAMES=Object.keys(CREATURES).sort();
+const CREATURE_NAMES=[...new Set(FHSoulforgeCore.catalogue(CATS).map(c=>c.creature))].sort(); /* Nymedes bestiary: offered only when ticked in the Workshop */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>\"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;"}[c]));
 let CODE="", PARTY=[], ITEMS=[];

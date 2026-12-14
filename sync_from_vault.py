@@ -2983,6 +2983,11 @@ def _construire():
 # static tool can load without fetch/CORS issues.
 SF_TOOLS = pathlib.Path("/Users/Eric/obsidian-vault/5.RPG/Fate's Hand/3. Tools")
 SF_CATALYSTS = SF_TOOLS / "LLM Soulforge engine" / "Soulforge Catalysts v3 (FH).json"
+# Le bestiaire de Nymedes vit dans son propre fichier (Eric, 2026-12-14) : le
+# fichier SRD est régénéré par soulforge_bake_v3.py et l'écraserait. Chaque
+# entrée publiée porte "bestiary" (SRD | Nymedes) ; le site range Nymedes dans
+# un dossier à part, avec une case pour l'intégrer ou non.
+SF_NYMEDES = SF_TOOLS / "LLM Soulforge engine" / "Soulforge Catalysts Nymedes (FH).json"
 SF_INGREDIENTS = SF_TOOLS / "Soulforge Ingredients (FH).json"
 SF_DATA_DST = ROOT / "docs" / "soulforge-data.js"
 
@@ -2993,7 +2998,9 @@ def build_soulforge_data():
         print("  !! MISSING soulforge JSONs — soulforge-data.js not rebuilt")
         return
     data = {
-        "catalysts": json.loads(SF_CATALYSTS.read_text(encoding="utf-8"))["catalysts"],
+        "catalysts": [dict(c, bestiary="SRD") for c in json.loads(SF_CATALYSTS.read_text(encoding="utf-8"))["catalysts"]]
+                     + ([dict(c, bestiary="Nymedes") for c in json.loads(SF_NYMEDES.read_text(encoding="utf-8"))["catalysts"]]
+                        if SF_NYMEDES.exists() else []),
         "ingredients": json.loads(SF_INGREDIENTS.read_text(encoding="utf-8"))["ingredients"],
     }
     js = "window.SF_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"

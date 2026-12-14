@@ -77,4 +77,9 @@ assert.equal(core.notationText(workshop.parts.find(x=>x.id==="cat-1")),core.nota
 assert.equal(core.notationText(workshop.soulgems[0]),core.notationText(soulgem));
 assert.match(core.notationHtml(horn,CAT),/^<div class="sf-note"><div class="sf-l1"><span class="sf-sym">◆<\/span>&nbsp; <b>Catalyst<\/b> - Blue Crystal Horn/);
 
+/* Nymedes bestiary: a folder apart from the SRD, included unless unticked. */
+const book=[{creature:"Troll",bestiary:"SRD"},{creature:"Kailabi",bestiary:"Nymedes"},{creature:"Wolf"}];
+assert.equal(core.nymedesEnabled(),true,"included by default");
+assert.equal(core.catalogue(book).length,3);
+
 console.log("Soulforge core tests passed.");

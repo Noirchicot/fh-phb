@@ -299,6 +299,22 @@
     return L.join("\n");
   }
 
+
+  /* Nymedes bestiary switch (Eric, 2026-12-14): the campaign's own creatures
+     sit in a folder apart from the SRD; one tick, shared by every Soulforge
+     page, brings them in or leaves them out. Included unless unticked. */
+  var NYM_KEY = "fh-sf-nymedes";
+  function nymedesEnabled() {
+    try { return typeof window === "undefined" || window.localStorage.getItem(NYM_KEY) !== "0"; } catch (e) { return true; }
+  }
+  function setNymedesEnabled(on) {
+    try { if (typeof window !== "undefined") window.localStorage.setItem(NYM_KEY, on ? "1" : "0"); } catch (e) {}
+  }
+  function catalogue(list) {
+    var on = nymedesEnabled();
+    return (Array.isArray(list) ? list : []).filter(function (c) { return on || (c && c.bestiary) !== "Nymedes"; });
+  }
+
   function groupInventory(items) {
     var groups = {raw:[],part:[],other:[]};
     (Array.isArray(items) ? items : []).forEach(function (item) {
@@ -310,13 +326,16 @@
   }
 
   return {
+    catalogue:catalogue,
     forgeDc:forgeDc,
     gemMinimum:gemMinimum,
     groupInventory:groupInventory,
     ingredientNotation:ingredientNotation,
     notationHtml:notationHtml,
     notationText:notationText,
+    nymedesEnabled:nymedesEnabled,
     ppTier:ppTier,
+    setNymedesEnabled:setNymedesEnabled,
     splitPowerText:splitPowerText,
     isSoulforging:isSoulforging,
     normalizedLabel:normalizedLabel,
