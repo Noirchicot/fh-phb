@@ -26,6 +26,8 @@ Three laws hold every item together:
 
 Every catalyst you can find is in the [Power Index](https://noirchicot.github.io/fh-phb/soulforge-workshop.html#powers) of the Soulforge Workshop, searched by what it does.
 
+**Uses.** A catalyst's power is always on, or limited. A limited power has **3 uses per long rest**, like a wand's charges. A power that takes a creature out of the fight (stunned, paralyzed, charmed…), casts a spell of 4th level or higher, summons, raises the dead or teleports beyond sight has **1 use per long rest**.
+
 That is all you need to understand a soulforged item. The rest of the chapter is for when you go hunting.
 
 ---
@@ -150,7 +152,6 @@ A soulforged item is never replaced: it is forged again to grow. Each change is 
 
 | Change | What it does | PP it uses |
 | --- | --- | --- |
-| **More uses** | a catalyst goes from 1 to 2 to 3 uses per rest, never at will. Its power never changes. | +1 per use |
 | **Add or remove a part** | mount or pull a Soulgem or a catalyst; any number in one roll | the new part's PP (a removal frees its PP) |
 | **Grow a Soulgem** | one gem gains +1 PP, once per gem ever | none, but pay the next gem value |
 | **Re-frame** | swap the Frame part for a stronger one; the body is rebuilt around the same gems and catalysts, and the ceiling rises | none, but pay the new part and its craft |
@@ -163,9 +164,7 @@ A soulforged item is never replaced: it is forged again to grow. Each change is 
 
 **A failure by 5 or more** destroys the parts being moved in that change. On a re-frame, that is the old and the new Frame parts; the gems and catalysts survive.
 
-> *Example — Karnos carries a flame blade: a 4-PP Frame, two 4-PP Soulgems (8 PP of reserve) and one 4-PP fire catalyst. He has 4 PP to spare. He wants his fire twice per rest: +1 PP, and 2,000 gp (3,000 for a 5-PP item, minus the 1,000 already paid). Catalysts: 5 of 8.*
-
-> *Example — Next season, one roll mounts a 3-PP fire ward. Catalysts: 8 of 8, the reserve is full.*
+> *Example — Karnos carries a flame blade: a 4-PP Frame, two 4-PP Soulgems (8 PP of reserve) and one 4-PP fire catalyst. He has 4 PP to spare. One roll mounts a 3-PP fire ward: catalysts 7 of 8. Gold: 22,500 gp for a 7-PP item, minus the 1,000 already paid, so 21,500 gp.*
 
 > *Example — Karnos dreams of a 5-PP storm catalyst, too strong for a 4-PP Frame. He hunts a CR 10 wyrm, takes a fang (5 PP) and re-frames the blade around it: same gems, same fire, and the ceiling rises to 5.*
 
@@ -297,7 +296,7 @@ On a sheet, a loot page, a chest or in the Workshop, an ingredient is always wri
 1. **The symbol**, two spaces, the **type** in bold, then ` - ` the name ` - ` the PP and tier (and ` - ` the value, for a Soulgem). One name only, the part's, short, without the creature's: `Hook-Claw`, not `Ceratosaurus Hook-Claw`.
 2. **Origin**, alone on its line: the creature, its type and its CR. A spirit creature reads `(Beast Spirit, CR 3)`. Every part has one, Essence included: it counts for the purity bonus.
 3. **The other fields**, separated by ` · `: Target, Stability, Soulforging DC. Skip the line if there are none. Stability is a duration (`30d`), never a date, on catalysts and Frame parts only. The Soulforging DC is on catalysts only.
-4. **Effect** (catalyst), written `unidentified` until *Identify* is cast, with its uses inside it (`1/short rest, when you hit…`). For an Essence: **To infuse**, the minimum gem value.
+4. **Effect** (catalyst), written `unidentified` until *Identify* is cast, with its uses inside it (`3/long rest, when you hit…`). For an Essence: **To infuse**, the minimum gem value.
 5. **The description**, in italics, three lines at most. It describes the object, not how it will be used, and never says *requires attunement*: a soulforged item is attuned when it is made. A Frame part's hints at its origin; a Frame's says in one line that it is mostly made of a suitable material and carries pieces of the part.
 
 **◆ ready to forge:** an identified catalyst, a Frame, a Soulgem. **◇ raw:** a Frame part, an Essence, an unidentified catalyst.
@@ -320,7 +319,7 @@ The one the item binds to. Present for the whole rite.
 Setting a spirit creature's gem in your own flesh. Costs an attunement slot and some hit point maximum.
 
 #### Catalyst
-The magic of an item, taken from a creature. Its PP are what it costs to run. Its power never changes; only its uses can grow.
+The magic of an item, taken from a creature. Its PP are what it costs to run. Its power and its uses never change.
 
 #### Essence
 The power a creature's body held, drawn from its signature organ into a gem by *Transfer Essence*. Not its soul.
@@ -360,6 +359,9 @@ The owner of a Soulforge.
 
 #### Spirit creature
 A spiritual creature native to a region, such as the Demon Forest or Tordenfjell. Its Essence lies in the gems on its body: take one and it is ready. Only these gems can be body-forged.
+
+#### Uses
+A limited power has 3 uses per long rest. One that takes a creature out of the fight, casts a spell of 4th level or higher, summons, raises the dead or teleports beyond sight has 1.
 
 ---
 

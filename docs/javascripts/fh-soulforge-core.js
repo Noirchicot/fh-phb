@@ -197,7 +197,7 @@
      Lighter card (Eric, 2026-12-16): one name only, the part's, shortened
      (no creature name: "Hook-Claw", not "Ceratosaurus Hook-Claw"); the power's
      own name and the "(1/rest)" tag are gone (the effect text already says
-     "1/short rest"); the creature's CR sits in Origin, which gets a line of its own. */
+     "3/long rest"); the creature's CR sits in Origin, which gets a line of its own. */
   var READY = "◆", RAW = "◇";
   var PP_TIER = [null,"Common","Uncommon","Uncommon+","Rare","Rare+","Very Rare","Very Rare+","Legendary","Legendary+","Epic","Epic+"];
   var GEM_MIN = [null,50,100,250,500,750,1000,2500,5000,10000,25000,50000];
