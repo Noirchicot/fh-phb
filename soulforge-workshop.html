@@ -582,11 +582,13 @@ function tagPower(c){
   let kind=p.dice?(p.area==="single"?"Single-target attack":"Area attack"):p.spell?"Spell":(KIND_OF[fk]||"Other");
   if(kind==="Other"&&/regain .*hit points/.test(t))kind="Healing";
   const el=new Set();if(p.element)el.add(p.element);
-  const mech=t.slice(t.lastIndexOf(". ",t.search(/(rider —|you |this |\d\/short rest|\d\/long rest|cast |on a hit|for 3 rounds|at the start|once per)/))+1);
+  const mech=t.slice(t.lastIndexOf(". ",t.search(/(rider —|you |this |\d\/short rest|\d\/long rest|cast |on a hit|for 3 rounds|at the start|once per|three times per)/))+1);
   const typed=!/^(Senses|Movement|Skill or tool edge|Rider)/.test(kind);
   if(typed)for(const e of ELS)if(new RegExp(`\\b${e}\\b`).test(mech)&&!(p.dice&&e!==p.element))el.add(e);
   const co=new Set();if(typed)for(const k of CONDS)if(new RegExp(`\\b${k}\\b`).test(mech))co.add(k);
-  const use=p.dice||p.spell?(p.track==="spell"||p.spell||/long rest/.test(mech)?"Per long rest":"Per short rest"):/once per (long rest|day)|for 3 rounds/.test(mech)?"Per long rest":"Always on";
+  /* one track since 2026-12-16: a limited power has 3 uses per long rest, the strongest 1 */
+  const lim=p.dice||p.spell||/(once|three times) per (long rest|day)/.test(mech);
+  const use=!lim?"Always on":(p.uses===1||/\b1\/long rest|once per (long rest|day)/.test(mech))?"1 per long rest":"3 per long rest";
   return {kind,el:[...el],co:[...co],sk:p.skill||"",use,hay:(c.creature+" "+c.catalyst_name+" "+p.name+" "+p.text+" "+(p.skill||"")+" "+(p.spell||"")).toLowerCase()};
 }
 const PW=CATS.map(c=>({c,t:tagPower(c),crn:crNum(c.cr)}));
@@ -619,7 +621,7 @@ function renderPowers(){
   pOptions("#pEl","el",ELS,"Any element",x=>x.t.el);
   pOptions("#pCond","co",CONDS,"Any condition",x=>x.t.co);
   pOptions("#pSkill","sk",skills,"Any skill or tool",x=>x.t.sk);
-  pOptions("#pUse","use",["Always on","Per short rest","Per long rest"],"Any uses",x=>x.t.use);
+  pOptions("#pUse","use",["Always on","3 per long rest","1 per long rest"],"Any uses",x=>x.t.use);
   pOptions("#pSlot","slot",["weapon","armor","wondrous"],"Any slot",x=>x.c.slot_hint);
   pOptions("#pType","type",Object.keys(TYPES),"Any creature type",x=>x.c.type);
   const ppo=(v,lab)=>Array.from({length:PMAX+1},(_,i)=>`<option value="${i}"${i===v?" selected":""}>${i===0?"0 (rider)":i+" PP"}</option>`).join("");
