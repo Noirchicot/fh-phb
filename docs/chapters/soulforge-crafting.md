@@ -226,7 +226,7 @@ A creature of CR 0 to ½ leaves only a **rider**: an edge on one skill or one to
 
 **A soul in a Soulgem.** A soul kept in a Harvest Chalice can fill a gem as its Essence would, with the PP of its CR. It is an evil act: the soul is imprisoned for as long as the item lasts.
 
-**Spirit creatures.** Spiritual creatures native to a region, such as the Demon Forest or Tordenfjen. Spirit is added to the type, never replaces it: a spirit beast is still a Beast, written `Beast Spirit`. Their Essence lies in the gems on their body: just take a gem, no *Transfer Essence* needed. Only a spirit creature's gem can be body-forged.
+**Spirit creatures.** Spiritual creatures native to a region, such as the Demon Forest or Tordenfjell. Spirit is added to the type, never replaces it: a spirit beast is still a Beast, written `Beast Spirit`. Their Essence lies in the gems on their body: just take a gem, no *Transfer Essence* needed. Only a spirit creature's gem can be body-forged.
 
 **Aberrants.** An Aberrant's Essence equals its Destiny Score, and the [Arcana](fates-hand-mechanic.md#8-the-major-arcana) it awakened to becomes its own catalyst. A blade forged from a Devil-touched Eluzi bears the Devil's mark.
 
@@ -247,7 +247,7 @@ A creature of CR 0 to ½ leaves only a **rider**: an edge on one skill or one to
 You can set a Soulgem in your own body and carry its power as if you wore the item. Anyone can bear one; no feat is needed.
 
 - **No Frame.** Your flesh is the Frame: only the gem and its catalyst.
-- **A spirit gem only:** a gem taken from the body of a spirit creature, such as those of the Demon Forest or Tordenfjen. Its Essence is already bound.
+- **A spirit gem only:** a gem taken from the body of a spirit creature, such as those of the Demon Forest or Tordenfjell. Its Essence is already bound.
 - **An attunement slot.** Your first body-forged gem takes one of your normal slots. The [Body Forge Adept](feats.md#body-forge-adept) feat adds a 4th slot for a second gem.
 - **The price is flesh.** Your hit point maximum drops by 1d4 per PP of the item (2d4 at 2 PP, 6d4 at 6 PP; a 1-PP gem costs a flat 1), for as long as you bear the gem.
 - **Taking it out** destroys the item. You recover the hit points after a long rest.
@@ -359,7 +359,7 @@ A gem filled with Essence: the item's power reserve. Three at most per item.
 The owner of a Soulforge.
 
 #### Spirit creature
-A spiritual creature native to a region, such as the Demon Forest or Tordenfjen. Its Essence lies in the gems on its body: take one and it is ready. Only these gems can be body-forged.
+A spiritual creature native to a region, such as the Demon Forest or Tordenfjell. Its Essence lies in the gems on its body: take one and it is ready. Only these gems can be body-forged.
 
 ---
 
