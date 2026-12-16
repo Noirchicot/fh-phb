@@ -166,20 +166,20 @@ const GEM_CATALOG = [
   ["Black Sapphire",5000],["Diamond",5000],["Jacinth",5000],["Ruby",5000]
 ];
 const MISHAPS = [
-  "The essence detonates — the forger takes 1d10 necrotic per PP of the highest Soulgem, and the essence is lost.",
-  "A catalyst is destroyed — the item finishes without that power.",
-  "The essence is wasted (gem spent), but the body survives — re-infuse to try again.",
+  "The essence detonates — the forger takes 1d10 necrotic per PP of the Soulgem being set, and the essence is lost.",
+  "The catalyst is destroyed — the gem stays set, empty, waiting for another.",
+  "The essence is wasted (gem spent), but the catalyst survives — re-infuse to try again.",
   "The item is cursed with a fitting drawback (GM) until remade.",
   "Volatile bind — the first use each day forces a Chaos roll.",
   "A shred of soul lingers — the item attunes only to a bearer it deems worthy (GM).",
   "Overreach — the forger suffers a Chaos effect.",
   "Brittle work — the item breaks on a natural 1, or sheds a charge unbidden.",
   "The forge demands double — pay the forge cost again now, or lose everything.",
-  "CATASTROPHE — item and all components destroyed; each creature within 10 ft: CON save (DC 10 + PP) or 3d10 necrotic per PP of the highest catalyst, half on a success, as the souls burst free."
+  "CATASTROPHE — item and all components destroyed; each creature within 10 ft: CON save (DC 10 + PP) or 3d10 necrotic per PP of the catalyst being bound, half on a success, as the souls burst free."
 ];
 const BOONS = [
-  "Efficient bind — one catalyst consumes 1 less PP on this item.",
-  "Overcharged — the item's Power Supply gains +1 PP.",
+  "Quick bind — the maturation is halved.",
+  "Overcharged — the Soulgem just set gains +1 PP; it can later carry a stronger catalyst.",
   "A catalyst is preserved — keep one component, unspent.",
   "Free attunement — the item doesn't count against the attunement limit.",
   "Arcana's blessing — a minor flavour power tied to the soul's Major Arcana.",
@@ -202,16 +202,39 @@ function catConsumption(c){ return (c.pp||0) - (c.effBind?1:0); }  /* uses are f
 function itemSupply(it){ return it.soulgems.reduce((s,g)=>s+g.pp,0) + (it.supplyBonus||0); }
 function itemConsumption(it){ return it.catalysts.reduce((s,c)=>s+catConsumption(c),0); }
 function itemHighestCat(it){ return it.catalysts.reduce((m,c)=>Math.max(m,c.pp||1),1); }
-function checkLaws(framePP, soulgems, catalysts, supplyBonus){
-  const supply = soulgems.reduce((s,g)=>s+g.pp,0)+(supplyBonus||0);
-  const cons   = catalysts.reduce((s,c)=>s+catConsumption(c),0);
-  const over   = [...soulgems.map(g=>({n:g.gemName||"gem",pp:g.pp})),...catalysts.map(c=>({n:c.name||"catalyst",pp:c.pp||0}))].filter(p=>p.pp>framePP);
+/* The laws (Eric, 2026-12-16): one power per Soulgem, each catalyst no stronger than its gem;
+   three Soulgems, so three powers; one rider (0 PP) on top; one roll per power. The object has no PP.
+   An item that still has a Frame (item.structure) was forged under the old laws and keeps the
+   old shared supply, so it can still grow. The Worker checks the same rules. */
+function powersFitGems(gems,powers){
+  if(powers.length>gems.length) return false;
+  const g=gems.map(x=>x.pp||0).sort((a,b)=>b-a), p=powers.map(x=>x.pp||0).sort((a,b)=>b-a);
+  return p.every((pp,i)=>pp<=g[i]);
+}
+function checkLaws(soulgems, catalysts, legacy){
+  const powers=catalysts.filter(c=>(c.pp||0)>=1), riders=catalysts.filter(c=>(c.pp||0)<1);
+  let law1;
+  if(legacy){
+    const supply=soulgems.reduce((s,g)=>s+g.pp,0)+(legacy.supplyBonus||0), cons=catalysts.reduce((s,c)=>s+catConsumption(c),0);
+    law1={ok:cons<=supply, txt:`Forged before the one-power-per-gem rule — Supply ${supply} PP ${cons<=supply?"≥":"<"} Consumption ${cons} PP`};
+  } else {
+    const fit=powersFitGems(soulgems,powers);
+    law1={ok:fit, txt: powers.length>soulgems.length?`${powers.length} power${powers.length>1?"s":""} for ${soulgems.length} Soulgem${soulgems.length>1?"s":""} — one power per gem`
+      : fit?"One power per gem — each catalyst fits a Soulgem of at least its PP":"A catalyst is stronger than its Soulgem — a gem carries a catalyst of at most its own PP"};
+  }
   return {
-    supply, cons,
-    law1:{ok:over.length===0, txt: over.length===0?`Frame rules — every part ≤ ${framePP} PP frame`:`Frame broken — ${over.map(p=>`${p.n} (${p.pp} PP)`).join(", ")} exceed${over.length>1?"":"s"} the ${framePP}-PP frame`},
-    law2:{ok:soulgems.length<=3, txt: soulgems.length<=3?`${soulgems.length}/3 Soulgems`:`${soulgems.length} Soulgems — max is 3`},
-    law3:{ok:cons<=supply, txt:`Supply ${supply} PP ${cons<=supply?"≥":"<"} Consumption ${cons} PP${cons<=supply?"":" — not enough power to feed every catalyst"}`}
+    law1,
+    law2:{ok:soulgems.length<=3, txt: soulgems.length<=3?`${soulgems.length}/3 Soulgems — three powers at most`:`${soulgems.length} Soulgems — max is 3`},
+    rider:{ok:riders.length<=1&&(riders.length===0||powers.length>0), present:riders.length>0,
+      txt: riders.length>1?"One rider per item":riders.length&&!powers.length?"A rider needs a real power beside it (1 PP or more)":"Rider · one per item, on top of the powers"}
   };
+}
+/* Forge DC of a rite = 12 + the item's total PP once the power is bound (Eric, 2026-12-16).
+   Performance and maturation read the catalyst being bound; the circle is at most the total PP. */
+function riteDC(totalPP){ return 12+Math.max(1,totalPP||0); }
+function itemProvenance(it,gems,cats){
+  return [...(it&&it.structure?[{creature:it.structure.creature,ctype:it.structure.ctype}]:[]),
+    ...(gems||it.soulgems).map(g=>({creature:g.creature,ctype:g.ctype})),...(cats||it.catalysts).map(x=>({creature:x.creature,ctype:x.ctype}))];
 }
 /* creature index from the catalysts JSON */
 const CATS = (window.SF_DATA&&SF_DATA.catalysts)||[];
@@ -319,7 +342,7 @@ $("#campaignCode").addEventListener("keydown",e=>{if(e.key==="Enter")loadCampaig
 
 function renderWorkbench(){
   const box=$("#tab-workbench"),c=activeChar(),inv=S.party;
-  const parts=[...inv.parts.filter(p=>(p.role==="Structure"&&p.crafted)||(p.role==="Catalyst"&&p.identified)),...inv.soulgems];
+  const parts=[...inv.parts.filter(p=>p.role==="Catalyst"&&p.identified),...inv.soulgems];
   box.innerHTML=`<div class="card"><h2>Campaign Workbench</h2>
     <p class="hint">The campaign inventory is the only source of truth. Prepare raw ingredients in <a href="${esc($("#inventoryLink").href)}" style="color:var(--gold)">Party Inventory</a>, then select the ready parts here or in the Soulforging tab.</p>
     ${c?`<div class="reminders"><b>Active forger</b><b>${esc(c.name)}</b> · Soulforging ${c.score?.tier||"untrained"} · CHA ${c.score?.cha??10} · PB ${c.score?.pb??2}${c.score?.special?` · <span title="${esc(c.score.specialBonuses.map(x=>`${x.label} ${x.value>=0?"+":""}${x.value}`).join(" · "))}">special ${c.score.special>=0?"+":""}${c.score.special}</span>`:""} → <b>${c.bonus>=0?"+":""}${c.bonus}</b></div>`:`<div class="badline">Load a campaign with at least one character build.</div>`}
@@ -327,24 +350,23 @@ function renderWorkbench(){
   </div>`;
   box.querySelectorAll("[data-workpart]").forEach(b=>b.onclick=()=>{ selectWorkbenchPart(b.dataset.workpart); TAB="forge"; $$("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab==="forge")); renderAll(); });
 }
-function selectWorkbenchPart(id){
+function selectWorkbenchPart(id){ /* one rite = one Soulgem + its catalyst (+ one rider) */
   const inv=S.party,p=inv.parts.find(x=>x.id===id),g=inv.soulgems.find(x=>x.id===id);
-  if(g&&!FORGE_SEL.gems.includes(id))FORGE_SEL.gems.push(id);
-  if(p?.role==="Structure"&&p.crafted)FORGE_SEL.body=id;
-  if(p?.role==="Catalyst"&&p.identified&&!FORGE_SEL.cats.includes(id))FORGE_SEL.cats.push(id);
+  if(g)FORGE_SEL.gem=id;
+  if(p?.role==="Catalyst"&&p.identified){ if((p.power?.pp||0)<1)FORGE_SEL.rider=id; else FORGE_SEL.cat=id; }
 }
 let INCOMING_APPLIED=false;
 function applyIncomingPart(){ if(INCOMING_APPLIED)return; const id=new URLSearchParams(location.search).get("part"); if(id){selectWorkbenchPart(id);TAB="forge"; $$("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab==="forge"));} INCOMING_APPLIED=true; }
 
 /* ---- inventory rendering (shared for char & party) ---- */
 function partLine(p){ /* ingredient notation (Eric, 2026-12-14): FHSoulforgeCore.notationHtml */
-  const craft = p.role==="Structure"&&!p.crafted ? ` <span class="pill">raw part</span>` : "";
+  const craft = p.role==="Structure"&&!p.crafted ? ` <span class="pill">material, no PP</span>` : "";
   const idTag = p.role==="Catalyst"&&!p.identified ? ` <span class="pill warnp">cast <i>Identify</i></span>` : "";
   return FHSoulforgeCore.notationHtml(p,CATS,esc).replace(/(<div class="sf-l1">[\s\S]*?)<\/div>/,`$1${craft}${idTag}</div>`);
 }
 function gemLine(g){ return `<span class="nm">${esc(g.name)}</span> <span class="pill">${gp(g.value)}</span> <span class="pill pp">holds up to ${gemCapacity(g.value)} PP</span>`; }
 function soulgemLine(g){ return FHSoulforgeCore.notationHtml(g,CATS,esc).replace(/(<div class="sf-l1">[\s\S]*?)<\/div>/,`$1${g.upgraded?` <span class="pill warnp">upgraded (once, done)</span>`:""}</div>`); }
-function itemLine(it){ return `<span class="nm">${esc(it.name)}</span> <span class="pill pp">${tierName(itemHighestCat(it))}</span> <span class="pill">Frame ${it.structure.pp} · Supply ${itemSupply(it)} · Cons. ${itemConsumption(it)}</span>`; }
+function itemLine(it){ const n=it.catalysts.filter(c=>(c.pp||0)>=1).length; return `<span class="nm">${esc(it.name)}</span> <span class="pill pp">${tierName(itemHighestCat(it))}</span> <span class="pill">${n} power${n>1?"s":""} · ${it.soulgems.length}/3 Soulgems</span>`; }
 
 function invTable(inv, owner){ /* owner: "char" | "party" */
   const rows=[];
@@ -497,7 +519,7 @@ function renderIngredients(){
     m.querySelector("#impGo").onclick=()=>{
       try{
         const it=JSON.parse(m.querySelector("#impTxt").value);
-        if(!it.name||!it.structure||!Array.isArray(it.soulgems)||!Array.isArray(it.catalysts)) throw 0;
+        if(!it.name||!Array.isArray(it.soulgems)||!Array.isArray(it.catalysts)) throw 0;
         it.id=uid(); it.soulgems.forEach(g=>g.id=uid()); it.catalysts.forEach(x=>x.id=uid());
         activeChar().inventory.items.push(it); m.remove(); renderAll();
       }catch(e){ alert("Not a valid soulforged-item JSON."); }
@@ -508,13 +530,7 @@ function manualItemModal(){
   const m=modal(`<h3>Register a soulforged item</h3>
     <div class="row">
       <div><label>Item name</label><input type="text" id="miName" style="min-width:220px"></div>
-      <div><label>Base item (body)</label><input type="text" id="miBase" placeholder="longsword, cloak…"></div>
-    </div>
-    <h3 style="color:var(--ink)">Structure (frame)</h3>
-    <div class="row">
-      <div><label>Creature</label><input type="text" id="miSCr" list="creatureList"></div>
-      <div><label>Type</label><select id="miSTy">${TYPES.map(t=>`<option>${t}</option>`).join("")}</select></div>
-      <div><label>CR</label><select id="miSCrv">${CRS.map(x=>`<option>${x}</option>`).join("")}</select></div>
+      <div><label>Base item (object)</label><input type="text" id="miBase" placeholder="longsword, cloak…"></div>
     </div>
     <h3 style="color:var(--ink)">Soulgems (1–3)</h3><div id="miGems"></div>
     <button class="btn small ghost" id="miAddGem">+ Soulgem</button>
@@ -540,13 +556,11 @@ function manualItemModal(){
   m.querySelector("#miAddCat").onclick=()=>{ cats.push({name:"",creature:"",ctype:"Beast",pp:1,uses:3}); rrow(); };
   m.querySelector("#miGo").onclick=()=>{
     const name=m.querySelector("#miName").value.trim(); if(!name){alert("Name the item.");return;}
-    const scr=m.querySelector("#miSCr").value.trim()||"Unknown", sty=m.querySelector("#miSTy").value, scrv=m.querySelector("#miSCrv").value;
-    const it={id:uid(),name,baseItem:m.querySelector("#miBase").value.trim(),
-      structure:{creature:scr,ctype:sty,cr:scrv,pp:ppFromCr(scrv)},
+    const it={id:uid(),name,baseItem:m.querySelector("#miBase").value.trim(),structure:null,
       soulgems:gems.map(g=>({id:uid(),...g})), catalysts:cats.map(c=>({id:uid(),...c,identified:true,power:{name:c.name,pp:c.pp,uses:c.uses,family:c.family,text:""}})),
       boons:[],flaws:[],history:[{d:today(),e:"registered manually"}]};
-    const laws=checkLaws(it.structure.pp,it.soulgems,it.catalysts,0);
-    if(!(laws.law1.ok&&laws.law2.ok&&laws.law3.ok)&&!confirm("⚠ This item breaks the three laws of equilibrium:\n"+[laws.law1,laws.law2,laws.law3].filter(l=>!l.ok).map(l=>"• "+l.txt).join("\n")+"\n\nRegister anyway?")) return;
+    const laws=checkLaws(it.soulgems,it.catalysts,null);
+    if(!(laws.law1.ok&&laws.law2.ok&&laws.rider.ok)&&!confirm("⚠ This item breaks the laws of the Soulforge:\n"+[laws.law1,laws.law2,laws.rider].filter(l=>!l.ok).map(l=>"• "+l.txt).join("\n")+"\n\nRegister anyway?")) return;
     activeChar().inventory.items.push(it); m.remove(); renderAll();
   };
 }
@@ -738,7 +752,8 @@ function diceResult(kindClass, title, detail, body, buttons){
 }
 
 /* ================= Soulforging tab ================= */
-let FORGE_SEL={body:null,gems:[],cats:[]}, FORGE_OWNER=null;
+const FORGE_SEL_EMPTY={body:null,baseItem:"",gem:null,cat:null,rider:null};
+let FORGE_SEL={...FORGE_SEL_EMPTY}, FORGE_OWNER=null;
 /* Ritual participants (canon: Soulforge Crafting § Who forges).
    The leader makes the single check and may be the attunee. The level pool is typed in by
    hand — a circle can include NPCs whose sheets the table does not have. */
@@ -754,74 +769,79 @@ function renderForge(){
   const box=$("#tab-forge"); const c=activeChar();
   if(!c){ box.innerHTML=`<div class="card"><div class="empty">Select a forger first.</div></div>`; return; }
   const inv=c.inventory;
+  /* One rite = one Soulgem and the catalyst it carries (+ one rider). The object has no PP:
+     it is named here (made under the core rules, off-app). An old crafted body can stand in for it. */
   const bodies=inv.parts.filter(p=>p.role==="Structure"&&p.crafted);
-  const cats=inv.parts.filter(p=>p.role==="Catalyst"&&p.identified);
+  const cats=inv.parts.filter(p=>p.role==="Catalyst"&&p.identified&&(p.power?.pp||0)>=1);
+  const riderParts=inv.parts.filter(p=>p.role==="Catalyst"&&p.identified&&(p.power?.pp||0)<1);
   const unid=inv.parts.filter(p=>p.role==="Catalyst"&&!p.identified);
-  FORGE_SEL.gems=FORGE_SEL.gems.filter(id=>findIn(inv,"soulgems",id));
-  FORGE_SEL.cats=FORGE_SEL.cats.filter(id=>inv.parts.find(p=>p.id===id));
+  if(FORGE_SEL.gem&&!findIn(inv,"soulgems",FORGE_SEL.gem)) FORGE_SEL.gem=null;
+  if(FORGE_SEL.cat&&!cats.find(p=>p.id===FORGE_SEL.cat)) FORGE_SEL.cat=null;
+  if(FORGE_SEL.rider&&!riderParts.find(p=>p.id===FORGE_SEL.rider)) FORGE_SEL.rider=null;
   if(FORGE_SEL.body&&!bodies.find(b=>b.id===FORGE_SEL.body)) FORGE_SEL.body=null;
   const body=bodies.find(b=>b.id===FORGE_SEL.body)||null;
-  const selGems=FORGE_SEL.gems.map(id=>findIn(inv,"soulgems",id));
-  const selCats=FORGE_SEL.cats.map(id=>inv.parts.find(p=>p.id===id)).map(p=>({...p,pp:p.power.pp,uses:p.power.uses||1,family:p.power.family,name:p.name||p.power.name}));
-  const laws = body?checkLaws(body.pp,selGems,selCats,0):null;
-  const highest = selCats.reduce((m,x)=>Math.max(m,x.pp),1);
-  const totalCons = selCats.reduce((s,x)=>s+catConsumption(x),0); /* the cost follows the item's total Consumption */
-  /* Riders (0 PP, CR 0–½): one per item, beside at least one real catalyst; +1 DC and +1 day. */
-  const riders=selCats.filter(x=>x.pp===0), realCats=selCats.filter(x=>x.pp>=1);
-  const riderOk=riders.length===0||(riders.length===1&&realCats.length>0);
-  const forgeDC=dcFor(highest)+(riders.length?1:0), forgeTime=timeFor(highest)+(riders.length?" + 1 day (rider)":"");
+  const baseItem=body?body.baseItem:(FORGE_SEL.baseItem||"").trim();
+  const asCat=p=>({...p,pp:p.power.pp,uses:p.power.uses||1,family:p.power.family,name:p.name||p.power.name});
+  const gem=FORGE_SEL.gem?findIn(inv,"soulgems",FORGE_SEL.gem):null;
+  const cat=FORGE_SEL.cat?asCat(cats.find(p=>p.id===FORGE_SEL.cat)):null;
+  const rider=FORGE_SEL.rider?asCat(riderParts.find(p=>p.id===FORGE_SEL.rider)):null;
+  const selGems=gem?[gem]:[], selCats=[...(cat?[cat]:[]),...(rider?[rider]:[])];
+  const laws=checkLaws(selGems,selCats,null);
+  const catPP=cat?cat.pp:1;
+  const forgeDC=riteDC(catPP)+(rider?1:0), forgeTime=timeFor(catPP)+(rider?" + 1 day (rider)":"");
+  const totalCons=catPP; /* a new item: its total is this one power */
   FORGE_OWNER=(PARTY.includes(FORGE_OWNER)||FORGE_OWNER===OTHER_ATTUNEE)?FORGE_OWNER:c.name;
   FORGE_LEADER=(PARTY.includes(FORGE_LEADER)||FORGE_LEADER===SMITH)?FORGE_LEADER:c.name;
   const leaderIsSmith=FORGE_LEADER===SMITH, attuneeIsOther=FORGE_OWNER===OTHER_ATTUNEE;
   /* The leader's Soulforging bonus comes from their build; the Smith is an NPC, so it is typed. */
   const leaderScore=leaderIsSmith?null:(FORGE_LEADER===c.name?c.score:(BUILD_CACHE[FORGE_LEADER]?soulforgingScore(BUILD_CACHE[FORGE_LEADER]):null));
   const leaderBonus=leaderIsSmith?FORGE_SMITH_BONUS:(leaderScore?leaderScore.bonus:c.bonus);
-  const ownerScore=attuneeIsOther?null:(FORGE_OWNER===c.name?c.score:(BUILD_CACHE[FORGE_OWNER]?soulforgingScore(BUILD_CACHE[FORGE_OWNER]):null));
-  const requiredLevel=ritualLevelFor(highest);
-  /* Suggest leader + attunee, then let the table raise it for a full circle (NPCs included). */
-  const suggestedLevel=(leaderScore?.level||0)+(FORGE_OWNER!==FORGE_LEADER?(ownerScore?.level||0):0);
-  if(FORGE_LEVELS===null) FORGE_LEVELS=suggestedLevel;
-  const pooledLevel=Math.max(0,+FORGE_LEVELS||0);
-  const provenance = body?[{creature:body.creature,ctype:body.ctype},...selGems.map(g=>({creature:g.creature,ctype:g.ctype})),...selCats.map(x=>({creature:x.creature,ctype:x.ctype}))]:[];
+  const provenance=itemProvenance(null,selGems,selCats);
   const bp=bonusPanel("fg",provenance);
-  const levelReady=true; /* Eric 2026-12-10: no more pooled levels in the forge circle */
-  const ready = body&&selGems.length>0&&selCats.length>0&&riderOk&&laws.law1.ok&&laws.law2.ok&&laws.law3.ok&&levelReady;
+  const ready=!!(baseItem&&gem&&cat&&laws.law1.ok&&laws.rider.ok);
   box.innerHTML=`
-  <div class="card"><h2>Assemble the piece</h2>
+  <div class="card"><h2>Forge a new item — its first power</h2>
+    <p class="hint">One rite binds <b>one Soulgem and the catalyst it carries</b>, plus one rider if you like. Each Soulgem carries a catalyst of at most its own PP; an item holds three powers at most. Add the next powers in <b>Growing an Item</b>, one rite each.</p>
     <div class="grid2">
       <div>
-        <h3>Body (crafted Structure)</h3>
-        ${bodies.length?bodies.map(b=>`<label class="chk"><input type="radio" name="fgBody" value="${b.id}" ${FORGE_SEL.body===b.id?"checked":""}> <b>${esc(b.baseItem)}</b> — ${esc(b.creature)} frame, ${b.pp} PP</label>`).join("")
-          :`<div class="empty">No crafted body — craft a Structure part in Party Inventory.</div>`}
-        <h3>Soulgems (max 3)</h3>
-        ${inv.soulgems.length?inv.soulgems.map(g=>`<label class="chk"><input type="checkbox" data-fggem="${g.id}" ${FORGE_SEL.gems.includes(g.id)?"checked":""}> ${esc(g.gemName)} — ${g.pp} PP (${esc(g.creature)})</label>`).join("")
+        <h3>Soul-bound object</h3>
+        <div><label>Base item <span class="hint">(made under the core rules, off-app; no PP)</span></label>
+          <input type="text" id="fgBase" value="${esc(body?"":FORGE_SEL.baseItem||"")}" placeholder="e.g. Longsword" ${body?"disabled":""} style="min-width:220px"></div>
+        ${bodies.length?`<div class="hint" style="margin-top:6px">Or use a body crafted under the old rules:</div>
+          <label class="chk"><input type="radio" name="fgBody" value="" ${body?"":"checked"}> none</label>
+          ${bodies.map(b=>`<label class="chk"><input type="radio" name="fgBody" value="${b.id}" ${FORGE_SEL.body===b.id?"checked":""}> <b>${esc(b.baseItem)}</b> (${esc(b.creature)})</label>`).join("")}`:""}
+        <h3>Soulgem</h3>
+        ${inv.soulgems.length?inv.soulgems.map(g=>`<label class="chk"><input type="radio" name="fgGem" value="${g.id}" ${FORGE_SEL.gem===g.id?"checked":""}> ${esc(g.gemName)} — ${g.pp} PP (${esc(g.creature)})</label>`).join("")
           :`<div class="empty">No Soulgem — infuse an Essence in Party Inventory.</div>`}
       </div>
       <div>
-        <h3>Catalysts</h3>
-        ${cats.length?cats.map(p=>`<label class="chk"><input type="checkbox" data-fgcat="${p.id}" ${FORGE_SEL.cats.includes(p.id)?"checked":""}> <b>${esc(p.power.name)}</b> — ${p.power.pp===0?"rider":p.power.pp+" PP"}${p.power.family==="Flat"?" · passive":((p.power.uses||1)>1?` · ${p.power.uses}/rest`:"")} (${esc(p.creature)})</label>`).join("")
+        <h3>Catalyst</h3>
+        ${cats.length?cats.map(p=>`<label class="chk"><input type="radio" name="fgCat" value="${p.id}" ${FORGE_SEL.cat===p.id?"checked":""}> <b>${esc(p.power.name)}</b> — ${p.power.pp} PP${p.power.family==="Flat"?" · passive":` · ${p.power.uses||1}/long rest`} (${esc(p.creature)})</label>`).join("")
           :`<div class="empty">No identified catalyst.</div>`}
+        ${riderParts.length?`<h3>Rider <span class="hint">(optional, 0 PP, no gem)</span></h3>
+          <label class="chk"><input type="radio" name="fgRider" value="" ${rider?"":"checked"}> none</label>
+          ${riderParts.map(p=>`<label class="chk"><input type="radio" name="fgRider" value="${p.id}" ${FORGE_SEL.rider===p.id?"checked":""}> <b>${esc(p.power.name)}</b> (${esc(p.creature)})</label>`).join("")}`:""}
         ${unid.length?`<div class="warnline">⚠ ${unid.length} unidentified catalyst${unid.length>1?"s":""} in inventory — identify it in Party Inventory before forging.</div>`:""}
       </div>
     </div>
-    ${body?`<div class="laws">
-      <div class="${laws.law1.ok?"ok":"ko"}">${laws.law1.ok?"✓":"✗"} Law 1 · ${laws.law1.txt}</div>
-      <div class="${laws.law2.ok?"ok":"ko"}">${laws.law2.ok?"✓":"✗"} Law 2 · ${laws.law2.txt}</div>
-      <div class="${laws.law3.ok?"ok":"ko"}">${laws.law3.ok?"✓":"✗"} Law 3 · ${laws.law3.txt}</div>
-      ${selGems.length?"":'<div class="ko">✗ At least one Soulgem — the item needs a Power Supply</div>'}
-      ${selCats.length?"":'<div class="ko">✗ At least one catalyst — the item needs a power</div>'}
-      ${riders.length?`<div class="${riderOk?"ok":"ko"}">${riderOk?"✓":"✗"} Rider · ${riders.length>1?"one rider per item":realCats.length?"one rider beside a real catalyst — Soulforge DC +1, +1 day":"a rider needs at least one real catalyst (1 PP or more)"}</div>`:""}
-    </div>`:""}
-  </div>
-  ${body&&selCats.length?`<div class="card"><h2>The ritual</h2>
-    <div class="meter">
-      <div class="stat"><span class="v">${forgeDC}</span><span class="l">Soulforge DC</span></div>
-      <div class="stat"><span class="v">${highest}</span><span class="l">Highest catalyst PP</span></div>
-      <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${forgeTime}</span><span class="l">Maturation (1 day of work)</span></div>
-      <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${gp(costFor(totalCons))}</span><span class="l">Soulforge cost (total ${totalCons} PP)</span></div>
-      <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${selGems.length?Math.max(...selGems.map(g=>g.pp)):1}d10</span><span class="l">Life cost — the circle absorbs it</span></div>
+    <div class="laws">
+      <div class="${baseItem?"ok":"ko"}">${baseItem?"✓":"✗"} Object · ${baseItem?esc(baseItem):"name the base item"}</div>
+      ${gem?"":'<div class="ko">✗ Choose a Soulgem — it carries the power</div>'}
+      ${cat?"":'<div class="ko">✗ Choose a catalyst — the item needs a power</div>'}
+      ${gem&&cat?`<div class="${laws.law1.ok?"ok":"ko"}">${laws.law1.ok?"✓":"✗"} Law 1 · ${laws.law1.ok?`${esc(gem.gemName)} (${gem.pp} PP) carries ${esc(cat.name)} (${cat.pp} PP)`:laws.law1.txt}</div>`:""}
+      <div class="ok">✓ Law 2 · Three powers at most — this is the first</div>
+      ${rider?`<div class="${laws.rider.ok?"ok":"ko"}">${laws.rider.ok?"✓":"✗"} ${laws.rider.txt} — Soulforge DC +1, +1 day</div>`:""}
     </div>
-    <p class="hint">Dark ritual — <b>one roll</b>. The <b>Soulforge leader</b>, at least Novice with Soulforging Tools, makes the check and may keep the item themselves. The circle performs (Performance DC 8 + PP, +2 per success); one non-performer at least Novice may Help (+2); leader, performers and helper together are at most the item's PP. The attunee must be physically present, and may perform, help or only watch. The Life cost (1d10 per PP of the highest Soulgem) is rolled once the outcome is known, and the circle absorbs it as the leader decides.</p>
+  </div>
+  ${cat?`<div class="card"><h2>The ritual</h2>
+    <div class="meter">
+      <div class="stat"><span class="v">${forgeDC}</span><span class="l">Soulforge DC (12 + ${catPP} PP)</span></div>
+      <div class="stat"><span class="v">${catPP}</span><span class="l">Catalyst PP</span></div>
+      <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${forgeTime}</span><span class="l">Maturation (1 day of work)</span></div>
+      <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${gp(costFor(totalCons))}</span><span class="l">Soulforge cost (${totalCons} PP)</span></div>
+      <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${gem?gem.pp:1}d10</span><span class="l">Life cost — the circle absorbs it</span></div>
+    </div>
+    <p class="hint">Dark ritual — <b>one roll for this power</b>. The <b>Soulforge leader</b>, at least Novice with Soulforging Tools, makes the check and may keep the item themselves. The circle performs (Performance DC ${8+catPP}, +2 per success); one non-performer at least Novice may Help (+2); leader, performers and helper together are at most ${catPP} (the item's total PP). The attunee must be physically present, and may perform, help or only watch. The Life cost (1d10 per PP of the Soulgem being set) is rolled once the outcome is known, and the circle absorbs it as the leader decides.</p>
     <h3>Who forges</h3>
     <div class="row">
       <div><label>Soulforge leader <span class="hint">(makes the roll)</span></label><select id="fgLeader">${[...PARTY,SMITH].map(p=>`<option value="${esc(p)}" ${p===FORGE_LEADER?"selected":""}>${esc(p===SMITH?SMITH_LABEL:p)}</option>`).join("")}</select></div>
@@ -838,27 +858,27 @@ function renderForge(){
       <div><label>Item name</label><input type="text" id="fgName" placeholder="e.g. Fang of the Red Mist" style="min-width:240px"></div>
     </div>
     <button class="btn" id="fgRoll" ${ready?"":"disabled"}>⚒ Forge — review bonuses and roll</button>
-    ${ready?"":'<div class="badline">Blocked — fix the laws / selection above first.</div>'}
+    ${ready?"":'<div class="badline">Blocked — fix the selection above first.</div>'}
   </div>`:""}`;
-  box.querySelectorAll("input[name=fgBody]").forEach(r=>r.onchange=()=>{ FORGE_SEL.body=r.value; renderForge(); });
-  box.querySelectorAll("[data-fggem]").forEach(cb=>cb.onchange=()=>{ const id=cb.dataset.fggem;
-    if(cb.checked){ if(FORGE_SEL.gems.length>=3){ cb.checked=false; alert("Max 3 Soulgems (Law 2)."); return;} FORGE_SEL.gems.push(id);} else FORGE_SEL.gems=FORGE_SEL.gems.filter(x=>x!==id); renderForge(); });
-  box.querySelectorAll("[data-fgcat]").forEach(cb=>cb.onchange=()=>{ const id=cb.dataset.fgcat;
-    if(cb.checked)FORGE_SEL.cats.push(id); else FORGE_SEL.cats=FORGE_SEL.cats.filter(x=>x!==id); renderForge(); });
-  if(body&&selCats.length){
+  const fgBase=box.querySelector("#fgBase");
+  if(fgBase){ fgBase.oninput=e=>{ FORGE_SEL.baseItem=e.target.value; }; fgBase.onchange=()=>renderForge(); }
+  box.querySelectorAll("input[name=fgBody]").forEach(r=>r.onchange=()=>{ FORGE_SEL.body=r.value||null; renderForge(); });
+  box.querySelectorAll("input[name=fgGem]").forEach(r=>r.onchange=()=>{ FORGE_SEL.gem=r.value; renderForge(); });
+  box.querySelectorAll("input[name=fgCat]").forEach(r=>r.onchange=()=>{ FORGE_SEL.cat=r.value; renderForge(); });
+  box.querySelectorAll("input[name=fgRider]").forEach(r=>r.onchange=()=>{ FORGE_SEL.rider=r.value||null; renderForge(); });
+  if(cat){
     wireRollMode(box,"fg");
     const updateFormula=wireModifierPanel(box,"fg",()=>+box.querySelector("#fgBonus").value||0,bp.same);
     box.querySelector("#fgOverride")?.addEventListener("change",e=>{ box.querySelector("#fgBonus").readOnly=!e.target.checked; updateFormula(); });
     box.querySelector("#fgBonus").oninput=e=>{ if(leaderIsSmith) FORGE_SMITH_BONUS=+e.target.value||0; updateFormula(); };
-    /* The typed pool is the table's word — only re-suggested when a participant changes. */
     box.querySelector("#fgOwnerName")?.addEventListener("input",e=>{ FORGE_OWNER_NAME=e.target.value; });
     box.querySelector("#fgLeader").onchange=async e=>{
-      FORGE_LEADER=e.target.value; if(!FORGE_LEVELS_SET)FORGE_LEVELS=null;
+      FORGE_LEADER=e.target.value;
       if(FORGE_LEADER!==SMITH){ try{await loadBuild(FORGE_LEADER)}catch(err){alert("Could not load the leader: "+err.message)} }
       renderForge();
     };
     box.querySelector("#fgOwner").onchange=async e=>{
-      FORGE_OWNER=e.target.value; if(!FORGE_LEVELS_SET)FORGE_LEVELS=null;
+      FORGE_OWNER=e.target.value;
       if(FORGE_OWNER!==OTHER_ATTUNEE){ try{await loadBuild(FORGE_OWNER)}catch(err){alert("Could not load the attunee: "+err.message)} }
       renderForge();
     };
@@ -879,15 +899,13 @@ function renderForge(){
       /* Mirror the Worker's clean(): anything else is silently dropped server-side. */
       if(attuneeIsOther&&!/^[\p{L}\p{N} _-]{1,40}$/u.test(attunee)){
         alert("The attunee's name may only use letters, digits, spaces, hyphens and underscores (40 max).");return;}
-      const lifeDice=selGems.length?Math.max(...selGems.map(g=>g.pp)):1;
-      runForgeRitual({name,body,selGems,selCats,owner:attunee,forger:FORGE_LEADER,lifeDice,
-        rollMode:mod.mode,bonusDice:mod.dice,bonus,manual,dc:forgeDC,highest,totalCons,char:c,rerolled:false});
+      runForgeRitual({name,body,baseItem,selGems,selCats,owner:attunee,forger:FORGE_LEADER,lifeDice:gem.pp,
+        rollMode:mod.mode,bonusDice:mod.dice,bonus,manual,dc:forgeDC,highest:catPP,totalCons,char:c,rerolled:false});
     };
   }
 }
 function buildItem(name,body,selGems,selCats,forgerName,ownerName=forgerName){
-  return { id:uid(), name, baseItem:body.baseItem,
-    structure:{creature:body.creature,ctype:body.ctype,cr:body.cr,pp:body.pp},
+  return { id:uid(), name, baseItem:body.baseItem, structure:null,
     soulgems:selGems.map(g=>({id:uid(),gemName:g.gemName,value:g.value,creature:g.creature,ctype:g.ctype,pp:g.pp,upgraded:!!g.upgraded})),
     catalysts:selCats.map(x=>({id:uid(),name:x.name,creature:x.creature,ctype:x.ctype,pp:x.pp,uses:x.uses||1,family:x.family||(x.power?x.power.family:undefined),text:x.power?x.power.text:(x.text||""),usesUpgrades:0})),
     boons:[],flaws:[],supplyBonus:0,attunedTo:ownerName,forgedBy:forgerName,history:[{d:today(),e:"forged by "+forgerName}] };
@@ -905,14 +923,14 @@ async function commitForge(ctx,opts={}){
   const gems=opts.gems||ctx.selGems, cats=opts.cats||ctx.selCats;
   const result=await post(`/inv/${encodeURIComponent(CODE)}/forge`,{
     name:ctx.name, owner:ctx.owner, forgedBy:ctx.forger||ctx.char.name,
-    bodyId:ctx.body.id, soulgemIds:gems.map(g=>g.id), catalystIds:cats.map(c=>c.id),
+    bodyId:ctx.body?ctx.body.id:undefined, baseItem:ctx.baseItem, soulgemIds:gems.map(g=>g.id), catalystIds:cats.map(c=>c.id),
     extraConsumeIds:opts.extraConsumeIds||[], allowNoCatalyst:!!opts.allowNoCatalyst,
-    boons:opts.boons||[], flaws:opts.flaws||[], supplyBonus:opts.supplyBonus||0,
-    efficientCatalystIndex:opts.efficientCatalystIndex,
+    boons:opts.boons||[], flaws:opts.flaws||[],
+    overchargeGemIndex:opts.overchargeGemIndex,
     preserveCatalystId:opts.preserveCatalystId||null
   });
   const item=serverInventory([result.item]).items[0];
-  await refreshInventory(); FORGE_SEL={body:null,gems:[],cats:[]};
+  await refreshInventory(); FORGE_SEL={...FORGE_SEL_EMPTY};
   return item;
 }
 async function guardedServerAction(fn){
@@ -924,17 +942,17 @@ async function guardedServerAction(fn){
   }
 }
 function consumeForgeParts(inv,body,selGems,selCats){
-  removeFrom(inv,"parts",body.id);
+  if(body) removeFrom(inv,"parts",body.id);
   selGems.forEach(g=>removeFrom(inv,"soulgems",g.id));
   selCats.forEach(x=>removeFrom(inv,"parts",x.id));
 }
-function applyBoon(it,roll){
+function applyBoon(it,roll,gemId){
   const b=BOONS[roll-1]; it.boons.push(b);
-  if(roll===1&&it.catalysts.length) it.catalysts[0].effBind=true;
-  if(roll===2) it.supplyBonus=(it.supplyBonus||0)+1;
+  /* 1 Quick bind: maturation halved, nothing to store. 2 Overcharged: the gem of this rite gains +1 PP. */
+  if(roll===2){ const g=it.soulgems.find(x=>x.id===gemId)||it.soulgems[it.soulgems.length-1]; if(g) g.pp=Math.min(PP_MAX,g.pp+1); }
   return b;
 }
-/* Life cost — 1d10 necrotic per PP of the highest Soulgem. The circle absorbs it, split as the
+/* Life cost — 1d10 necrotic per PP of the Soulgem being set. The circle absorbs it, split as the
    Soulforger decides (Eric 2026-12-10). */
 function lifeCostHtml(ctx){
   if(!ctx.life){
@@ -961,8 +979,7 @@ function runForgeRitual(ctx){
       let boonHtml="", forgeOpts={};
       if(out.kind==="boon"){
         const br=d(10), b=BOONS[br-1]; forgeOpts.boons=[b];
-        if(br===1)forgeOpts.efficientCatalystIndex=0;
-        if(br===2)forgeOpts.supplyBonus=1;
+        if(br===2)forgeOpts.overchargeGemIndex=0;
         if(br===3)forgeOpts.preserveCatalystId=ctx.selCats[0]?.id||null;
         boonHtml=`<div class="okline" style="margin-top:8px">✨ <b>Boon (d10: ${br})</b> — ${esc(b)}</div>`;
         burst("#c8a24a",40);
@@ -975,11 +992,11 @@ function runForgeRitual(ctx){
     else if(out.kind==="destroy"){
       document.body.classList.add("quake"); setTimeout(()=>document.body.classList.remove("quake"),600);
       burst("#c5524a",44);
-      const ids=[ctx.body.id,...ctx.selGems.map(g=>g.id),...ctx.selCats.map(c=>c.id)];
+      const ids=[...(ctx.body?[ctx.body.id]:[]),...ctx.selGems.map(g=>g.id),...ctx.selCats.map(c=>c.id)];
       const ok=await guardedServerAction(()=>consumeServer(ids)); if(ok===null)return;
-      FORGE_SEL={body:null,gems:[],cats:[]};
+      FORGE_SEL={...FORGE_SEL_EMPTY};
       diceResult("destroy","DESTRUCTION — failed by 5 or more",out.detail,
-        `<p>The bind collapses. <b>Everything is lost</b>: the crafted body, ${ctx.selGems.length} Soulgem${ctx.selGems.length>1?"s":""} and ${ctx.selCats.length} catalyst${ctx.selCats.length>1?"s":""} are consumed by the forge. The gold and time are spent.</p>${lifeCostHtml(ctx)}`,
+        `<p>The bind collapses. <b>The parts are lost</b>: the Soulgem and ${ctx.selCats.length>1?"the catalyst and the rider":"the catalyst"} are consumed by the forge${ctx.body?", with the old crafted body":""}. The object itself is unharmed. The gold and time are spent.</p>${lifeCostHtml(ctx)}`,
         [["Accept the loss","danger",()=>{closeDice(); renderAll();}]]);
     }
     else { /* failure: by less than 5 → one reroll first; by 5+ (or after the reroll) → Mishaps */
@@ -993,22 +1010,22 @@ function runForgeRitual(ctx){
   }});
 }
 function mishapText(mr,ctx){
-  if(mr===1)return `The essence detonates — the forger takes ${Math.max(1,ctx.lifeDice||1)}d10 necrotic (1d10 per PP of the highest Soulgem), and the essence is lost.`;
+  if(mr===1)return `The essence detonates — the forger takes ${Math.max(1,ctx.lifeDice||1)}d10 necrotic (1d10 per PP of the Soulgem being set), and the essence is lost.`;
   if(mr===10){const pp=Math.max(1,ctx.highest||1);return `CATASTROPHE — item and all components destroyed; each creature within 10 ft: DC ${10+pp} CON save or ${3*pp}d10 necrotic (half on a success) as the souls burst free.`;}
   return MISHAPS[mr-1];
 }
 function mishapHint(mr,ctx){
   const pp=Math.max(1,(ctx&&ctx.highest)||1);
   return {
-    1:"The essence is lost: one Soulgem is spent. The body and catalysts survive — re-infuse a new Soulgem to try again.",
-    2:"One catalyst burns out, but the item can still finish without that power.",
-    3:"One Soulgem is spent (gem and essence); body and catalysts survive.",
+    1:"The essence is lost: the Soulgem is spent. The catalyst survives — re-infuse a new Soulgem to try again.",
+    2:"The catalyst burns out; the gem stays set, empty, waiting for another catalyst.",
+    3:"The Soulgem is spent (gem and essence); the catalyst survives.",
     4:"The item finishes, but cursed — recorded as a flaw until remade.",
     5:"The item finishes with a volatile bind — recorded as a flaw.",
     6:"The item finishes but chooses its bearer — recorded as a flaw.",
     7:"The item finishes; the forger suffers a Chaos effect (resolve at the table).",
     8:"The item finishes but brittle — recorded as a flaw.",
-    9:"Pay the forge cost again to finish the item — or refuse and lose every component.",
+    9:"Pay the forge cost again to finish the item — or refuse and lose the gem and the catalyst.",
     10:`Total loss: item and all components destroyed. 10-ft burst, DC ${10+pp} CON or ${3*pp}d10 necrotic (half on a success).`
   }[mr];
 }
@@ -1025,13 +1042,13 @@ function mishapButtons(mr,ctx,out){
   };
   switch(mr){
     case 1: case 3:
-      btns.push(["Lose the Soulgem — keep body & catalysts","",async()=>{
+      btns.push(["Lose the Soulgem — keep the catalyst","",async()=>{
         const ok=await guardedServerAction(()=>consumeServer([ctx.selGems[0]?.id])); if(ok===null)return;
-        FORGE_SEL.gems=FORGE_SEL.gems.filter(id=>id!==ctx.selGems[0]?.id); closeDice(); renderAll();
-        modal(`<h3>Essence lost</h3><p>The ${esc(ctx.selGems[0]?.gemName||"gem")} is spent${mr===1?` — and the forger takes <b>${Math.max(1,ctx.lifeDice||1)}d10 necrotic</b>`:""}. Body and catalysts survive — re-infuse and try again.</p>`);
+        if(FORGE_SEL.gem===ctx.selGems[0]?.id)FORGE_SEL.gem=null; closeDice(); renderAll();
+        modal(`<h3>Essence lost</h3><p>The ${esc(ctx.selGems[0]?.gemName||"gem")} is spent${mr===1?` — and the forger takes <b>${Math.max(1,ctx.lifeDice||1)}d10 necrotic</b>`:""}. The catalyst survives — re-infuse and try again.</p>`);
       }]); break;
     case 2:
-      btns.push([`Finish without ${esc(ctx.selCats[0]?.name||"the catalyst")}`,"",()=>finishWithFlaw(null,true,false)]); break;
+      btns.push([`Set the gem empty — ${esc(ctx.selCats[0]?.name||"the catalyst")} is lost`,"",()=>finishWithFlaw(null,true,false)]); break;
     case 4: btns.push(["Finish it — cursed","",()=>finishWithFlaw("Cursed — a fitting drawback (GM) until remade.")]); break;
     case 5: btns.push(["Finish it — volatile bind","",()=>finishWithFlaw("Volatile bind — first use each day forces a Chaos roll.")]); break;
     case 6: btns.push(["Finish it — lingering soul","",()=>finishWithFlaw("A shred of soul lingers — attunes only to a bearer it deems worthy (GM).")]); break;
@@ -1039,12 +1056,12 @@ function mishapButtons(mr,ctx,out){
     case 8: btns.push(["Finish it — brittle","",()=>finishWithFlaw("Brittle — breaks on a natural 1, or sheds a charge unbidden.")]); break;
     case 9:
       btns.push([`Pay ${gp(costFor(ctx.totalCons||ctx.highest))} again & finish`,"",()=>finishWithFlaw(null)]);
-      btns.push(["Refuse — lose everything","danger",async()=>{ const ok=await guardedServerAction(()=>consumeServer([ctx.body.id,...ctx.selGems.map(g=>g.id),...ctx.selCats.map(c=>c.id)])); if(ok===null)return; FORGE_SEL={body:null,gems:[],cats:[]}; closeDice(); renderAll(); }]);
+      btns.push(["Refuse — lose everything","danger",async()=>{ const ok=await guardedServerAction(()=>consumeServer([...(ctx.body?[ctx.body.id]:[]),...ctx.selGems.map(g=>g.id),...ctx.selCats.map(c=>c.id)])); if(ok===null)return; FORGE_SEL={...FORGE_SEL_EMPTY}; closeDice(); renderAll(); }]);
       break;
     case 10:
       btns.push(["Catastrophe — all is dust","danger",async()=>{
         document.body.classList.add("quake"); setTimeout(()=>document.body.classList.remove("quake"),600);
-        const ok=await guardedServerAction(()=>consumeServer([ctx.body.id,...ctx.selGems.map(g=>g.id),...ctx.selCats.map(c=>c.id)])); if(ok===null)return; FORGE_SEL={body:null,gems:[],cats:[]}; closeDice(); renderAll();
+        const ok=await guardedServerAction(()=>consumeServer([...(ctx.body?[ctx.body.id]:[]),...ctx.selGems.map(g=>g.id),...ctx.selCats.map(c=>c.id)])); if(ok===null)return; FORGE_SEL={...FORGE_SEL_EMPTY}; closeDice(); renderAll();
       }]); break;
   }
   btns.push(["Cancel (resolve at the table)","ghost",()=>{closeDice();}]);
@@ -1053,19 +1070,19 @@ function mishapButtons(mr,ctx,out){
 
 /* ================= Item card & export ================= */
 function itemCard(it,withExport){
-  const sup=itemSupply(it),con=itemConsumption(it);
+  const powers=it.catalysts.filter(c=>(c.pp||0)>=1), total=itemConsumption(it);
   return `<div class="itemcard">
     <h4>${esc(it.name)}</h4>
     <div class="hint">${esc(it.baseItem||"")} · ${tierName(itemHighestCat(it))} · attuned to ${esc(it.attunedTo||"—")}</div>
     <div class="meter">
-      <div class="stat"><span class="v">${it.structure.pp}</span><span class="l">Frame</span></div>
-      <div class="stat"><span class="v">${sup}</span><span class="l">Supply</span></div>
-      <div class="stat"><span class="v">${con}</span><span class="l">Consumption</span></div>
-      <div class="stat"><span class="v">${sup-con}</span><span class="l">Spare PP</span></div>
+      <div class="stat"><span class="v">${powers.length}/3</span><span class="l">Powers</span></div>
+      <div class="stat"><span class="v">${it.soulgems.length}/3</span><span class="l">Soulgems</span></div>
+      <div class="stat"><span class="v">${total}</span><span class="l">Total PP (forge cost)</span></div>
+      <div class="stat"><span class="v">${itemHighestCat(it)}</span><span class="l">Strongest power</span></div>
     </div>
-    <div class="sec"><b>Structure:</b> ${esc(it.structure.creature)} (${esc(it.structure.ctype)}, CR ${esc(it.structure.cr)}) — ${it.structure.pp} PP frame</div>
+    ${it.structure?`<div class="sec hint">Forged before the one-power-per-gem rule, around a ${it.structure.pp}-PP frame (${esc(it.structure.creature)}).</div>`:""}
     <div class="sec"><b>Soulgems (${it.soulgems.length}/3):</b> ${it.soulgems.map(g=>`${esc(g.gemName)} ${g.pp} PP (${esc(g.creature)})${g.upgraded?" ⬆":""}`).join(" · ")||"—"}${it.supplyBonus?` · <span class="boon">+${it.supplyBonus} PP overcharge</span>`:""}</div>
-    <div class="sec"><b>Catalysts:</b><br>${it.catalysts.map(c=>`• <b>${esc(c.name)}</b> — ${c.pp} PP, ${c.family==="Flat"?"passive":`${c.uses}×/long rest`}${c.effBind?' <span class="boon">(efficient bind −1 PP)</span>':""}${c.text?(sp=>`<br><span class="dsc"><b>Effect</b> ${esc(sp.effect)}</span>${sp.desc?`<br><span class="dsc"><i>${esc(sp.desc)}</i></span>`:""}`)(FHSoulforgeCore.splitPowerText({text:c.text})):""}`).join("<br>")||"—"}</div>
+    <div class="sec"><b>Catalysts:</b><br>${it.catalysts.map(c=>`• <b>${esc(c.name)}</b> — ${(c.pp||0)<1?"rider":`${c.pp} PP`}, ${c.family==="Flat"||(c.pp||0)<1?"passive":`${c.uses}×/long rest`}${c.effBind?' <span class="boon">(efficient bind −1 PP)</span>':""}${c.text?(sp=>`<br><span class="dsc"><b>Effect</b> ${esc(sp.effect)}</span>${sp.desc?`<br><span class="dsc"><i>${esc(sp.desc)}</i></span>`:""}`)(FHSoulforgeCore.splitPowerText({text:c.text})):""}`).join("<br>")||"—"}</div>
     ${it.boons.length?`<div class="sec boon"><b>Boons:</b> ${it.boons.map(esc).join(" · ")}</div>`:""}
     ${it.flaws.length?`<div class="sec flaw"><b>Flaws:</b> ${it.flaws.map(esc).join(" · ")}</div>`:""}
     ${it.history?.length?`<div class="sec hint">${it.history.map(h=>`${h.d} — ${esc(h.e)}`).join("<br>")}</div>`:""}
@@ -1083,13 +1100,13 @@ window.exportItem=function(id){
 };
 window.ddbPrompt=function(id){
   const it=findItemAnywhere(id); if(!it)return;
-  const txt=`Create a homebrew magic item on D&D Beyond named "${it.name} (fh)" — base item: ${it.baseItem||"wondrous item"}, rarity ${tierName(itemHighestCat(it))}. It counts against attunement, but it is attuned to its bearer when made: never write "requires attunement" in its description. Soulforged item (Fate's Hand): frame ${it.structure.creature} (${it.structure.pp} PP), Power Supply ${itemSupply(it)} PP. Powers: ${it.catalysts.map(c=>`${c.name} (${c.family==="Flat"?"passive":`${c.uses}×/long rest`}): ${c.text||c.name}`).join(" | ")}. ${it.boons.length?"Boons: "+it.boons.join("; ")+". ":""}${it.flaws.length?"Flaws: "+it.flaws.join("; ")+".":""}`;
+  const txt=`Create a homebrew magic item on D&D Beyond named "${it.name} (fh)" — base item: ${it.baseItem||"wondrous item"}, rarity ${tierName(itemHighestCat(it))}. It counts against attunement, but it is attuned to its bearer when made: never write "requires attunement" in its description. Soulforged item (Fate's Hand): ${it.soulgems.length} Soulgem${it.soulgems.length>1?"s":""}, one power each. Powers: ${it.catalysts.map(c=>`${c.name} (${c.family==="Flat"?"passive":`${c.uses}×/long rest`}): ${c.text||c.name}`).join(" | ")}. ${it.boons.length?"Boons: "+it.boons.join("; ")+". ":""}${it.flaws.length?"Flaws: "+it.flaws.join("; ")+".":""}`;
   navigator.clipboard.writeText(txt);
   alert("Request copied — paste it to Claude (ddb-homebrew skill) to create the item on D&D Beyond.");
 };
 
 /* ================= Growing tab ================= */
-let GROW={itemId:null,action:""};
+let GROW={itemId:null,action:""}, GROW_BOON_GEM=null;
 function renderGrow(){
   const box=$("#tab-grow"); const c=activeChar();
   if(!c){ box.innerHTML=`<div class="card"><div class="empty">Select a forger first.</div></div>`; return; }
@@ -1101,10 +1118,10 @@ function renderGrow(){
     ${inv.items.length?`<div class="row"><div><label>Soulforged item</label><select id="gwItem"><option value="">— choose —</option>${inv.items.map(i=>`<option value="${i.id}" ${GROW.itemId===i.id?"selected":""}>${esc(i.name)}</option>`).join("")}</select></div>
     ${it?`<div><label>What to do</label><select id="gwAction">
       <option value="">— choose —</option>
+      <option value="addpower" ${GROW.action==="addpower"?"selected":""}>Add a power (Soulgem + catalyst)</option>
+      <option value="addcat" ${GROW.action==="addcat"?"selected":""}>Replace or remove a catalyst</option>
       <option value="upgem" ${GROW.action==="upgem"?"selected":""}>Improve a Soulgem (+1 PP, once per gem)</option>
-      <option value="reframe" ${GROW.action==="reframe"?"selected":""}>Enhance the body (re-frame, new Structure)</option>
-      <option value="addcat" ${GROW.action==="addcat"?"selected":""}>Add / replace a catalyst</option>
-      <option value="addgem" ${GROW.action==="addgem"?"selected":""}>Add / replace a Soulgem</option>
+      <option value="addgem" ${GROW.action==="addgem"?"selected":""}>Set, replace or pull a Soulgem</option>
     </select></div>`:""}</div>`
     :`<div class="empty">No soulforged item in this inventory.</div>`}
     ${it?itemCard(it,false):""}
@@ -1122,7 +1139,7 @@ function growCostLine(it,extra,newCons){
   const newCost=costFor(nowCons), diff=newCost-costFor(oldCons), half=Math.round(newCost/2);
   const gold=Math.max(diff,half);
   return `<div class="reminders"><b>Cost & risks of this change</b>
-    One change = one Soulforging roll (mishaps apply). Gold: <b>${gp(gold)}</b> (${gold===diff?`the Soulforge cost of ${nowCons} PP minus that of ${oldCons} PP`:"half the item's Soulforge cost"}). ${extra}
+    One change = one rite and one Soulforging roll, at DC 12 + the item's total PP after the change (mishaps apply). Gold: <b>${gp(gold)}</b> (${gold===diff?`the Soulforge cost of ${nowCons} PP minus that of ${oldCons} PP`:"half the item's Soulforge cost"}). ${extra}
     On a failure by 5+, <b>the parts being moved are destroyed</b>.</div>`;
 }
 function soulforgePayload(it){
@@ -1160,7 +1177,7 @@ function growRitualUI(host,c,it,cfg){
   const suggested=(c.score?.level||1)+(it.attunedTo&&it.attunedTo!==c.name?(ownerScore?.level||0):0);
   if(GROW_LEVELS===null) GROW_LEVELS=suggested;
   const pooledLevel=Math.max(0,+GROW_LEVELS||0);
-  const requiredLevel=ritualLevelFor(cfg.dcPP), levelReady=true;
+  const levelReady=true;
   val.ok=val.ok&&levelReady;
   const bp=bonusPanel("gw",cfg.provenance);
   host.insertAdjacentHTML("beforeend",`
@@ -1169,7 +1186,7 @@ function growRitualUI(host,c,it,cfg){
     ${bp.html}${rollPanel("gw")}
     <div class="row"><div><label>Soulforger skill bonus</label><input type="number" id="gwBonus" value="${c.bonus}" readonly style="width:90px"></div>
       <label class="chk"><input type="checkbox" id="gwOverride"> Override</label>
-      <div class="meter" style="margin:0"><div class="stat"><span class="v">${dcFor(cfg.dcPP)+(cfg.dcBonus||0)}</span><span class="l">DC</span></div></div></div>
+      <div class="meter" style="margin:0"><div class="stat"><span class="v">${riteDC(cfg.dcTotal)+(cfg.dcBonus||0)}</span><span class="l">DC (12 + ${cfg.dcTotal} PP)</span></div></div></div>
     <button class="btn" id="gwRoll" ${val.ok?"":"disabled"}>⚒ Make the Soulforging check</button>
     ${val.ok?"":'<div class="badline">Blocked — fix the issues above.</div>'}`);
   wireRollMode(host,"gw");
@@ -1186,7 +1203,7 @@ function growRitualUI(host,c,it,cfg){
       if(needsTwo&&!(n2>=1&&n2<=20)){alert("Enter both natural d20 rolls for advantage/disadvantage.");return;}
       manual=[n1,needsTwo?n2:null];
     }
-    runGrowRitual({c,it,cfg,rollMode:mod.mode,bonusDice:mod.dice,bonus,manual,dc:dcFor(cfg.dcPP)+(cfg.dcBonus||0),rerolled:false});
+    runGrowRitual({c,it,cfg,rollMode:mod.mode,bonusDice:mod.dice,bonus,manual,dc:riteDC(cfg.dcTotal)+(cfg.dcBonus||0),rerolled:false});
   };
 }
 function runGrowRitual(ctx){
@@ -1195,7 +1212,7 @@ function runGrowRitual(ctx){
       let boonHtml="", br=null;
       if(out.kind==="boon"){ br=d(10); boonHtml=`<div class="okline" style="margin-top:8px">✨ <b>Boon (d10: ${br})</b> — ${esc(BOONS[br-1])}</div>`; burst("#c8a24a",40); }
       else burst("#5fa86b",24);
-      const updated=await guardedServerAction(()=>commitGrowMutation(ctx,()=>{ctx.cfg.apply(ctx.it);ctx.it.history.push({d:today(),e:ctx.cfg.desc});if(br)applyBoon(ctx.it,br);})); if(!updated)return;
+      const updated=await guardedServerAction(()=>commitGrowMutation(ctx,()=>{GROW_BOON_GEM=null;ctx.cfg.apply(ctx.it);ctx.it.history.push({d:today(),e:ctx.cfg.desc});if(br)applyBoon(ctx.it,br,ctx.cfg.gemId||GROW_BOON_GEM);})); if(!updated)return;
       GROW.action="";
       diceResult(out.kind==="boon"?"boon":"success","THE ITEM GROWS",out.detail,`<p><b>${esc(updated.name)}</b> — ${esc(ctx.cfg.desc)}.</p>${boonHtml}`,
         [["View item","",()=>{closeDice(); modal(itemCard(updated,true)); renderAll();}],["Done","ghost",()=>{closeDice(); renderAll();}]]);
@@ -1223,8 +1240,9 @@ function runGrowRitual(ctx){
 }
 function growAction(host,c,it,action){
   const inv=c.inventory;
-  const spare=itemSupply(it)-itemConsumption(it);
-  const dcPP=itemHighestCat(it);
+  const legacy=it.structure?{supplyBonus:it.supplyBonus||0}:null;
+  const total=itemConsumption(it);
+  const lawMsgs=(laws,withGems)=>[{ok:laws.law1.ok,txt:"Law 1 · "+laws.law1.txt},...(withGems?[{ok:laws.law2.ok,txt:"Law 2 · "+laws.law2.txt}]:[]),...(laws.rider.present?[{ok:laws.rider.ok,txt:laws.rider.txt}]:[])];
   if(action==="upgem"){
     const eligible=it.soulgems.filter(g=>!g.upgraded);
     host.innerHTML=`<h3>Improve a Soulgem — +1 PP, once per gem, ever</h3>`;
@@ -1232,67 +1250,74 @@ function growAction(host,c,it,action){
     host.innerHTML+=`<div class="row"><div><label>Soulgem</label><select id="ugGem">${eligible.map(g=>`<option value="${g.id}">${esc(g.gemName)} — ${g.pp} PP (${esc(g.creature)})</option>`).join("")}</select></div></div><div id="ugInfo"></div>`;
     const sel=host.querySelector("#ugGem");
     const info=()=>{ const g=it.soulgems.find(x=>x.id===sel.value); const step=gemMin(Math.min(PP_MAX,g.pp+1));
-      host.querySelector("#ugInfo").innerHTML=growCostLine(it,`PP cost: <b>the gem-value step</b> — the gem must be brought to the next value line (<b>${gp(step)}</b> for ${g.pp+1} PP). This gem can never be upgraded again.`);
-      growRitualUI(host,c,it,{
+      const el=host.querySelector("#ugInfo"); el.innerHTML=growCostLine(it,`Pay the gem-value step: the gem must be brought to the next value line (<b>${gp(step)}</b> for ${g.pp+1} PP). It can then carry a catalyst of up to ${g.pp+1} PP. This gem can never be upgraded again. Maturation: 1 day.`);
+      growRitualUI(el,c,it,{
         desc:`Soulgem ${g.gemName} upgraded ${g.pp}→${g.pp+1} PP`,
-        provenance:[{creature:it.structure.creature,ctype:it.structure.ctype},...it.soulgems.map(x=>({creature:x.creature,ctype:x.ctype})),...it.catalysts.map(x=>({creature:x.creature,ctype:x.ctype}))],
-        changeParts:[g.gemName+" (Soulgem)"], dcPP,
-        validate:()=>{ const ok1=g.pp+1<=it.structure.pp;
-          return {ok:ok1,msgs:[{ok:ok1,txt:ok1?`Frame ${it.structure.pp} PP holds a ${g.pp+1}-PP gem`:`Frame broken — a ${g.pp+1}-PP gem exceeds the ${it.structure.pp}-PP frame. Re-frame first.`}]}; },
-        apply:item=>{ g.pp+=1; g.upgraded=true; },
+        provenance:itemProvenance(it),
+        changeParts:[g.gemName+" (Soulgem)"], dcTotal:total, gemId:g.id,
+        validate:()=>({ok:g.pp<PP_MAX,msgs:[{ok:g.pp<PP_MAX,txt:g.pp<PP_MAX?`${g.gemName} rises to ${g.pp+1} PP`:"Already at the top of the PP ladder"}]}),
+        apply:item=>{ const x=item.soulgems.find(y=>y.id===g.id); x.pp+=1; x.upgraded=true; },
         onDestroy:()=>{ it.soulgems=it.soulgems.filter(x=>x.id!==g.id); }
       });
     };
-    sel.onchange=()=>{ host.querySelectorAll("h3~*:not(.row):not(#ugInfo)").forEach(()=>{}); renderGrow(); };
-    info();
+    sel.onchange=info; info();
   }
-  if(action==="reframe"){
-    host.innerHTML=`<h3>Enhance the body — re-frame with a stronger Structure</h3>`;
-    const structs=inv.parts.filter(p=>p.role==="Structure"&&!p.crafted);
-    if(!structs.length){ host.innerHTML+=`<div class="badline">✗ You need a new harvested <b>Structure ingredient</b> in inventory.</div>`; return; }
-    host.innerHTML+=`<div class="row"><div><label>New Structure part</label><select id="rfStr">${structs.map(p=>`<option value="${p.id}">${esc(p.name||p.creature+" part")} — ${p.pp} PP (${esc(p.creature)})</option>`).join("")}</select></div></div><div id="rfInfo"></div>`;
-    const sel=host.querySelector("#rfStr");
-    const info=()=>{ const p=findIn(inv,"parts",sel.value);
-      const maxMounted=Math.max(1,...it.soulgems.map(g=>g.pp),...it.catalysts.map(x=>x.pp));
-      host.querySelector("#rfInfo").innerHTML=growCostLine(it,`No PP cost — pay the new part and the body's re-craft (core rules, off-app). The body is rebuilt around the same gems and catalysts; the ceiling ${p.pp>it.structure.pp?"rises":"changes"} to <b>${p.pp} PP</b>. On a failure by 5+, <b>both the old and the new frame parts burn</b>; mounted gems and catalysts survive.`);
-      growRitualUI(host,c,it,{
-        desc:`re-framed around ${p.creature} part (${it.structure.pp}→${p.pp} PP frame)`,
-        provenance:[{creature:p.creature,ctype:p.ctype},...it.soulgems.map(g=>({creature:g.creature,ctype:g.ctype})),...it.catalysts.map(x=>({creature:x.creature,ctype:x.ctype}))],
-        changeParts:["old frame ("+it.structure.creature+")","new frame ("+p.creature+")"], dcPP,
-        validate:()=>{ const ok=p.pp>=maxMounted;
-          return {ok,msgs:[{ok,txt:ok?`New ${p.pp}-PP frame holds every mounted part (max ${maxMounted} PP)`:`BLOCKED — the new ${p.pp}-PP frame is weaker than a mounted part (${maxMounted} PP): the laws would break.`},
-                           {ok:p.pp>it.structure.pp,txt:p.pp>it.structure.pp?`Ceiling rises ${it.structure.pp}→${p.pp} PP`:`Note — new frame is not stronger than the current one (${it.structure.pp} PP)`}] .map(m=>({ok:m.ok!==false,txt:m.txt}))}; },
-        apply:item=>{ removeFrom(inv,"parts",p.id); item.structure={creature:p.creature,ctype:p.ctype,cr:p.cr,pp:p.pp}; },
-        onDestroy:()=>{ removeFrom(inv,"parts",p.id); /* old frame burns too: item loses nothing else, frame stays as-is per gems surviving — represent as unchanged item */ }
+  if(action==="addpower"){
+    host.innerHTML=`<h3>Add a power — one more Soulgem and the catalyst it carries</h3>`;
+    if(it.soulgems.length>=3){ host.innerHTML+=`<div class="badline">✗ BLOCKED — the item already holds three Soulgems (three powers at most). Replace a power instead.</div>`; return; }
+    const cats=inv.parts.filter(p=>p.role==="Catalyst"&&p.identified&&(p.power?.pp||0)>=1);
+    host.innerHTML+=`<div class="row">
+      <div><label>Soulgem (from inventory)</label><select id="apGem"><option value="">— choose —</option>${inv.soulgems.map(g=>`<option value="${g.id}">${esc(g.gemName)} — ${g.pp} PP (${esc(g.creature)})</option>`).join("")}</select></div>
+      <div><label>Catalyst (from inventory)</label><select id="apCat"><option value="">— choose —</option>${cats.map(p=>`<option value="${p.id}">${esc(p.power.name)} — ${p.power.pp} PP (${esc(p.creature)})</option>`).join("")}</select></div>
+    </div><div id="apInfo"></div>`;
+    const upd=()=>{
+      const g=findIn(inv,"soulgems",host.querySelector("#apGem").value)||null;
+      const p=findIn(inv,"parts",host.querySelector("#apCat").value)||null;
+      const el=host.querySelector("#apInfo"); el.innerHTML="";
+      if(!g||!p){ el.innerHTML=`<div class="hint">Choose a Soulgem and the catalyst it will carry (at most the gem's PP).</div>`; return; }
+      const newCat={name:p.power.name,creature:p.creature,ctype:p.ctype,pp:p.power.pp};
+      const newGems=[...it.soulgems,g], newCats=[...it.catalysts,newCat];
+      const laws=checkLaws(newGems,newCats,legacy), after=total+p.power.pp;
+      const fits=p.power.pp<=g.pp;
+      el.innerHTML=growCostLine(it,`The item will hold <b>${after} PP</b>. Maturation: ${timeFor(p.power.pp)}. Life cost: ${g.pp}d10.`,after);
+      growRitualUI(el,c,it,{
+        desc:`set ${g.gemName} (${g.pp} PP) carrying ${p.power.name}`,
+        provenance:itemProvenance(it,newGems,newCats),
+        changeParts:[g.gemName+" (new Soulgem)",p.power.name+" (new catalyst)"], dcTotal:after,
+        validate:()=>({ok:fits&&laws.law1.ok&&laws.law2.ok,msgs:[{ok:fits,txt:fits?`${g.gemName} (${g.pp} PP) carries ${p.power.name} (${p.power.pp} PP)`:`${p.power.name} (${p.power.pp} PP) is stronger than ${g.gemName} (${g.pp} PP)`},...lawMsgs(laws,true)]}),
+        apply:item=>{ removeFrom(inv,"soulgems",g.id); removeFrom(inv,"parts",p.id); const gid=uid(); GROW_BOON_GEM=gid;
+          item.soulgems.push({...g,id:gid});
+          item.catalysts.push({id:uid(),name:p.power.name,creature:p.creature,ctype:p.ctype,pp:p.power.pp,uses:p.power.uses||1,family:p.power.family,text:p.power.text||"",usesUpgrades:0}); },
+        onDestroy:()=>{ removeFrom(inv,"soulgems",g.id); removeFrom(inv,"parts",p.id); }
       });
     };
-    sel.onchange=()=>renderGrow(); info();
+    host.querySelector("#apGem").onchange=upd; host.querySelector("#apCat").onchange=upd; upd();
   }
   if(action==="addcat"){
-    host.innerHTML=`<h3>Add / replace a catalyst — all inside the one roll</h3>`;
+    host.innerHTML=`<h3>Replace or remove a catalyst — or fill an empty gem</h3>`;
     const cats=inv.parts.filter(p=>p.role==="Catalyst"&&p.identified);
     host.innerHTML+=`<div class="row">
-      <div><label>Add (from inventory)</label><select id="acAdd"><option value="">— none —</option>${cats.map(p=>`<option value="${p.id}">${esc(p.power.name)} — ${p.power.pp} PP (${esc(p.creature)})</option>`).join("")}</select></div>
-      <div><label>Remove (from item)</label><select id="acRem"><option value="">— none —</option>${it.catalysts.map(x=>`<option value="${x.id}">${esc(x.name)} — ${catConsumption(x)} PP</option>`).join("")}</select></div>
+      <div><label>Bind (from inventory)</label><select id="acAdd"><option value="">— none —</option>${cats.map(p=>`<option value="${p.id}">${esc(p.power.name)} — ${p.power.pp===0?"rider":p.power.pp+" PP"} (${esc(p.creature)})</option>`).join("")}</select></div>
+      <div><label>Pull (from item)</label><select id="acRem"><option value="">— none —</option>${it.catalysts.map(x=>`<option value="${x.id}">${esc(x.name)} — ${(x.pp||0)<1?"rider":x.pp+" PP"}</option>`).join("")}</select></div>
     </div><div id="acInfo"></div>`;
     const upd=()=>{
       const addP=findIn(inv,"parts",host.querySelector("#acAdd").value)||null;
       const remC=it.catalysts.find(x=>x.id===host.querySelector("#acRem").value)||null;
       const el=host.querySelector("#acInfo"); el.innerHTML="";
-      if(!addP&&!remC){ el.innerHTML=`<div class="hint">Choose a catalyst to add, remove, or both (replace).</div>`; return; }
-      const newCats = it.catalysts.filter(x=>x!==remC).concat(addP?[{name:addP.power.name,pp:addP.power.pp,uses:addP.power.uses||1}]:[]);
-      const laws=checkLaws(it.structure.pp,it.soulgems,newCats,it.supplyBonus||0);
-      el.innerHTML=growCostLine(it,`PP: the new part's PP (${addP?addP.power.pp:0})${remC?` — the removal frees ${catConsumption(remC)} PP`:""}.`,newCats.reduce((s,x)=>s+catConsumption(x),0));
+      if(!addP&&!remC){ el.innerHTML=`<div class="hint">Choose a catalyst to bind, to pull, or both (replace). Each Soulgem carries one catalyst of at most its PP.</div>`; return; }
+      const newCats=it.catalysts.filter(x=>x!==remC).concat(addP?[{name:addP.power.name,creature:addP.creature,ctype:addP.ctype,pp:addP.power.pp,uses:addP.power.uses||1}]:[]);
+      const laws=checkLaws(it.soulgems,newCats,legacy), after=newCats.reduce((s,x)=>s+catConsumption(x),0);
+      const powersLeft=newCats.some(x=>(x.pp||0)>=1);
+      el.innerHTML=growCostLine(it,`The item will hold <b>${after} PP</b>. Maturation: ${addP&&addP.power.pp>0?timeFor(addP.power.pp):"1 day"}.${remC?` ${esc(remC.name)} comes back to the inventory.`:""}`,after);
       growRitualUI(el,c,it,{
-        desc:`${remC?`removed ${remC.name}`:""}${remC&&addP?", ":""}${addP?`mounted ${addP.power.name}`:""}`,
-        provenance:[{creature:it.structure.creature,ctype:it.structure.ctype},...it.soulgems.map(g=>({creature:g.creature,ctype:g.ctype})),...it.catalysts.filter(x=>x!==remC).map(x=>({creature:x.creature,ctype:x.ctype})),...(addP?[{creature:addP.creature,ctype:addP.ctype}]:[])],
-        changeParts:[...(addP?[addP.power.name+" (new catalyst)"]:[]),...(remC?[remC.name+" (removed catalyst)"]:[])],
-        dcPP:Math.max(...newCats.map(x=>x.pp),1), dcBonus:addP&&addP.power.pp===0?1:0,
-        validate:()=>{const nr=newCats.filter(x=>x.pp===0).length, rOk=nr<=1&&(nr===0||newCats.some(x=>x.pp>=1));
-          return {ok:laws.law1.ok&&laws.law3.ok&&rOk,msgs:[{ok:laws.law1.ok,txt:laws.law1.txt},{ok:laws.law3.ok,txt:laws.law3.txt},...(nr?[{ok:rOk,txt:rOk?"Rider · one per item, beside a real catalyst (DC +1)":"Rider · one per item, and it needs a real catalyst (1 PP or more)"}]:[])]};},
+        desc:`${remC?`pulled ${remC.name}`:""}${remC&&addP?", ":""}${addP?`bound ${addP.power.name}`:""}`,
+        provenance:itemProvenance(it,it.soulgems,newCats),
+        changeParts:[...(addP?[addP.power.name+" (new catalyst)"]:[]),...(remC?[remC.name+" (pulled catalyst)"]:[])],
+        dcTotal:Math.max(1,after), dcBonus:addP&&addP.power.pp===0?1:0,
+        validate:()=>({ok:laws.law1.ok&&laws.rider.ok&&powersLeft,msgs:[...lawMsgs(laws,false),...(powersLeft?[]:[{ok:false,txt:"The item must keep at least one real power"}])]}),
         apply:item=>{
           if(remC){ item.catalysts=item.catalysts.filter(x=>x.id!==remC.id);
-            inv.parts.push({id:uid(),creature:remC.creature||"?",ctype:remC.ctype||item.structure.ctype,cr:"?",role:"Catalyst",pp:remC.pp,identified:true,name:remC.name,power:{name:remC.name,pp:remC.pp,uses:1,family:remC.family,text:remC.text||""}}); }
+            inv.parts.push({id:uid(),creature:remC.creature||"?",ctype:remC.ctype||"?",cr:"?",role:"Catalyst",pp:remC.pp,identified:true,name:remC.name,power:{name:remC.name,pp:remC.pp,uses:remC.uses||1,family:remC.family,text:remC.text||""}}); }
           if(addP){ removeFrom(inv,"parts",addP.id);
             item.catalysts.push({id:uid(),name:addP.power.name,creature:addP.creature,ctype:addP.ctype,pp:addP.power.pp,uses:addP.power.uses||1,family:addP.power.family,text:addP.power.text||"",usesUpgrades:0}); }
         },
@@ -1302,29 +1327,29 @@ function growAction(host,c,it,action){
     host.querySelector("#acAdd").onchange=upd; host.querySelector("#acRem").onchange=upd; upd();
   }
   if(action==="addgem"){
-    host.innerHTML=`<h3>Add / replace a Soulgem</h3>`;
+    host.innerHTML=`<h3>Set, replace or pull a Soulgem</h3>`;
     host.innerHTML+=`<div class="row">
-      <div><label>Add (from inventory)</label><select id="agAdd"><option value="">— none —</option>${inv.soulgems.map(g=>`<option value="${g.id}">${esc(g.gemName)} — ${g.pp} PP (${esc(g.creature)})</option>`).join("")}</select></div>
-      <div><label>Remove (from item)</label><select id="agRem"><option value="">— none —</option>${it.soulgems.map(g=>`<option value="${g.id}">${esc(g.gemName)} — ${g.pp} PP</option>`).join("")}</select></div>
+      <div><label>Set (from inventory)</label><select id="agAdd"><option value="">— none —</option>${inv.soulgems.map(g=>`<option value="${g.id}">${esc(g.gemName)} — ${g.pp} PP (${esc(g.creature)})</option>`).join("")}</select></div>
+      <div><label>Pull (from item)</label><select id="agRem"><option value="">— none —</option>${it.soulgems.map(g=>`<option value="${g.id}">${esc(g.gemName)} — ${g.pp} PP</option>`).join("")}</select></div>
     </div><div id="agInfo"></div>`;
     const upd=()=>{
       const addG=findIn(inv,"soulgems",host.querySelector("#agAdd").value)||null;
       const remG=it.soulgems.find(g=>g.id===host.querySelector("#agRem").value)||null;
       const el=host.querySelector("#agInfo"); el.innerHTML="";
-      if(!addG&&!remG){ el.innerHTML=`<div class="hint">Choose a Soulgem to add, remove, or both (replace).</div>`; return; }
+      if(!addG&&!remG){ el.innerHTML=`<div class="hint">Choose a Soulgem to set, to pull, or both (replace). Every catalyst must still sit on a gem of at least its PP.</div>`; return; }
       const newGems=it.soulgems.filter(g=>g!==remG).concat(addG?[addG]:[]);
-      const laws=checkLaws(it.structure.pp,newGems,it.catalysts,it.supplyBonus||0);
-      el.innerHTML=growCostLine(it,`PP: the new gem's PP joins the Supply${remG?`; removing ${esc(remG.gemName)} takes ${remG.pp} PP away (Supply must still cover Consumption)`:""}.`);
+      const laws=checkLaws(newGems,it.catalysts,legacy);
+      el.innerHTML=growCostLine(it,`The item keeps <b>${total} PP</b> of powers. Maturation: 1 day.${addG?` Life cost: ${addG.pp}d10.`:""}`);
       growRitualUI(el,c,it,{
         desc:`${remG?`pulled ${remG.gemName}`:""}${remG&&addG?", ":""}${addG?`set ${addG.gemName} (${addG.pp} PP)`:""}`,
-        provenance:[{creature:it.structure.creature,ctype:it.structure.ctype},...newGems.map(g=>({creature:g.creature,ctype:g.ctype})),...it.catalysts.map(x=>({creature:x.creature,ctype:x.ctype}))],
-        changeParts:[...(addG?[addG.gemName+" (new Soulgem)"]:[]),...(remG?[remG.gemName+" (removed Soulgem)"]:[])],
-        dcPP:itemHighestCat(it),
-        validate:()=>({ok:laws.law1.ok&&laws.law2.ok&&laws.law3.ok&&newGems.length>0,
-          msgs:[{ok:laws.law1.ok,txt:laws.law1.txt},{ok:laws.law2.ok,txt:laws.law2.txt},{ok:laws.law3.ok,txt:laws.law3.txt},{ok:newGems.length>0,txt:newGems.length?"The item keeps a Power Supply":"An item cannot lose its last Soulgem — it would go dormant"}]}),
+        provenance:itemProvenance(it,newGems,it.catalysts),
+        changeParts:[...(addG?[addG.gemName+" (new Soulgem)"]:[]),...(remG?[remG.gemName+" (pulled Soulgem)"]:[])],
+        dcTotal:total,
+        validate:()=>({ok:laws.law1.ok&&laws.law2.ok&&newGems.length>0,
+          msgs:[...lawMsgs(laws,true),{ok:newGems.length>0,txt:newGems.length?"The item keeps at least one Soulgem":"An item cannot lose its last Soulgem — it would go dormant"}]}),
         apply:item=>{
           if(remG){ item.soulgems=item.soulgems.filter(g=>g.id!==remG.id); inv.soulgems.push({...remG,id:uid()}); }
-          if(addG){ removeFrom(inv,"soulgems",addG.id); item.soulgems.push({...addG,id:uid()}); }
+          if(addG){ removeFrom(inv,"soulgems",addG.id); const gid=uid(); GROW_BOON_GEM=gid; item.soulgems.push({...addG,id:gid}); }
         },
         onDestroy:()=>{ if(addG)removeFrom(inv,"soulgems",addG.id); if(remG) it.soulgems=it.soulgems.filter(g=>g.id!==remG.id); }
       });

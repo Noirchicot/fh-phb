@@ -11,18 +11,18 @@ The **Soulforge** presses power into matter. It binds the parts of a slain creat
 
 Everything in the Soulforge is measured in [Power Points](#power-points) (**PP**), from 1 to 11. A bigger creature gives bigger PP.
 
-- **Catalyst** — the magic itself: a +1, a burst of fire, a gust of wind. Its PP say how strong it is.
-- **Soulgem** — the seat of a power: a gem filled with a creature's Essence. It carries one catalyst.
-- **Soul-bound object** — the item itself: a sword, a cloak, a ring, made under the core rules in any material. It has no PP: it holds the gems.
-- **Soulforge** — the rite that binds a gem and its catalyst into the object, in one roll.
+- **Catalyst** — the magic itself: a +1, a burst of fire, a gust of wind. It costs PP to run.
+- **Soulgem** — the power reserve: a gem filled with a creature's Essence. Its PP feed the catalysts. A 3-PP catalyst needs 3 PP of Soulgems.
+- **Frame** — the chassis everything is mounted on: a sword, a cloak, a ring, built around one harvested part. Its PP cap the strength of each piece mounted on it.
+- **Soulforge** — the rite that binds it all together, in one roll.
 
 Three laws hold every item together:
 
-1. **One power per gem.** Each Soulgem carries one catalyst, of at most its own PP.
-2. **Three powers, no more.** Three Soulgems per item, so three catalysts. One [rider](#6-riders) can be added on top.
-3. **One roll per power.** Each catalyst is bound by its own roll, and the more PP the item holds, the harder it gets.
+1. **The Frame is the ceiling.** No Soulgem and no catalyst can have more PP than the Frame.
+2. **Three Soulgems, no more.**
+3. **The reserve feeds the magic.** The catalysts' PP together can never go above the Soulgems' PP together.
 
-> *Example — Lirien wants a flame sword +1. She needs two catalysts: a +1 weapon (2 PP) and 1d6 fire damage (2 PP), and a Soulgem of at least 2 PP for each. A smith makes the sword. At the forge, two rolls: DC 14 for the +1, then DC 16 for the fire, once the sword holds 4 PP. 1 day of maturation, 1,000 gp in all.*
+> *Example — Lirien wants a flame sword +1. She needs two catalysts: a +1 weapon (2 PP) and 1d6 fire damage (2 PP). To feed them, two Soulgems of 2 PP each. Her Frame is a sword whose guard is carved from the horn of a creature of at least 2 PP. At the forge: DC 16, 1 day of maturation, 1,000 gp.*
 
 Every catalyst you can find is in the [Power Index](https://noirchicot.github.io/fh-phb/soulforge-workshop.html#powers) of the Soulforge Workshop, searched by what it does.
 
@@ -32,33 +32,32 @@ That is all you need to understand a soulforged item. The rest of the chapter is
 
 ## 2. The PP ladder
 
-One table holds the numbers of the Soulforge. A creature's CR gives the PP of its parts; the PP give everything else.
+One table holds every number of the Soulforge. A creature's CR gives the PP of its parts; the PP give everything else.
 
-| PP | Tier | Creature CR | Soulgem (min. gem value) | Maturation | Forge cost |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Common | 1–2 | 50 gp | a few hours | 25 gp |
-| 2 | Uncommon | 3–4 | 100 gp | 1 day | 100 gp |
-| 3 | Uncommon+ | 5–6 | 250 gp | 2 days | 300 gp |
-| 4 | Rare | 7–8 | 500 gp | 3 days | 1,000 gp |
-| 5 | Rare+ | 9–10 | 750 gp | 5 days | 3,000 gp |
-| 6 | Very Rare | 11–12 | 1,000 gp | 1 week | 10,000 gp |
-| 7 | Very Rare+ | 13–14 | 2,500 gp | 2 weeks | 22,500 gp |
-| 8 | Legendary | 15–16 | 5,000 gp | 1 month | 50,000 gp |
-| 9 | Legendary+ | 17–18 | 10,000 gp | 6 weeks | 110,000 gp |
-| 10 | Epic | 19–20 | 25,000 gp | 2 months | 250,000 gp |
-| 11 | Epic+ | 21–22 | 50,000 gp | 3 months | 560,000 gp |
+| PP | Tier | Creature CR | Soulgem (min. gem value) | Forge DC | Maturation | Forge cost |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Common | 1–2 | 50 gp | 13 | a few hours | 25 gp |
+| 2 | Uncommon | 3–4 | 100 gp | 16 | 1 day | 100 gp |
+| 3 | Uncommon+ | 5–6 | 250 gp | 18 | 2 days | 300 gp |
+| 4 | Rare | 7–8 | 500 gp | 20 | 3 days | 1,000 gp |
+| 5 | Rare+ | 9–10 | 750 gp | 22 | 5 days | 3,000 gp |
+| 6 | Very Rare | 11–12 | 1,000 gp | 24 | 1 week | 10,000 gp |
+| 7 | Very Rare+ | 13–14 | 2,500 gp | 26 | 2 weeks | 22,500 gp |
+| 8 | Legendary | 15–16 | 5,000 gp | 28 | 1 month | 50,000 gp |
+| 9 | Legendary+ | 17–18 | 10,000 gp | 30 | 6 weeks | 110,000 gp |
+| 10 | Epic | 19–20 | 25,000 gp | 32 | 2 months | 250,000 gp |
+| 11 | Epic+ | 21–22 | 50,000 gp | 34 | 3 months | 560,000 gp |
 
 How to read it:
 
-- **A part's PP** comes from the creature it was taken from. A CR 9 dragon gives a 5-PP Essence, and its breath sac a catalyst of up to 5 PP.
-- **Forge DC** is **12 + the item's total PP**, the power you bind included.
-- **Maturation** follows **the catalyst you bind**.
-- **Forge cost** follows the **total PP of the item's catalysts**: each roll pays the difference (section 3.4).
+- **A part's PP** comes from the creature it was taken from. A CR 9 dragon gives a 5-PP Frame part, and its breath sac a catalyst of up to 5 PP.
+- **Forge DC and maturation** follow your **strongest catalyst**.
+- **Forge cost** follows the **total PP of your catalysts**.
 - **A Soulgem** is any ordinary gemstone worth at least the value on its row. Beyond Epic+, it takes a unique gem.
 
-> *Example — The flame sword +1 has two 2-PP catalysts. The +1 is bound at DC 14 (12 + 2), the fire at DC 16 (12 + 4); each matures 1 day. Its total, 4 PP, reads the Rare row: 1,000 gp, so 100 gp for the first power and 900 gp for the second.*
+> *Example — The flame sword +1 has two 2-PP catalysts. Its strongest catalyst reads the 2 PP row: DC 16, 1 day. Its total, 4 PP, reads the Rare row: 1,000 gp.*
 
-Creatures of CR 0 to ½ hold too little Essence for a Soulgem or a catalyst. Their body still gives materials (a rat's bone, a wolf's hide), and they can leave a [rider](#rider) (section 6).
+Creatures of CR 0 to ½ hold too little Essence for a Soulgem or a catalyst. Their body still gives a 1-PP Frame part (a rat's bone, a wolf's hide), and they can leave a [rider](#rider) (section 6).
 
 ---
 
@@ -98,48 +97,48 @@ Each attempt takes 1 minute: a **Hunting** check, DC 12 + CR. The skill of the c
 - **Strike to not kill.** Declare a non-lethal blow when the creature drops to 0 HP: it makes no Constitution save ([Battlefield Rules](battlefield.md)). Unarmed always works; with a weapon, the blow is made at disadvantage. The creature stays unconscious for an hour, and the 1d4 minutes start only when you begin the harvest.
 - Several kills at once mean hard choices: a minute each, and every window runs at the same time.
 
-> *Example — An Aberration of CR 5 at −1 HP: DC 18. Karnos rolls 16, plus 5 in Hunting and 2 for his edge in Arcana: 23. He beats the DC by 5 and takes two parts: the Essence organ and a tentacle for a catalyst.*
+> *Example — An Aberration of CR 5 at −1 HP: DC 18. Karnos rolls 16, plus 5 in Hunting and 2 for his edge in Arcana: 23. He beats the DC by 5 and takes two parts: a Frame part and the Essence organ.*
 
 ### 3.3 Prepare — *build, infuse, identify*
 
-- **The object.** An artisan makes the item under the core rules, at its production cost, in any material: a sword, a cloak, a ring. A harvested bone or hide can go into it, for the look. It has no PP.
+- **The Frame.** An artisan crafts the harvested part into the item's body, at its production cost under the core rules, with the other materials that finish the object: a bone carved into a hilt, then the blade, the fittings and the leather.
 - **The Soulgem.** Within one hour of the death, hold a gem against the creature's **signature organ** ([appendix](#appendix-parts-by-creature-type)) and cast [Transfer Essence](spells.md#transfer-essence) (1st level). No check. The gem must be worth at least its row of the PP ladder.
 - **The catalyst.** Nothing to craft: cast *Identify* and it is ready.
 
-**How long parts keep.** Essence must reach a gem within the hour, or 10 hours under *Gentle Repose*. Catalysts keep for a month; *Gentle Repose* cast every 10 days keeps them forever. A made object and a filled Soulgem keep forever.
+**How long parts keep.** Essence must reach a gem within the hour, or 10 hours under *Gentle Repose*. Frame parts and catalysts keep for a month; *Gentle Repose* cast every 10 days keeps them forever. A crafted Frame and a filled Soulgem keep forever.
 
-### 3.4 Forge — *one roll per power*
+### 3.4 Forge — *one roll*
 
-You come to the Soulforge with everything ready: the object made, the Soulgems filled, the catalysts identified. Each power is bound by its own rite: one Soulgem, the catalyst it carries, one roll. Check the three laws, then the rite begins.
+You come to the Soulforge with everything ready: the Frame crafted, the Soulgems filled, the catalysts identified. Check the three laws, then the rite begins.
 
-**The roll.** The **Soulforger** leads the rite and rolls **Soulforging Tools (Charisma)** against the forge DC: **12 + the item's total PP**, this power included. Anyone at least Novice with Soulforging Tools can lead: every Soulforge keeps its grimoire.
+**The roll.** The **Soulforger** leads the rite and rolls **Soulforging Tools (Charisma)** against the forge DC. Anyone at least Novice with Soulforging Tools can lead: every Soulforge keeps its grimoire.
 
 **The circle.** Others can join the rite:
 
-- **Performers.** Anyone can perform. Each rolls Performance (Charisma) once, DC 8 + the PP of the catalyst. Each success gives **+2** to the Soulforger.
+- **Performers.** Anyone can perform. Each rolls Performance (Charisma) once, DC 8 + the PP of the strongest catalyst. Each success gives **+2** to the Soulforger.
 - **A helper.** One member who does not perform and is at least Novice with Soulforging Tools can Help: **+2**.
-- **Size.** Soulforger, performers and helper together are at most the item's total PP, this power included. A 1-PP item is forged alone.
+- **Size.** Soulforger, performers and helper together are at most the PP of the strongest catalyst. With a 1-PP catalyst, you forge alone.
 - **The attunee**, the one the item will bind to, must be present for the whole rite. They can lead, perform, help or watch.
 - **The Soulsmith** who owns the forge can lead, perform, or stay out of it, as agreed.
 
 **Bonuses.** On top of the circle:
 
-- **Purity:** +2 if every gem and catalyst of the item, old and new, comes from one creature type, +4 if they all come from one single creature (not both).
+- **Purity:** +2 if every part comes from one creature type, +4 if they all come from one single creature (not both).
 - **Edge:** Help, Leadership or anything else the GM rules works like any edge: disadvantage, nothing, +2 or advantage.
 - **Dice:** up to two dice, such as Bardic Inspiration or a Destiny Die.
 
-**The price.** You pay the forge cost of the item's new total, minus what its earlier powers already paid. The rite also takes **1d10 necrotic per PP of the Soulgem being set**; the Soulforger splits it as they like among the circle, themselves included. The [Scepter of Bozetius](magic-items.md#scepter-of-bozetius) halves it.
+**The price.** You pay the forge cost. The rite also takes **1d10 necrotic per PP of the strongest Soulgem**; the Soulforger splits it as they like among the circle, themselves included. The [Scepter of Bozetius](magic-items.md#scepter-of-bozetius) halves it.
 
-**Time.** One day of work at the forge per rite, then the item matures for the time on the catalyst's row, watched over by whoever keeps the Soulforge. Several rites in one visit: the days of work add up, and the item matures once, for the longest time.
+**Time.** One day of work at the forge, then the item matures for the time on its row, watched over by whoever keeps the Soulforge.
 
 **The result.**
 
-- **Success:** the item gains its new power and keeps all it had.
+- **Success:** the item gains its new powers and keeps all it had.
 - **Beat the DC by 5, or a Natural 20:** also roll a **boon** (section 5).
 - **Fail by less than 5:** you may roll again once, for +25% cost and time. If that fails too, roll a **mishap**.
 - **Fail by 5 or more:** roll a **mishap**.
 
-> *Example — Mara forges Lirien's flame sword. First rite, the +1: DC 14. Her Soulforging Tools bonus is +5. Lirien performs, beats DC 10 and adds +2. Mara rolls 9: 9 + 5 + 2 = 16. The +1 is bound. Its Soulgem has 2 PP, so the rite deals 2d10 necrotic, which Mara takes herself; Lirien pays 100 gp. The next day, a second rite binds the fire, at DC 16 now that the sword holds 4 PP, for 900 gp. One day of maturation later, the sword is ready.*
+> *Example — Mara forges Lirien's flame sword, DC 16. Her Soulforging Tools bonus is +5. Lirien performs, beats DC 10 and adds +2. Mara rolls 11: 11 + 5 + 2 = 18. The sword is forged. The strongest Soulgem has 2 PP, so the rite deals 2d10 necrotic, which Mara takes herself. One day later, the sword is ready.*
 
 The ritual side of the forge is in [Dark Rituals](dark-rituals.md#soulforge-an-item).
 
@@ -147,26 +146,27 @@ The ritual side of the forge is in [Dark Rituals](dark-rituals.md#soulforge-an-i
 
 ## 4. Growing an item
 
-A soulforged item is never replaced: it is forged again to grow. Each change is one rite, with its roll, its mishaps and its boons, and the three laws still hold.
+A soulforged item is never replaced: it is forged again to grow. Each change is one forge roll, with its mishaps and boons, and the three laws still hold.
 
-| Change | What it does |
-| --- | --- |
-| **Add a power** | set one more Soulgem and its catalyst, up to three |
-| **Replace a power** | pull a catalyst and bind another to the same gem, of at most its PP |
-| **Remove a power** | pull a gem and its catalyst, to free a place |
-| **Grow a Soulgem** | one gem gains +1 PP, once per gem ever; pay the next gem value |
+| Change | What it does | PP it uses |
+| --- | --- | --- |
+| **Add or remove a part** | mount or pull a Soulgem or a catalyst; any number in one roll | the new part's PP (a removal frees its PP) |
+| **Grow a Soulgem** | one gem gains +1 PP, once per gem ever | none, but pay the next gem value |
+| **Re-frame** | swap the Frame part for a stronger one; the body is rebuilt around the same gems and catalysts, and the ceiling rises | none, but pay the new part and its craft |
 
-A gem can grow and take its new catalyst in the same rite. **The DC** is 12 + the item's total PP once the change is made; **maturation** follows the catalyst bound, or one day for a rite that binds none.
+**PP.** A change uses spare reserve: the Soulgems' PP minus the catalysts' PP. Not enough? Add or grow a Soulgem first.
 
-**Gold.** Pay the forge cost of the new total minus that of the old one, so growing step by step costs the same as forging it all at once. Never less than half the item's forge cost: a swap or a removal moves little or no PP, but it is still a rite.
+**Gold.** Pay the forge cost of the new total minus that of the old one, so growing step by step costs the same as forging it all at once. Never less than half the item's forge cost: a swap or a removal moves no PP, but it is still a rite.
 
 **Parts.** Every new gem or catalyst is bought or hunted at its own price.
 
-**A failure by 5 or more** destroys the parts being moved in that rite.
+**A failure by 5 or more** destroys the parts being moved in that change. On a re-frame, that is the old and the new Frame parts; the gems and catalysts survive.
 
-> *Example — Karnos carries a flame blade: one 4-PP Soulgem with a 4-PP fire catalyst. One rite sets a second gem, of 3 PP, carrying a fire ward: the blade will hold 7 PP, so DC 19, and 2 days of maturation. Gold: 22,500 gp for a 7-PP item, minus the 1,000 already paid, so 21,500 gp.*
+> *Example — Karnos carries a flame blade: a 4-PP Frame, two 4-PP Soulgems (8 PP of reserve) and one 4-PP fire catalyst. He has 4 PP to spare. One roll mounts a 3-PP fire ward: catalysts 7 of 8. Gold: 22,500 gp for a 7-PP item, minus the 1,000 already paid, so 21,500 gp.*
 
-> *Example — Karnos dreams of a 5-PP storm catalyst, too strong for his 4-PP gem. One rite grows that gem to 5 PP and binds the storm in place of the fire: storm and ward make 8 PP, so DC 20, and 5 days of maturation. Gold: 50,000 gp for 8 PP, minus the 22,500 already paid, so 27,500 gp, plus the 750 gp gem value.*
+> *Example — Karnos dreams of a 5-PP storm catalyst, too strong for a 4-PP Frame. He hunts a CR 10 wyrm, takes a fang (5 PP) and re-frames the blade around it: same gems, same fire, and the ceiling rises to 5.*
+
+> *Example — A hunter's cloak (Frame 6, one 4-PP Soulgem) needs one more PP. Instead of a second gem, its owner grows the Soulgem to 5 PP.*
 
 ---
 
@@ -176,23 +176,23 @@ A gem can grow and take its new catalyst in the same rite. **The DC** is 12 + th
 
 | d10 | The forge turns on you |
 | --- | --- |
-| 1 | The Essence **detonates**: the Soulforger takes 1d10 necrotic per PP of the Soulgem being set, and the Essence is lost. |
-| 2 | The **catalyst is destroyed**: the gem stays set, empty, waiting for another. |
-| 3 | The **Essence is wasted** (the gem is spent), but the catalyst survives: fill a new gem to try again. |
+| 1 | The Essence **detonates**: the Soulforger takes 1d10 necrotic per PP of the strongest Soulgem, and the Essence is lost. |
+| 2 | A **catalyst is destroyed**: the item is finished without that power. |
+| 3 | The **Essence is wasted** (the gem is spent), but the body survives: fill a new gem to try again. |
 | 4 | The item is **cursed** with a fitting drawback (GM) until it is remade. |
 | 5 | **Volatile bind:** the first use each day forces a [Chaos roll](fates-hand-mechanic.md#52-chaos-roll). |
 | 6 | **A shred of soul lingers:** the item attunes only to a bearer it deems worthy (GM). |
 | 7 | **Overreach:** the Soulforger suffers a [Chaos](fates-hand-mechanic.md#5-overreach-chaos) effect. |
 | 8 | **Brittle work:** the item breaks on a Natural 1, or loses a charge unbidden. |
 | 9 | **The forge demands double:** pay the forge cost again now, or lose everything. |
-| 10 | **Catastrophe:** the item and every part are destroyed. Each creature within 10 ft makes a Constitution save, DC 10 + the PP of the catalyst being bound, and takes 3d10 necrotic per PP of that catalyst, or half on a success. |
+| 10 | **Catastrophe:** the item and every part are destroyed. Each creature within 10 ft makes a Constitution save, DC 10 + the PP of the strongest catalyst, and takes 3d10 necrotic per PP of that catalyst, or half on a success. |
 
 **Boons** — roll a d10 when you beat the DC by 5 or roll a Natural 20.
 
 | d10 | The souls sing true |
 | --- | --- |
-| 1 | **Quick bind:** the maturation is halved. |
-| 2 | **Overcharged:** the Soulgem just set gains +1 PP; it can later carry a stronger catalyst. |
+| 1 | **Efficient bind:** one catalyst uses 1 PP less on this item. |
+| 2 | **Overcharged:** the item's reserve gains +1 PP. |
 | 3 | **A catalyst is preserved:** keep one part, unspent. |
 | 4 | **Free attunement:** the item does not count against your attunement limit. |
 | 5 | **Arcana's blessing:** a minor flavour power tied to the soul's Major Arcana. |
@@ -208,9 +208,9 @@ A gem can grow and take its new catalyst in the same rite. **The DC** is 12 + th
 
 A creature of CR 0 to ½ leaves only a **rider**: an edge on one skill or one tool, in a narrow context. The cat gives *Stealth in dim light*, the owl *Hunting at night*, the pony *Athletics to haul a load*. Nothing else: no sense, no movement, no resistance.
 
-- **One rider per item, on top of its three powers.** It costs 0 PP and needs no gem, but the item needs at least one real power.
-- **It makes the forge harder:** bound in the same rite as a power, +1 to that rite's DC and +1 day of maturation.
-- **Adding or swapping one later** is a rite of its own: one roll at the item's DC + 1 (13 + its total PP), 1 day, half the item's forge cost.
+- **One rider per item.** It costs 0 PP, but the item needs at least one real catalyst.
+- **It makes the forge harder:** +1 to the DC and +1 day of maturation.
+- **Adding or swapping one later** is a change: one roll at the item's DC + 1, 1 day, half the item's forge cost.
 - **The context is set by the creature** when it is harvested, written on the part, and approved by the GM. A narrow context is a place (underwater, in a city), a time (at night), a state (mounted, flying), a target (undead) or a precise gesture (slip a grapple). *"When I'm in danger"* is not narrow.
 - **No stacking.** A rider counts as your own synergy: two riders or catalysts never add up on the same roll.
 - It is harvested like a catalyst part. A body-forged gem can carry its rider too. A rider sells for 10 to 25 gp.
@@ -243,10 +243,10 @@ A creature of CR 0 to ½ leaves only a **rider**: an edge on one skill or one to
 
 You can set a Soulgem in your own body and carry its power as if you wore the item. Anyone can bear one; no feat is needed.
 
-- **No object.** Your flesh holds the gem: one gem and its catalyst.
+- **No Frame.** Your flesh is the Frame: only the gem and its catalyst.
 - **A spirit gem only:** a gem taken from the body of a spirit creature, such as those of the Demon Forest or Tordenfjell. Its Essence is already bound.
 - **An attunement slot.** Your first body-forged gem takes one of your normal slots. The [Body Forge Adept](feats.md#body-forge-adept) feat adds a 4th slot for a second gem.
-- **The price is flesh.** Your hit point maximum drops by 1d4 per PP of the gem (2d4 at 2 PP, 6d4 at 6 PP; a 1-PP gem costs a flat 1), for as long as you bear it.
+- **The price is flesh.** Your hit point maximum drops by 1d4 per PP of the item (2d4 at 2 PP, 6d4 at 6 PP; a 1-PP gem costs a flat 1), for as long as you bear the gem.
 - **Taking it out** destroys the item. You recover the hit points after a long rest.
 - **Araags** pay nothing: Karagall's kin bear the forge freely. They still need a spirit gem.
 
@@ -254,9 +254,9 @@ You can set a Soulgem in your own body and carry its power as if you wore the it
 
 ## Appendix — parts by creature type
 
-Each type gives one **Essence organ** (the signature organ you infuse), some **materials** (plain crafting stock for the object, with no PP) and some **catalyst** parts. If you miss the signature organ, the kill gives no Essence.
+Each type gives one **Essence organ** (the signature organ you infuse), some **Frame** parts and some **catalyst** parts. If you miss the signature organ, the kill gives no Essence.
 
-| Type | Essence organ | Materials | Catalyst parts |
+| Type | Essence organ | Frame parts | Catalyst parts |
 | --- | --- | --- | --- |
 | Aberration | main eye | bone, chitin | brain, tentacle, blood |
 | Beast | heart | bone, pelt, horn | claws, teeth, poison gland |
@@ -279,25 +279,25 @@ On a sheet, a loot page, a chest or in the Workshop, an ingredient is always wri
 
 ◆&nbsp; **Catalyst** - Blue Crystal Horn - 2 PP Uncommon  
 **Origin** Ceratosaurus Alpha (Beast, CR 3)  
-**Target** weapon · **Stability** 30d  
+**Target** weapon · **Stability** 30d · **Soulforging DC** 16  
 **Effect** +1 weapon  
 *A curved horn of translucent blue crystal, as long as a forearm. Held against the light, a pale vein runs unbroken from root to tip.*
 
 ```
 ◆  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon
 **Origin** Ceratosaurus Alpha (Beast, CR 3)
-**Target** weapon · **Stability** 30d
+**Target** weapon · **Stability** 30d · **Soulforging DC** 16
 **Effect** +1 weapon
 *A curved horn of translucent blue crystal, as long as a forearm. Held against the light, a pale vein runs unbroken from root to tip.*
 ```
 
 1. **The symbol**, two spaces, the **type** in bold, then ` - ` the name ` - ` the PP and tier (and ` - ` the value, for a Soulgem). One name only, the part's, short, without the creature's: `Hook-Claw`, not `Ceratosaurus Hook-Claw`.
 2. **Origin**, alone on its line: the creature, its type and its CR. A spirit creature reads `(Beast Spirit, CR 3)`. Every part has one, Essence included: it counts for the purity bonus.
-3. **The other fields**, separated by ` · `: Target, Stability. Skip the line if there are none. Stability is a duration (`30d`), never a date, on catalysts only. No forge DC on a card: it depends on the item it goes into.
+3. **The other fields**, separated by ` · `: Target, Stability, Soulforging DC. Skip the line if there are none. Stability is a duration (`30d`), never a date, on catalysts and Frame parts only. The Soulforging DC is on catalysts only.
 4. **Effect** (catalyst), written `unidentified` until *Identify* is cast, with its uses inside it (`3/long rest, when you hit…`). For an Essence: **To infuse**, the minimum gem value.
-5. **The description**, in italics, three lines at most. It describes the object, not how it will be used, and never says *requires attunement*: a soulforged item is attuned when it is made.
+5. **The description**, in italics, three lines at most. It describes the object, not how it will be used, and never says *requires attunement*: a soulforged item is attuned when it is made. A Frame part's hints at its origin; a Frame's says in one line that it is mostly made of a suitable material and carries pieces of the part.
 
-**◆ ready to forge:** an identified catalyst, a Soulgem. **◇ raw:** an Essence, an unidentified catalyst. Materials are plain loot, not ingredients.
+**◆ ready to forge:** an identified catalyst, a Frame, a Soulgem. **◇ raw:** a Frame part, an Essence, an unidentified catalyst.
 
 ◇&nbsp; **Essence** - 3 PP Uncommon+  
 **Origin** Mammoth (Beast, CR 6)  
@@ -317,19 +317,22 @@ The one the item binds to. Present for the whole rite.
 Setting a spirit creature's gem in your own flesh. Costs an attunement slot and some hit point maximum.
 
 #### Catalyst
-The magic of an item, taken from a creature. A Soulgem carries one, of at most its PP. Its power and its uses never change.
+The magic of an item, taken from a creature. Its PP are what it costs to run. Its power and its uses never change.
 
 #### Essence
 The power a creature's body held, drawn from its signature organ into a gem by *Transfer Essence*. Not its soul.
 
 #### Forge cost
-The gold the forge asks, read on the PP ladder at the total PP of the item's catalysts. Each rite pays the difference.
+The gold the forge asks, read on the PP ladder at the total PP of the item's catalysts.
 
 #### Forge DC
-The DC of the Soulforger's roll: 12 + the item's total PP, the power being bound included.
+The DC of the Soulforger's roll, read on the PP ladder at the item's strongest catalyst.
+
+#### Frame
+The body of the item, crafted around one harvested part (the Frame part). Its PP cap every gem and catalyst mounted on it.
 
 #### Maturation
-The time the item rests after the forge, read at the catalyst being bound.
+The time the item rests after the forge, read at its strongest catalyst.
 
 #### Power Points
 **PP.** The single scale of the Soulforge, from 1 to 11. A creature's parts have PP set by its CR: 1 PP for CR 1–2, and one more for every two CR.
@@ -337,17 +340,17 @@ The time the item rests after the forge, read at the catalyst being bound.
 #### Purity
 +2 to the forge roll if every part comes from one creature type, +4 from one single creature.
 
-#### Rider
-What a creature of CR 0 to ½ leaves: an edge on one skill or tool in a narrow context. One per item, on top of its three powers, 0 PP, no gem.
+#### Re-frame
+Rebuilding an item around a stronger Frame part to raise its ceiling.
 
-#### Soul-bound object
-The item that holds the gems: a sword, a cloak, a ring, made under the core rules in any material. It has no PP.
+#### Rider
+What a creature of CR 0 to ½ leaves: an edge on one skill or tool in a narrow context. One per item, 0 PP.
 
 #### Soulforger
 The one who leads the rite and makes the forge roll, at least Novice with Soulforging Tools.
 
 #### Soulgem
-A gem filled with Essence. It carries one catalyst, of at most its PP. Three at most per item.
+A gem filled with Essence: the item's power reserve. Three at most per item.
 
 #### Soulsmith
 The owner of a Soulforge.

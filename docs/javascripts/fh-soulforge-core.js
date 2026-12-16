@@ -187,14 +187,11 @@
   /* ---- Ingredient notation (Eric, 2026-12-14) -------------------------------
      One way to write a Soulforge ingredient everywhere (site, loot pages,
      AboveVTT, D&D Beyond). Rule: chapter "Soulforge Crafting", § Ingredient
-     notation. ◆ = ready for Soulforging (identified catalyst, Soulgem),
-     ◇ = raw (Essence, unidentified catalyst). Since 2026-12-16 there is no
-     Frame: a "structure" part is a plain material with no PP, and an old
-     crafted body is shown as the object it is. No Soulforging DC on a card:
-     the DC is 12 + the item's total PP, so it depends on the item.
+     notation. ◆ = ready for Soulforging (identified catalyst, Frame, Soulgem),
+     ◇ = raw (Structure, Essence, unidentified catalyst).
        ◆  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon
        **Origin** Ceratosaurus Alpha (Beast, CR 3)
-       **Target** weapon · **Stability** 30d
+       **Target** weapon · **Stability** 30d · **Soulforging DC** 16
        **Effect** +1 weapon
        *description*
      Lighter card (Eric, 2026-12-16): one name only, the part's, shortened
@@ -204,11 +201,12 @@
   var READY = "◆", RAW = "◇";
   var PP_TIER = [null,"Common","Uncommon","Uncommon+","Rare","Rare+","Very Rare","Very Rare+","Legendary","Legendary+","Epic","Epic+"];
   var GEM_MIN = [null,50,100,250,500,750,1000,2500,5000,10000,25000,50000];
+  var FORGE_DC = [null,13,16,18,20,22,24,26,28,30,32,34];
+  var FRAME_NOTE = "Mostly made of a suitable material, it carries fragments of the structure's bone.";
 
   function ppTier(pp) { return PP_TIER[Math.max(1, Math.min(11, Math.round(numberOr(pp, 1))))]; }
   function gemMinimum(pp) { return GEM_MIN[Math.max(1, Math.min(11, Math.round(numberOr(pp, 1))))]; }
-  /* Forge DC = 12 + the item's total PP (Eric, 2026-12-16): pass the total. */
-  function forgeDc(totalPP) { return 12 + Math.max(1, Math.round(numberOr(totalPP, 1))); }
+  function forgeDc(pp) { return FORGE_DC[Math.max(1, Math.min(11, Math.round(numberOr(pp, 1))))]; }
 
   /* power.desc / power.effect win; otherwise the first sentence of the text
      describes the object and the rest is the effect (same split as the vault's
@@ -276,8 +274,8 @@
     var defaultName = function (n) { return !n || n === creature + " " + part || /^Soulgem/.test(n) ? "" : n; };
     var pp = numberOr(item.pp, 1);
     var n = {sym: RAW, kind: "", name: "", pp: pp, tier: ppTier(pp), value: "", fields: [["Origin", origin]], extra: [], effect: null, desc: ""};
-    if (part === "structure") { n.kind = "Material"; n.name = defaultName(item.name) || "Bone, pelt or horn"; n.noPP = true; }
-    if (part === "frame") { n.sym = READY; n.kind = "Object"; n.name = item.baseItem || defaultName(item.name) || "Body"; n.noPP = true; }
+    if (part === "structure") { n.kind = "Structure"; n.name = defaultName(item.name) || "Bone, pelt or horn"; n.fields.push(["Stability", "30d"]); }
+    if (part === "frame") { n.sym = READY; n.kind = "Frame"; n.name = item.baseItem || defaultName(item.name) || "Body"; n.desc = FRAME_NOTE; }
     if (part === "essence") { n.kind = "Essence"; n.extra.push(["To infuse", "minimum gem value " + gemMinimum(pp) + "gp"]); }
     if (part === "soulgem") { n.sym = READY; n.kind = "Soulgem"; n.value = (numberOr(item.valueGp != null ? item.valueGp : item.value, 0) || gemMinimum(pp)) + "gp"; }
     if (part === "catalyst") {
@@ -289,6 +287,7 @@
       n.kind = "Catalyst"; n.name = shortPartName(defaultName(item.name), creature); n.pp = cpp; n.tier = ppTier(cpp); n.rider = rider;
       if (entry && entry.slot_hint) n.fields.push(["Target", entry.slot_hint]);
       n.fields.push(["Stability", "30d"]);
+      if (!rider) n.fields.push(["Soulforging DC", String(forgeDc(cpp))]);
       if (identified) {
         n.sym = READY;
         var split = splitPowerText(power || (entry && entry.power));
@@ -304,7 +303,7 @@
   function notationLines(n, esc) {
     esc = esc || function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
     var l1 = '<span class="sf-sym">' + n.sym + '</span>&nbsp; <b>' + n.kind + '</b>' + (n.name ? " - " + esc(n.name) : "") +
-      (n.noPP ? "" : " - " + (n.rider ? "Rider" : n.pp + " PP " + esc(n.tier))) + (n.value ? " - " + esc(n.value) : "");
+      " - " + (n.rider ? "Rider" : n.pp + " PP " + esc(n.tier)) + (n.value ? " - " + esc(n.value) : "");
     var fh = function (f) { return "<b>" + esc(f[0]) + "</b> " + esc(f[1]); };
     var lines = [l1, '<span class="sf-origin">' + fh(n.fields[0]) + "</span>"];
     if (n.fields.length > 1) lines.push('<span class="sf-fields">' + n.fields.slice(1).map(fh).join(" · ") + "</span>");
@@ -322,7 +321,7 @@
     var n = ingredientNotation(item, catalogue);
     if (!n) return "";
     var ft = function (f) { return "**" + f[0] + "** " + f[1]; };
-    var L = [n.sym + "  **" + n.kind + "**" + (n.name ? " - " + n.name : "") + (n.noPP ? "" : " - " + (n.rider ? "Rider" : n.pp + " PP " + n.tier)) + (n.value ? " - " + n.value : ""),
+    var L = [n.sym + "  **" + n.kind + "**" + (n.name ? " - " + n.name : "") + " - " + (n.rider ? "Rider" : n.pp + " PP " + n.tier) + (n.value ? " - " + n.value : ""),
       ft(n.fields[0])];
     if (n.fields.length > 1) L.push(n.fields.slice(1).map(ft).join(" · "));
     n.extra.forEach(function (f) { L.push("**" + f[0] + "** " + f[1]); });
