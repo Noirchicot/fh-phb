@@ -271,7 +271,7 @@ const TIERS=["Common","Uncommon","Uncommon+","Rare","Rare+","Very Rare","Very Ra
 const GEM=[50,100,250,500,750,1000,2500,5000,10000,25000,50000];
 const DC=[13,16,18,20,22,24,26,28,30,32,34];
 const TIME=["hours","1 day","2 days","3 days","5 days","1 week","2 weeks","1 month","6 weeks","2 months","3 months"];
-const COST=[20,200,650,2000,6500,20000,65000,200000,650000,2e6,6.5e6];
+const COST=[25,100,300,1000,3000,10000,22500,50000,110000,250000,560000]; /* 1/4 of the DMG 2024 price of the tier; tier = total Consumption */
 const tierOf=pp=>pp<=11?TIERS[pp-1]:"Beyond Epic";
 const TYPES={
  Aberration:{ess:"main eye",str:"bone, chitin",cat:"brain, tentacle, blood",skill:"Arcana"},
@@ -390,7 +390,7 @@ function calc(){
   const srcs=[fr,...gems,...cats.map(c=>CRE[c.creature])].filter(Boolean);
   const purity=srcs.length>1&&srcs.every(s=>s.name===srcs[0].name)?4:srcs.length>1&&srcs.every(s=>s.type===srcs[0].type)?2:0;
   const ok=!!(fr&&gems.length&&real.length&&L1&&L2&&L3&&L4!==false);
-  const dc=hiCat?(hiCat<=11?DC[hiCat-1]:12+2*hiCat)+(riders.length?1:0):0,cost=hiCat&&hiCat<=11?COST[hiCat-1]:null,time=(hiCat&&hiCat<=11?TIME[hiCat-1]:"GM's call")+(riders.length?" + 1 day (rider)":"");
+  const dc=hiCat?(hiCat<=11?DC[hiCat-1]:12+2*hiCat)+(riders.length?1:0):0,cost=hiCat?(cons<=11?COST[Math.max(1,cons)-1]:null):null,time=(hiCat&&hiCat<=11?TIME[hiCat-1]:"GM's call")+(riders.length?" + 1 day (rider)":"");
   const gemCost=gems.reduce((n,g)=>n+(g.pp<=11?GEM[g.pp-1]:0),0);
   return {fr,frame,gems,supply,cats,cons,hiCat,hiGem,over,L1,L2,L3,L4,riders,real,purity,ok,dc,cost,time,gemCost};
 }
@@ -462,15 +462,15 @@ function stepHTML(){
     ${k.ok?`<div class="verdict win"><h4>The piece holds.</h4><p style="margin:0">Frame ${k.frame} PP · Supply ${k.supply} PP · Consumption ${k.cons} PP — ${k.supply-k.cons} PP spare to grow it later.</p></div>`
      :`<div class="verdict lose"><h4>The forge would refuse it.</h4><ul style="margin:4px 0 0;padding-left:20px">${msgs.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div>`}
     <h3 class="t">Full price</h3><table class="tb"><tbody>
-     <tr><td>Base item craft (DMG 2024)</td><td class="num">${gp(+S.craft||0)}</td></tr>
-     <tr><td>Soulforge cost (highest catalyst ${k.hiCat||"—"} PP)</td><td class="num">${k.cost!=null?gp(k.cost):"GM's call"}</td></tr>
+     <tr><td>Frame craft (core rules)</td><td class="num">${gp(+S.craft||0)}</td></tr>
+     <tr><td>Soulforge cost (total Consumption ${k.cons||"—"} PP)</td><td class="num">${k.cost!=null?gp(k.cost):"GM's call"}</td></tr>
      <tr><td>Soulgems (minimum catalog value)</td><td class="num">${gp(k.gemCost)}</td></tr>
      <tr><td><b>Total</b></td><td class="num"><b>${k.cost!=null?gp((+S.craft||0)+k.cost+k.gemCost):"—"}</b></td></tr></tbody></table>`;
   }
   if(S.step===4){
     const n=k.hiGem;
     return `<h2 class="t">5 · The ritual</h2>
-    <p class="rule">A dark ritual, resolved on one roll: the Soulforger, at least <b>Novice</b> with Soulforging Tools, makes a <b>Soulforging Tools (CHA)</b> check. DC, time and cost follow the highest catalyst. The circle performs: each performer rolls <b>Performance (CHA)</b> once, DC <b>${k.hiCat?8+k.hiCat:"8 + PP"}</b>, and each success gives <b>+2</b>. One member who does not perform, at least Novice, may <b>Help</b> (+2). Soulforger, performers and helper together: at most <b>${k.hiCat||"PP"}</b>. The attunee must be physically present.</p>
+    <p class="rule">A dark ritual, resolved on one roll: the Soulforger, at least <b>Novice</b> with Soulforging Tools, makes a <b>Soulforging Tools (CHA)</b> check. DC and time follow the highest catalyst; the cost follows the item's total Consumption (the sum of its catalysts' PP). The circle performs: each performer rolls <b>Performance (CHA)</b> once, DC <b>${k.hiCat?8+k.hiCat:"8 + PP"}</b>, and each success gives <b>+2</b>. One member who does not perform, at least Novice, may <b>Help</b> (+2). Soulforger, performers and helper together: at most <b>${k.hiCat||"PP"}</b>. The attunee must be physically present.</p>
     <dl class="facts"><dt>Soulforge DC</dt><dd><b>${k.dc||"—"}</b>${k.riders.length?" (includes +1 for the rider)":""}</dd><dt>Maturation</dt><dd>${esc(k.time)} (1 day of work at the forge, then the item matures, watched by the forge's keeper)</dd><dt>Forge cost</dt><dd>${k.cost!=null?gp(k.cost):"GM's call"}</dd>
     <dt>Life cost</dt><dd>${n?n+"d10 necrotic":"—"} (1d10 per PP of the highest Soulgem) — the circle absorbs it, split as the Soulforger decides</dd>
     <dt>On a failure</dt><dd>by less than 5 → one reroll at +25% cost and time, then Mishaps if it fails too · by 5 or more → Mishaps</dd>

@@ -152,7 +152,7 @@ const PP_MAX = 11;
 const TIERS  = ["Common","Uncommon","Uncommon+","Rare","Rare+","Very Rare","Very Rare+","Legendary","Legendary+","Epic","Epic+"];
 const DCS    = [13,16,18,20,22,24,26,28,30,32,34];
 const TIMES  = ["a few hours","1 day","2 days","3 days","5 days","1 week","2 weeks","1 month","6 weeks","2 months","3 months"];
-const COSTS  = [20,200,650,2000,6500,20000,65000,200000,650000,2000000,6500000];
+const COSTS  = [25,100,300,1000,3000,10000,22500,50000,110000,250000,560000]; /* 1/4 of the DMG 2024 price of the tier; tier = total Consumption */
 const GEMMIN = [50,100,250,500,750,1000,2500,5000,10000,25000,50000];
 const TYPES  = ["Aberration","Beast","Celestial","Construct","Dragon","Elemental","Fey","Fiend","Giant","Humanoid","Monstrosity","Ooze","Plant","Undead"];
 const ORGANS = {Aberration:"main eye",Beast:"heart",Celestial:"divine spark",Construct:"lifespark",Dragon:"heart",Elemental:"elemental core",Fey:"psyche",Fiend:"infernal spark",Giant:"marrow",Humanoid:"eye",Monstrosity:"heart",Ooze:"vesicle",Plant:"sap",Undead:"undying heart"};
@@ -562,7 +562,7 @@ function renderPrep(){
   const unidentified=inv.parts.filter(p=>p.role==="Catalyst"&&!p.identified);
   box.innerHTML=`
   <div class="card"><h2>1 · Craft the Structure → body</h2>
-    <p class="hint">An artisan crafts the harvested part into the item's body at its <b>DMG 2024 price</b> (crafting check &amp; time off-app). The frame's PP caps every part mounted on it.</p>
+    <p class="hint">An artisan crafts the harvested part into the item's body at its <b>production cost under the core rules</b> (crafting check &amp; time off-app). The frame's PP caps every part mounted on it.</p>
     ${rawStruct.length?`<div class="row">
       <div><label>Structure part</label><select id="prStr">${rawStruct.map(p=>`<option value="${p.id}">${esc(p.name||p.creature+" part")} — ${p.pp} PP (${esc(p.creature)})</option>`).join("")}</select></div>
       <div><label>Base item it becomes</label><input type="text" id="prBase" placeholder="longsword, cloak, ring…"></div>
@@ -590,7 +590,7 @@ function renderPrep(){
     const p=findIn(inv,"parts",$p("prStr").value); const base=$p("prBase").value.trim();
     if(!base){alert("Name the base item (what the body becomes).");return;}
     p.crafted=true; p.baseItem=base;
-    modal(`<h3>Body crafted</h3><p><b>${esc(p.creature)}</b> part worked into a <b>${esc(base)}</b> — a ${p.pp}-PP frame (${tierName(p.pp)}).</p><p class="hint">Remember: base-item craft paid at DMG 2024 price, plus further materials of value.</p>`);
+    modal(`<h3>Body crafted</h3><p><b>${esc(p.creature)}</b> part worked into a <b>${esc(base)}</b> — a ${p.pp}-PP frame (${tierName(p.pp)}).</p><p class="hint">Remember: the frame is crafted at its production cost under the core rules, plus further materials of value — before you come to the Soulforge.</p>`);
     renderAll();
   };
   if(essences.length&&inv.gems.length){
@@ -765,6 +765,7 @@ function renderForge(){
   const selCats=FORGE_SEL.cats.map(id=>inv.parts.find(p=>p.id===id)).map(p=>({...p,pp:p.power.pp,uses:p.power.uses||1,family:p.power.family,name:p.name||p.power.name}));
   const laws = body?checkLaws(body.pp,selGems,selCats,0):null;
   const highest = selCats.reduce((m,x)=>Math.max(m,x.pp),1);
+  const totalCons = selCats.reduce((s,x)=>s+catConsumption(x),0); /* the cost follows the item's total Consumption */
   /* Riders (0 PP, CR 0–½): one per item, beside at least one real catalyst; +1 DC and +1 day. */
   const riders=selCats.filter(x=>x.pp===0), realCats=selCats.filter(x=>x.pp>=1);
   const riderOk=riders.length===0||(riders.length===1&&realCats.length>0);
@@ -817,7 +818,7 @@ function renderForge(){
       <div class="stat"><span class="v">${forgeDC}</span><span class="l">Soulforge DC</span></div>
       <div class="stat"><span class="v">${highest}</span><span class="l">Highest catalyst PP</span></div>
       <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${forgeTime}</span><span class="l">Maturation (1 day of work)</span></div>
-      <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${gp(costFor(highest))}</span><span class="l">Forge cost</span></div>
+      <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${gp(costFor(totalCons))}</span><span class="l">Soulforge cost (total ${totalCons} PP)</span></div>
       <div class="stat"><span class="v" style="font-size:15px;padding-top:6px">${selGems.length?Math.max(...selGems.map(g=>g.pp)):1}d10</span><span class="l">Life cost — the circle absorbs it</span></div>
     </div>
     <p class="hint">Dark ritual — <b>one roll</b>. The <b>Soulforge leader</b>, at least Novice with Soulforging Tools, makes the check and may keep the item themselves. The circle performs (Performance DC 8 + PP, +2 per success); one non-performer at least Novice may Help (+2); leader, performers and helper together are at most the item's PP. The attunee must be physically present, and may perform, help or only watch. The Life cost (1d10 per PP of the highest Soulgem) is rolled once the outcome is known, and the circle absorbs it as the leader decides.</p>
@@ -880,7 +881,7 @@ function renderForge(){
         alert("The attunee's name may only use letters, digits, spaces, hyphens and underscores (40 max).");return;}
       const lifeDice=selGems.length?Math.max(...selGems.map(g=>g.pp)):1;
       runForgeRitual({name,body,selGems,selCats,owner:attunee,forger:FORGE_LEADER,lifeDice,
-        rollMode:mod.mode,bonusDice:mod.dice,bonus,manual,dc:forgeDC,highest,char:c,rerolled:false});
+        rollMode:mod.mode,bonusDice:mod.dice,bonus,manual,dc:forgeDC,highest,totalCons,char:c,rerolled:false});
     };
   }
 }
@@ -1037,7 +1038,7 @@ function mishapButtons(mr,ctx,out){
     case 7: btns.push(["Finish it (forger takes a Chaos effect)","",()=>finishWithFlaw(null)]); break;
     case 8: btns.push(["Finish it — brittle","",()=>finishWithFlaw("Brittle — breaks on a natural 1, or sheds a charge unbidden.")]); break;
     case 9:
-      btns.push([`Pay ${gp(costFor(ctx.highest))} again & finish`,"",()=>finishWithFlaw(null)]);
+      btns.push([`Pay ${gp(costFor(ctx.totalCons||ctx.highest))} again & finish`,"",()=>finishWithFlaw(null)]);
       btns.push(["Refuse — lose everything","danger",async()=>{ const ok=await guardedServerAction(()=>consumeServer([ctx.body.id,...ctx.selGems.map(g=>g.id),...ctx.selCats.map(c=>c.id)])); if(ok===null)return; FORGE_SEL={body:null,gems:[],cats:[]}; closeDice(); renderAll(); }]);
       break;
     case 10:
@@ -1116,10 +1117,13 @@ function renderGrow(){
   }
   if(it&&GROW.action) growAction(box.querySelector("#gwBody"),c,it,GROW.action);
 }
-function growCostLine(it,extra){
-  const goldHalf=Math.round(costFor(itemHighestCat(it))/2);
+function growCostLine(it,extra,newCons){
+  /* Gold = Soulforge cost of the new total Consumption minus the old one, at least half the item's cost. */
+  const oldCons=itemConsumption(it), nowCons=(newCons==null?oldCons:newCons);
+  const newCost=costFor(nowCons), diff=newCost-costFor(oldCons), half=Math.round(newCost/2);
+  const gold=Math.max(diff,half);
   return `<div class="reminders"><b>Cost & risks of this change</b>
-    One change = one Soulforging roll (mishaps apply). Gold: <b>${gp(goldHalf)}</b> (half the item's forge cost). ${extra}
+    One change = one Soulforging roll (mishaps apply). Gold: <b>${gp(gold)}</b> (${gold===diff?`the Soulforge cost of ${nowCons} PP minus that of ${oldCons} PP`:"half the item's Soulforge cost"}). ${extra}
     On a failure by 5+, <b>the parts being moved are destroyed</b>.</div>`;
 }
 function soulforgePayload(it){
@@ -1250,7 +1254,7 @@ function growAction(host,c,it,action){
     host.innerHTML+=`<div class="row"><div><label>Catalyst</label><select id="ucCat">${eligible.map(x=>`<option value="${x.id}">${esc(x.name)} — ${x.pp} PP, currently ${x.uses||1}×/rest${(x.usesUpgrades||0)>0?" (already improved)":""}</option>`).join("")}</select></div></div><div id="ucInfo"></div>`;
     const sel=host.querySelector("#ucCat");
     const info=()=>{ const x=it.catalysts.find(k=>k.id===sel.value);
-      host.querySelector("#ucInfo").innerHTML=growCostLine(it,`PP cost: <b>+1 PP per extra use</b>, paid from spare Supply (currently <b>${spare} PP</b> spare). ${x.uses||1}→${(x.uses||1)+1} uses/rest.`);
+      host.querySelector("#ucInfo").innerHTML=growCostLine(it,`PP cost: <b>+1 PP per extra use</b>, paid from spare Supply (currently <b>${spare} PP</b> spare). ${x.uses||1}→${(x.uses||1)+1} uses/rest.`,itemConsumption(it)+1);
       growRitualUI(host,c,it,{
         desc:`${x.name}: ${x.uses||1}→${(x.uses||1)+1} uses/rest`,
         provenance:[{creature:it.structure.creature,ctype:it.structure.ctype},...it.soulgems.map(g=>({creature:g.creature,ctype:g.ctype})),...it.catalysts.map(k=>({creature:k.creature,ctype:k.ctype}))],
@@ -1270,7 +1274,7 @@ function growAction(host,c,it,action){
     const sel=host.querySelector("#rfStr");
     const info=()=>{ const p=findIn(inv,"parts",sel.value);
       const maxMounted=Math.max(1,...it.soulgems.map(g=>g.pp),...it.catalysts.map(x=>x.pp));
-      host.querySelector("#rfInfo").innerHTML=growCostLine(it,`No PP cost — pay the new part and the body's re-craft (DMG 2024, off-app). The body is rebuilt around the same gems and catalysts; the ceiling ${p.pp>it.structure.pp?"rises":"changes"} to <b>${p.pp} PP</b>. On a failure by 5+, <b>both the old and the new frame parts burn</b>; mounted gems and catalysts survive.`);
+      host.querySelector("#rfInfo").innerHTML=growCostLine(it,`No PP cost — pay the new part and the body's re-craft (core rules, off-app). The body is rebuilt around the same gems and catalysts; the ceiling ${p.pp>it.structure.pp?"rises":"changes"} to <b>${p.pp} PP</b>. On a failure by 5+, <b>both the old and the new frame parts burn</b>; mounted gems and catalysts survive.`);
       growRitualUI(host,c,it,{
         desc:`re-framed around ${p.creature} part (${it.structure.pp}→${p.pp} PP frame)`,
         provenance:[{creature:p.creature,ctype:p.ctype},...it.soulgems.map(g=>({creature:g.creature,ctype:g.ctype})),...it.catalysts.map(x=>({creature:x.creature,ctype:x.ctype}))],
@@ -1298,7 +1302,7 @@ function growAction(host,c,it,action){
       if(!addP&&!remC){ el.innerHTML=`<div class="hint">Choose a catalyst to add, remove, or both (replace).</div>`; return; }
       const newCats = it.catalysts.filter(x=>x!==remC).concat(addP?[{name:addP.power.name,pp:addP.power.pp,uses:addP.power.uses||1}]:[]);
       const laws=checkLaws(it.structure.pp,it.soulgems,newCats,it.supplyBonus||0);
-      el.innerHTML=growCostLine(it,`PP: the new part's PP (${addP?addP.power.pp:0})${remC?` — the removal frees ${catConsumption(remC)} PP`:""}.`);
+      el.innerHTML=growCostLine(it,`PP: the new part's PP (${addP?addP.power.pp:0})${remC?` — the removal frees ${catConsumption(remC)} PP`:""}.`,newCats.reduce((s,x)=>s+catConsumption(x),0));
       growRitualUI(el,c,it,{
         desc:`${remC?`removed ${remC.name}`:""}${remC&&addP?", ":""}${addP?`mounted ${addP.power.name}`:""}`,
         provenance:[{creature:it.structure.creature,ctype:it.structure.ctype},...it.soulgems.map(g=>({creature:g.creature,ctype:g.ctype})),...it.catalysts.filter(x=>x!==remC).map(x=>({creature:x.creature,ctype:x.ctype})),...(addP?[{creature:addP.creature,ctype:addP.ctype}]:[])],

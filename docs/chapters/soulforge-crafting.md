@@ -73,7 +73,7 @@ Three ingredients make a piece; the fourth phase fuses them. Each ingredient bri
 | **Soulgem** | a catalog gem infused with a slain creature's Essence — the item's fuel cell (max 3 per item) | **Power Supply** — the pooled PP that feeds the catalysts |
 | **Catalyst** | the magical property itself, slotted in as is | **Power Consumption** — the PP its power burns |
 
-> **Full price** of a piece = base-item craft *(DMG 2024)* + Soulforge cost + the Soulgem(s).
+> **Full price** of a piece = Frame craft *(core rules)* + the Soulgem(s) + Soulforge cost. You come to the Soulforge with the Frame already crafted and the Soulgems already bought and infused: the Soulforge cost pays for the soulforging alone.
 
 ### The three laws of equilibrium
 
@@ -116,7 +116,7 @@ A **rider** is what a creature of **CR 0, 1/8, 1/4 or 1/2** leaves behind: an **
 - **One rider per item.** It rides on the item for free: **0 PP**, Consumption doesn't move.
 - **The item needs a real catalyst** (1 PP or more). There is no item made of riders alone.
 - **It makes the forge harder and longer:** **+1 to the Soulforging DC** and **+1 day of maturation**. At creation it goes into the same roll as everything else.
-- **Added or swapped later** = a change (*Growing an item*): one roll at the item's DC + 1, 1 day, half the forge cost.
+- **Added or swapped later** = a change (*Growing an item*): one roll at the item's DC + 1, 1 day, half the item's Soulforge cost.
 - **A body-forged gem** can carry its rider too.
 - **The context is fixed by the creature** when it is harvested, written on the part, and the GM validates it. A narrow context excludes most scenes — a place (underwater, underground, in a forest, in a city), a time (at night), a state (still, flying, mounted), a target (beasts, undead), a precise gesture (knock prone, slip a grapple, carry a load). *"When I'm in danger"* is not narrow.
 - **No stacking.** A rider's edge counts as the bearer's *individual* synergy, and two riders or catalysts never stack on the same roll — only one edge counts.
@@ -171,7 +171,7 @@ One window: 1d4 minutes from death. After it closes, the magic fades and nothing
 
 ### 3 · Preparation — *craft, infuse, ready*
 
-- **Structure → a crafting check.** An artisan crafts the harvested part into the item's body at its DMG 2024 price, adding further materials of value to finish the object (a bone worked into a hilt, then the blade, fittings and leather that complete the weapon).
+- **Structure → a crafting check.** An artisan crafts the harvested part into the item's body at its production cost under the core rules, adding further materials of value to finish the object (a bone worked into a hilt, then the blade, fittings and leather that complete the weapon).
 - **Essence → a spell, no check.** Within one hour of death, hold a gemstone beside the creature's **signature organ** (phase 2) and cast **[Transfer Essence](spells.md#transfer-essence)** *(1st-level)*. The gem becomes a **Soulgem** — one cell of the item's **Power Supply**. *(**Gentle Repose** stretches this to 10 hours.)*
 - **Catalyst → no check.** Slotted in as is, carrying its power.
 
@@ -190,14 +190,21 @@ One window: 1d4 minutes from death. After it closes, the magic fades and nothing
 
 ### 4 · Soulforging — *complete the item*
 
-One **Soulforging Tools (CHA)** check against the Soulforge DC finishes a piece — far faster than ordinary crafting. DC, time and cost follow the PP of the highest catalyst (`DC ≈ 12 + 2·PP`, cost geometric):
+**Come ready.** You arrive at the Soulforge with every ingredient prepared: the **Frame** crafted (phase 3, at its production cost under the core rules), the **Soulgems** bought and infused, the **catalysts** identified. The forge does the soulforging, nothing else.
 
-| PP (highest catalyst) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+One **Soulforging Tools (CHA)** check against the Soulforge DC finishes a piece — far faster than ordinary crafting. **DC and time** follow the PP of the **highest catalyst** (`DC ≈ 12 + 2·PP`). **Cost** follows the item's tier: its **total Consumption**, the sum of its catalysts' PP.
+
+| PP | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Tier | Com | Unc | Unc+ | Rare | Rare+ | VR | VR+ | Leg | Leg+ | Epic | Epic+ |
-| **DC** | 13 | 16 | 18 | 20 | 22 | 24 | 26 | 28 | 30 | 32 | 34 |
-| **Maturation** | hours | 1 day | 2 days | 3 days | 5 days | 1 wk | 2 wk | 1 mo | 6 wk | 2 mo | 3 mo |
-| **Forge cost** | 20 | 200 | 650 | 2k | 6.5k | 20k | 65k | 200k | 650k | 2M | 6.5M gp |
+| **DC** *(highest catalyst)* | 13 | 16 | 18 | 20 | 22 | 24 | 26 | 28 | 30 | 32 | 34 |
+| **Maturation** *(highest catalyst)* | hours | 1 day | 2 days | 3 days | 5 days | 1 wk | 2 wk | 1 mo | 6 wk | 2 mo | 3 mo |
+| **Soulforge cost** *(total Consumption)* | 25 | 100 | 300 | 1k | 3k | 10k | 22.5k | 50k | 110k | 250k | 560k gp |
+
+- **Why this cost.** It is a quarter of the DMG 2024 price of a magic item of the same tier (Common 100, Uncommon 400, Rare 4,000, Very Rare 40,000, Legendary 200,000 gp). Finding the ingredients is the real price, and a soulforged item has no true resale value: it binds to its bearer, and taking someone else's needs a costly re-forging. The "+" tiers sit halfway between their neighbours; beyond Legendary, ×5 per named tier.
+
+> [!example] A flame sword +1
+> *A +1 catalyst (2 PP) and a 1d6 fire catalyst (2 PP): Consumption 4, a Rare item. DC 16 and 1 day of maturation (highest catalyst: 2 PP); Soulforge cost 1,000 gp (total: 4 PP).*
 
 **Work and maturation.** The work at the forge takes one day. The item then matures for the time in the table (3 months means 3 months), watched over by whoever keeps the Soulforge.
 
@@ -275,7 +282,7 @@ A finished item is never scrapped — it is re-forged to grow. Three facts frame
 **What a change costs — three currencies, every time:**
 
 1. **PP** — the amount in the table below, paid from spare Supply (Supply − current Consumption). Not enough spare? First add a gem (max 3) or upgrade one.
-2. **Gold** — half the item's forge cost (the cost line of its highest catalyst), for the ritual itself.
+2. **Gold** — the Soulforge cost of the item's new total Consumption, minus that of its old one: growing step by step costs what forging it at once would. At least half the item's Soulforge cost, since a swap, a removal or a rider moves no PP but is still a ritual.
 3. **Parts** — any new gem or catalyst is bought or harvested at its own price.
 
 | Change | Rule | PP cost |
@@ -289,7 +296,7 @@ A finished item is never scrapped — it is re-forged to grow. Three facts frame
 - *The forge cannot relearn the same soul, only feed it more* — that is why a catalyst's power never rises, only its uses.
 
 > [!example] Growing, in practice
-> - *The flame sword above (Frame 4 · Supply 8 · Consumption 4) has 4 PP to spare. Its owner pays +1 PP and half the forge cost in gold: the fire strike now works twice per rest. Consumption: 5/8.*
+> - *The flame sword above (Frame 4 · Supply 8 · Consumption 4) has 4 PP to spare. Its owner pays +1 PP and 2,000 gp (3,000 gp for a 5-PP item, minus the 1,000 gp of a 4-PP one): the fire strike now works twice per rest. Consumption: 5/8.*
 > - *Next season, one roll mounts a second **catalyst** — a 3-PP fire ward. Consumption: 8/8, the Supply is full. The frame (4 PP) still caps any single part at 4 PP.*
 > - *A hunter's cloak (Frame 6 · one 4-PP gem · Consumption 4) needs one more point: instead of hunting a second gem, the forger upgrades the gem to 5 PP — allowed once per gem — and buys the use with the new spare point.*
 > - *An old ring's Feather Fall catalyst is pulled and a Fly catalyst set in its place, all on one roll. Had the roll failed by 5+, both catalysts — the parts being moved — would have burnt.*
