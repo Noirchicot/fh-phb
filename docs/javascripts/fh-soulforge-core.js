@@ -315,7 +315,7 @@
   function notationHtml(item, catalogue, esc) {
     var n = ingredientNotation(item, catalogue);
     if (!n) return "";
-    return '<div class="sf-note">' + notationLines(n, esc).map(function (l, i) { return '<div class="sf-l' + (i + 1) + '">' + l + "</div>"; }).join("") + "</div>";
+    return '<div class="sf-note">' + notationLines(n, esc).map(function (l, i) { return '<div class="sf-l' + (i + 1) + (/^<b>Effect<\/b>/.test(l) ? " sf-effect" : "") + '">' + l + "</div>"; }).join("") + "</div>";
   }
   function notationText(item, catalogue) {
     var n = ingredientNotation(item, catalogue);
