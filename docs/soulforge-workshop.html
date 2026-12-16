@@ -176,7 +176,7 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px}
 .pc h4{margin:0;font-family:"FH Cinzel",Georgia,serif;color:var(--gold-hi);font-size:16px;line-height:1.2}
 .pc .pp{font-variant-numeric:tabular-nums;color:var(--ember);font-weight:700;white-space:nowrap}
 .pc .pp.rd{color:var(--soul)}
-.pc .sub{font-size:14px;color:var(--muted)}.pc .sub.sf-origin{color:var(--soul)}
+.pc .sub{font-size:14px;color:var(--muted)}.pc .sub.sf-origin{color:var(--soul);font-size:15.5px;margin:2px 0 4px}.pc .sub.sf-origin b{font-weight:800}.pc .sub .cr{font-weight:800;border:1px solid var(--soul);border-radius:4px;padding:0 5px;margin-left:4px}.pc .sub .ty{color:var(--muted);font-size:14px}
 .pc .tags{display:flex;flex-wrap:wrap;gap:5px}
 .pc .tags span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:#ddd2b3}
 .pc p{margin:0;font-size:15px;color:#ddd2b3}
@@ -636,7 +636,7 @@ function renderPowers(){
   $("#pCards").innerHTML=L.slice(0,pShown).map(x=>{const c=x.c,p=c.power,t=x.t,rd=isRider(c);
     const tags=[t.kind,...t.el,...t.co,t.sk,t.use,c.slot_hint].filter(Boolean);
     return `<article class="pc"><div class="top"><h4>${esc(partName(c))}</h4><span class="pp${rd?" rd":""}">${rd?"rider":p.pp+" PP"}</span></div>
-     <div class="sub sf-origin"><b>${esc(c.creature)}</b> (${esc(c.type)}, CR ${esc(c.cr)})</div>
+     <div class="sub sf-origin"><b>${esc(c.creature)}</b> <span class="cr">CR ${esc(c.cr)}</span> <span class="ty">${esc(c.type)}</span></div>
      <div class="tags">${tags.map(v=>`<span>${esc(v)}</span>`).join("")}</div>
      ${(sp=>`<p class="fx"><b>Effect</b> ${esc(sp.effect)}</p>${sp.desc?`<p class="ds"><i>${esc(sp.desc)}</i></p>`:""}`)(FHSoulforgeCore.splitPowerText(p))}
      <div class="acts"><button class="btn sm" data-padd="${c.id}">Add to the forge</button><button class="btn sm" data-peq="${c.id}">Same power elsewhere</button><button class="btn sm" data-pcre="${esc(c.creature)}">Creature</button></div></article>`}).join("")
