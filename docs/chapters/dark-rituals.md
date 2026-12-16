@@ -277,7 +277,7 @@ The rite that binds power into a crafted object: the ritual face of [Soulforge C
 - **Time:** one day of work at the forge. The item then matures for the catalyst's time, from a few hours to three months by tier, watched over by whoever keeps the Soulforge.
 - **Failure:** by less than 5, one reroll at +25% cost and time, then the [mishaps table](soulforge-crafting.md#5-mishaps-and-boons) if it fails again. By 5 or more, the mishaps table.
 
-**Effect.** Gives a **soulforged item** one more power, never replaces it: the Soulgem and its catalyst go into the object, within the [three laws](soulforge-crafting.md#1-the-soulforge-in-four-words). Beat the DC by 5, or roll a natural 20, and also roll a **boon**.
+**Effect.** Gives a **soulforged item** one more power, never replaces it: the Soulgem and its catalyst go into the object, within the [three laws](soulforge-crafting.md#1-the-soulforge-in-four-words): three powers and 11 PP at most. Beat the DC by 5, or roll a natural 20, and also roll a **boon**.
 
 > *Every soulforged blade remembers the creature it was made from. The best ones remember it fondly.*
 

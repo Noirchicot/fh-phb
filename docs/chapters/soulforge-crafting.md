@@ -19,7 +19,7 @@ Everything in the Soulforge is measured in [Power Points](#power-points) (**PP**
 Three laws hold every item together:
 
 1. **One power per gem.** Each Soulgem carries one catalyst, of at most its own PP.
-2. **Three powers, no more.** Three Soulgems per item, so three catalysts. One [rider](#6-riders) can be added on top.
+2. **Three powers, 11 PP at most.** Three Soulgems per item, so three catalysts, and together they hold 11 PP at most. One [rider](#6-riders) can be added on top.
 3. **One roll per power.** Each catalyst is bound by its own roll, and the more PP the item holds, the harder it gets.
 
 > *Example — Lirien wants a flame sword +1. She needs two catalysts: a +1 weapon (2 PP) and 1d6 fire damage (2 PP), and a Soulgem of at least 2 PP for each. A smith makes the sword. At the forge, two rolls: DC 14 for the +1, then DC 16 for the fire, once the sword holds 4 PP. 1 day of maturation, 1,000 gp in all.*
@@ -52,6 +52,7 @@ How to read it:
 
 - **A part's PP** comes from the creature it was taken from. A CR 9 dragon gives a 5-PP Essence, and its breath sac a catalyst of up to 5 PP.
 - **Forge DC** is **12 + the item's total PP**, the power you bind included.
+- **An item holds 11 PP at most**, the last row: its hardest roll is DC 23.
 - **Maturation** follows **the catalyst you bind**.
 - **Forge cost** follows the **total PP of the item's catalysts**: each roll pays the difference (section 3.4).
 - **A Soulgem** is any ordinary gemstone worth at least the value on its row. Beyond Epic+, it takes a unique gem.
@@ -151,7 +152,7 @@ A soulforged item is never replaced: it is forged again to grow. Each change is 
 
 | Change | What it does |
 | --- | --- |
-| **Add a power** | set one more Soulgem and its catalyst, up to three |
+| **Add a power** | set one more Soulgem and its catalyst, up to three and 11 PP |
 | **Replace a power** | pull a catalyst and bind another to the same gem, of at most its PP |
 | **Remove a power** | pull a gem and its catalyst, to free a place |
 | **Grow a Soulgem** | one gem gains +1 PP, once per gem ever; pay the next gem value |
@@ -323,7 +324,7 @@ The magic of an item, taken from a creature. A Soulgem carries one, of at most i
 The power a creature's body held, drawn from its signature organ into a gem by *Transfer Essence*. Not its soul.
 
 #### Forge cost
-The gold the forge asks, read on the PP ladder at the total PP of the item's catalysts. Each rite pays the difference.
+The gold the forge asks, read on the PP ladder at the total PP of the item's catalysts, 11 at most. Each rite pays the difference.
 
 #### Forge DC
 The DC of the Soulforger's roll: 12 + the item's total PP, the power being bound included.
@@ -347,7 +348,7 @@ The item that holds the gems: a sword, a cloak, a ring, made under the core rule
 The one who leads the rite and makes the forge roll, at least Novice with Soulforging Tools.
 
 #### Soulgem
-A gem filled with Essence. It carries one catalyst, of at most its PP. Three at most per item.
+A gem filled with Essence. It carries one catalyst, of at most its PP. Three at most per item, 11 PP of catalysts in all.
 
 #### Soulsmith
 The owner of a Soulforge.

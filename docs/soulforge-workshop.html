@@ -380,8 +380,8 @@ $("#fNym").addEventListener("change",e=>{NYM=e.target.checked;FHSoulforgeCore.se
 
 /* ── Forge: derived numbers ──
    Laws since 2026-12-16 (Eric): the object has no PP; one power per Soulgem, each catalyst no
-   stronger than its gem; three gems, so three powers; one rider on top; one rite per power, at
-   DC 12 + the item's total PP once that power is bound. Powers are bound weakest first here. */
+   stronger than its gem; three gems, so three powers; 11 PP of catalysts at most; one rider on top;
+   one rite per power, at DC 12 + the item's total PP once that power is bound. Powers are bound weakest first here. */
 function calc(){
   const gems=S.gems.map(n=>CRE[n]).filter(Boolean);
   const cats=S.cats.map(i=>CATS[i]).filter(Boolean),cons=cats.filter(c=>!isRider(c)).reduce((n,c)=>n+c.power.pp,0);
@@ -393,9 +393,10 @@ function calc(){
   const L1=real.length&&gems.length?real.length<=gems.length&&pairs.every(p=>p.fits):null;
   const L2=gems.length?gems.length<=3:null;
   const L4=riders.length?(riders.length===1&&real.length>0):null;
+  const L3=real.length?cons<=11:null;
   const srcs=[...gems,...cats.map(c=>CRE[c.creature])].filter(Boolean);
   const purity=srcs.length>1&&srcs.every(s=>s.name===srcs[0].name)?4:srcs.length>1&&srcs.every(s=>s.type===srcs[0].type)?2:0;
-  const ok=!!(gems.length&&real.length&&L1&&L2&&L4!==false);
+  const ok=!!(gems.length&&real.length&&L1&&L2&&L3&&L4!==false);
   const costAt=t=>t<1?0:t<=11?COST[t-1]:null;
   /* one rite per power, weakest first; the rider rides with the first rite */
   let total=0,paid=0;
@@ -409,7 +410,7 @@ function calc(){
   });
   const cost=costAt(cons),dc=cons?12+cons:0;
   const gemCost=gems.reduce((n,g)=>n+(g.pp<=11?GEM[g.pp-1]:0),0);
-  return {gems,cats,cons,hiCat,pairs,rites,L1,L2,L4,riders,real,purity,ok,dc,cost,gemCost};
+  return {gems,cats,cons,hiCat,pairs,rites,L1,L2,L3,L4,riders,real,purity,ok,dc,cost,gemCost};
 }
 function renderCase(){
   const k=calc(),max=3;
@@ -422,6 +423,7 @@ function renderCase(){
   <ul class="laws">
    ${law(k.L1,"One power per gem — each catalyst no stronger than its gem")}
    ${law(k.L2,"Three gems, no more")}
+   ${law(k.L3,"11 PP at most in all")}
    ${law(k.real.length?true:null,"One rite per power — DC 12 + the item's total PP")}
    ${k.L4!==null?law(k.L4,"One rider per item, beside a real power"):""}
   </ul>
@@ -441,7 +443,7 @@ function creatureOptions(filter,act,label){
 function stepHTML(){
   const k=calc();
   if(S.step===0)return `<h2 class="t">1 · The object</h2>
-   <p class="rule">The <b>soul-bound object</b> is the item itself — a sword, a cloak, a ring — made under the core rules, in any material. It has <b>no PP</b>: it holds up to three Soulgems, each carrying one power, plus one rider. A harvested bone or hide can go into it, for the look.</p>
+   <p class="rule">The <b>soul-bound object</b> is the item itself — a sword, a cloak, a ring — made under the core rules, in any material. It has <b>no PP</b>: it holds up to three Soulgems, each carrying one power, 11 PP in all, plus one rider. A harvested bone or hide can go into it, for the look.</p>
    <div class="grid2"><label class="f">Name of the piece<input type="text" id="iName" value="${esc(S.name)}" placeholder="e.g. Emberfang"></label>
    <label class="f">Kind of item<select id="iForm">${["weapon","armor","wondrous"].map(f=>`<option ${S.form===f?"selected":""}>${f}</option>`).join("")}</select></label>
    <label class="f">Base item (DMG 2024)<input type="text" id="iBase" value="${esc(S.base)}" placeholder="e.g. Longsword"></label>
@@ -470,8 +472,9 @@ function stepHTML(){
     if(!k.real.length)msgs.push(k.cats.length?"Only riders — the piece needs a real power (1 PP or more).":"No catalyst — the piece has no power to bind.");
     if(k.riders.length>1)msgs.push(`One rider per item — ${k.riders.length} are mounted. Keep one.`);
     if(k.real.length>k.gems.length&&k.gems.length)msgs.push(`${k.real.length} powers for ${k.gems.length} gem(s): one power per gem. Add a gem (three at most) or drop a catalyst.`);
+    if(k.L3===false)msgs.push(`The powers add up to ${k.cons} PP: an item holds 11 PP at most. Drop or swap a catalyst.`);
     k.pairs.filter(p=>p.gem&&!p.fits).forEach(p=>msgs.push(`${partName(p.cat)} (${p.cat.power.pp} PP) is stronger than its gem (${p.gem.name}, ${p.gem.pp} PP). Use a stronger gem, or a weaker catalyst.`));
-    return `<h2 class="t">4 · Equilibrium</h2><p class="rule">Before you roll: one power per gem, each no stronger than its gem · three gems at most · one rider on top.</p>
+    return `<h2 class="t">4 · Equilibrium</h2><p class="rule">Before you roll: one power per gem, each no stronger than its gem · three gems at most · 11 PP in all · one rider on top.</p>
     ${k.ok?`<div class="verdict win"><h4>The piece holds.</h4><p style="margin:0">${k.real.length} power${k.real.length>1?"s":""} on ${k.gems.length} gem${k.gems.length>1?"s":""} · ${k.cons} PP in all · ${3-k.real.length} place${3-k.real.length===1?"":"s"} left to grow it later.</p></div>`
      :`<div class="verdict lose"><h4>The forge would refuse it.</h4><ul style="margin:4px 0 0;padding-left:20px">${msgs.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div>`}
     <h3 class="t">Full price</h3><table class="tb"><tbody>
