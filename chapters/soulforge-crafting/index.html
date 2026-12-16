@@ -1323,7 +1323,8 @@
   </a>
   
 </li>
-              <li class="md-nav__item">
+      
+        <li class="md-nav__item">
   <a href="#power-budget-item-equilibrium" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1879,7 +1880,8 @@
   </a>
   
 </li>
-              <li class="md-nav__item">
+      
+        <li class="md-nav__item">
   <a href="#power-budget-item-equilibrium" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2094,25 +2096,28 @@
 <h2 id="ingredient-notation">Ingredient notation<a class="headerlink" href="#ingredient-notation" title="Permanent link">&para;</a></h2>
 <p>Everywhere (character sheets, loot pages, AboveVTT chest, log, Discord, D&amp;D Beyond sheet, the site's inventory and workshop), an ingredient is written like this — spaces, order and bold exactly:</p>
 <div class="highlight"><pre><span></span><code>◆  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon
-**Origin** Ceratosaurus Alpha (Beast) · **Target** weapon · **Stability** 30d · **Soulforging DC** 16
+**Origin** Ceratosaurus Alpha (Beast, CR 3)
+**Target** weapon · **Stability** 30d · **Soulforging DC** 16
 **Effect** +1 weapon
 *A curved horn of translucent blue crystal, as long as a forearm. Held against the light, a pale vein runs unbroken from root to tip.*
 </code></pre></div>
 <p>On a sheet, it reads:</p>
 <p>◆&nbsp; <strong>Catalyst</strong> - Blue Crystal Horn - 2 PP Uncommon<br />
-<strong>Origin</strong> Ceratosaurus Alpha (Beast) · <strong>Target</strong> weapon · <strong>Stability</strong> 30d · <strong>Soulforging DC</strong> 16<br />
+<strong>Origin</strong> Ceratosaurus Alpha (Beast, CR 3)<br />
+<strong>Target</strong> weapon · <strong>Stability</strong> 30d · <strong>Soulforging DC</strong> 16<br />
 <strong>Effect</strong> +1 weapon<br />
 <em>A curved horn of translucent blue crystal, as long as a forearm. Held against the light, a pale vein runs unbroken from root to tip.</em></p>
 <ul>
-<li><strong>Line 1</strong>: symbol, <strong>two spaces</strong>, the <strong>type</strong> in bold, <code>-</code> name <code>-</code> PP and rarity (<code>-</code> value for a Soulgem).</li>
-<li><strong>Line 2</strong>: the fields, separated by <code>·</code>, labels in bold.</li>
-<li><strong>Line 3</strong>: <strong>Effect</strong> (catalyst; <code>unidentified</code> until <em>Identify</em> is cast) or <strong>To infuse</strong> (Essence). <strong>Line 4</strong>: the description, in italics.</li>
+<li><strong>Line 1</strong>: symbol, <strong>two spaces</strong>, the <strong>type</strong> in bold, <code>-</code> name <code>-</code> PP and rarity (<code>-</code> value for a Soulgem). One name only: the part's, short, without the creature's name (<code>Hook-Claw</code>, not <code>Ceratosaurus Hook-Claw</code>). The power gets no name of its own.</li>
+<li><strong>Line 2</strong>: <strong>Origin</strong> alone: the creature, then its type and CR in brackets.</li>
+<li><strong>Line 3</strong>: the other fields (Target, Stability, Soulforging DC), separated by <code>·</code>, labels in bold. A part with no other field skips this line.</li>
+<li><strong>Then</strong>: <strong>Effect</strong> (catalyst; <code>unidentified</code> until <em>Identify</em> is cast) or <strong>To infuse</strong> (Essence), then the description, in italics.</li>
 <li><strong>◆ ready for Soulforging</strong>: identified catalyst, Frame, Soulgem. <strong>◇ raw</strong>: Structure, Essence, unidentified catalyst. Both are plain text characters: they show in AboveVTT and on a D&amp;D Beyond sheet.</li>
-<li><strong>Effect</strong>: <code>unidentified</code> until an <em>Identify</em> spell is cast; then the effect (e.g. <code>+1 weapon</code>), and the symbol turns to ◆.</li>
+<li><strong>Effect</strong>: <code>unidentified</code> until an <em>Identify</em> spell is cast; then the effect (e.g. <code>+1 weapon</code>), and the symbol turns to ◆. Its uses are written once, in the effect itself (<code>1/short rest, when you hit…</code>), never repeated as a tag.</li>
 <li><strong>Description</strong>: in <em>italics</em>, below, 3 lines at most. It describes the object, without presuming how it will be used.</li>
 <li><strong>Stability</strong> = a duration only, never a date, on Catalyst and Structure: <code>30d</code> (<em>Gentle Repose</em> every 10 days: no limit). An Essence must be infused within the hour (10 h under <em>Gentle Repose</em>); Frame and Soulgem are stable.</li>
 <li><strong>Soulforging DC</strong> on the Catalyst only (the forge DC follows the strongest catalyst).</li>
-<li><strong>Origin</strong> on every part, Essence included (it counts for the purity bonus). For a spirit creature: <code>(Beast Spirit)</code>. A Structure's description hints at its origin; a Frame's reminds, in one line, that it is mostly made of a suitable material and carries fragments of the structure's bone.</li>
+<li><strong>Origin</strong> on every part, Essence included (it counts for the purity bonus). With the creature's CR: <code>(Beast, CR 3)</code>; for a spirit creature: <code>(Beast Spirit, CR 3)</code>. A Structure's description hints at its origin; a Frame's reminds, in one line, that it is mostly made of a suitable material and carries fragments of the structure's bone.</li>
 <li>
 <p><strong>Essence</strong> (before infusion): a liquid, usually blood, bile or the like. Notation:</p>
 <p>◇&nbsp; <strong>Essence</strong> - 3 PP Uncommon+<br />
@@ -2159,7 +2164,7 @@
 </tbody>
 </table>
 <blockquote>
-<p><strong>Full price</strong> of a piece = base-item craft <em>(DMG 2024)</em> + Soulforge cost + the Soulgem(s).</p>
+<p><strong>Full price</strong> of a piece = Frame craft <em>(core rules)</em> + the Soulgem(s) + Soulforge cost. You come to the Soulforge with the Frame already crafted and the Soulgems already bought and infused: the Soulforge cost pays for the soulforging alone.</p>
 </blockquote>
 <h3 id="the-three-laws-of-equilibrium">The three laws of equilibrium<a class="headerlink" href="#the-three-laws-of-equilibrium" title="Permanent link">&para;</a></h3>
 <ol>
@@ -2262,7 +2267,7 @@
 <li><strong>One rider per item.</strong> It rides on the item for free: <strong>0 PP</strong>, Consumption doesn't move.</li>
 <li><strong>The item needs a real catalyst</strong> (1 PP or more). There is no item made of riders alone.</li>
 <li><strong>It makes the forge harder and longer:</strong> <strong>+1 to the Soulforging DC</strong> and <strong>+1 day of maturation</strong>. At creation it goes into the same roll as everything else.</li>
-<li><strong>Added or swapped later</strong> = a change (<em>Growing an item</em>): one roll at the item's DC + 1, 1 day, half the forge cost.</li>
+<li><strong>Added or swapped later</strong> = a change (<em>Growing an item</em>): one roll at the item's DC + 1, 1 day, half the item's Soulforge cost.</li>
 <li><strong>A body-forged gem</strong> can carry its rider too.</li>
 <li><strong>The context is fixed by the creature</strong> when it is harvested, written on the part, and the GM validates it. A narrow context excludes most scenes — a place (underwater, underground, in a forest, in a city), a time (at night), a state (still, flying, mounted), a target (beasts, undead), a precise gesture (knock prone, slip a grapple, carry a load). <em>"When I'm in danger"</em> is not narrow.</li>
 <li><strong>No stacking.</strong> A rider's edge counts as the bearer's <em>individual</em> synergy, and two riders or catalysts never stack on the same roll — only one edge counts.</li>
@@ -2325,15 +2330,15 @@
 </tbody>
 </table>
 <h3 id="2-harvesting-recover-the-parts">2 · Harvesting — <em>recover the parts</em><a class="headerlink" href="#2-harvesting-recover-the-parts" title="Permanent link">&para;</a></h3>
-<p>One window: 1d4 minutes from death. After it closes, the magic fades and nothing more can be taken. <em>(</em><em><a href="../spells/#gentle-repose">Gentle Repose</a></em><em> buys one extra attempt beyond the window.)</em></p>
+<p>One window: 1d4 minutes from death. After it closes, the magic fades and nothing more can be taken. <em>(<strong><a href="../spells/#gentle-repose">Gentle Repose</a></strong> buys one extra attempt beyond the window.)</em></p>
 <p><strong>The check</strong> — one salvage attempt = 1 minute of work: a <strong>Hunting</strong> check, DC 12 + CR. Each attempt recovers one part (plus one more per 5 you beat the DC); the creature-type skill (above) gives an <strong>edge</strong>. One failed check and the body yields nothing more — salvage on that creature is over. <em>(Several kills at once force hard choices: a minute each, and the windows all run down together.)</em></p>
 <p><strong>Strike to not kill.</strong> To drop a creature alive and intact, declare a non-lethal blow at 0 HP — it makes no CON save (cf. <a href="../battlefield/">Battlefield Rules</a>). Unarmed is guaranteed; a weapon works at <strong>disadvantage</strong>. The creature then lies unconscious for an hour, and the 1d4-minute window opens only when harvesting begins.</p>
 <p><strong>The deeper the kill, the worse the salvage</strong> — −1 per HP below 0.</p>
 <p><em>e.g. Aberration CR 5 at −1 HP → DC 18. Roll 16 + 5 (Hunting) + 2 (Arcana proficiency) = 23, beating it by 5 → a Structure part and the Essence organ.</em></p>
 <h3 id="3-preparation-craft-infuse-ready">3 · Preparation — <em>craft, infuse, ready</em><a class="headerlink" href="#3-preparation-craft-infuse-ready" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Structure → a crafting check.</strong> An artisan crafts the harvested part into the item's body at its DMG 2024 price, adding further materials of value to finish the object (a bone worked into a hilt, then the blade, fittings and leather that complete the weapon).</li>
-<li><strong>Essence → a spell, no check.</strong> Within one hour of death, hold a gemstone beside the creature's <strong>signature organ</strong> (phase 2) and cast <strong><a href="../spells/#transfer-essence">Transfer Essence</a></strong> <em>(1st-level)</em>. The gem becomes a <strong>Soulgem</strong> — one cell of the item's <strong>Power Supply</strong>. <em>(</em><em>Gentle Repose</em><em> stretches this to 10 hours.)</em></li>
+<li><strong>Structure → a crafting check.</strong> An artisan crafts the harvested part into the item's body at its production cost under the core rules, adding further materials of value to finish the object (a bone worked into a hilt, then the blade, fittings and leather that complete the weapon).</li>
+<li><strong>Essence → a spell, no check.</strong> Within one hour of death, hold a gemstone beside the creature's <strong>signature organ</strong> (phase 2) and cast <strong><a href="../spells/#transfer-essence">Transfer Essence</a></strong> <em>(1st-level)</em>. The gem becomes a <strong>Soulgem</strong> — one cell of the item's <strong>Power Supply</strong>. <em>(<strong>Gentle Repose</strong> stretches this to 10 hours.)</em></li>
 <li><strong>Catalyst → no check.</strong> Slotted in as is, carrying its power.</li>
 </ul>
 <div class="admonition note">
@@ -2394,11 +2399,12 @@
 </table>
 <p><em>(Beyond-Epic essence needs a unique gem — improvise.)</em></p>
 <h3 id="4-soulforging-complete-the-item">4 · Soulforging — <em>complete the item</em><a class="headerlink" href="#4-soulforging-complete-the-item" title="Permanent link">&para;</a></h3>
-<p>One <strong>Soulforging Tools (CHA)</strong> check against the Soulforge DC finishes a piece — far faster than ordinary crafting. DC, time and cost follow the PP of the highest catalyst (<code>DC ≈ 12 + 2·PP</code>, cost geometric):</p>
+<p><strong>Come ready.</strong> You arrive at the Soulforge with every ingredient prepared: the <strong>Frame</strong> crafted (phase 3, at its production cost under the core rules), the <strong>Soulgems</strong> bought and infused, the <strong>catalysts</strong> identified. The forge does the soulforging, nothing else.</p>
+<p>One <strong>Soulforging Tools (CHA)</strong> check against the Soulforge DC finishes a piece — far faster than ordinary crafting. <strong>DC and time</strong> follow the PP of the <strong>highest catalyst</strong> (<code>DC ≈ 12 + 2·PP</code>). <strong>Cost</strong> follows the item's tier: its <strong>total Consumption</strong>, the sum of its catalysts' PP.</p>
 <table>
 <thead>
 <tr>
-<th>PP (highest catalyst)</th>
+<th>PP</th>
 <th>1</th>
 <th>2</th>
 <th>3</th>
@@ -2428,7 +2434,7 @@
 <td>Epic+</td>
 </tr>
 <tr>
-<td><strong>DC</strong></td>
+<td><strong>DC</strong> <em>(highest catalyst)</em></td>
 <td>13</td>
 <td>16</td>
 <td>18</td>
@@ -2442,7 +2448,7 @@
 <td>34</td>
 </tr>
 <tr>
-<td><strong>Maturation</strong></td>
+<td><strong>Maturation</strong> <em>(highest catalyst)</em></td>
 <td>hours</td>
 <td>1 day</td>
 <td>2 days</td>
@@ -2456,21 +2462,28 @@
 <td>3 mo</td>
 </tr>
 <tr>
-<td><strong>Forge cost</strong></td>
-<td>20</td>
-<td>200</td>
-<td>650</td>
-<td>2k</td>
-<td>6.5k</td>
-<td>20k</td>
-<td>65k</td>
-<td>200k</td>
-<td>650k</td>
-<td>2M</td>
-<td>6.5M gp</td>
+<td><strong>Soulforge cost</strong> <em>(total Consumption)</em></td>
+<td>25</td>
+<td>100</td>
+<td>300</td>
+<td>1k</td>
+<td>3k</td>
+<td>10k</td>
+<td>22.5k</td>
+<td>50k</td>
+<td>110k</td>
+<td>250k</td>
+<td>560k gp</td>
 </tr>
 </tbody>
 </table>
+<ul>
+<li><strong>Why this cost.</strong> It is a quarter of the DMG 2024 price of a magic item of the same tier (Common 100, Uncommon 400, Rare 4,000, Very Rare 40,000, Legendary 200,000 gp). Finding the ingredients is the real price, and a soulforged item has no true resale value: it binds to its bearer, and taking someone else's needs a costly re-forging. The "+" tiers sit halfway between their neighbours; beyond Legendary, ×5 per named tier.</li>
+</ul>
+<div class="admonition example">
+<p class="admonition-title">A flame sword +1</p>
+<p><em>A +1 catalyst (2 PP) and a 1d6 fire catalyst (2 PP): Consumption 4, a Rare item. DC 16 and 1 day of maturation (highest catalyst: 2 PP); Soulforge cost 1,000 gp (total: 4 PP).</em></p>
+</div>
 <p><strong>Work and maturation.</strong> The work at the forge takes one day. The item then matures for the time in the table (3 months means 3 months), watched over by whoever keeps the Soulforge.</p>
 <blockquote>
 <p><strong>Before you roll</strong> — check the <strong><a href="#the-three-laws-of-equilibrium">three laws of equilibrium</a></strong>: frame ≥ every part · max 3 gems · Supply ≥ Consumption.</p>
@@ -2619,7 +2632,7 @@
 <p><strong>What a change costs — three currencies, every time:</strong></p>
 <ol>
 <li><strong>PP</strong> — the amount in the table below, paid from spare Supply (Supply − current Consumption). Not enough spare? First add a gem (max 3) or upgrade one.</li>
-<li><strong>Gold</strong> — half the item's forge cost (the cost line of its highest catalyst), for the ritual itself.</li>
+<li><strong>Gold</strong> — the Soulforge cost of the item's new total Consumption, minus that of its old one: growing step by step costs what forging it at once would. At least half the item's Soulforge cost, since a swap, a removal or a rider moves no PP but is still a ritual.</li>
 <li><strong>Parts</strong> — any new gem or catalyst is bought or harvested at its own price.</li>
 </ol>
 <table>
@@ -2660,8 +2673,8 @@
 <div class="admonition example">
 <p class="admonition-title">Growing, in practice</p>
 <ul>
-<li><em>The flame sword above (Frame 4 · Supply 8 · Consumption 4) has 4 PP to spare. Its owner pays +1 PP and half the forge cost in gold: the fire strike now works twice per rest. Consumption: 5/8.</em></li>
-<li><em>Next season, one roll mounts a second </em><em>catalyst</em><em> — a 3-PP fire ward. Consumption: 8/8, the Supply is full. The frame (4 PP) still caps any single part at 4 PP.</em></li>
+<li><em>The flame sword above (Frame 4 · Supply 8 · Consumption 4) has 4 PP to spare. Its owner pays +1 PP and 2,000 gp (3,000 gp for a 5-PP item, minus the 1,000 gp of a 4-PP one): the fire strike now works twice per rest. Consumption: 5/8.</em></li>
+<li><em>Next season, one roll mounts a second <strong>catalyst</strong> — a 3-PP fire ward. Consumption: 8/8, the Supply is full. The frame (4 PP) still caps any single part at 4 PP.</em></li>
 <li><em>A hunter's cloak (Frame 6 · one 4-PP gem · Consumption 4) needs one more point: instead of hunting a second gem, the forger upgrades the gem to 5 PP — allowed once per gem — and buys the use with the new spare point.</em></li>
 <li><em>An old ring's Feather Fall catalyst is pulled and a Fly catalyst set in its place, all on one roll. Had the roll failed by 5+, both catalysts — the parts being moved — would have burnt.</em></li>
 <li><em>The flame sword dreams bigger: a 5-PP storm catalyst — impossible on its 4-PP frame. Its owner harvests a CR 10 wyrm's fang (a 5-PP Structure) and re-frames the blade around it — same gems, same fire catalyst, and the ceiling lifts to 5 PP.</em></li>
