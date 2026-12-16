@@ -203,7 +203,8 @@ function itemSupply(it){ return it.soulgems.reduce((s,g)=>s+g.pp,0) + (it.supply
 function itemConsumption(it){ return it.catalysts.reduce((s,c)=>s+catConsumption(c),0); }
 function itemHighestCat(it){ return it.catalysts.reduce((m,c)=>Math.max(m,c.pp||1),1); }
 /* The laws (Eric, 2026-12-16): one power per Soulgem, each catalyst no stronger than its gem;
-   three Soulgems, so three powers; one rider (0 PP) on top; one roll per power. The object has no PP.
+   three Soulgems, so three powers, 11 PP of catalysts at most; one rider (0 PP) on top; one roll per
+   power. The object has no PP.
    An item that still has a Frame (item.structure) was forged under the old laws and keeps the
    old shared supply, so it can still grow. The Worker checks the same rules. */
 function powersFitGems(gems,powers){
@@ -222,8 +223,10 @@ function checkLaws(soulgems, catalysts, legacy){
     law1={ok:fit, txt: powers.length>soulgems.length?`${powers.length} power${powers.length>1?"s":""} for ${soulgems.length} Soulgem${soulgems.length>1?"s":""} — one power per gem`
       : fit?"One power per gem — each catalyst fits a Soulgem of at least its PP":"A catalyst is stronger than its Soulgem — a gem carries a catalyst of at most its own PP"};
   }
+  const totalPP=catalysts.reduce((s,c)=>s+Math.max(0,catConsumption(c)),0);
   return {
     law1,
+    cap:{ok:totalPP<=PP_MAX, txt: totalPP<=PP_MAX?`${totalPP}/${PP_MAX} PP — an item holds ${PP_MAX} PP at most`:`${totalPP} PP — an item holds ${PP_MAX} PP at most`},
     law2:{ok:soulgems.length<=3, txt: soulgems.length<=3?`${soulgems.length}/3 Soulgems — three powers at most`:`${soulgems.length} Soulgems — max is 3`},
     rider:{ok:riders.length<=1&&(riders.length===0||powers.length>0), present:riders.length>0,
       txt: riders.length>1?"One rider per item":riders.length&&!powers.length?"A rider needs a real power beside it (1 PP or more)":"Rider · one per item, on top of the powers"}
@@ -560,7 +563,7 @@ function manualItemModal(){
       soulgems:gems.map(g=>({id:uid(),...g})), catalysts:cats.map(c=>({id:uid(),...c,identified:true,power:{name:c.name,pp:c.pp,uses:c.uses,family:c.family,text:""}})),
       boons:[],flaws:[],history:[{d:today(),e:"registered manually"}]};
     const laws=checkLaws(it.soulgems,it.catalysts,null);
-    if(!(laws.law1.ok&&laws.law2.ok&&laws.rider.ok)&&!confirm("⚠ This item breaks the laws of the Soulforge:\n"+[laws.law1,laws.law2,laws.rider].filter(l=>!l.ok).map(l=>"• "+l.txt).join("\n")+"\n\nRegister anyway?")) return;
+    if(!(laws.law1.ok&&laws.law2.ok&&laws.cap.ok&&laws.rider.ok)&&!confirm("⚠ This item breaks the laws of the Soulforge:\n"+[laws.law1,laws.law2,laws.cap,laws.rider].filter(l=>!l.ok).map(l=>"• "+l.txt).join("\n")+"\n\nRegister anyway?")) return;
     activeChar().inventory.items.push(it); m.remove(); renderAll();
   };
 }
@@ -801,7 +804,7 @@ function renderForge(){
   const ready=!!(baseItem&&gem&&cat&&laws.law1.ok&&laws.rider.ok);
   box.innerHTML=`
   <div class="card"><h2>Forge a new item — its first power</h2>
-    <p class="hint">One rite binds <b>one Soulgem and the catalyst it carries</b>, plus one rider if you like. Each Soulgem carries a catalyst of at most its own PP; an item holds three powers at most. Add the next powers in <b>Growing an Item</b>, one rite each.</p>
+    <p class="hint">One rite binds <b>one Soulgem and the catalyst it carries</b>, plus one rider if you like. Each Soulgem carries a catalyst of at most its own PP; an item holds three powers and 11 PP at most. Add the next powers in <b>Growing an Item</b>, one rite each.</p>
     <div class="grid2">
       <div>
         <h3>Soul-bound object</h3>
@@ -829,7 +832,7 @@ function renderForge(){
       ${gem?"":'<div class="ko">✗ Choose a Soulgem — it carries the power</div>'}
       ${cat?"":'<div class="ko">✗ Choose a catalyst — the item needs a power</div>'}
       ${gem&&cat?`<div class="${laws.law1.ok?"ok":"ko"}">${laws.law1.ok?"✓":"✗"} Law 1 · ${laws.law1.ok?`${esc(gem.gemName)} (${gem.pp} PP) carries ${esc(cat.name)} (${cat.pp} PP)`:laws.law1.txt}</div>`:""}
-      <div class="ok">✓ Law 2 · Three powers at most — this is the first</div>
+      <div class="ok">✓ Law 2 · Three powers and 11 PP at most — this is the first</div>
       ${rider?`<div class="${laws.rider.ok?"ok":"ko"}">${laws.rider.ok?"✓":"✗"} ${laws.rider.txt} — Soulforge DC +1, +1 day</div>`:""}
     </div>
   </div>
@@ -1242,7 +1245,7 @@ function growAction(host,c,it,action){
   const inv=c.inventory;
   const legacy=it.structure?{supplyBonus:it.supplyBonus||0}:null;
   const total=itemConsumption(it);
-  const lawMsgs=(laws,withGems)=>[{ok:laws.law1.ok,txt:"Law 1 · "+laws.law1.txt},...(withGems?[{ok:laws.law2.ok,txt:"Law 2 · "+laws.law2.txt}]:[]),...(laws.rider.present?[{ok:laws.rider.ok,txt:laws.rider.txt}]:[])];
+  const lawMsgs=(laws,withGems)=>[{ok:laws.law1.ok,txt:"Law 1 · "+laws.law1.txt},...(withGems?[{ok:laws.law2.ok,txt:"Law 2 · "+laws.law2.txt}]:[]),{ok:laws.cap.ok,txt:"Law 2 · "+laws.cap.txt},...(laws.rider.present?[{ok:laws.rider.ok,txt:laws.rider.txt}]:[])];
   if(action==="upgem"){
     const eligible=it.soulgems.filter(g=>!g.upgraded);
     host.innerHTML=`<h3>Improve a Soulgem — +1 PP, once per gem, ever</h3>`;
@@ -1284,7 +1287,7 @@ function growAction(host,c,it,action){
         desc:`set ${g.gemName} (${g.pp} PP) carrying ${p.power.name}`,
         provenance:itemProvenance(it,newGems,newCats),
         changeParts:[g.gemName+" (new Soulgem)",p.power.name+" (new catalyst)"], dcTotal:after,
-        validate:()=>({ok:fits&&laws.law1.ok&&laws.law2.ok,msgs:[{ok:fits,txt:fits?`${g.gemName} (${g.pp} PP) carries ${p.power.name} (${p.power.pp} PP)`:`${p.power.name} (${p.power.pp} PP) is stronger than ${g.gemName} (${g.pp} PP)`},...lawMsgs(laws,true)]}),
+        validate:()=>({ok:fits&&laws.law1.ok&&laws.law2.ok&&laws.cap.ok,msgs:[{ok:fits,txt:fits?`${g.gemName} (${g.pp} PP) carries ${p.power.name} (${p.power.pp} PP)`:`${p.power.name} (${p.power.pp} PP) is stronger than ${g.gemName} (${g.pp} PP)`},...lawMsgs(laws,true)]}),
         apply:item=>{ removeFrom(inv,"soulgems",g.id); removeFrom(inv,"parts",p.id); const gid=uid(); GROW_BOON_GEM=gid;
           item.soulgems.push({...g,id:gid});
           item.catalysts.push({id:uid(),name:p.power.name,creature:p.creature,ctype:p.ctype,pp:p.power.pp,uses:p.power.uses||1,family:p.power.family,text:p.power.text||"",usesUpgrades:0}); },
@@ -1314,7 +1317,7 @@ function growAction(host,c,it,action){
         provenance:itemProvenance(it,it.soulgems,newCats),
         changeParts:[...(addP?[addP.power.name+" (new catalyst)"]:[]),...(remC?[remC.name+" (pulled catalyst)"]:[])],
         dcTotal:Math.max(1,after), dcBonus:addP&&addP.power.pp===0?1:0,
-        validate:()=>({ok:laws.law1.ok&&laws.rider.ok&&powersLeft,msgs:[...lawMsgs(laws,false),...(powersLeft?[]:[{ok:false,txt:"The item must keep at least one real power"}])]}),
+        validate:()=>({ok:laws.law1.ok&&laws.cap.ok&&laws.rider.ok&&powersLeft,msgs:[...lawMsgs(laws,false),...(powersLeft?[]:[{ok:false,txt:"The item must keep at least one real power"}])]}),
         apply:item=>{
           if(remC){ item.catalysts=item.catalysts.filter(x=>x.id!==remC.id);
             inv.parts.push({id:uid(),creature:remC.creature||"?",ctype:remC.ctype||"?",cr:"?",role:"Catalyst",pp:remC.pp,identified:true,name:remC.name,power:{name:remC.name,pp:remC.pp,uses:remC.uses||1,family:remC.family,text:remC.text||""}}); }
