@@ -306,7 +306,7 @@
       " - " + (n.rider ? "Rider" : n.pp + " PP " + esc(n.tier)) + (n.value ? " - " + esc(n.value) : "");
     var fh = function (f) { return "<b>" + esc(f[0]) + "</b> " + esc(f[1]); };
     var lines = [l1, '<span class="sf-origin">' + fh(n.fields[0]) + "</span>"];
-    if (n.fields.length > 1) lines.push(n.fields.slice(1).map(fh).join(" · "));
+    if (n.fields.length > 1) lines.push('<span class="sf-fields">' + n.fields.slice(1).map(fh).join(" · ") + "</span>");
     n.extra.forEach(function (f) { lines.push("<b>" + esc(f[0]) + "</b> " + esc(f[1])); });
     if (n.effect != null) lines.push("<b>Effect</b> " + esc(n.effect));
     if (n.desc) lines.push("<i>" + esc(n.desc) + "</i>");
