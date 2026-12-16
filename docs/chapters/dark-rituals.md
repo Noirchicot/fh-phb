@@ -19,6 +19,7 @@ About 100 years ago, Bozetius tried to destroy every rite that demanded a harves
 > - [Forest Walking, Minor](#forest-walking-minor) *(Lvl 5)*
 > - [Repair Seal](#repair-seal) *(Lvl ½)*
 > - [Soulforge an Item](#soulforge-an-item) *(its own frame)*
+> - [Wyrm Vessel](#wyrm-vessel) *(Lvl 10)*
 
 ---
 
@@ -279,6 +280,25 @@ The rite that binds power into a crafted body: the ritual face of [Soulforge Cra
 **Effect.** Completes or grows a **soulforged item**, never replaces it: the Soulgems and catalysts go into the crafted body, within the [three laws](soulforge-crafting.md#1-the-soulforge-in-four-words). Beat the DC by 5, or roll a natural 20, and also roll a **boon**.
 
 > *Every soulforged blade remembers the creature it was made from. The best ones remember it fondly.*
+
+### Wyrm Vessel
+*A dying priest calls a dragon down from the black moon of Cerkato and pours his soul into it before the harvest takes it.*
+
+- **Level:** 10
+- **Grimoire:** Very Rare. Composed by the priests of Cerkato and never written outside their temple; *[a single copy, in the Thleili library of Cerkato]*
+- **Readers:** High Priest of Karagall, Cleric of Cerkato
+- **Lead check:** Religion, steps of 1 minute
+- **Components:** 2,000 gp in demon gems, crushed and burnt
+- **Sacrifices:** **Soul harvesting** of the lead, who must be willing. The harvest is delayed: see Effect.
+- **Requires:** The black moon of Cerkato *[in the sky]*
+
+**Effect.** When the rite succeeds, a young black dragon comes down from the sky, as if it fell straight from the black moon of Cerkato, and lands within 60 ft of the lead. The lead dies. Before the harvest takes his soul, it is poured into the dragon, and the dragon's own mind is pushed down into the dark.
+
+- **The vessel:** The dragon keeps its body, its Hit Points and its physical abilities. It takes the lead's Intelligence, Wisdom and Charisma, his languages, his skills and his spellcasting, and his loyalties. Its Challenge Rating rises by 3.
+- **Duration:** 1 hour. Then the dragon flies back up to the black moon, and the priest's soul goes with it: Cerkato takes his due. If the dragon drops to 0 Hit Points first, or the soul is driven out (*Dispel Evil and Good*, or *Wish*), the soul is harvested at once, and a dragon that still lives flies back to the moon without it.
+- **Interrupting:** As for any rite, a step that is interrupted makes the rite fail. With steps of 1 minute, a circle has about ten rounds to stop each step.
+
+> *Cerkato burned and did not die. His priests have learned the same lesson: the body is a vessel, and there is always another.*
 
 ---
 
