@@ -190,9 +190,14 @@
      notation. ◆ = ready for Soulforging (identified catalyst, Frame, Soulgem),
      ◇ = raw (Structure, Essence, unidentified catalyst).
        ◆  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon
-       **Origin** Ceratosaurus Alpha (Beast) · **Target** weapon · **Stability** 30d · **Soulforging DC** 16
+       **Origin** Ceratosaurus Alpha (Beast, CR 3)
+       **Target** weapon · **Stability** 30d · **Soulforging DC** 16
        **Effect** +1 weapon
-       *description* */
+       *description*
+     Lighter card (Eric, 2026-12-16): one name only, the part's, shortened
+     (no creature name: "Hook-Claw", not "Ceratosaurus Hook-Claw"); the power's
+     own name and the "(1/rest)" tag are gone (the effect text already says
+     "1/short rest"); the creature's CR sits in Origin, which gets a line of its own. */
   var READY = "◆", RAW = "◇";
   var PP_TIER = [null,"Common","Uncommon","Uncommon+","Rare","Rare+","Very Rare","Very Rare+","Legendary","Legendary+","Epic","Epic+"];
   var GEM_MIN = [null,50,100,250,500,750,1000,2500,5000,10000,25000,50000];
@@ -214,12 +219,33 @@
     return {desc: power.desc != null ? power.desc : desc, effect: power.effect != null ? power.effect : (effect || power.name || "")};
   }
 
+  /* The part's name without the creature's: leading words that belong to the
+     creature's name ("Ceratosaurus Hook-Claw", "Roc's Crushing Talon") and a
+     trailing "of the <creature>" ("Pelt of the Black Bear") go. Display only:
+     the data keeps the full name, which is the catalogue key. */
+  function shortPartName(name, creature) {
+    name = String(name || "");
+    var norm = function (t) { return t.toLowerCase().replace(/['\u2019]s$/, "").replace(/[,()]/g, ""); };
+    var cw = {};
+    String(creature || "").split(/[\s()]+/).forEach(function (t) { if (t) cw[norm(t)] = 1; });
+    var w = name.split(" ");
+    while (w.length > 1 && cw[norm(w[0])]) w = w.slice(1);
+    var m = /^(.+?) of (?:the )?(.+)$/.exec(w.join(" "));
+    if (m && m[2].split(" ").every(function (t) { return cw[norm(t)]; })) w = m[1].split(" ");
+    return w.join(" ") || name;
+  }
+
   function catalogueEntry(catalogue, creature, partName) {
     var list = Array.isArray(catalogue) ? catalogue : [];
     for (var i = 0; i < list.length; i++) {
       var c = list[i];
       if (partName && c.catalyst_name === partName && (!creature || c.creature === creature)) return c;
     }
+    return null;
+  }
+  function creatureEntry(catalogue, creature) {
+    var list = Array.isArray(catalogue) ? catalogue : [];
+    for (var i = 0; i < list.length; i++) if (creature && list[i].creature === creature) return list[i];
     return null;
   }
   function isSpirit(catalogue, creature, item) {
@@ -241,7 +267,10 @@
     if (["structure","frame","essence","soulgem","catalyst"].indexOf(part) < 0) return null;
     var creature = item.creature || "Unknown creature";
     var ctype = item.creatureType || item.ctype || "";
-    var origin = creature + (ctype ? " (" + ctype + (isSpirit(catalogue, creature, item) ? " Spirit" : "") + ")" : "");
+    var entryCr = catalogueEntry(catalogue, item.creature, item.name) || creatureEntry(catalogue, item.creature);
+    var cr = item.cr != null && item.cr !== "" ? item.cr : entryCr && entryCr.cr != null ? entryCr.cr : "";
+    var inParen = [ctype ? ctype + (isSpirit(catalogue, creature, item) ? " Spirit" : "") : "", cr !== "" ? "CR " + cr : ""].filter(Boolean).join(", ");
+    var origin = creature + (inParen ? " (" + inParen + ")" : "");
     var defaultName = function (n) { return !n || n === creature + " " + part || /^Soulgem/.test(n) ? "" : n; };
     var pp = numberOr(item.pp, 1);
     var n = {sym: RAW, kind: "", name: "", pp: pp, tier: ppTier(pp), value: "", fields: [["Origin", origin]], extra: [], effect: null, desc: ""};
@@ -255,16 +284,14 @@
       var cpp = identified && power && power.pp != null ? numberOr(power.pp, pp) : pp;
       var entry = catalogueEntry(catalogue, item.creature, item.name);
       var rider = identified && power && (power.flat_key === "rider" || cpp === 0);
-      n.kind = "Catalyst"; n.name = defaultName(item.name); n.pp = cpp; n.tier = ppTier(cpp); n.rider = rider;
+      n.kind = "Catalyst"; n.name = shortPartName(defaultName(item.name), creature); n.pp = cpp; n.tier = ppTier(cpp); n.rider = rider;
       if (entry && entry.slot_hint) n.fields.push(["Target", entry.slot_hint]);
       n.fields.push(["Stability", "30d"]);
       if (!rider) n.fields.push(["Soulforging DC", String(forgeDc(cpp))]);
       if (identified) {
         n.sym = READY;
         var split = splitPowerText(power || (entry && entry.power));
-        var uses = power && power.family !== "Flat" && power.uses ? " (" + power.uses + "/rest)" : "";
-        n.effect = (power && power.name ? power.name + uses + " — " : "") + split.effect;
-        if (power && power.name && split.effect === power.name) n.effect = power.name + uses;
+        n.effect = split.effect;
         n.desc = split.desc;
       } else {
         n.effect = "unidentified";
@@ -277,7 +304,9 @@
     esc = esc || function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
     var l1 = '<span class="sf-sym">' + n.sym + '</span>&nbsp; <b>' + n.kind + '</b>' + (n.name ? " - " + esc(n.name) : "") +
       " - " + (n.rider ? "Rider" : n.pp + " PP " + esc(n.tier)) + (n.value ? " - " + esc(n.value) : "");
-    var lines = [l1, n.fields.map(function (f) { return "<b>" + esc(f[0]) + "</b> " + esc(f[1]); }).join(" · ")];
+    var fh = function (f) { return "<b>" + esc(f[0]) + "</b> " + esc(f[1]); };
+    var lines = [l1, '<span class="sf-origin">' + fh(n.fields[0]) + "</span>"];
+    if (n.fields.length > 1) lines.push('<span class="sf-fields">' + n.fields.slice(1).map(fh).join(" · ") + "</span>");
     n.extra.forEach(function (f) { lines.push("<b>" + esc(f[0]) + "</b> " + esc(f[1])); });
     if (n.effect != null) lines.push("<b>Effect</b> " + esc(n.effect));
     if (n.desc) lines.push("<i>" + esc(n.desc) + "</i>");
@@ -286,13 +315,15 @@
   function notationHtml(item, catalogue, esc) {
     var n = ingredientNotation(item, catalogue);
     if (!n) return "";
-    return '<div class="sf-note">' + notationLines(n, esc).map(function (l, i) { return '<div class="sf-l' + (i + 1) + '">' + l + "</div>"; }).join("") + "</div>";
+    return '<div class="sf-note">' + notationLines(n, esc).map(function (l, i) { return '<div class="sf-l' + (i + 1) + (/^<b>Effect<\/b>/.test(l) ? " sf-effect" : "") + '">' + l + "</div>"; }).join("") + "</div>";
   }
   function notationText(item, catalogue) {
     var n = ingredientNotation(item, catalogue);
     if (!n) return "";
+    var ft = function (f) { return "**" + f[0] + "** " + f[1]; };
     var L = [n.sym + "  **" + n.kind + "**" + (n.name ? " - " + n.name : "") + " - " + (n.rider ? "Rider" : n.pp + " PP " + n.tier) + (n.value ? " - " + n.value : ""),
-      n.fields.map(function (f) { return "**" + f[0] + "** " + f[1]; }).join(" · ")];
+      ft(n.fields[0])];
+    if (n.fields.length > 1) L.push(n.fields.slice(1).map(ft).join(" · "));
     n.extra.forEach(function (f) { L.push("**" + f[0] + "** " + f[1]); });
     if (n.effect != null) L.push("**Effect** " + n.effect);
     if (n.desc) L.push("*" + n.desc + "*");
@@ -336,6 +367,7 @@
     nymedesEnabled:nymedesEnabled,
     ppTier:ppTier,
     setNymedesEnabled:setNymedesEnabled,
+    shortPartName:shortPartName,
     splitPowerText:splitPowerText,
     isSoulforging:isSoulforging,
     normalizedLabel:normalizedLabel,
