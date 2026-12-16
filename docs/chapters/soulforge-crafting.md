@@ -26,8 +26,6 @@ Three laws hold every item together:
 
 Every catalyst you can find is in the [Power Index](https://noirchicot.github.io/fh-phb/soulforge-workshop.html#powers) of the Soulforge Workshop, searched by what it does.
 
-**Uses.** A catalyst's power is always on, or limited. A limited power has **3 uses per long rest**, like a wand's charges. A power that takes a creature out of the fight (stunned, paralyzed, charmed…), casts a spell of 4th level or higher, summons, raises the dead or teleports beyond sight has **1 use per long rest**.
-
 That is all you need to understand a soulforged item. The rest of the chapter is for when you go hunting.
 
 ---
@@ -359,9 +357,6 @@ The owner of a Soulforge.
 
 #### Spirit creature
 A spiritual creature native to a region, such as the Demon Forest or Tordenfjell. Its Essence lies in the gems on its body: take one and it is ready. Only these gems can be body-forged.
-
-#### Uses
-A limited power has 3 uses per long rest. One that takes a creature out of the fight, casts a spell of 4th level or higher, summons, raises the dead or teleports beyond sight has 1.
 
 ---
 
