@@ -190,13 +190,14 @@
      notation. ◆ = ready for Soulforging (identified catalyst, Frame, Soulgem),
      ◇ = raw (Structure, Essence, unidentified catalyst).
        ◆  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon
-       **Origin** Ceratosaurus Alpha (Beast, CR 3) · **Target** weapon · **Stability** 30d · **Soulforging DC** 16
+       **Origin** Ceratosaurus Alpha (Beast, CR 3)
+       **Target** weapon · **Stability** 30d · **Soulforging DC** 16
        **Effect** +1 weapon
        *description*
      Lighter card (Eric, 2026-12-16): one name only, the part's, shortened
      (no creature name: "Hook-Claw", not "Ceratosaurus Hook-Claw"); the power's
      own name and the "(1/rest)" tag are gone (the effect text already says
-     "1/short rest"); the creature's CR sits in Origin. */
+     "1/short rest"); the creature's CR sits in Origin, which gets a line of its own. */
   var READY = "◆", RAW = "◇";
   var PP_TIER = [null,"Common","Uncommon","Uncommon+","Rare","Rare+","Very Rare","Very Rare+","Legendary","Legendary+","Epic","Epic+"];
   var GEM_MIN = [null,50,100,250,500,750,1000,2500,5000,10000,25000,50000];
@@ -303,7 +304,9 @@
     esc = esc || function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
     var l1 = '<span class="sf-sym">' + n.sym + '</span>&nbsp; <b>' + n.kind + '</b>' + (n.name ? " - " + esc(n.name) : "") +
       " - " + (n.rider ? "Rider" : n.pp + " PP " + esc(n.tier)) + (n.value ? " - " + esc(n.value) : "");
-    var lines = [l1, n.fields.map(function (f) { var h = "<b>" + esc(f[0]) + "</b> " + esc(f[1]); return f[0] === "Origin" ? '<span class="sf-origin">' + h + "</span>" : h; }).join(" · ")];
+    var fh = function (f) { return "<b>" + esc(f[0]) + "</b> " + esc(f[1]); };
+    var lines = [l1, '<span class="sf-origin">' + fh(n.fields[0]) + "</span>"];
+    if (n.fields.length > 1) lines.push(n.fields.slice(1).map(fh).join(" · "));
     n.extra.forEach(function (f) { lines.push("<b>" + esc(f[0]) + "</b> " + esc(f[1])); });
     if (n.effect != null) lines.push("<b>Effect</b> " + esc(n.effect));
     if (n.desc) lines.push("<i>" + esc(n.desc) + "</i>");
@@ -317,8 +320,10 @@
   function notationText(item, catalogue) {
     var n = ingredientNotation(item, catalogue);
     if (!n) return "";
+    var ft = function (f) { return "**" + f[0] + "** " + f[1]; };
     var L = [n.sym + "  **" + n.kind + "**" + (n.name ? " - " + n.name : "") + " - " + (n.rider ? "Rider" : n.pp + " PP " + n.tier) + (n.value ? " - " + n.value : ""),
-      n.fields.map(function (f) { return "**" + f[0] + "** " + f[1]; }).join(" · ")];
+      ft(n.fields[0])];
+    if (n.fields.length > 1) L.push(n.fields.slice(1).map(ft).join(" · "));
     n.extra.forEach(function (f) { L.push("**" + f[0] + "** " + f[1]); });
     if (n.effect != null) L.push("**Effect** " + n.effect);
     if (n.desc) L.push("*" + n.desc + "*");

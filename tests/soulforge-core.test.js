@@ -63,7 +63,7 @@ const CAT=[{creature:"Ceratosaurus Alpha",type:"Beast",cr:"3",catalyst_name:"Blu
   {creature:"Kailabi",type:"Fey",spirit:true,catalyst_name:"Kailabi Horn",power:{name:"x",pp:2,text:"x"}}];
 const horn={kind:"part",partType:"catalyst",stage:"identified",name:"Blue Crystal Horn",creature:"Ceratosaurus Alpha",creatureType:"Beast",pp:2,power:{name:"Vein of the Alpha",pp:2,family:"Flat",desc:"A curved horn of translucent blue crystal.",effect:"+1 weapon"}};
 assert.equal(core.notationText(horn,CAT),
-  "◆  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon\n**Origin** Ceratosaurus Alpha (Beast, CR 3) · **Target** weapon · **Stability** 30d · **Soulforging DC** 16\n**Effect** +1 weapon\n*A curved horn of translucent blue crystal.*");
+  "◆  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon\n**Origin** Ceratosaurus Alpha (Beast, CR 3)\n**Target** weapon · **Stability** 30d · **Soulforging DC** 16\n**Effect** +1 weapon\n*A curved horn of translucent blue crystal.*");
 /* Lighter card (Eric, 2026-12-16): one short part name, no power name, no "(1/rest)", CR in Origin. */
 assert.equal(core.shortPartName("Ceratosaurus Hook-Claw","Ceratosaurus Hunter"),"Hook-Claw");
 assert.equal(core.shortPartName("Roc's Crushing Talon","Roc"),"Crushing Talon");
@@ -72,7 +72,7 @@ assert.equal(core.shortPartName("Sliver of Living Shadow","Shadow"),"Sliver of L
 assert.equal(core.shortPartName("Blue Crystal Horn","Ceratosaurus Alpha"),"Blue Crystal Horn");
 const HOOK={creature:"Ceratosaurus Hunter",type:"Beast",cr:"3",catalyst_name:"Ceratosaurus Hook-Claw",slot_hint:"weapon",power:{name:"Dead Weight",pp:2,family:"Signature",dice:"1d6",dc:12,uses:1,text:"A forelimb claw curved like a meat hook. 1/short rest, when you hit a creature with a melee attack, it takes an extra 1d6 slashing damage."}};
 assert.equal(core.notationText({kind:"part",partType:"catalyst",stage:"identified",name:HOOK.catalyst_name,creature:HOOK.creature,creatureType:"Beast",pp:2,power:HOOK.power},[HOOK]),
-  "◆  **Catalyst** - Hook-Claw - 2 PP Uncommon\n**Origin** Ceratosaurus Hunter (Beast, CR 3) · **Target** weapon · **Stability** 30d · **Soulforging DC** 16\n**Effect** 1/short rest, when you hit a creature with a melee attack, it takes an extra 1d6 slashing damage.\n*A forelimb claw curved like a meat hook.*");
+  "◆  **Catalyst** - Hook-Claw - 2 PP Uncommon\n**Origin** Ceratosaurus Hunter (Beast, CR 3)\n**Target** weapon · **Stability** 30d · **Soulforging DC** 16\n**Effect** 1/short rest, when you hit a creature with a melee attack, it takes an extra 1d6 slashing damage.\n*A forelimb claw curved like a meat hook.*");
 assert.match(core.notationHtml({kind:"part",partType:"catalyst",stage:"identified",name:HOOK.catalyst_name,creature:HOOK.creature,creatureType:"Beast",pp:2,power:HOOK.power},[HOOK]),/<span class="sf-origin"><b>Origin<\/b> Ceratosaurus Hunter \(Beast, CR 3\)<\/span>/);
 assert.equal(core.notationText({...horn,stage:"raw",kind:"raw",power:null},CAT).split("\n")[0],"◇  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon");
 assert.match(core.notationText({...horn,stage:"raw",kind:"raw",power:null},CAT),/\*\*Effect\*\* unidentified$/);
