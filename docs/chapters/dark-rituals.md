@@ -18,7 +18,7 @@ About 100 years ago, Bozetius tried to destroy every rite that demanded a harves
 > - [Forest Walking, Major](#forest-walking-major) *(Lvl 15)*
 > - [Forest Walking, Minor](#forest-walking-minor) *(Lvl 5)*
 > - [Repair Seal](#repair-seal) *(Lvl ½)*
-> - [Soulforge an Item](#soulforge-an-item) *(its own frame)*
+> - [Soulforge an Item](#soulforge-an-item) *(its own rules)*
 > - [Wyrm Vessel](#wyrm-vessel) *(Lvl 10)*
 
 ---
@@ -265,19 +265,19 @@ A circle of the rite's own level usually succeeds on the first step. At twice it
 > *A cracked seal hums before it breaks. The wardens who know that sound do not sleep until it stops.*
 
 ### Soulforge an Item
-*Binds Soulgems and catalysts into a crafted item. It has its own rules: one roll, and the forge's own DC.*
+*Binds one Soulgem and the catalyst it carries into a crafted item. It has its own rules: one roll per power, and the forge's own DC.*
 
-The rite that binds power into a crafted body: the ritual face of [Soulforge Crafting](soulforge-crafting.md). It is a Dark Ritual, but it does not follow [How a rite resolves](#3-how-a-rite-resolves).
+The rite that binds power into a crafted object: the ritual face of [Soulforge Crafting](soulforge-crafting.md). It is a Dark Ritual, but it does not follow [How a rite resolves](#3-how-a-rite-resolves).
 
-- **Lead:** the **Soulforger**: anyone at least Novice with Soulforging Tools, working from the grimoire every Soulforge keeps. They roll **Soulforging Tools (CHA)** against the item's Soulforge DC: about 12 + 2 × the PP of its highest catalyst (13 for Common, 34 for Epic+).
-- **Attunee:** physically present for the whole rite. They may lead it as the Soulforger, perform or help in the circle, or only watch. The item's body must already be crafted (Artisan's Tools, production cost under the core rules, [Soulforge Crafting](soulforge-crafting.md#33-prepare-build-infuse-identify) 3.3), and the Soulgems already bought and infused.
-- **Circle:** the performers perform while the Soulforger works. Each rolls Performance (CHA) once against DC 8 + PP, and each success gives +2 to the Soulforger's check. Anyone can perform. One member who does not perform and is at least Novice with Soulforging Tools may Help: +2. The Soulforger, the performers and the helper together are at most the PP of the strongest catalyst. The Soulsmith who owns the forge may lead, perform or stay out, as agreed.
-- **Cost:** the Soulforge cost, set by the item's total PP (the sum of its catalysts' PP), a quarter of the DMG 2024 price of that tier. The Soulgems are paid beforehand.
-- **Life cost:** 1d10 necrotic per PP of the highest Soulgem (1d10 for Common, 11d10 for Epic+). The circle absorbs it, split as the Soulforger decides, themselves included. The Scepter of Bozetius halves it.
-- **Time:** one day of work at the forge. The item then matures for its creation time, from a few hours to three months by tier, watched over by whoever keeps the Soulforge.
+- **Lead:** the **Soulforger**: anyone at least Novice with Soulforging Tools, working from the grimoire every Soulforge keeps. They roll **Soulforging Tools (CHA)** against the Soulforge DC: 12 + the item's total PP, the power being bound included.
+- **Attunee:** physically present for the whole rite. They may lead it as the Soulforger, perform or help in the circle, or only watch. The object must already be made (production cost under the core rules, [Soulforge Crafting](soulforge-crafting.md#33-prepare-build-infuse-identify) 3.3), and the Soulgem already bought and infused.
+- **Circle:** the performers perform while the Soulforger works. Each rolls Performance (CHA) once against DC 8 + the catalyst's PP, and each success gives +2 to the Soulforger's check. Anyone can perform. One member who does not perform and is at least Novice with Soulforging Tools may Help: +2. The Soulforger, the performers and the helper together are at most the item's total PP, the power being bound included. The Soulsmith who owns the forge may lead, perform or stay out, as agreed.
+- **Cost:** the Soulforge cost of the item's new total PP (the sum of its catalysts' PP), minus what its earlier powers already paid; a quarter of the DMG 2024 price of that tier. The Soulgem is paid beforehand.
+- **Life cost:** 1d10 necrotic per PP of the Soulgem being set (1d10 for Common, 11d10 for Epic+). The circle absorbs it, split as the Soulforger decides, themselves included. The Scepter of Bozetius halves it.
+- **Time:** one day of work at the forge. The item then matures for the catalyst's time, from a few hours to three months by tier, watched over by whoever keeps the Soulforge.
 - **Failure:** by less than 5, one reroll at +25% cost and time, then the [mishaps table](soulforge-crafting.md#5-mishaps-and-boons) if it fails again. By 5 or more, the mishaps table.
 
-**Effect.** Completes or grows a **soulforged item**, never replaces it: the Soulgems and catalysts go into the crafted body, within the [three laws](soulforge-crafting.md#1-the-soulforge-in-four-words). Beat the DC by 5, or roll a natural 20, and also roll a **boon**.
+**Effect.** Gives a **soulforged item** one more power, never replaces it: the Soulgem and its catalyst go into the object, within the [three laws](soulforge-crafting.md#1-the-soulforge-in-four-words). Beat the DC by 5, or roll a natural 20, and also roll a **boon**.
 
 > *Every soulforged blade remembers the creature it was made from. The best ones remember it fondly.*
 
