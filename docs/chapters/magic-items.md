@@ -40,7 +40,7 @@ A vessel of silver and gold that banks the souls of the dying. The small ones ar
 
 **Harvest.** While you hold a Harvest Chalice, you can claim the soul of any creature that drops to 0 hit points within 20 feet of you — even inside the **Crimson Shroud** (see [Dark Rituals](dark-rituals.md)), seizing the soul before the Shroud devours it. A soul must be claimed within 1d4 rounds of the creature falling (the GM rolls, ideally in secret); after that it is lost to you. A claimed soul is stored, up to the chalice's capacity.
 
-**What a banked soul can pay.** A soul in a chalice can pay a Dark Ritual's soul harvesting, unless the rite asks for a willing creature: then the chalice does not work. It can also fill a Soulgem, an evil act that imprisons the soul in the item (see [Soulforge Crafting](soulforge-crafting.md#essence-is-not-the-soul)).
+**What a banked soul can pay.** A soul in a chalice can pay a Dark Ritual's soul harvesting, unless the rite asks for a willing creature: then the chalice does not work. It can also fill a Soulgem, an evil act that imprisons the soul in the item (see [Soulforge Crafting](soulforge-crafting.md#7-special-sources)).
 
 **Transfer.** By spending 1 **Destiny** point, you may pour souls from one chalice into another (up to the receiving chalice's capacity).
 

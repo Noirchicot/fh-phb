@@ -48,7 +48,7 @@ Your **Inheritance** grants one origin feat, your choice, from these five:
 <span class="fh-edition">FH5+ — General feat.</span>
 
 - +1 Constitution or Wisdom *(will)* (max 20).
-- You gain a 4th attunement slot that can hold only a body-forged gem (see [Body Forging](soulforge-crafting.md#body-forging-fuse-a-gem-into-your-flesh)) — letting you bear a second gem in your flesh.
+- You gain a 4th attunement slot that can hold only a body-forged gem (see [Body Forging](soulforge-crafting.md#body-forging)) — letting you bear a second gem in your flesh.
 - *No feat is needed for your first body-forged gem — anyone may bear one, in a normal attunement slot.*
 
 **Attunement at a glance**
