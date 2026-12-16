@@ -59,16 +59,26 @@ assert.equal(workshop.gems.length,0);
 
 
 /* Ingredient notation (Eric, 2026-12-14): spaces, order and bold are the rule. */
-const CAT=[{creature:"Ceratosaurus Alpha",type:"Beast",catalyst_name:"Blue Crystal Horn",slot_hint:"weapon",power:{name:"Vein of the Alpha",pp:2,desc:"A curved horn of translucent blue crystal.",effect:"+1 weapon"}},
+const CAT=[{creature:"Ceratosaurus Alpha",type:"Beast",cr:"3",catalyst_name:"Blue Crystal Horn",slot_hint:"weapon",power:{name:"Vein of the Alpha",pp:2,desc:"A curved horn of translucent blue crystal.",effect:"+1 weapon"}},
   {creature:"Kailabi",type:"Fey",spirit:true,catalyst_name:"Kailabi Horn",power:{name:"x",pp:2,text:"x"}}];
 const horn={kind:"part",partType:"catalyst",stage:"identified",name:"Blue Crystal Horn",creature:"Ceratosaurus Alpha",creatureType:"Beast",pp:2,power:{name:"Vein of the Alpha",pp:2,family:"Flat",desc:"A curved horn of translucent blue crystal.",effect:"+1 weapon"}};
 assert.equal(core.notationText(horn,CAT),
-  "◆  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon\n**Origin** Ceratosaurus Alpha (Beast) · **Target** weapon · **Stability** 30d · **Soulforging DC** 16\n**Effect** Vein of the Alpha — +1 weapon\n*A curved horn of translucent blue crystal.*");
+  "◆  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon\n**Origin** Ceratosaurus Alpha (Beast, CR 3) · **Target** weapon · **Stability** 30d · **Soulforging DC** 16\n**Effect** +1 weapon\n*A curved horn of translucent blue crystal.*");
+/* Lighter card (Eric, 2026-12-16): one short part name, no power name, no "(1/rest)", CR in Origin. */
+assert.equal(core.shortPartName("Ceratosaurus Hook-Claw","Ceratosaurus Hunter"),"Hook-Claw");
+assert.equal(core.shortPartName("Roc's Crushing Talon","Roc"),"Crushing Talon");
+assert.equal(core.shortPartName("Pelt of the Black Bear","Black Bear"),"Pelt");
+assert.equal(core.shortPartName("Sliver of Living Shadow","Shadow"),"Sliver of Living Shadow");
+assert.equal(core.shortPartName("Blue Crystal Horn","Ceratosaurus Alpha"),"Blue Crystal Horn");
+const HOOK={creature:"Ceratosaurus Hunter",type:"Beast",cr:"3",catalyst_name:"Ceratosaurus Hook-Claw",slot_hint:"weapon",power:{name:"Dead Weight",pp:2,family:"Signature",dice:"1d6",dc:12,uses:1,text:"A forelimb claw curved like a meat hook. 1/short rest, when you hit a creature with a melee attack, it takes an extra 1d6 slashing damage."}};
+assert.equal(core.notationText({kind:"part",partType:"catalyst",stage:"identified",name:HOOK.catalyst_name,creature:HOOK.creature,creatureType:"Beast",pp:2,power:HOOK.power},[HOOK]),
+  "◆  **Catalyst** - Hook-Claw - 2 PP Uncommon\n**Origin** Ceratosaurus Hunter (Beast, CR 3) · **Target** weapon · **Stability** 30d · **Soulforging DC** 16\n**Effect** 1/short rest, when you hit a creature with a melee attack, it takes an extra 1d6 slashing damage.\n*A forelimb claw curved like a meat hook.*");
+assert.match(core.notationHtml({kind:"part",partType:"catalyst",stage:"identified",name:HOOK.catalyst_name,creature:HOOK.creature,creatureType:"Beast",pp:2,power:HOOK.power},[HOOK]),/<span class="sf-origin"><b>Origin<\/b> Ceratosaurus Hunter \(Beast, CR 3\)<\/span>/);
 assert.equal(core.notationText({...horn,stage:"raw",kind:"raw",power:null},CAT).split("\n")[0],"◇  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon");
 assert.match(core.notationText({...horn,stage:"raw",kind:"raw",power:null},CAT),/\*\*Effect\*\* unidentified$/);
 assert.equal(core.notationText({kind:"raw",partType:"essence",stage:"raw",name:"Mammoth essence",creature:"Mammoth",creatureType:"Beast",pp:3}),
   "◇  **Essence** - 3 PP Uncommon+\n**Origin** Mammoth (Beast)\n**To infuse** minimum gem value 250gp");
-assert.equal(core.notationText(soulgem),"◆  **Soulgem** - 3 PP Uncommon+ - 500gp\n**Origin** Fiend (Fiend)");
+assert.equal(core.notationText(soulgem),"◆  **Soulgem** - 3 PP Uncommon+ - 500gp\n**Origin** Fiend (Fiend, CR 5)");
 assert.equal(core.notationText({kind:"part",stage:"soulgem",partType:"essence",creature:"Kailabi",creatureType:"Fey",pp:2},CAT),"◆  **Soulgem** - 2 PP Uncommon - 100gp\n**Origin** Kailabi (Fey Spirit)");
 assert.equal(core.notationText(raw).split("\n")[0],"◇  **Structure** - Dragon hide - 3 PP Uncommon+");
 assert.equal(core.notationText(body).split("\n")[0],"◆  **Frame** - Longsword - 3 PP Uncommon+");

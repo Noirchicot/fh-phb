@@ -176,7 +176,7 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px}
 .pc h4{margin:0;font-family:"FH Cinzel",Georgia,serif;color:var(--gold-hi);font-size:16px;line-height:1.2}
 .pc .pp{font-variant-numeric:tabular-nums;color:var(--ember);font-weight:700;white-space:nowrap}
 .pc .pp.rd{color:var(--soul)}
-.pc .sub{font-size:14px;color:var(--muted)}
+.pc .sub{font-size:14px;color:var(--muted)}.pc .sub.sf-origin{color:var(--soul)}
 .pc .tags{display:flex;flex-wrap:wrap;gap:5px}
 .pc .tags span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:#ddd2b3}
 .pc p{margin:0;font-size:15px;color:#ddd2b3}
@@ -194,7 +194,7 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px}
 }
 @media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.tabs{grid-template-columns:1fr 1fr;grid-template-areas:"forge forge" "a b";row-gap:14px;margin-top:18px}.tabs .tline{display:none}.tabs .tforge{grid-area:forge;justify-self:center;font-size:18px;padding:14px 30px 13px}#tabIndex{grid-area:a}#tabPowers{grid-area:b}.tabs .side{font-size:12.5px;letter-spacing:.12em;border:1px solid var(--line);border-radius:6px;padding:9px 6px}.tabs .side[aria-current="page"]{border-color:var(--gold-lo);background:rgba(233,205,132,.06)}.tabs .side::after{bottom:-4px}.topbar a{font-size:11.5px;letter-spacing:.1em}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-  .sf-note{line-height:1.45;margin-bottom:6px}.sf-note .sf-l1 b{font-weight:800}.sf-note i{opacity:.8}
+  .sf-note{line-height:1.45;margin-bottom:6px}.sf-note .sf-l1 b{font-weight:800}.sf-note i{opacity:.8}.sf-note .sf-origin{color:var(--soul)}
 </style>
 <link rel="stylesheet" href="stylesheets/fh-sidenav.css">
 <script src="javascripts/fh-nav.js" defer></script>
@@ -340,10 +340,7 @@ function renderIndex(){
     +(L.length>shown?`<button class="btn more" id="more">Show ${Math.min(60,L.length-shown)} more</button>`:"")
     +(L.length?"":`<p class="empty">No creature matches. Clear a filter.</p>`);
 }
-function powerLine(p){
-  const bits=[p.family];if(p.uses)bits.push(`${p.uses}/rest`);if(p.dice)bits.push(p.dice);if(p.dc)bits.push("DC "+p.dc);if(p.spell)bits.push(p.spell);
-  return `<b>${esc(p.name)}</b> · ${p.flat_key==="rider"?"rider":esc(p.pp)+" PP"} · ${esc(bits.join(" · "))}`;
-}
+const partName=c=>FHSoulforgeCore.shortPartName(c.catalyst_name,c.creature);
 function renderDetail(){
   const c=CRE[sel],d=$("#detail");if(!c){d.innerHTML=`<p class="empty">Pick a creature to see what its body yields.</p>`;return}
   const T=TYPES[c.type]||{},pp=c.pp;
@@ -361,7 +358,6 @@ function renderDetail(){
   <div class="acts"><button class="btn sm pri" data-use="frame">Use as frame</button>${c.crn<1?"":`<button class="btn sm" data-use="gem">Use for a Soulgem</button>`}</div>
   <h3 class="t">Catalysts (${c.cats.length})</h3>
   ${c.cats.map(x=>`<div class="cb">${FHSoulforgeCore.notationHtml({kind:"part",partType:"catalyst",stage:"identified",name:x.catalyst_name,creature:x.creature,creatureType:x.type,pp:x.power.pp,power:x.power,spirit:x.spirit},CATS,esc)}
-   <p class="pw muted small">${powerLine(x.power)}</p>
    <button class="btn sm" data-addcat="${x.id}">Add to the forge</button></div>`).join("")}`;
 }
 $("#cards").addEventListener("click",e=>{
@@ -413,7 +409,7 @@ function renderCase(){
    ${law(k.L3,`Supply covers Consumption${k.L3?` — ${k.supply-k.cons} PP spare`:""}`)}
    ${k.L4!==null?law(k.L4,"One rider per item, on a real catalyst"):""}
   </ul>
-  <div class="parts">${k.cats.length?k.cats.map(c=>`<div>◆ ${esc(c.power.name)} <span>· ${isRider(c)?"rider":c.power.pp+" PP"}</span></div>`).join(""):`<div><span>No catalyst yet</span></div>`}
+  <div class="parts">${k.cats.length?k.cats.map(c=>`<div>◆ ${esc(partName(c))} <span>· ${isRider(c)?"rider":c.power.pp+" PP"}</span></div>`).join(""):`<div><span>No catalyst yet</span></div>`}
    ${k.purity?`<div><span>Purity bonus</span> +${k.purity}</div>`:""}</div>`;
 }
 
@@ -447,12 +443,12 @@ function stepHTML(){
       .sort((a,b)=>a.power.pp-b.power.pp).slice(0,80);
     return `<h2 class="t">3 · Catalysts</h2>
    <p class="rule">The power itself, slotted in as is — no check. Only an <i>identify</i> spell reveals what it will do. Their PP together is the <b>Power Consumption</b>. A <b>rider</b> (from a CR 0–½ creature) costs 0 PP: one per item, on top of a real catalyst, for +1 to the Soulforge DC and +1 day of work.</p>
-   ${k.cats.map(c=>`<div class="slot filled"><div class="hd"><span><b style="color:var(--ember)">${esc(c.catalyst_name)}</b> <span class="muted small">from ${esc(c.creature)}</span></span><button class="btn sm" data-rmcat="${c.id}">Remove</button></div>
-     <p class="small" style="margin:6px 0 0">${powerLine(c.power)}${c.slot_hint!==S.form?` · <span class="muted">made for a ${esc(c.slot_hint)}</span>`:""}</p></div>`).join("")}
+   ${k.cats.map(c=>`<div class="slot filled"><div class="hd"><span><b style="color:var(--ember)">${esc(partName(c))}</b> <span class="muted small">from ${esc(c.creature)} (CR ${esc(c.cr)}) · ${isRider(c)?"rider":c.power.pp+" PP"}</span></span><button class="btn sm" data-rmcat="${c.id}">Remove</button></div>
+     <p class="small" style="margin:6px 0 0">${esc(FHSoulforgeCore.splitPowerText(c.power).effect)}${c.slot_hint!==S.form?` · <span class="muted">made for a ${esc(c.slot_hint)}</span>`:""}</p></div>`).join("")}
    <h3 class="t">Add a catalyst</h3>
    <div class="grid2"><input type="search" id="cq" value="${esc(S._cq||"")}" placeholder="Search catalysts, powers, creatures">
    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:15px"><label><input type="checkbox" id="cfit" ${S._fit?"checked":""}> Fits the frame</label><label><input type="checkbox" id="cslot" ${S._slot?"checked":""}> ${esc(S.form)} only</label></div></div>
-   <div class="pick">${L.map(c=>`<div class="opt"><span class="o1"><b>${esc(c.catalyst_name)}</b> · ${isRider(c)?"rider":c.power.pp+" PP"}</span><span class="o2">${esc(c.power.name)} · ${esc(c.power.family)} · ${esc(c.slot_hint)} · ${esc(c.creature)}</span><button class="btn sm" data-cat="${c.id}">Add</button></div>`).join("")||`<p class="empty">No catalyst matches.</p>`}</div>`;
+   <div class="pick">${L.map(c=>`<div class="opt"><span class="o1"><b>${esc(partName(c))}</b> · ${isRider(c)?"rider":c.power.pp+" PP"}</span><span class="o2">${esc(c.slot_hint)} · ${esc(c.creature)} (CR ${esc(c.cr)})</span><button class="btn sm" data-cat="${c.id}">Add</button></div>`).join("")||`<p class="empty">No catalyst matches.</p>`}</div>`;
   }
   if(S.step===3){
     const msgs=[];
@@ -498,7 +494,7 @@ function stepHTML(){
     <dl class="facts"><dt>Frame</dt><dd>${k.fr?`${esc(k.fr.name)} ${esc(TYPES[k.fr.type].str.split(",")[0])} · ${k.frame} PP`:"—"}</dd>
     <dt>Soulgems</dt><dd>${k.gems.map(g=>`${esc(g.name)} (${g.pp} PP)`).join(", ")||"—"}</dd>
     <dt>Supply</dt><dd>${k.supply} PP, ${k.cons} used, ${k.supply-k.cons} spare</dd></dl>
-    ${k.cats.map(c=>`<div class="cb">${FHSoulforgeCore.notationHtml({kind:"part",partType:"catalyst",stage:"identified",name:c.catalyst_name,creature:c.creature,creatureType:c.type,pp:c.power.pp,power:c.power,spirit:c.spirit},CATS,esc)}<p class="pw muted small">${powerLine(c.power)}</p></div>`).join("")}
+    ${k.cats.map(c=>`<div class="cb">${FHSoulforgeCore.notationHtml({kind:"part",partType:"catalyst",stage:"identified",name:c.catalyst_name,creature:c.creature,creatureType:c.type,pp:c.power.pp,power:c.power,spirit:c.spirit},CATS,esc)}</div>`).join("")}
     <div class="acts"><button class="btn pri" id="copy">Copy the item</button><button class="btn" id="reset">Start a new piece</button></div>`;
   }
 }
@@ -639,8 +635,8 @@ function renderPowers(){
   $("#pCount").textContent=`${L.length} catalyst${L.length===1?"":"s"} from ${new Set(L.map(x=>x.c.creature)).size} creatures`;
   $("#pCards").innerHTML=L.slice(0,pShown).map(x=>{const c=x.c,p=c.power,t=x.t,rd=isRider(c);
     const tags=[t.kind,...t.el,...t.co,t.sk,t.use,c.slot_hint].filter(Boolean);
-    return `<article class="pc"><div class="top"><h4>${esc(p.name)}</h4><span class="pp${rd?" rd":""}">${rd?"rider":p.pp+" PP"}</span></div>
-     <div class="sub">${esc(c.catalyst_name)} · <b>${esc(c.creature)}</b> (${esc(c.type)}, CR ${esc(c.cr)})${p.dice?` · ${esc(p.dice)}, DC ${p.dc}`:""}</div>
+    return `<article class="pc"><div class="top"><h4>${esc(partName(c))}</h4><span class="pp${rd?" rd":""}">${rd?"rider":p.pp+" PP"}</span></div>
+     <div class="sub sf-origin"><b>${esc(c.creature)}</b> (${esc(c.type)}, CR ${esc(c.cr)})</div>
      <div class="tags">${tags.map(v=>`<span>${esc(v)}</span>`).join("")}</div>
      ${(sp=>`<p class="fx"><b>Effect</b> ${esc(sp.effect)}</p>${sp.desc?`<p class="ds"><i>${esc(sp.desc)}</i></p>`:""}`)(FHSoulforgeCore.splitPowerText(p))}
      <div class="acts"><button class="btn sm" data-padd="${c.id}">Add to the forge</button><button class="btn sm" data-peq="${c.id}">Same power elsewhere</button><button class="btn sm" data-pcre="${esc(c.creature)}">Creature</button></div></article>`}).join("")
