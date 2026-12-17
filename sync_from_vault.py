@@ -2988,6 +2988,9 @@ SF_CATALYSTS = SF_TOOLS / "LLM Soulforge engine" / "Soulforge Catalysts v3 (FH).
 # entrée publiée porte "bestiary" (SRD | Nymedes) ; le site range Nymedes dans
 # un dossier à part, avec une case pour l'intégrer ou non.
 SF_NYMEDES = SF_TOOLS / "LLM Soulforge engine" / "Soulforge Catalysts Nymedes (FH).json"
+# Les riders (CR 0–½) ne sont plus des catalyseurs (Eric, 2026-12-18) : leur
+# propre fichier, raffiné à la main pour le Soulcore, publié dans SF_DATA.riders.
+SF_RIDERS = SF_TOOLS / "LLM Soulforge engine" / "Soulforge Riders (FH).json"
 SF_INGREDIENTS = SF_TOOLS / "Soulforge Ingredients (FH).json"
 SF_DATA_DST = ROOT / "docs" / "soulforge-data.js"
 
@@ -3001,11 +3004,13 @@ def build_soulforge_data():
         "catalysts": [dict(c, bestiary="SRD") for c in json.loads(SF_CATALYSTS.read_text(encoding="utf-8"))["catalysts"]]
                      + ([dict(c, bestiary="Nymedes") for c in json.loads(SF_NYMEDES.read_text(encoding="utf-8"))["catalysts"]]
                         if SF_NYMEDES.exists() else []),
+        "riders": [dict(r, bestiary=r.get("bestiary", "SRD")) for r in json.loads(SF_RIDERS.read_text(encoding="utf-8"))["riders"]]
+                  if SF_RIDERS.exists() else [],
         "ingredients": json.loads(SF_INGREDIENTS.read_text(encoding="utf-8"))["ingredients"],
     }
     js = "window.SF_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
     SF_DATA_DST.write_text(js, encoding="utf-8")
-    print(f"  ok  soulforge-data.js       <- {SF_CATALYSTS.name} + {SF_INGREDIENTS.name}")
+    print(f"  ok  soulforge-data.js       <- {SF_CATALYSTS.name} + {SF_RIDERS.name} + {SF_INGREDIENTS.name}")
 
 
 # The dock used to send the player to the Chaos chapter and let them find the

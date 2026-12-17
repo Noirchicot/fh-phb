@@ -96,7 +96,8 @@ const GEM_CATALOG=[
   ["Black Opal",1000],["Blue Sapphire",1000],["Emerald",1000],["Fire Opal",1000],["Opal",1000],["Star Ruby",1000],["Star Sapphire",1000],["Yellow Sapphire",1000],
   ["Black Sapphire",5000],["Diamond",5000],["Jacinth",5000],["Ruby",5000]
 ];
-const CATS=(window.SF_DATA&&SF_DATA.catalysts)||[];
+/* Riders live apart from the catalysts since 2026-12-18 (SF_DATA.riders); the server still stores a rider as a 0-PP catalyst part, so they come in through the adapter. */
+const CATS=FHSoulforgeCore.withRiders(window.SF_DATA&&SF_DATA.catalysts,window.SF_DATA&&SF_DATA.riders);
 const CREATURES={};
 CATS.forEach(c=>{(CREATURES[c.creature]||={type:c.type,cr:String(c.cr),entries:[]}).entries.push(c)});
 const CREATURE_NAMES=[...new Set(FHSoulforgeCore.catalogue(CATS).map(c=>c.creature))].sort(); /* Nymedes bestiary: offered only when ticked in the Workshop */

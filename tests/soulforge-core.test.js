@@ -63,7 +63,7 @@ const CAT=[{creature:"Ceratosaurus Alpha",type:"Beast",cr:"3",catalyst_name:"Blu
   {creature:"Kailabi",type:"Fey",spirit:true,catalyst_name:"Kailabi Horn",power:{name:"x",pp:2,text:"x"}}];
 const horn={kind:"part",partType:"catalyst",stage:"identified",name:"Blue Crystal Horn",creature:"Ceratosaurus Alpha",creatureType:"Beast",pp:2,power:{name:"Vein of the Alpha",pp:2,family:"Flat",desc:"A curved horn of translucent blue crystal.",effect:"+1 weapon"}};
 assert.equal(core.notationText(horn,CAT),
-  "◆  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon\n**Origin** Ceratosaurus Alpha (Beast, CR 3)\n**Target** weapon · **Stability** 30d · **Soulforging DC** 16\n**Effect** +1 weapon\n*A curved horn of translucent blue crystal.*");
+  "◆  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon\n**Origin** Ceratosaurus Alpha (Beast, CR 3)\n**Target** weapon · **Stability** 30d\n**Effect** +1 weapon\n*A curved horn of translucent blue crystal.*");
 /* Lighter card (Eric, 2026-12-16): one short part name, no power name, no "(1/rest)", CR in Origin. */
 assert.equal(core.shortPartName("Ceratosaurus Hook-Claw","Ceratosaurus Hunter"),"Hook-Claw");
 assert.equal(core.shortPartName("Roc's Crushing Talon","Roc"),"Crushing Talon");
@@ -72,7 +72,7 @@ assert.equal(core.shortPartName("Sliver of Living Shadow","Shadow"),"Sliver of L
 assert.equal(core.shortPartName("Blue Crystal Horn","Ceratosaurus Alpha"),"Blue Crystal Horn");
 const HOOK={creature:"Ceratosaurus Hunter",type:"Beast",cr:"3",catalyst_name:"Ceratosaurus Hook-Claw",slot_hint:"weapon",power:{name:"Dead Weight",pp:2,family:"Signature",dice:"1d6",dc:12,uses:1,text:"A forelimb claw curved like a meat hook. 1/short rest, when you hit a creature with a melee attack, it takes an extra 1d6 slashing damage."}};
 assert.equal(core.notationText({kind:"part",partType:"catalyst",stage:"identified",name:HOOK.catalyst_name,creature:HOOK.creature,creatureType:"Beast",pp:2,power:HOOK.power},[HOOK]),
-  "◆  **Catalyst** - Hook-Claw - 2 PP Uncommon\n**Origin** Ceratosaurus Hunter (Beast, CR 3)\n**Target** weapon · **Stability** 30d · **Soulforging DC** 16\n**Effect** 1/short rest, when you hit a creature with a melee attack, it takes an extra 1d6 slashing damage.\n*A forelimb claw curved like a meat hook.*");
+  "◆  **Catalyst** - Hook-Claw - 2 PP Uncommon\n**Origin** Ceratosaurus Hunter (Beast, CR 3)\n**Target** weapon · **Stability** 30d\n**Effect** 1/short rest, when you hit a creature with a melee attack, it takes an extra 1d6 slashing damage.\n*A forelimb claw curved like a meat hook.*");
 assert.match(core.notationHtml({kind:"part",partType:"catalyst",stage:"identified",name:HOOK.catalyst_name,creature:HOOK.creature,creatureType:"Beast",pp:2,power:HOOK.power},[HOOK]),/<span class="sf-origin"><b>Origin<\/b> Ceratosaurus Hunter \(Beast, CR 3\)<\/span>/);
 assert.equal(core.notationText({...horn,stage:"raw",kind:"raw",power:null},CAT).split("\n")[0],"◇  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon");
 assert.match(core.notationText({...horn,stage:"raw",kind:"raw",power:null},CAT),/\*\*Effect\*\* unidentified$/);
@@ -80,12 +80,27 @@ assert.equal(core.notationText({kind:"raw",partType:"essence",stage:"raw",name:"
   "◇  **Essence** - 3 PP Uncommon+\n**Origin** Mammoth (Beast)\n**To infuse** minimum gem value 250gp");
 assert.equal(core.notationText(soulgem),"◆  **Soulgem** - 3 PP Uncommon+ - 500gp\n**Origin** Fiend (Fiend, CR 5)");
 assert.equal(core.notationText({kind:"part",stage:"soulgem",partType:"essence",creature:"Kailabi",creatureType:"Fey",pp:2},CAT),"◆  **Soulgem** - 2 PP Uncommon - 100gp\n**Origin** Kailabi (Fey Spirit)");
-assert.equal(core.notationText(raw).split("\n")[0],"◇  **Structure** - Dragon hide - 3 PP Uncommon+");
-assert.equal(core.notationText(body).split("\n")[0],"◆  **Frame** - Longsword - 3 PP Uncommon+");
+/* No Frame since 2026-12-16: a structure part is a plain material, an old crafted body is the object itself, neither has PP. */
+assert.equal(core.notationText(raw).split("\n")[0],"◇  **Material** - Dragon hide");
+assert.equal(core.notationText(body).split("\n")[0],"◆  **Object** - Longsword");
 assert.equal(core.notationText(equipment),"");
 assert.equal(core.notationText(workshop.parts.find(x=>x.id==="cat-1")),core.notationText(catalyst),"server records and workshop parts write the same notation");
 assert.equal(core.notationText(workshop.soulgems[0]),core.notationText(soulgem));
 assert.match(core.notationHtml(horn,CAT),/^<div class="sf-note"><div class="sf-l1"><span class="sf-sym">◆<\/span>&nbsp; <b>Catalyst<\/b> - Blue Crystal Horn/);
+
+/* Riders live apart from the catalysts (Eric, 2026-12-18): SF_DATA.riders, read through an adapter by the inventory. */
+const RIDER={creature:"Cat",type:"Beast",cr:"0",part:"Cat's-Whisker Knot",name:"Velvet Paws",skill:"Stealth",context:"in dim light or darkness",
+  desc:"A few whiskers knotted in black thread.",effect:"You gain an edge on Stealth checks in dim light or darkness."};
+const asCat=core.riderAsCatalyst(RIDER);
+assert.equal(asCat.catalyst_name,"Cat's-Whisker Knot");
+assert.equal(asCat.power.pp,0);
+assert.equal(asCat.power.flat_key,"rider");
+assert.equal(asCat.power.text,"A few whiskers knotted in black thread. Rider — you gain an edge on Stealth checks in dim light or darkness.","same text the server stored before the split");
+assert.equal(core.withRiders(CAT,[RIDER]).length,3);
+assert.equal(core.notationText({kind:"part",partType:"rider",stage:"identified",name:RIDER.part,creature:"Cat",creatureType:"Beast",cr:"0",power:{desc:RIDER.desc,effect:RIDER.effect}}),
+  "◆  **Rider** - Cat's-Whisker Knot\n**Origin** Cat (Beast, CR 0)\n**Stability** 30d\n**Effect** You gain an edge on Stealth checks in dim light or darkness.\n*A few whiskers knotted in black thread.*");
+assert.equal(core.notationText({kind:"part",partType:"catalyst",stage:"identified",name:RIDER.part,creature:"Cat",creatureType:"Beast",cr:"0",pp:1,power:asCat.power},[asCat]).split("\n")[0],
+  "◆  **Rider** - Cat's-Whisker Knot","a rider stored by the server as a 0-PP catalyst reads as a rider");
 
 /* Nymedes bestiary: a folder apart from the SRD, included unless unticked. */
 const book=[{creature:"Troll",bestiary:"SRD"},{creature:"Kailabi",bestiary:"Nymedes"},{creature:"Wolf"}];
