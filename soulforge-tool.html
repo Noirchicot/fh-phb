@@ -214,7 +214,7 @@ function checkLaws(framePP, soulgems, catalysts, supplyBonus){
   };
 }
 /* creature index from the catalysts JSON */
-const CATS = (window.SF_DATA&&SF_DATA.catalysts)||[];
+const CATS = FHSoulforgeCore.withRiders(window.SF_DATA&&SF_DATA.catalysts, window.SF_DATA&&SF_DATA.riders); /* riders live apart since 2026-12-18 (SF_DATA.riders); the server still stores one as a 0-PP catalyst part */
 const INGS = (window.SF_DATA&&SF_DATA.ingredients)||[];
 const CREATURES = {};
 CATS.forEach(c=>{ (CREATURES[c.creature] ||= {type:c.type, cr:c.cr, entries:[]}).entries.push(c); });

@@ -237,6 +237,23 @@
     return w.join(" ") || name;
   }
 
+  /* Riders (CR 0–½) are no longer catalysts (Eric, 2026-12-18): SF_DATA.riders
+     holds them apart, as {creature, type, cr, part, name, skill, context, desc,
+     effect}. The party inventory server still stores a harvested rider as a
+     0-PP catalyst part, so the inventory and the forge tool read riders through
+     this adapter, in the shape the server already knows. */
+  function riderAsCatalyst(r) {
+    var effect = String(r.effect || "");
+    return {creature: r.creature, type: r.type, cr: r.cr, tier: "Rider", pp_cap: 0, catalyst_name: r.part,
+      bonus_role: null, bestiary: r.bestiary, rider: true,
+      power: {name: r.name, pp: 0, family: "Flat", flat_key: "rider", skill: r.skill, context: r.context,
+        desc: r.desc || "", effect: effect,
+        text: ((r.desc ? r.desc + " " : "") + "Rider — " + effect.charAt(0).toLowerCase() + effect.slice(1)).trim()}};
+  }
+  function withRiders(catalysts, riders) {
+    return (Array.isArray(catalysts) ? catalysts : []).concat((Array.isArray(riders) ? riders : []).map(riderAsCatalyst));
+  }
+
   function catalogueEntry(catalogue, creature, partName) {
     var list = Array.isArray(catalogue) ? catalogue : [];
     for (var i = 0; i < list.length; i++) {
@@ -266,7 +283,7 @@
     var stage = item.stage || "";
     if (stage === "soulgem" || item.gemName) part = "soulgem";
     else if (part === "structure" && (stage === "body" || item.crafted)) part = "frame";
-    if (["structure","frame","essence","soulgem","catalyst"].indexOf(part) < 0) return null;
+    if (["structure","frame","essence","soulgem","catalyst","rider"].indexOf(part) < 0) return null;
     var creature = item.creature || "Unknown creature";
     var ctype = item.creatureType || item.ctype || "";
     var entryCr = catalogueEntry(catalogue, item.creature, item.name) || creatureEntry(catalogue, item.creature);
@@ -280,13 +297,21 @@
     if (part === "frame") { n.sym = READY; n.kind = "Object"; n.name = item.baseItem || defaultName(item.name) || "Body"; n.noPP = true; }
     if (part === "essence") { n.kind = "Essence"; n.extra.push(["To infuse", "minimum gem value " + gemMinimum(pp) + "gp"]); }
     if (part === "soulgem") { n.sym = READY; n.kind = "Soulgem"; n.value = (numberOr(item.valueGp != null ? item.valueGp : item.value, 0) || gemMinimum(pp)) + "gp"; }
+    if (part === "rider") {
+      /* a rider from SF_DATA.riders: no PP, no gem, an edge in a narrow context */
+      var rid = stage === "identified" || !!item.identified;
+      n.kind = "Rider"; n.name = shortPartName(defaultName(item.name), creature); n.noPP = true;
+      n.fields.push(["Stability", "30d"]);
+      if (rid) { n.sym = READY; var rs = splitPowerText(item.power || {}); n.effect = rs.effect; n.desc = rs.desc; }
+      else n.effect = "unidentified";
+    }
     if (part === "catalyst") {
       var identified = stage === "identified" || !!item.identified;
       var power = item.power || null;
       var cpp = identified && power && power.pp != null ? numberOr(power.pp, pp) : pp;
       var entry = catalogueEntry(catalogue, item.creature, item.name);
       var rider = identified && power && (power.flat_key === "rider" || cpp === 0);
-      n.kind = "Catalyst"; n.name = shortPartName(defaultName(item.name), creature); n.pp = cpp; n.tier = ppTier(cpp); n.rider = rider;
+      n.kind = rider ? "Rider" : "Catalyst"; n.name = shortPartName(defaultName(item.name), creature); n.pp = cpp; n.tier = ppTier(cpp); n.rider = rider; n.noPP = rider;
       if (entry && entry.slot_hint) n.fields.push(["Target", entry.slot_hint]);
       n.fields.push(["Stability", "30d"]);
       if (identified) {
@@ -369,6 +394,8 @@
     ppTier:ppTier,
     setNymedesEnabled:setNymedesEnabled,
     shortPartName:shortPartName,
+    riderAsCatalyst:riderAsCatalyst,
+    withRiders:withRiders,
     splitPowerText:splitPowerText,
     isSoulforging:isSoulforging,
     normalizedLabel:normalizedLabel,
