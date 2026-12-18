@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Soulforge Workshop prototype</title>
+<title>Soulforge Workshop · Fate's Hand</title>
 <meta name="claude:search" content="A prototype soulforging workshop for a tabletop RPG, in five screens: a Creature Index and a Catalyst Index that add parts to a character's inventory or straight to an item's Soulcore, a four-column inventory of soulforged items, catalysts, soulgems and raw ingredients, a soulforged item page with a sword, its gem slots and its Soulcore tree, and a ritual screen with the circle and the drain. Dark forge colors, items framed by rarity.">
 <style>
 @font-face{font-family:"FH Cinzel";src:url("fonts/Cinzel%20Decorative%20Bold.woff2") format("woff2");font-weight:700;font-display:swap}
@@ -811,7 +811,7 @@ function ritChange(t){
 /* ---------- routing & render ---------- */
 const VIEWS=['creatures','catalysts','inventory','item','ritual'];
 let view='item';
-function go(v){if(!VIEWS.includes(v))v='item';view=v;try{history.replaceState(null,'','#'+v)}catch(e){}render()}
+function go(v){v=({index:'creatures',forge:'item',powers:'catalysts'})[v]||v;if(!VIEWS.includes(v))v='item';view=v;try{history.replaceState(null,'','#'+v)}catch(e){}render()}
 function render(){
  VIEWS.forEach(v=>$('v-'+v).hidden=v!==view);
  document.querySelectorAll('#nav [data-v]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===view||(view==='ritual'&&a.dataset.v==='item')));
