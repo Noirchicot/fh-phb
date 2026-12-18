@@ -72,8 +72,8 @@ On the **first round of every combat**, each ally within 30 ft who can see or he
 **edge** on their first attack roll of that round. It costs you nothing — no action, no die, no
 Destiny Point.
 
-*Remember the ceiling ([edges](skills-synergies.md)): two edges are Advantage, a third adds
-nothing, and an edge adds nothing at all to a roll that already has Advantage.*
+*Remember the ladder ([edges](skills-synergies.md)): one edge is +2, two are Advantage, and an edge on a roll that already has
+Advantage adds +2. Advantage + 2 is the ceiling.*
 
 ## Level 14
 

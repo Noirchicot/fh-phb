@@ -2,25 +2,34 @@
 
 ## What an edge is
 
-An **edge** is what the word says: something you find, or make, that leans a roll your way and gives you the upper hand. Find a second one and you have Advantage.
+An **edge** is what the word says: something you find, or make, that leans a roll your way and gives you the upper hand. One edge is worth **+2**.
 
-It is the only way Fate's Hand leans a roll, and it is not a bonus you add: it is a presence. One edge, or two — nothing in between, and nothing beyond.
+Edges do not add up: they climb a ladder. One edge is +2. A second turns it into Advantage. A third puts +2 on top of Advantage, and that is the ceiling.
 
-| Edges | Disadvantage? | Result |
+| What leans the roll | Disadvantage? | Result |
 | --- | --- | --- |
-| 0 | no | normal roll |
-| 1 | no | +2 |
-| 2 or more | no | **Advantage** |
-| 0 | yes | **Disadvantage** |
-| 1 or more | yes | normal roll — everything cancels |
+| nothing | no | normal roll |
+| 1 edge | no | +2 |
+| 2 edges, or Advantage | no | **Advantage** |
+| 3 edges or more, or Advantage + 1 edge | no | **Advantage + 2** — the ceiling |
+| nothing | yes | **Disadvantage** |
+| at least 1 edge, or Advantage | yes | normal roll — everything cancels |
 
 Three rules follow from that table.
 
-**Cancelling a Disadvantage.** A single edge brings the roll back to normal; it does not turn it into an advantage. One helping hand undoes one bad position.
+**Cancelling a Disadvantage.** A single edge brings the roll back to normal; it does not turn it into an advantage. And Disadvantage cancels everything on the other side, however much there is: three edges, or Advantage and an edge, against a Disadvantage is a normal roll.
 
-**Two edges, and no more.** Two edges are Advantage, and Advantage is the ceiling: a third adds nothing — no stacking, no flat +4, no "super-Advantage". And if you already have Advantage from another source, an edge adds nothing at all: neither the +2 nor a second Advantage.
+**The ceiling: Advantage + 2.** That is the best roll there is. Edges never add as numbers: no +4, no +6, no "super-Advantage". Advantage from anywhere (the Help action, a spell, a feat, a class feature) counts as the first two rungs: one edge on top of it gives +2, and nothing goes past that.
 
-**Dice over the ceiling.** The Fighter's d10, the Bard's die and the Destiny die are not edges, and they still apply on top of Advantage. The ceiling is on leaning the roll, not on rolling more.
+**Dice over the ceiling.** The Fighter's d10, the Bard's die and the Destiny die are not edges, and they still apply on top of the ceiling. The ceiling is on leaning the roll, not on rolling more.
+
+## The Help action: Advantage
+
+Two people who have the **same** skill (or tool), working together on the same task, roll one d20 between them: that is the **Help** action, and it gives **Advantage**, as in the base game. The helper must be at least **Novice** in that skill or tool, and the GM says whether the help is possible.
+
+Advantage is worth exactly what the two of them would get by each rolling on their own, so helping never costs the party anything, and it is still a d20 the rest of the table can lean further with one edge.
+
+Feats, spells and abilities that say Advantage give Advantage.
 
 ## Gain an edge through synergy
 
@@ -29,8 +38,8 @@ Two things working together is a **synergy**; the edge is what it gets you. You 
 | Synergy | Granted when… |
 | --- | --- |
 | **Individual** | two of your own skills or tools support each other in the situation |
-| **Cooperative** | an ally who is at least **Novice** in the skill (or its tool) meaningfully assists — this is what the **Help** action does |
-| **Situational** | the environment or the story directly favours you |
+| **Cooperative** | an ally brings a **different** skill or tool that serves the task (the same skill is the Help action: Advantage) |
+| **Situational** | the context favours you: a distraction, a relaxed audience, the environment or the story |
 
 Some things always grant an edge, and the rules name them where they appear: **Leadership**; **Flanking**, when two or more attackers focus one target; **High ground**, when shooting from above.
 
@@ -39,11 +48,13 @@ Two of them together are Advantage, not +4. A flanking archer on high ground doe
 ## Examples
 
 - **Individual** — a scout reads the terrain with **Survival** while **Investigation** picks out the safest path: the two skills reinforce each other for +2.
-- **Cooperative** — a rogue picks a lock at DC 16 while an ally at least **Novice** in Thieves' Tools steadies and guides them: +2 to the check.
+- **Cooperative** — a rogue picks a lock at DC 16 while a wizard reads the ward-runes on the mechanism with **Arcana** and tells them where not to touch: +2 to the check.
 - **Situational** — a bard negotiates peace at DC 16 in a calm, neutral inn over warm drinks: the relaxed atmosphere grants +2.
+- **Help** — a rogue picks a lock at DC 16 while an ally at least **Novice** in Thieves' Tools holds the tension wrench: same tool, one d20, the rogue rolls with **Advantage**.
 - **Two edges** — a ranger scales a cliff at DC 16 while a druid clears the loose rocks and a fighter holds the rope: the ranger climbs with **Advantage**.
+- **The ceiling** — a bard talks their way past the guards: **Persuasion** backed by their **Insight** (individual), the guards relaxed at the end of a feast (situational), and Bob causing a distraction (cooperative). Three edges: **Advantage + 2**, the best roll there is.
 
-Small details count when they make a tangible difference in play — cleaning a surface before forging a seal, steadying a hand. The four above are not the list of what works; they are what three synergies look like.
+Small details count when they make a tangible difference in play — cleaning a surface before forging a seal, steadying a hand. The examples above are not the list of what works; they are what the synergies look like.
 
 ## What is not an edge
 

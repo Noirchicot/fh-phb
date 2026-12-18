@@ -118,7 +118,7 @@ You come to the Soulforge with everything ready: the object made, the Soulgems f
 **The circle.** Others can join the rite:
 
 - **Performers.** Anyone can perform. Each rolls Performance (Charisma) once, DC 8 + the PP of the catalyst. Each success gives **+2** to the Soulforger.
-- **A helper.** One member who does not perform and is at least Novice with Soulforging Tools can Help: **+2**.
+- **A helper.** One member who does not perform and is at least Novice with Soulforging Tools can Help: the Soulforger rolls with **Advantage**.
 - **Size.** Soulforger, performers and helper together are at most the item's total PP, this power included. A 1-PP item is forged alone.
 - **The attunee**, the one the item will bind to, must be present for the whole rite. They can lead, perform, help or watch.
 - **The Soulsmith** who owns the forge can lead, perform, or stay out of it, as agreed.
@@ -126,7 +126,7 @@ You come to the Soulforge with everything ready: the object made, the Soulgems f
 **Bonuses.** On top of the circle:
 
 - **Purity:** +2 if every gem and catalyst of the item, old and new, comes from one creature type, +4 if they all come from one single creature (not both).
-- **Edge:** Help, Leadership or anything else the GM rules works like any edge: disadvantage, nothing, +2 or advantage.
+- **Edge:** Leadership or anything else the GM rules is an edge. Edges and the helper's Advantage climb the same ladder: +2, Advantage, then Advantage + 2 at most; any of them cancels a Disadvantage.
 - **Dice:** up to two dice, such as Bardic Inspiration or a Destiny Die.
 
 **The price.** You pay the forge cost of the item's new total, minus what its earlier powers already paid. The rite also takes **1d10 necrotic per PP of the Soulgem being set**; the Soulforger splits it as they like among the circle, themselves included. The [Scepter of Bozetius](magic-items.md#scepter-of-bozetius) halves it.

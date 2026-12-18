@@ -74,7 +74,7 @@ A circle of the rite's own level usually succeeds on the first step. At twice it
 *You don't need this to run a rite. It helps a circle that reaches high.*
 
 - **A dance leader.** A performer who is Expert in Performance and has the [Leadership](skills-and-tools.md#leadership) skill can drive the others. Each step, they make a Leadership check, DC 12. They reach 1 performer, plus 1 for every 2 points above 12, and each performer reached gets +2 on that step's dance. The order is a bonus action, so the leader still dances. Reaching more than one performer costs 1 Destiny point per step.
-- **Help for the lead.** A participant who is not dancing and is at least Novice in the lead's skill can take the Help action each step: the lead gets an [edge](skills-synergies.md#what-an-edge-is) (+2).
+- **Help for the lead.** A participant who is not dancing and is at least Novice in the lead's skill can take the Help action each step: the lead rolls with Advantage.
 
 ---
 
@@ -271,7 +271,7 @@ The rite that binds power into a crafted object: the ritual face of [Soulforge C
 
 - **Lead:** the **Soulforger**: anyone at least Novice with Soulforging Tools, working from the grimoire every Soulforge keeps. They roll **Soulforging Tools (CHA)** against the Soulforge DC: 12 + the item's total PP, the power being bound included.
 - **Attunee:** physically present for the whole rite. They may lead it as the Soulforger, perform or help in the circle, or only watch. The object must already be made (production cost under the core rules, [Soulforge Crafting](soulforge-crafting.md#33-prepare-build-infuse-identify) 3.3), and the Soulgem already bought and infused.
-- **Circle:** the performers perform while the Soulforger works. Each rolls Performance (CHA) once against DC 8 + the catalyst's PP, and each success gives +2 to the Soulforger's check. Anyone can perform. One member who does not perform and is at least Novice with Soulforging Tools may Help: +2. The Soulforger, the performers and the helper together are at most the item's total PP, the power being bound included. The Soulsmith who owns the forge may lead, perform or stay out, as agreed.
+- **Circle:** the performers perform while the Soulforger works. Each rolls Performance (CHA) once against DC 8 + the catalyst's PP, and each success gives +2 to the Soulforger's check. Anyone can perform. One member who does not perform and is at least Novice with Soulforging Tools may Help: the Soulforger rolls with Advantage. The Soulforger, the performers and the helper together are at most the item's total PP, the power being bound included. The Soulsmith who owns the forge may lead, perform or stay out, as agreed.
 - **Cost:** the Soulforge cost of the item's new total PP (the sum of its catalysts' PP), minus what its earlier powers already paid; a quarter of the DMG 2024 price of that tier. The Soulgem is paid beforehand.
 - **Life cost:** 1d10 necrotic per PP of the Soulgem being set (1d10 for Common, 11d10 for Epic+). The circle absorbs it, split as the Soulforger decides, themselves included. The Scepter of Bozetius halves it.
 - **Time:** one day of work at the forge. The item then matures for the catalyst's time, from a few hours to three months by tier, watched over by whoever keeps the Soulforge.
@@ -318,7 +318,7 @@ Every roll of a rite is an ordinary d20 check:
 | Adept | your proficiency bonus |
 | Expert | double your proficiency bonus |
 
-The tiers and how you buy them: [Skills & Tools](skills-and-tools.md#1-the-quick-version). An [edge](skills-synergies.md#what-an-edge-is) (Help, Leadership) adds +2; two edges are Advantage.
+The tiers and how you buy them: [Skills & Tools](skills-and-tools.md#1-the-quick-version). An [edge](skills-synergies.md#what-an-edge-is) (Leadership, a distraction…) adds +2; two edges are Advantage; Help gives Advantage. Advantage + 2 is the ceiling.
 
 | Roll | Skill | Ability |
 | --- | --- | --- |
@@ -352,36 +352,36 @@ A lead and three performers, all of the same level. Each cell is the chance the 
 
 | Characters | Rite | Unaided: step 1 / 2 / 3 | Aided: step 1 / 2 / 3 |
 | --- | --- | --- | --- |
-| level 3 | 3 | 87 / 100 / 100 % | 98 / 100 / 100 % |
+| level 3 | 3 | 87 / 100 / 100 % | 99 / 100 / 100 % |
 | level 5 | 5 | 91 / 100 / 100 % | 99 / 100 / 100 % |
-| level 7 | 7 | 80 / 99 / 100 % | 94 / 100 / 100 % |
-| level 10 | 10 | 80 / 99 / 100 % | 95 / 100 / 100 % |
-| level 12 | 12 | 68 / 95 / 100 % | 84 / 100 / 100 % |
-| level 15 | 15 | 62 / 91 / 99 % | 78 / 98 / 100 % |
+| level 7 | 7 | 80 / 99 / 100 % | 97 / 100 / 100 % |
+| level 10 | 10 | 80 / 99 / 100 % | 97 / 100 / 100 % |
+| level 12 | 12 | 68 / 95 / 100 % | 93 / 100 / 100 % |
+| level 15 | 15 | 62 / 91 / 99 % | 89 / 100 / 100 % |
 
 **A rite of twice the characters' level**
 
 | Characters | Rite | Unaided: step 1 / 2 / 3 | Aided: step 1 / 2 / 3 |
 | --- | --- | --- | --- |
-| level 3 | 6 | 69 / 96 / 100 % | 83 / 100 / 100 % |
-| level 5 | 10 | 62 / 92 / 99 % | 77 / 98 / 100 % |
-| level 7 | 14 | 38 / 72 / 91 % | 53 / 86 / 97 % |
-| level 10 | 20 | 22 / 52 / 77 % | 38 / 71 / 90 % |
-| level 12 | 24 | 2 / 17 / 41 % | 15 / 41 / 67 % |
-| level 15 | 30 | 0 / 0 / 4 % | 0 / 8 / 26 % |
+| level 3 | 6 | 69 / 96 / 100 % | 92 / 100 / 100 % |
+| level 5 | 10 | 62 / 92 / 99 % | 88 / 100 / 100 % |
+| level 7 | 14 | 38 / 72 / 91 % | 67 / 94 / 100 % |
+| level 10 | 20 | 22 / 52 / 77 % | 47 / 83 / 97 % |
+| level 12 | 24 | 2 / 17 / 41 % | 11 / 44 / 75 % |
+| level 15 | 30 | 0 / 0 / 4 % | 0 / 3 / 22 % |
 
 **A rite of level 30: more performers**
 
 | Characters | Performers | Unaided: step 1 / 2 / 3 | Aided: step 1 / 2 / 3 |
 | --- | --- | --- | --- |
-| level 10 | 3 | 0 / 0 / 1 % | 0 / 1 / 11 % |
-| level 10 | 6 | 0 / 1 / 7 % | 1 / 10 / 32 % |
-| level 10 | 9 | 0 / 3 / 18 % | 2 / 20 / 50 % |
-| level 15 | 3 | 0 / 0 / 4 % | 0 / 8 / 27 % |
-| level 15 | 6 | 0 / 3 / 16 % | 3 / 21 / 49 % |
-| level 15 | 9 | 0 / 8 / 30 % | 7 / 33 / 66 % |
+| level 10 | 3 | 0 / 0 / 1 % | 0 / 0 / 5 % |
+| level 10 | 6 | 0 / 1 / 7 % | 0 / 7 / 32 % |
+| level 10 | 9 | 0 / 3 / 18 % | 1 / 19 / 56 % |
+| level 15 | 3 | 0 / 0 / 4 % | 0 / 3 / 22 % |
+| level 15 | 6 | 0 / 3 / 16 % | 1 / 19 / 53 % |
+| level 15 | 9 | 0 / 8 / 30 % | 4 / 36 / 73 % |
 
-**Assumptions.** The lead is **Expert** in Arcana; the performers are **Novice** in Performance. Ability modifiers +3, +4 from level 4, +5 from level 8 (performers +2, then +3). *Aided*: the dance leader is Expert in Performance and Adept in Leadership, and reaches as many performers as the roll allows; the lead gains +2 from Help. A performer who fails dances again on the next step. 100,000 to 200,000 simulated rites per cell. Damage is not counted in these tables. The site page also has a circle simulator.
+**Assumptions.** The lead is **Expert** in Arcana; the performers are **Novice** in Performance. Ability modifiers +3, +4 from level 4, +5 from level 8 (performers +2, then +3). *Aided*: the dance leader is Expert in Performance and Adept in Leadership, and reaches as many performers as the roll allows; the lead rolls with Advantage from Help. A performer who fails dances again on the next step. 100,000 to 200,000 simulated rites per cell. Damage is not counted in these tables. The site page also has a circle simulator.
 
 ---
 
