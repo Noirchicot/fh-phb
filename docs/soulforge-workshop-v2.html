@@ -24,11 +24,11 @@ a{color:var(--gold)}
 h1,h2,h3{font-family:var(--deco);font-weight:700;margin:0;line-height:1.1;color:var(--gold)}
 .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
 header{display:flex;justify-content:center;padding:10px 16px;border-bottom:1px solid var(--line)}
-nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px}
-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:4px 16px;border:1px solid var(--line);border-radius:7px;background:rgba(10,14,30,.55);color:var(--mut);text-decoration:none;font:700 12.5px var(--deco);letter-spacing:.06em;transition:transform .15s}
-nav a:hover{color:var(--gold-hi);border-color:var(--gold-lo)}
-nav .inv b{margin-left:5px;color:var(--gold);font-weight:400}
-nav [aria-current=page]{min-height:50px;padding:6px 28px;font-size:17px;color:#fff3dc;border-color:var(--gold);background:radial-gradient(100% 130% at 50% 115%,rgba(255,150,70,.7),rgba(255,138,61,.2) 55%,rgba(14,14,28,.95) 85%),#120e1a;box-shadow:0 0 22px rgba(255,138,61,.25)}
+#nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px clamp(4px,.8vw,12px)}
+#nav a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:4px clamp(7px,.75vw,16px);border:1px solid var(--line);border-radius:7px;background:rgba(10,14,30,.55);color:var(--mut);text-decoration:none;font:700 clamp(10.5px,.72vw,12.5px) var(--deco);letter-spacing:.04em;white-space:nowrap;transition:transform .15s}
+#nav a:hover{color:var(--gold-hi);border-color:var(--gold-lo)}
+#nav .inv b{margin-left:5px;color:var(--gold);font-weight:400}
+#nav [aria-current=page]{min-height:48px;padding:6px clamp(12px,1.2vw,28px);font-size:clamp(13px,1vw,17px);color:#fff3dc;border-color:var(--gold);background:radial-gradient(100% 130% at 50% 115%,rgba(255,150,70,.7),rgba(255,138,61,.2) 55%,rgba(14,14,28,.95) 85%),#120e1a;box-shadow:0 0 22px rgba(255,138,61,.25)}
 main{min-height:0}
 .view{height:100%;min-height:0}
 .view[hidden]{display:none}
@@ -113,14 +113,17 @@ dl.facts dt{color:var(--mut)}dl.facts dd{margin:0}
 .ctitle h2{font-size:22px}
 .sec{font:700 13.5px var(--deco);color:var(--mut);margin:6px 0 0}
 /* item page */
-.itemp{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.78fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0;padding:10px 16px;position:relative}
+.itemp{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.78fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0;padding:10px 16px;position:relative}
 .powers{grid-column:1/-1;margin-top:14px;padding:8px 14px 10px;background:var(--pan);border:1px solid var(--line);border-radius:12px;display:grid;gap:6px}
 .zone{min-height:0;display:flex;flex-direction:column;gap:10px;padding:10px 14px;border-radius:12px}
 .zone.l,.zone.r{background:var(--pan);border:1px solid var(--line)}
 .zone.m{background:linear-gradient(180deg,rgba(40,26,20,.55),rgba(14,19,38,.85));border:1px solid var(--gold-lo);box-shadow:0 0 40px rgba(255,138,61,.08) inset;margin:0 10px}
 .zone>h2{font-size:17px}
 .slots{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:0}
-.scard{min-height:92px}
+.scard{min-height:92px;padding-bottom:10px;flex:none}
+.scard .pmb{position:absolute;right:8px;bottom:8px;display:flex;gap:5px}
+.scard .pmb .pm{min-width:26px;width:26px;min-height:26px;font-size:15px}
+.scard .e,.scard .o{padding-right:62px}
 .scard .hint{color:var(--mut)}
 .scard.empty{--fc:var(--line);border-style:dashed;background:none}
 .scard .side{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px}
@@ -139,7 +142,7 @@ dl.facts dt{color:var(--mut)}dl.facts dd{margin:0}
 .tree h3{font-size:15px;text-align:center;margin-bottom:6px}
 .tree h3 .pid{font:400 13px var(--serif);color:var(--mut);letter-spacing:0;margin-left:6px}
 .tree .g{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.tree .g .tier{width:200px;flex:none}
+.tree .g .tier{flex:1 1 0;max-width:200px;min-width:0}
 button.pm{min-width:30px;min-height:30px;width:30px;padding:0;font:700 17px/1 var(--serif);border-radius:50%;display:inline-grid;place-items:center}
 .tier{border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:13px;background:var(--pan2);display:flex;flex-direction:column;gap:2px;min-height:96px;position:relative}
 .tier .rn{font:700 22px/1 var(--deco);color:var(--mut);text-align:center}
@@ -223,10 +226,10 @@ dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflo
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body data-fhsn="drawer">
+<body>
 <div class="app">
 <header>
- <nav id="nav" aria-label="Soulforge">
+ <nav id="nav" class="tabs" aria-label="Soulforge">
   <a class="ext" data-n="rules" href="https://noirchicot.github.io/fh-phb/chapters/soulforge-crafting/">Soulforging Rules</a>
   <a href="#catalysts" data-v="catalysts" data-n="catalysts">Catalyst Index</a>
   <a href="#item" data-v="item" data-n="item">Soulforge Workshop</a>
@@ -602,9 +605,9 @@ function renderItem(){
   <select id="iBase" aria-label="Item">${T.bases.map(b=>`<option ${i.base===b?'selected':''}>${b}</option>`).join('')}</select>
   <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>`<option ${i.path===p?'selected':''}>${p}</option>`).join('')}</select></div>`;
  $('iCats').innerHTML=i.slots.map((s,k)=>{const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard" id="cc${k}" style="--fc:${COL(ppOf(c))}"><span class="pp">${ppOf(c)} PP</span><b class="t" title="${esc(catOf(c)[0])}">${catIcon}${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><div class="e c" title="${esc(catOf(c)[6])}">${esc(catOf(c)[6])}</div>${slotStatus(s,'c')}</div>`:`<div class="fr scard empty" id="cc${k}"><b class="t">Catalyst ${ROM[k]}</b><span class="hint">${g?`Up to ${g.pp} PP.`:'Set a soulgem first.'}</span> ${slotStatus(s,'c')}</div>`;
-  return `<div class="grow"><div class="side" style="display:flex;flex-direction:column;gap:4px;flex:none"><button data-addc="${k}" class="pm" aria-label="Add a catalyst to slot ${ROM[k]}">+</button><button data-remc="${k}" class="pm" aria-label="Remove the catalyst from slot ${ROM[k]}" ${c?'':'disabled'}>−</button></div>${card}</div>`}).join('');
+  return card.replace(/<\/div>$/,`<div class="pmb"><button data-addc="${k}" class="pm" aria-label="Add a catalyst to slot ${ROM[k]}">+</button><button data-remc="${k}" class="pm" aria-label="Remove the catalyst from slot ${ROM[k]}" ${c?'':'disabled'}>−</button></div></div>`)}).join('');
  $('iGems').innerHTML=i.slots.map((s,k)=>{const g=s.g&&inv(s.g);const card=g?`<div class="fr scard" id="gc${k}" style="--fc:${COL(g.pp)}"><div class="grow">${gemIcon(g.pp,1)}<div>${gemBody(g.pp,g.cre)}<br>${slotStatus(s,'g')}</div></div></div>`:`<div class="fr scard empty" id="gc${k}"><div class="grow"><span class="gi big none"><span>${ROM[k]}</span></span><div><b class="t">Soulgem ${ROM[k]}</b><span class="hint">Empty</span> ${slotStatus(s,'g')}</div></div></div>`;
-  return `<div class="grow">${card}<div class="side" style="display:flex;flex-direction:column;gap:4px;flex:none"><button data-addg="${k}" class="pm" aria-label="Add a soulgem to slot ${ROM[k]}">+</button><button data-remg="${k}" class="pm" aria-label="Remove the soulgem from slot ${ROM[k]}" ${g?'':'disabled'}>−</button></div></div>`}).join('');
+  return card.replace(/<\/div>$/,`<div class="pmb"><button data-addg="${k}" class="pm" aria-label="Add a soulgem to slot ${ROM[k]}">+</button><button data-remg="${k}" class="pm" aria-label="Remove the soulgem from slot ${ROM[k]}" ${g?'':'disabled'}>−</button></div></div>`)}).join('');
  const pend=pendingOf(i),f1=n=>+n.toFixed(1);
  const slots=sh.slots.map(([x,y],k)=>{const s=i.slots[k],g=s.g&&inv(s.g),c=s.c&&inv(s.c),w=sh.gw,h=sh.gh,p=pend.includes(k),dd=`M${x} ${y-h/2} L${x+w/2} ${y} L${x} ${y+h/2} L${x-w/2} ${y} Z`,fs=f1(Math.max(h*.3,34));
   const tip=g?`${g.pp} PP soulgem · ${g.cre}${c?' · catalyst '+partName(catOf(c))+' ('+ppOf(c)+' PP)':''}`:`Slot ${ROM[k]}: empty`;
