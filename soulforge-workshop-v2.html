@@ -166,7 +166,7 @@ svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;o
 svg.links .arc{fill:none;stroke:#bfe6ff;stroke-width:1.1;stroke-linejoin:round;opacity:.9}
 svg.links .arc.dim{stroke:#8fd3ff;opacity:.28}
 /* inventory */
-.inv4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.inv4{grid-template-columns:repeat(3,minmax(0,1fr))}
 .invh{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:12px 16px 0}
 .invh h2{font-size:22px;margin-right:8px}
 .invh label{color:var(--mut);font-size:13px}
@@ -399,7 +399,6 @@ function demo(){
  const g4=add({k:'g',pp:4,cre:'Tyrannosaurus Rex'}),g2=add({k:'g',pp:2,cre:'Nightmare'}),g1=add({k:'g',pp:1,cre:'Animated Armor'}),g3=add({k:'g',pp:3,cre:'Troll'});add({k:'g',pp:5,cre:'Guardian Naga'});
  const c4=add({k:'c',key:'Serrated Rex Fang|Tyrannosaurus Rex'}),c2=add({k:'c',key:'Charred Iron Horseshoe|Nightmare'}),c1=add({k:'c',key:'Visor of the Hollow Sentinel|Animated Armor'}),c3=add({k:'c',key:'Ever-Knitting Heart of the Troll|Troll'});
  ['Blessed Coil of the Naga Sentinel|Guardian Naga','Crackling Gullet Shard|Young Blue Dragon','Mane of Smoldering Dusk|Nightmare'].forEach(key=>add({k:'c',key}));
- [['bone','Tyrannosaurus Rex'],['pelt','Tyrannosaurus Rex'],['horn','Nightmare'],['bone','Troll'],['chitin','Ankheg']].forEach(([n,cre])=>add({k:'r',name:n,cre}));
  const a={...blankItem(),name:'Wardbrand',path:'Guardian',picks:{3:0}};
  a.slots=[{g:g4,c:c4},{g:g2,c:c2},{g:g1,c:c1}].map((s,i)=>({...s,bound:i<2?{g:s.g,c:s.c}:null}));
  const b={...blankItem(),name:'Mantle of Embers',type:'wondrous',base:'Cloak'};b.slots[0]={g:g3,c:c3,bound:{g:g3,c:c3}};
@@ -434,10 +433,10 @@ function invFrame(e,acts=''){
 function itemFrame(i){const X=itemPP(i);return `<div class="fr click" style="--fc:${COL(Math.min(X,11))}" data-open="${i.id}" tabindex="0"><span class="pp">${X} PP</span><div class="grow"><img class="ti" src="${IMG}item-${i.type}.webp" alt="" loading="lazy"><div><b class="t">${esc(i.name)}</b><span class="o">${esc(i.base)} · ${TYPES[i.type].l}${i.path?' · '+esc(i.path):''}</span><div class="mini">${i.slots.map(s=>{const g=s.g&&inv(s.g);return g?gemIcon(g.pp):'<span class="gi none"><span></span></span>'}).join('')}</div></div></div><div class="e">${X?TIER[Math.min(X,11)]:'No power yet'}${pendingOf(i).length?' · <span style="color:var(--warn)">changes waiting for the forge</span>':''}</div></div>`}
 
 /* ---------- fast inventory ---------- */
-const FT=[['i','Soulforged items'],['c','Catalysts'],['g','Soulgems'],['r','Raw ingredients']];
+const FT=[['i','Soulforged items'],['c','Catalysts'],['g','Soulgems']];
 function fastActs(e){if(e.k==='r'||usedIn(e.u))return `<button data-rm="${e.u}" aria-label="Remove">✕</button>`;return `<button data-set="${e.u}">Set in ${esc(it().name)}</button><button data-rm="${e.u}" aria-label="Remove">✕</button>`}
 function renderFast(){
- const f=ch().fast||'c',c=ch();
+ const c=ch(),f=(c.fast&&c.fast!=='r')?c.fast:'c';
  const body=f==='i'?(c.items.map(itemFrame).join('')+'<button data-newitem="1">+ New soulforged item</button>'):(c.inv.filter(e=>e.k===f).map(e=>invFrame(e,fastActs(e))).join('')||`<p class="empty">Nothing here yet.</p>`);
  document.querySelectorAll('.fast').forEach(el=>{el.innerHTML=`<h2>Fast inventory · ${esc(store.cur)}</h2><div class="ftabs" role="tablist">${FT.map(([k,l])=>`<button role="tab" data-ft="${k}" aria-selected="${k===f}">${l}</button>`).join('')}</div><div class="list">${body}</div>`});
 }
@@ -496,9 +495,7 @@ function renderCreatures(){
   <h3 class="sec">Soulgem</h3>
   <div class="fr" style="--fc:${COL(c.pp)}"><div class="grow">${gemIcon(c.pp)}<div>${gemBody(c.pp,c.name)}<span class="o" style="display:block;color:var(--mut)">Essence from its ${esc(T.ess||'signature organ')}, within the hour of death</span></div></div><div class="acts"><button data-soulg="${esc(c.name)}">Add to Soulcore</button><button data-invg="${esc(c.name)}">Add to Inventory</button></div></div>
   <h3 class="sec">Catalysts (${c.cats.length})</h3>
-  ${c.cats.map(k=>catFrame(k,`<button data-soulc="${esc(KEY(k))}">Add to Soulcore</button><button data-invc="${esc(KEY(k))}">Add to Inventory</button>`,'',1)).join('')}
-  <h3 class="sec">Raw ingredients</h3>
-  ${(T.str||'bone').split(/,\s*/).map(m=>`<div class="fr"><div class="grow">${rawIcon(m)}<div><b class="t">${esc(c.name)} ${esc(m)}</b><span class="o">Plain stock for the object, no PP</span></div></div><div class="acts"><button data-invr="${esc(m)}" data-cre2="${esc(c.name)}">Add to Inventory</button></div></div>`).join('')}`;
+  ${c.cats.map(k=>catFrame(k,`<button data-soulc="${esc(KEY(k))}">Add to Soulcore</button><button data-invc="${esc(KEY(k))}">Add to Inventory</button>`,'',1)).join('')}`;
 }
 
 /* ---------- Catalyst Index (filters and tags of the live Power Index) ---------- */
@@ -581,7 +578,7 @@ function targetNote(){const i=it(),s=i.slots[target.slot],g=s.g&&inv(s.g);return
 function renderInventory(){
  const c=ch(),col=(k,l,body,btn='')=>`<div class="col"><h2>${l}${btn}</h2><div class="list">${body}</div></div>`;
  const part=k=>c.inv.filter(e=>e.k===k).map(e=>invFrame(e,`<button data-rm="${e.u}" aria-label="Remove">✕</button>`)).join('')||'<p class="empty">Nothing yet. Find some in the Creature or Catalyst Index.</p>';
- $('invCols').innerHTML=col('i','Soulforged items',c.items.map(itemFrame).join(''),'<button data-newitem="1">+ New</button>')+col('c','Catalysts',part('c'))+col('g','Soulgems',part('g'))+col('r','Raw ingredients',part('r'));
+ $('invCols').innerHTML=col('i','Soulforged items',c.items.map(itemFrame).join(''),'<button data-newitem="1">+ New</button>')+col('c','Catalysts',part('c'))+col('g','Soulgems',part('g'));
  $('charSel').innerHTML=Object.keys(store.chars).map(n=>`<option ${n===store.cur?'selected':''}>${esc(n)}</option>`).join('');
 }
 /* ---------- Soulforged item ---------- */
