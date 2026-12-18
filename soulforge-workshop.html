@@ -568,7 +568,7 @@ function renderCatalysts(){
  $('kTarget').innerHTML=target?targetNote():'';
  $("kChips").innerHTML=chips.join("");
  $("kCount").textContent=`${L.length} catalyst${L.length===1?"":"s"} from ${new Set(L.map(r=>r[1])).size} creatures`;
- $("kList").innerHTML=L.slice(0,pShown).map(r=>catFrame(r,`<button data-soulc="${esc(KEY(r))}">Add to Soulcore</button><button data-invc="${esc(KEY(r))}">Add to Inventory</button><button data-peq="${r.id}">Same power elsewhere</button><button data-pcre="${esc(r[1])}">Creature</button>`,'',1)).join("")
+ $("kList").innerHTML=L.slice(0,pShown).map(r=>catFrame(r,`<button data-soulc="${esc(KEY(r))}">Add to Soulcore</button><button data-invc="${esc(KEY(r))}">Add to Inventory</button><button data-pcre="${esc(r[1])}">Creature</button>`,'',1)).join("")
   +(L.length>pShown?`<button data-pmore="1">Show ${Math.min(60,L.length-pShown)} more</button>`:"")
   +(L.length?"":'<p class="empty">No catalyst matches. Clear a filter.</p>');
 }
