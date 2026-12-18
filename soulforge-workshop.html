@@ -111,9 +111,9 @@ dl.facts dt{color:var(--mut)}dl.facts dd{margin:0}
 .ftabs button[aria-selected=true]{background:linear-gradient(180deg,#f6e3a8,#c9a85c 60%,#a5853f);color:#1a1408;border-color:#6f5523;font-weight:700}
 /* creature index */
 .crow{display:flex;gap:8px;align-items:center;cursor:pointer}
-.crow .nm{flex:1}
-.ctitle{display:flex;gap:12px;align-items:center;margin-bottom:4px;position:relative;padding-right:44px}.ctitle .gtag{position:absolute;top:2px;right:0;line-height:0}.ctitle .gtag .gi{width:36px;height:36px}.ctitle .gtag .gi span{font-size:14px}
-.crow .nm>b{padding-right:30px}
+.crow .nm{flex:1;text-align:center}.crow .nm .pills{justify-content:center}
+.ctitle{display:flex;gap:12px;align-items:center;justify-content:center;text-align:center;margin-bottom:4px;position:relative;padding:0 44px}.ctitle .gtag{position:absolute;top:2px;right:0;line-height:0}.ctitle .gtag .gi{width:36px;height:36px}.ctitle .gtag .gi span{font-size:14px}
+.crow .nm>b{padding:0 30px}
 .ctitle h2{font-size:22px}
 .sec{font:700 13.5px var(--deco);color:var(--mut);margin:6px 0 0}
 /* item page */
@@ -247,7 +247,7 @@ dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflo
 <section class="view" id="v-creatures" hidden>
  <div class="cols" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)">
   <div class="col">
-   <div class="filters"><input id="cQ" type="search" placeholder="A creature, catalyst or power" aria-label="Search a creature, catalyst or power">
+   <div class="filters"><input id="cQ" type="search" placeholder="Search a creature, catalyst or power" aria-label="Search a creature, catalyst or power">
     <details class="more"><summary>Filters</summary><div class="filters">
      <label class="f">Creature type<select id="cT"><option value="">All types</option></select></label>
      <label class="f">Essence tier<select id="cP"><option value="">All tiers</option></select></label>
@@ -265,7 +265,7 @@ dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflo
   <div class="col">
    <div class="list side">
     <div id="kTarget"></div>
-    <label class="f">Search a power, effect or creature<input type="search" id="kQ" placeholder="e.g. fire, Stealth, frightened"></label>
+    <input type="search" id="kQ" placeholder="Search a power, effect or creature" aria-label="Search a power, effect or creature">
     <label class="f">Power type<select id="kKind"></select></label>
     <label class="f">Element (dealt or resisted)<select id="kEl"></select></label>
     <label class="f">Condition (inflicted or resisted)<select id="kCond"></select></label>
