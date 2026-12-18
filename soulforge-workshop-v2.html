@@ -41,7 +41,7 @@ main{min-height:0}
 .empty{color:var(--mut);font-size:13.5px;padding:8px;text-align:center}
 .note{font-size:12.5px;color:var(--mut)}
 /* framed items: border in rarity colour */
-.fr{--fc:var(--raw);border:2px solid var(--fc);background:color-mix(in srgb,var(--fc) 9%,var(--pan2));border-radius:9px;padding:7px 10px;font-size:13.5px;position:relative}
+.fr{--fc:var(--raw);border:2px solid var(--fc);background:var(--pan2);border-radius:9px;padding:7px 10px;font-size:13.5px;position:relative}
 .fr b.t{display:block;font:700 14px/1.25 var(--deco);color:var(--gold-hi);padding-right:58px}
 .fr .o{color:var(--ess);font-size:13.5px}
 .fr b.t .n{font-family:var(--serif);font-size:15px}
@@ -362,7 +362,7 @@ const RAR=pp=>pp<=1?'common':pp<=3?'uncommon':pp<=5?'rare':pp<=7?'very-rare':pp<
 const GEMF=pp=>IMG+'gem-'+RAR(pp)+'.webp';
 const RAWF=m=>{m=String(m||'').toLowerCase();const k=['bone','pelt','horn','scale','chitin','skin','plating','bark'].find(x=>m.includes(x));return IMG+'raw-'+(k==='scale'?'scales':k||(/gear/.test(m)?'plating':/root/.test(m)?'bark':/membrane|flesh/.test(m)?'skin':'bone'))+'.webp'};
 const rawIcon=m=>`<img class="ri" src="${RAWF(m)}" alt="" loading="lazy">`;
-const catIcon=`<img class="ci" src="${IMG}catalyst.webp" alt="">`;
+const catIcon='';
 const gemIcon=(pp,big)=>`<span class="gi${big?' big':''}" style="--gi:url(${GEMF(pp)})" title="${pp} PP soulgem"><span>${pp}</span></span>`;
 
 const TYPES={weapon:{l:'Weapon',paths:['Guardian','Explorer','Offensive'],bases:['Longsword','Shortsword','Greatsword','Rapier','Scimitar','Dagger','Battleaxe','Greataxe','Warhammer','Mace','Spear','Glaive','Halberd','Quarterstaff','Longbow','Shortbow','Light Crossbow','Heavy Crossbow']},
@@ -617,7 +617,7 @@ function renderItem(){
    ${g?`<image href="${GEMF(g.pp)}" x="${f1(x-w*.52)}" y="${f1(y-h*.52)}" width="${f1(w*1.04)}" height="${f1(h*1.04)}" preserveAspectRatio="none"/>`:sh.empty?`<image href="${IMG}gem-socket-empty.webp" x="${f1(x-w*.52)}" y="${f1(y-h*.52)}" width="${f1(w*1.04)}" height="${f1(h*1.04)}" preserveAspectRatio="none" opacity=".9"/>`:''}
    <path class="ring" id="sl${k}" d="${dd}" fill="transparent" stroke="${p?'var(--ember)':'none'}" stroke-width="${f1(Math.max(w*.06,8))}" stroke-dasharray="${f1(w*.16)} ${f1(w*.1)}"/>
    <text x="${x}" y="${f1(y+fs*.36)}" text-anchor="middle" class="num ${g?'gem':'emp'}" font-size="${fs}">${g?g.pp:ROM[k]}</text>
-   ${c?`<image href="${IMG}catalyst.webp" x="${f1(x+w*.26)}" y="${f1(y+h*.02)}" width="${f1(Math.max(w*.34,40))}" height="${f1(Math.max(w*.66,78))}"/>`:''}</g>`}).join('');
+   </g>`}).join('');
  const[cx,cy]=sh.core,cs=sh.cs,cw=cs*.883,[bx,by,bw,bh]=sh.crop;
  const ext=[[bx,by,bx+bw,by+bh],[cx-cw/2,cy-cs/2,cx+cw/2,cy+cs/2],...sh.slots.map(([x,y])=>[x-sh.gw*.6,y-sh.gh*.6,x+sh.gw*.9,y+sh.gh*.8])];
  const vx0=Math.min(...ext.map(e=>e[0]))-12,vy0=Math.min(...ext.map(e=>e[1]))-12,vx1=Math.max(...ext.map(e=>e[2]))+12,vy1=Math.max(...ext.map(e=>e[3]))+30;
