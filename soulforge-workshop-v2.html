@@ -44,6 +44,7 @@ main{min-height:0}
 .fr{--fc:var(--raw);border:2px solid var(--fc);background:color-mix(in srgb,var(--fc) 9%,var(--pan2));border-radius:9px;padding:7px 10px;font-size:13.5px;position:relative}
 .fr b.t{display:block;font:700 14px/1.25 var(--deco);color:var(--gold-hi);padding-right:58px}
 .fr .o{color:var(--ess);font-size:13.5px}
+.fr b.t .n{font-family:var(--serif);font-size:15px}
 .fr .e{color:var(--fx);margin-top:3px}
 .fr .e.c{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fr .pp{position:absolute;top:6px;right:8px;font-weight:700;font-size:12px;color:#0b0f1e;background:var(--fc);border-radius:9px;padding:0 7px;line-height:18px}
@@ -57,12 +58,13 @@ main{min-height:0}
 /* gem icon with roman numeral */
 .gi{width:40px;height:40px;flex:none;display:inline-grid;place-items:center;position:relative;vertical-align:middle;background:var(--gi) center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
 .gi.none{--gi:url(assets/img/soulforge/gem-socket-empty.webp);opacity:.8}
-.gi span{position:relative;font:700 12px var(--deco);color:#fff;text-shadow:0 0 2px #000,0 0 5px #000,0 1px 2px #000}
+.gi span{position:relative;font:700 14px var(--serif);color:#fff;text-shadow:0 0 2px #000,0 0 5px #000,0 1px 2px #000}
 .gi.none span{color:var(--gold)}
 .ci{height:17px;width:auto;vertical-align:-3px;margin-right:5px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .ri{width:42px;height:42px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
 .ti{width:38px;height:58px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
 svg .num{font-family:var(--deco);font-weight:700;fill:#fff;stroke:#0b0f1e;stroke-width:.14em;paint-order:stroke;stroke-linejoin:round}
+svg .num.gem{font-family:var(--serif)}
 svg .num.emp{fill:var(--gold);opacity:.75}
 svg .num.core{fill:#fff3dc;stroke:#3a1606}
 .stage .slot image{transition:filter .15s}
@@ -75,7 +77,7 @@ svg .num.core{fill:#fff3dc;stroke:#3a1606}
 .circle svg text{paint-order:stroke;stroke:#0b0f1e;stroke-width:3.5px;stroke-linejoin:round}
 .circle .core.lit image{filter:drop-shadow(0 0 16px rgba(255,138,61,.8))}
 @media (prefers-reduced-motion:reduce){.stage .slot.pend .ring{animation:none}}
-.gi.big{width:54px;height:54px}.gi.big span{font-size:15px}
+.gi.big{width:54px;height:54px}.gi.big span{font-size:18px}
 .grow{display:flex;gap:8px;align-items:center}
 .grow>div{flex:1}
 /* filters and tags kept from the live Workshop */
@@ -111,7 +113,7 @@ dl.facts dt{color:var(--mut)}dl.facts dd{margin:0}
 .ctitle h2{font-size:22px}
 .sec{font:700 13.5px var(--deco);color:var(--mut);margin:6px 0 0}
 /* item page */
-.itemp{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0;padding:10px 16px;position:relative}
+.itemp{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.78fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0;padding:10px 16px;position:relative}
 .powers{grid-column:1/-1;margin-top:14px;padding:8px 14px 10px;background:var(--pan);border:1px solid var(--line);border-radius:12px;display:grid;gap:6px}
 .zone{min-height:0;display:flex;flex-direction:column;gap:10px;padding:10px 14px;border-radius:12px}
 .zone.l,.zone.r{background:var(--pan);border:1px solid var(--line)}
@@ -122,8 +124,8 @@ dl.facts dt{color:var(--mut)}dl.facts dd{margin:0}
 .scard .hint{color:var(--mut)}
 .scard.empty{--fc:var(--line);border-style:dashed;background:none}
 .scard .side{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px}
-.zone.l .scard .side{left:-12px;transform:translate(-100%,-50%)}
-.zone.r .scard .side{right:-12px;transform:translate(100%,-50%)}
+.zone.l .scard .side{left:-8px;transform:translate(-100%,-50%)}
+.zone.r .scard .side{right:-8px;transform:translate(100%,-50%)}
 .side button{min-height:28px;padding:1px 8px;font-size:12px}
 .st{font-size:12px;font-weight:700}
 .st.b{color:var(--soul)}.st.p{color:var(--warn)}
@@ -136,7 +138,9 @@ dl.facts dt{color:var(--mut)}dl.facts dd{margin:0}
 .stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .tree h3{font-size:15px;text-align:center;margin-bottom:6px}
 .tree h3 .pid{font:400 13px var(--serif);color:var(--mut);letter-spacing:0;margin-left:6px}
-.tree .g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tree .g{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.tree .g .tier{width:200px;flex:none}
+button.pm{min-width:30px;min-height:30px;width:30px;padding:0;font:700 17px/1 var(--serif);border-radius:50%;display:inline-grid;place-items:center}
 .tier{border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:13px;background:var(--pan2);display:flex;flex-direction:column;gap:2px;min-height:96px;position:relative}
 .tier .rn{font:700 22px/1 var(--deco);color:var(--mut);text-align:center}
 .tier .lv{font-size:11.5px;color:var(--mut);text-align:center}
@@ -146,6 +150,7 @@ dl.facts dt{color:var(--mut)}dl.facts dd{margin:0}
 .tier .d{color:var(--mut);font-size:12px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tier .tb{display:flex;gap:4px;justify-content:center;margin-top:auto}
 .tier button{min-height:26px;padding:0 8px;font-size:12px}
+.tier button.pm{min-width:28px;width:28px;min-height:28px;font-size:16px;padding:0}
 .forge{display:grid;justify-items:center;gap:4px;padding-top:4px}
 .forge button{min-width:220px;min-height:46px;font:700 17px var(--deco);border-width:2px}
 .forge button.grey{color:var(--mut)}
@@ -354,7 +359,7 @@ const GEMF=pp=>IMG+'gem-'+RAR(pp)+'.webp';
 const RAWF=m=>{m=String(m||'').toLowerCase();const k=['bone','pelt','horn','scale','chitin','skin','plating','bark'].find(x=>m.includes(x));return IMG+'raw-'+(k==='scale'?'scales':k||(/gear/.test(m)?'plating':/root/.test(m)?'bark':/membrane|flesh/.test(m)?'skin':'bone'))+'.webp'};
 const rawIcon=m=>`<img class="ri" src="${RAWF(m)}" alt="" loading="lazy">`;
 const catIcon=`<img class="ci" src="${IMG}catalyst.webp" alt="">`;
-const gemIcon=(pp,big)=>`<span class="gi${big?' big':''}" style="--gi:url(${GEMF(pp)})" title="${pp} PP soulgem"><span>${ROMAN[pp]||pp}</span></span>`;
+const gemIcon=(pp,big)=>`<span class="gi${big?' big':''}" style="--gi:url(${GEMF(pp)})" title="${pp} PP soulgem"><span>${pp}</span></span>`;
 
 const TYPES={weapon:{l:'Weapon',paths:['Guardian','Explorer','Offensive'],bases:['Longsword','Shortsword','Greatsword','Rapier','Scimitar','Dagger','Battleaxe','Greataxe','Warhammer','Mace','Spear','Glaive','Halberd','Quarterstaff','Longbow','Shortbow','Light Crossbow','Heavy Crossbow']},
  armor:{l:'Armor',paths:['Light','Medium','Heavy'],bases:['Leather','Studded Leather','Chain Shirt','Scale Mail','Breastplate','Half Plate','Chain Mail','Splint','Plate','Shield']},
@@ -414,7 +419,7 @@ let target=null; // {kind:'c'|'g', slot}
 /* ---------- framed entries ---------- */
 function creLine(name){const c=CRE[name];return c?`${esc(c.name)} (${esc(c.type)}${c.spirit?' Spirit':''}) · CR ${esc(c.cr)}`:esc(name||'')}
 const typeLine=c=>c?`${esc(c.type)}${c.spirit?' · Spirit':''} · CR ${esc(c.cr)}`:'';
-function gemBody(pp,name){const c=CRE[name];return `<b class="t">${pp} PP · ${esc(name||'Unknown creature')}</b><span class="o">${typeLine(c)}</span>`}
+function gemBody(pp,name){const c=CRE[name];return `<b class="t"><span class="n">${pp} PP</span> · ${esc(name||'Unknown creature')}</b><span class="o">${typeLine(c)}</span>`}
 function catFrame(c,acts='',extra='',full){return `<div class="fr ${extra}" style="--fc:${COL(c[4])}"><span class="pp">${c[4]} PP</span><b class="t" title="${esc(c[0])}">${catIcon}${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' Spirit':''}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`}
 function invFrame(e,acts=''){
  const u=usedIn(e.u),usedTxt=u?`<span class="tag">in ${esc(u.i.name)} · ${ROM[u.s]}</span>`:'';
@@ -597,9 +602,9 @@ function renderItem(){
   <select id="iBase" aria-label="Item">${T.bases.map(b=>`<option ${i.base===b?'selected':''}>${b}</option>`).join('')}</select>
   <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>`<option ${i.path===p?'selected':''}>${p}</option>`).join('')}</select></div>`;
  $('iCats').innerHTML=i.slots.map((s,k)=>{const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard" id="cc${k}" style="--fc:${COL(ppOf(c))}"><span class="pp">${ppOf(c)} PP</span><b class="t" title="${esc(catOf(c)[0])}">${catIcon}${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><div class="e c" title="${esc(catOf(c)[6])}">${esc(catOf(c)[6])}</div>${slotStatus(s,'c')}</div>`:`<div class="fr scard empty" id="cc${k}"><b class="t">Catalyst ${ROM[k]}</b><span class="hint">${g?`Up to ${g.pp} PP.`:'Set a soulgem first.'}</span> ${slotStatus(s,'c')}</div>`;
-  return `<div class="grow"><div class="side" style="display:flex;flex-direction:column;gap:4px;flex:none"><button data-addc="${k}">Add</button><button data-remc="${k}" ${c?'':'disabled'}>Remove</button></div>${card}</div>`}).join('');
+  return `<div class="grow"><div class="side" style="display:flex;flex-direction:column;gap:4px;flex:none"><button data-addc="${k}" class="pm" aria-label="Add a catalyst to slot ${ROM[k]}">+</button><button data-remc="${k}" class="pm" aria-label="Remove the catalyst from slot ${ROM[k]}" ${c?'':'disabled'}>−</button></div>${card}</div>`}).join('');
  $('iGems').innerHTML=i.slots.map((s,k)=>{const g=s.g&&inv(s.g);const card=g?`<div class="fr scard" id="gc${k}" style="--fc:${COL(g.pp)}"><div class="grow">${gemIcon(g.pp,1)}<div>${gemBody(g.pp,g.cre)}<br>${slotStatus(s,'g')}</div></div></div>`:`<div class="fr scard empty" id="gc${k}"><div class="grow"><span class="gi big none"><span>${ROM[k]}</span></span><div><b class="t">Soulgem ${ROM[k]}</b><span class="hint">Empty</span> ${slotStatus(s,'g')}</div></div></div>`;
-  return `<div class="grow">${card}<div class="side" style="display:flex;flex-direction:column;gap:4px;flex:none"><button data-addg="${k}">Add</button><button data-remg="${k}" ${g?'':'disabled'}>Remove</button></div></div>`}).join('');
+  return `<div class="grow">${card}<div class="side" style="display:flex;flex-direction:column;gap:4px;flex:none"><button data-addg="${k}" class="pm" aria-label="Add a soulgem to slot ${ROM[k]}">+</button><button data-remg="${k}" class="pm" aria-label="Remove the soulgem from slot ${ROM[k]}" ${g?'':'disabled'}>−</button></div></div>`}).join('');
  const pend=pendingOf(i),f1=n=>+n.toFixed(1);
  const slots=sh.slots.map(([x,y],k)=>{const s=i.slots[k],g=s.g&&inv(s.g),c=s.c&&inv(s.c),w=sh.gw,h=sh.gh,p=pend.includes(k),dd=`M${x} ${y-h/2} L${x+w/2} ${y} L${x} ${y+h/2} L${x-w/2} ${y} Z`,fs=f1(Math.max(h*.3,34));
   const tip=g?`${g.pp} PP soulgem · ${g.cre}${c?' · catalyst '+partName(catOf(c))+' ('+ppOf(c)+' PP)':''}`:`Slot ${ROM[k]}: empty`;
@@ -607,7 +612,7 @@ function renderItem(){
    ${c?`<ellipse cx="${x}" cy="${y}" rx="${f1(w*.95)}" ry="${f1(h*.8)}" fill="url(#halo${k})"/>`:''}
    ${g?`<image href="${GEMF(g.pp)}" x="${f1(x-w*.52)}" y="${f1(y-h*.52)}" width="${f1(w*1.04)}" height="${f1(h*1.04)}" preserveAspectRatio="none"/>`:sh.empty?`<image href="${IMG}gem-socket-empty.webp" x="${f1(x-w*.52)}" y="${f1(y-h*.52)}" width="${f1(w*1.04)}" height="${f1(h*1.04)}" preserveAspectRatio="none" opacity=".9"/>`:''}
    <path class="ring" id="sl${k}" d="${dd}" fill="transparent" stroke="${p?'var(--ember)':'none'}" stroke-width="${f1(Math.max(w*.06,8))}" stroke-dasharray="${f1(w*.16)} ${f1(w*.1)}"/>
-   <text x="${x}" y="${f1(y+fs*.36)}" text-anchor="middle" class="num ${g?'':'emp'}" font-size="${fs}">${g?ROMAN[g.pp]:ROM[k]}</text>
+   <text x="${x}" y="${f1(y+fs*.36)}" text-anchor="middle" class="num ${g?'gem':'emp'}" font-size="${fs}">${g?g.pp:ROM[k]}</text>
    ${c?`<image href="${IMG}catalyst.webp" x="${f1(x+w*.26)}" y="${f1(y+h*.02)}" width="${f1(Math.max(w*.34,40))}" height="${f1(Math.max(w*.66,78))}"/>`:''}</g>`}).join('');
  const[cx,cy]=sh.core,cs=sh.cs,cw=cs*.883,[bx,by,bw,bh]=sh.crop;
  const ext=[[bx,by,bx+bw,by+bh],[cx-cw/2,cy-cs/2,cx+cw/2,cy+cs/2],...sh.slots.map(([x,y])=>[x-sh.gw*.6,y-sh.gh*.6,x+sh.gw*.9,y+sh.gh*.8])];
@@ -616,10 +621,10 @@ function renderItem(){
  $('stage').innerHTML=`<svg viewBox="${f1(vx0)} ${f1(vy0)} ${f1(vx1-vx0)} ${f1(vy1-vy0)}" role="img" aria-label="${esc(i.base)}"><defs>${halos}<radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
   <ellipse cx="${bx+bw/2}" cy="${f1(vy1-34)}" rx="${f1(bw*.42)}" ry="26" fill="url(#shadow)"/>
   <image href="${IMG}item-${i.type}.webp" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>
-  <g class="core ${X?'lit':''}" id="core"><title>Soulcore · ${X} PP${X?' · '+TIER[Math.min(X,11)]:' · dormant'}</title><image href="${IMG}${X?'soulcore':'soulcore-dormant'}.webp" x="${f1(cx-cw/2)}" y="${f1(cy-cs/2)}" width="${f1(cw)}" height="${cs}"/><text x="${cx}" y="${f1(cy+cs*.1)}" text-anchor="middle" class="num core" font-size="${f1(cs*.3)}">${X}</text></g>${slots}</svg>`;
+  <g class="core ${X?'lit':''}" id="core"><title>Soulcore · ${X} PP${X?' · '+TIER[Math.min(X,11)]:' · dormant'}</title><image href="${IMG}${X?'soulcore':'soulcore-dormant'}.webp" x="${f1(cx-cw/2)}" y="${f1(cy-cs/2)}" width="${f1(cw)}" height="${cs}"/><text x="${cx}" y="${f1(cy+cs*.1)}" text-anchor="middle" class="num core" font-size="${f1(cs*(String(ROMAN[Math.min(X,11)]||'').length>3?.2:.27))}">${X?ROMAN[Math.min(X,11)]:''}</text></g>${slots}</svg>`;
  const tree=TREE[i.path];
  $('iTree').innerHTML=`<h3>Awakened Soulcore Powers${i.path?` <span class="pid">${esc(i.path)} · ${esc(PROFILE[i.path]||'')}</span>`:' <span class="pid">choose a path</span>'}</h3><div class="g">${TIERS.map(([lv,rn,lab],n)=>{const on=X>=lv,pk=i.picks[lv],tr=SC&&SC.paths[i.path]?SC.paths[i.path].trace11:'',o=lv===11?['Immortal Soul',tr?'Trace of the '+i.path+': '+tr:'']:tree&&pk!=null?tree[lv][pk]:null;
-  return `<div class="tier ${on?'on':'off'}" id="tv${n}"${lv===11?` title="${esc((SC&&SC.immortal)||SOUL11)}"`:''}><span class="rn">${rn}</span><span class="lv">${lv} PP · ${esc(lab)}</span><span class="ch">${o?esc(o[0]):'<span class="note">Not chosen</span>'}</span>${o&&o[1]&&(lv!==11||on)?`<span class="d">${esc(o[1])}</span>`:''}${lv===11?'':`<span class="tb"><button data-addt="${lv}" ${on?'':'disabled'}>${pk!=null?'Change':'Add'}</button><button data-remt="${lv}" ${pk!=null?'':'disabled'} aria-label="Remove">✕</button></span>`}</div>`}).join('')}</div>`;
+  return `<div class="tier ${on?'on':'off'}" id="tv${n}"${lv===11?` title="${esc((SC&&SC.immortal)||SOUL11)}"`:''}><span class="rn">${rn}</span><span class="lv">${lv} PP · ${esc(lab)}</span><span class="ch">${o?esc(o[0]):'<span class="note">Not chosen</span>'}</span>${o&&o[1]&&(lv!==11||on)?`<span class="d">${esc(o[1])}</span>`:''}${lv===11?'':`<span class="tb"><button data-addt="${lv}" class="pm" ${on?'':'disabled'} aria-label="${pk!=null?'Change':'Choose'} the ${lv} PP power">+</button><button data-remt="${lv}" class="pm" ${pk!=null?'':'disabled'} aria-label="Remove the ${lv} PP power">−</button></span>`}</div>`}).join('')}</div>`;
  const F=forgeState(i);
  $('iForge').innerHTML=`<button id="bForge" class="${F.st}" ${F.st==='grey'?'aria-disabled="true"':''}>Soulforge</button><div class="why">${F.why.map(esc).join('<br>')}</div>`;
  requestAnimationFrame(drawLinks);
@@ -775,7 +780,7 @@ function renderCircle(){
  $('rCircle').innerHTML=`<svg viewBox="0 0 500 610" role="img" aria-label="Ritual circle">
   <image class="rimg ${lit?'lit':''}" href="${IMG}ritual-circle.webp" x="10" y="5" width="480" height="489"/>
   <g class="core ${lit?'lit':''}"><image href="${IMG}${lit?'soulcore':'soulcore-dormant'}.webp" x="${250-62}" y="${250-70}" width="124" height="140"/>
-  <text x="250" y="262" text-anchor="middle" class="num core" font-size="38">${X}</text><text x="250" y="286" text-anchor="middle" font-size="11" fill="var(--gold-hi)" style="paint-order:stroke;stroke:#000;stroke-width:3px">PP Soulcore</text></g>
+  <text x="250" y="262" text-anchor="middle" class="num core" font-size="${String(ROMAN[Math.min(X,11)]||'').length>3?26:34}">${X?ROMAN[Math.min(X,11)]:''}</text><text x="250" y="286" text-anchor="middle" font-size="11" fill="var(--gold-hi)" style="paint-order:stroke;stroke:#000;stroke-width:3px">PP Soulcore</text></g>
   ${out.length?`<text x="250" y="512" text-anchor="middle" font-size="12" fill="var(--mut)">Outside the circle</text>`:''}
   ${nodes}</svg>`;
 }
