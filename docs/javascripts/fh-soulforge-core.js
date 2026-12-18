@@ -312,7 +312,7 @@
       var entry = catalogueEntry(catalogue, item.creature, item.name);
       var rider = identified && power && (power.flat_key === "rider" || cpp === 0);
       n.kind = rider ? "Rider" : "Catalyst"; n.name = shortPartName(defaultName(item.name), creature); n.pp = cpp; n.tier = ppTier(cpp); n.rider = rider; n.noPP = rider;
-      if (entry && entry.slot_hint) n.fields.push(["Target", entry.slot_hint]);
+      /* no "Target" (weapon/armor/wondrous): the item's type decides what it carries (Eric, 2026-12-18) */
       n.fields.push(["Stability", "30d"]);
       if (identified) {
         n.sym = READY;
