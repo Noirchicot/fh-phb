@@ -23,19 +23,12 @@ select,input,textarea{background:#121a33;border:1px solid var(--gold-lo);border-
 a{color:var(--gold)}
 h1,h2,h3{font-family:var(--deco);font-weight:700;margin:0;line-height:1.1;color:var(--gold)}
 .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 16px;border-bottom:1px solid var(--line)}
-header h1{font-size:22px;margin-right:6px;text-shadow:0 0 18px rgba(255,138,61,.28)}
-header h1 small{font:400 13px var(--serif);color:var(--mut);margin-left:6px}
-nav{display:flex;gap:6px;flex-wrap:wrap;flex:1}
-nav{align-items:center;gap:4px 18px}
-nav a{display:inline-flex;align-items:center;min-height:36px;padding:4px 0;border-bottom:1px solid transparent;color:var(--mut);text-decoration:none;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase}
-nav a:hover{color:var(--gold-hi);border-bottom-color:var(--gold-lo)}
-nav [aria-current=page]{color:var(--gold-hi);border-bottom-color:var(--gold)}
-nav .ext{color:var(--gold-lo)}
+header{display:flex;justify-content:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px}
+nav a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:4px 16px;border:1px solid var(--line);border-radius:7px;background:rgba(10,14,30,.55);color:var(--mut);text-decoration:none;font:700 12.5px var(--deco);letter-spacing:.06em;transition:transform .15s}
+nav a:hover{color:var(--gold-hi);border-color:var(--gold-lo)}
 nav .inv b{margin-left:5px;color:var(--gold);font-weight:400}
-nav .hearth{font:700 14px var(--deco);letter-spacing:.06em;text-transform:none;color:var(--gold-hi);padding:6px 18px;border-radius:6px;border:1px solid var(--gold-lo);background:radial-gradient(90% 120% at 50% 115%,rgba(255,138,61,.42),rgba(255,138,61,.08) 55%,rgba(10,13,28,.92) 80%),#0c1022;box-shadow:0 0 0 3px rgba(8,11,23,.9),0 0 0 4px rgba(233,205,132,.28),0 6px 24px rgba(255,138,61,.22);text-shadow:0 0 12px rgba(255,138,61,.45)}
-nav .hearth[aria-current=page]{color:#fff3dc;border-color:var(--gold);background:radial-gradient(100% 130% at 50% 115%,rgba(255,150,70,.75),rgba(255,138,61,.22) 55%,rgba(14,14,28,.95) 85%),#120e1a}
-nav .sep{flex:1}
+nav [aria-current=page]{min-height:50px;padding:6px 28px;font-size:17px;color:#fff3dc;border-color:var(--gold);background:radial-gradient(100% 130% at 50% 115%,rgba(255,150,70,.7),rgba(255,138,61,.2) 55%,rgba(14,14,28,.95) 85%),#120e1a;box-shadow:0 0 22px rgba(255,138,61,.25)}
 main{min-height:0}
 .view{height:100%;min-height:0}
 .view[hidden]{display:none}
@@ -118,7 +111,8 @@ dl.facts dt{color:var(--mut)}dl.facts dd{margin:0}
 .ctitle h2{font-size:22px}
 .sec{font:700 13.5px var(--deco);color:var(--mut);margin:6px 0 0}
 /* item page */
-.itemp{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:0;padding:12px 16px;position:relative}
+.itemp{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0;padding:10px 16px;position:relative}
+.powers{grid-column:1/-1;margin-top:14px;padding:8px 14px 10px;background:var(--pan);border:1px solid var(--line);border-radius:12px;display:grid;gap:6px}
 .zone{min-height:0;display:flex;flex-direction:column;gap:10px;padding:10px 14px;border-radius:12px}
 .zone.l,.zone.r{background:var(--pan);border:1px solid var(--line)}
 .zone.m{background:linear-gradient(180deg,rgba(40,26,20,.55),rgba(14,19,38,.85));border:1px solid var(--gold-lo);box-shadow:0 0 40px rgba(255,138,61,.08) inset;margin:0 10px}
@@ -140,15 +134,17 @@ dl.facts dt{color:var(--mut)}dl.facts dd{margin:0}
 .ihead select{min-height:34px;font-size:14px}
 .stage{flex:1;min-height:120px;position:relative}
 .stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.tree h3{font-size:14px;text-align:center;margin-bottom:4px}
-.tree .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.tier{border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px;background:var(--pan);display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center}
-.tier:last-child{grid-column:1/-1;width:60%;justify-self:center}
-.tier .lv{font:700 13px var(--deco);color:var(--mut)}
-.tier.on{border-color:var(--soul)}.tier.on .lv{color:var(--soul)}
+.tree h3{font-size:15px;text-align:center;margin-bottom:6px}
+.tree h3 .pid{font:400 13px var(--serif);color:var(--mut);letter-spacing:0;margin-left:6px}
+.tree .g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tier{border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:13px;background:var(--pan2);display:flex;flex-direction:column;gap:2px;min-height:96px;position:relative}
+.tier .rn{font:700 22px/1 var(--deco);color:var(--mut);text-align:center}
+.tier .lv{font-size:11.5px;color:var(--mut);text-align:center}
+.tier.on{border-color:var(--soul);box-shadow:0 0 14px rgba(143,211,255,.12) inset}.tier.on .rn{color:var(--soul)}
 .tier.off{opacity:.5}
-.tier .ch{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tier .d{grid-column:1/-1;color:var(--mut);font-size:12.5px;line-height:1.25}
+.tier .ch{font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tier .d{color:var(--mut);font-size:12px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tier .tb{display:flex;gap:4px;justify-content:center;margin-top:auto}
 .tier button{min-height:26px;padding:0 8px;font-size:12px}
 .forge{display:grid;justify-items:center;gap:4px;padding-top:4px}
 .forge button{min-width:220px;min-height:46px;font:700 17px var(--deco);border-width:2px}
@@ -157,7 +153,9 @@ dl.facts dt{color:var(--mut)}dl.facts dd{margin:0}
 .forge button.red{background:linear-gradient(180deg,#ffb3ab,#d9483f);border-color:#7a1c16;color:#250504}
 .forge button.grey{background:rgba(10,14,30,.6);border-color:var(--line)}
 .forge .why{font-size:12.5px;color:var(--mut);text-align:center}
-svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+svg.links .arc{fill:none;stroke:#bfe6ff;stroke-width:1.1;stroke-linejoin:round;opacity:.9}
+svg.links .arc.dim{stroke:#8fd3ff;opacity:.28}
 /* inventory */
 .inv4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .invh{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:12px 16px 0}
@@ -212,7 +210,7 @@ dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflo
  .cols,.inv4{grid-template-columns:minmax(0,1fr)!important;height:auto}
  .list{max-height:60vh}
  .itemp{grid-template-columns:minmax(0,1fr);height:auto;gap:10px}
- .zone.m{order:-1}.stage{height:50vh}
+ .zone.m{order:-1}.stage{height:50vh}.tree .g{grid-template-columns:repeat(2,minmax(0,1fr))}
  .scard .side{position:static;transform:none!important;flex-direction:row;margin-top:6px}
  .rit{grid-template-columns:minmax(0,1fr);height:auto}.circle{height:60vh}
  svg.links{display:none}
@@ -223,14 +221,12 @@ dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflo
 <body data-fhsn="drawer">
 <div class="app">
 <header>
- <h1>Soulforge Workshop <small>prototype</small></h1>
- <nav id="nav">
-  <a class="ext" href="https://noirchicot.github.io/fh-phb/chapters/soulforge-crafting/">Soulforging Rules</a>
-  <a href="#catalysts" data-v="catalysts">Catalyst Index</a>
-  <a href="#inventory" data-v="inventory" class="inv">Inventory<b id="navChar"></b></a>
-  <a href="#creatures" data-v="creatures">Creature Index</a>
-  <a href="#item" data-v="item" class="hearth">Soulforged item</a>
-  <a class="ext" href="https://noirchicot.github.io/fh-phb/">Homepage</a>
+ <nav id="nav" aria-label="Soulforge">
+  <a class="ext" data-n="rules" href="https://noirchicot.github.io/fh-phb/chapters/soulforge-crafting/">Soulforging Rules</a>
+  <a href="#catalysts" data-v="catalysts" data-n="catalysts">Catalyst Index</a>
+  <a href="#item" data-v="item" data-n="item">Soulforge Workshop</a>
+  <a href="#inventory" data-v="inventory" data-n="inventory" class="inv">Inventory<b id="navChar"></b></a>
+  <a href="#creatures" data-v="creatures" data-n="creatures">Creature Index</a>
  </nav>
 </header>
 <main>
@@ -290,10 +286,9 @@ dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflo
   <div class="zone m">
    <div class="ihead" id="iHead"></div>
    <div class="stage" id="stage"></div>
-   <div class="tree" id="iTree"></div>
-   <div class="forge" id="iForge"></div>
   </div>
   <div class="zone r"><h2>Soulgems</h2><div class="slots" id="iGems"></div></div>
+  <div class="powers"><div class="tree" id="iTree"></div><div class="forge" id="iForge"></div></div>
   <svg class="links" id="links"></svg>
  </div>
 </section>
@@ -621,21 +616,29 @@ function renderItem(){
  $('stage').innerHTML=`<svg viewBox="${f1(vx0)} ${f1(vy0)} ${f1(vx1-vx0)} ${f1(vy1-vy0)}" role="img" aria-label="${esc(i.base)}"><defs>${halos}<radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
   <ellipse cx="${bx+bw/2}" cy="${f1(vy1-34)}" rx="${f1(bw*.42)}" ry="26" fill="url(#shadow)"/>
   <image href="${IMG}item-${i.type}.webp" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>
-  <g class="core ${X?'lit':''}"><title>Soulcore · ${X} PP${X?' · '+TIER[Math.min(X,11)]:' · dormant'}</title><image href="${IMG}${X?'soulcore':'soulcore-dormant'}.webp" x="${f1(cx-cw/2)}" y="${f1(cy-cs/2)}" width="${f1(cw)}" height="${cs}"/><text x="${cx}" y="${f1(cy+cs*.1)}" text-anchor="middle" class="num core" font-size="${f1(cs*.3)}">${X}</text></g>${slots}</svg>`;
+  <g class="core ${X?'lit':''}" id="core"><title>Soulcore · ${X} PP${X?' · '+TIER[Math.min(X,11)]:' · dormant'}</title><image href="${IMG}${X?'soulcore':'soulcore-dormant'}.webp" x="${f1(cx-cw/2)}" y="${f1(cy-cs/2)}" width="${f1(cw)}" height="${cs}"/><text x="${cx}" y="${f1(cy+cs*.1)}" text-anchor="middle" class="num core" font-size="${f1(cs*.3)}">${X}</text></g>${slots}</svg>`;
  const tree=TREE[i.path];
- $('iTree').innerHTML=`<h3>Common tree${i.path?' · '+esc(i.path)+': '+esc(PROFILE[i.path]):''}</h3><div class="g">${TIERS.map(([lv,rn,lab])=>{const on=X>=lv,pk=i.picks[lv],tr=SC&&SC.paths[i.path]?SC.paths[i.path].trace11:'',o=lv===11?['Immortal Soul',tr?'Trace of the '+i.path+': '+tr:'']:tree&&pk!=null?tree[lv][pk]:null;
-  return `<div class="tier ${on?'on':'off'}"${lv===11?` title="${esc((SC&&SC.immortal)||SOUL11)}"`:''}><span class="lv">${rn} · ${lv} PP</span><span class="ch">${o?esc(o[0]):`<span class="note">${esc(lab)}</span>`}</span>${lv===11?'<span></span>':`<span><button data-addt="${lv}" ${on?'':'disabled'}>Add</button> <button data-remt="${lv}" ${pk!=null?'':'disabled'}>✕</button></span>`}${o&&o[1]&&(lv!==11||on)?`<span class="d">${esc(o[1])}</span>`:''}</div>`}).join('')}</div>`;
+ $('iTree').innerHTML=`<h3>Awakened Soulcore Powers${i.path?` <span class="pid">${esc(i.path)} · ${esc(PROFILE[i.path]||'')}</span>`:' <span class="pid">choose a path</span>'}</h3><div class="g">${TIERS.map(([lv,rn,lab],n)=>{const on=X>=lv,pk=i.picks[lv],tr=SC&&SC.paths[i.path]?SC.paths[i.path].trace11:'',o=lv===11?['Immortal Soul',tr?'Trace of the '+i.path+': '+tr:'']:tree&&pk!=null?tree[lv][pk]:null;
+  return `<div class="tier ${on?'on':'off'}" id="tv${n}"${lv===11?` title="${esc((SC&&SC.immortal)||SOUL11)}"`:''}><span class="rn">${rn}</span><span class="lv">${lv} PP · ${esc(lab)}</span><span class="ch">${o?esc(o[0]):'<span class="note">Not chosen</span>'}</span>${o&&o[1]&&(lv!==11||on)?`<span class="d">${esc(o[1])}</span>`:''}${lv===11?'':`<span class="tb"><button data-addt="${lv}" ${on?'':'disabled'}>${pk!=null?'Change':'Add'}</button><button data-remt="${lv}" ${pk!=null?'':'disabled'} aria-label="Remove">✕</button></span>`}</div>`}).join('')}</div>`;
  const F=forgeState(i);
  $('iForge').innerHTML=`<button id="bForge" class="${F.st}" ${F.st==='grey'?'aria-disabled="true"':''}>Soulforge</button><div class="why">${F.why.map(esc).join('<br>')}</div>`;
  requestAnimationFrame(drawLinks);
 }
+/* Thin electric arcs: card -> socket -> gem card, and Soulcore -> each power of the row below. */
+let arcs=[],arcT=0;
+function arcPath(x1,y1,x2,y2,amp){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,n=Math.max(4,Math.round(L/22));let d=`M${x1.toFixed(1)} ${y1.toFixed(1)}`;
+ for(let k=1;k<n;k++){const t=k/n,j=(Math.random()*2-1)*amp*Math.sin(Math.PI*t);d+=` L${(x1+dx*t+nx*j).toFixed(1)} ${(y1+dy*t+ny*j).toFixed(1)}`}return d+` L${x2.toFixed(1)} ${y2.toFixed(1)}`}
+function paintArcs(){const svg=$('links');if(!svg)return;
+ svg.innerHTML=`<defs><filter id="zap" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`+arcs.map(a=>`<path d="${arcPath(...a.p,a.amp)}" class="arc ${a.dim?'dim':''}" filter="url(#zap)"/>`).join('')}
 function drawLinks(){
- const svg=$('links');if(!svg||$('v-item').hidden||getComputedStyle(svg).display==='none')return;
- const box=$('itemp').getBoundingClientRect(),p=[];
- for(let k=0;k<3;k++){const d=$('sl'+k),cc=$('cc'+k),gc=$('gc'+k);if(!d)continue;const r=d.getBoundingClientRect(),y=r.top+r.height/2-box.top;
-  if(cc){const a=cc.getBoundingClientRect();p.push(`<path d="M${a.right-box.left} ${a.top+a.height/2-box.top} L${r.left-box.left} ${y}" stroke="var(--gold-lo)" stroke-width="1.4" opacity=".9"/>`)}
-  if(gc){const a=gc.getBoundingClientRect();p.push(`<path d="M${r.right-box.left} ${y} L${a.left-box.left} ${a.top+a.height/2-box.top}" stroke="var(--gold-lo)" stroke-width="1.4" opacity=".9"/>`)}}
- svg.innerHTML=p.join('');
+ const svg=$('links');if(!svg||$('v-item').hidden||getComputedStyle(svg).display==='none'){arcs=[];return}
+ const box=$('itemp').getBoundingClientRect(),R=e=>{const r=e.getBoundingClientRect();return{l:r.left-box.left,r:r.right-box.left,t:r.top-box.top,b:r.bottom-box.top,cx:r.left+r.width/2-box.left,cy:r.top+r.height/2-box.top}};arcs=[];
+ for(let k=0;k<3;k++){const d=$('sl'+k),cc=$('cc'+k),gc=$('gc'+k);if(!d)continue;const s=R(d),i=it().slots[k];
+  if(cc){const a=R(cc);arcs.push({p:[a.r,a.cy,s.l,s.cy],amp:9,dim:!i.c})}
+  if(gc){const a=R(gc);arcs.push({p:[s.r,s.cy,a.l,a.cy],amp:9,dim:!i.g})}}
+ const c=$('core');if(c){const s=R(c),X=itemPP(it());for(let n=0;n<5;n++){const tv=$('tv'+n);if(!tv)continue;const a=R(tv);arcs.push({p:[s.cx,s.b,a.cx,a.t],amp:12,dim:!tv.classList.contains('on')})}}
+ paintArcs();
+ if(!arcT&&!matchMedia('(prefers-reduced-motion: reduce)').matches)arcT=setInterval(()=>{if($('v-item').hidden||document.hidden)return;paintArcs()},140);
 }
 
 /* ---------- picker dialog ---------- */
@@ -804,6 +807,8 @@ function render(){
  VIEWS.forEach(v=>$('v-'+v).hidden=v!==view);
  document.querySelectorAll('#nav [data-v]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===view||(view==='ritual'&&a.dataset.v==='item')));
  document.querySelectorAll('#nav [aria-current]').forEach(a=>a.setAttribute('aria-current','page'));
+ {const N=['rules','catalysts','item','inventory','creatures'],act=view==='ritual'?'item':view,k=N.indexOf(act);
+  N.forEach((n,i)=>{const el=document.querySelector(`#nav [data-n="${n}"]`);if(el)el.style.order=((i-k+2)%5+5)%5})}
  $('navChar').textContent='· '+store.cur.replace(/ \(example\)$/,'');
  if(view==='creatures')renderCreatures();if(view==='catalysts')renderCatalysts();if(view==='inventory')renderInventory();if(view==='item')renderItem();if(view==='ritual')renderRitual();
  if(view==='creatures'||view==='catalysts')renderFast();
