@@ -10,7 +10,8 @@
      Not tied to any character: a Creature Index (every creature that yields a
      catalyst, with its essence, materials and catalysts) and The Soulforge, a
      step-by-step assistant that follows docs/chapters/soulforge-crafting.md.
-     Data: soulforge-data.js (SF_DATA.catalysts, and SF_DATA.riders: the CR 0–½ riders live apart since 2026-12-18). Rules tables are quoted from
+     Data: soulforge-data.js (SF_DATA.catalysts). No riders since 2026-12-18 (Eric): the item has a Soulcore, and the
+     Common Powers that replaced them are not in the Workshop. Rules tables are quoted from
      the chapter: if the chapter changes, change them here too. -->
 <style>
 /* VOICE  dark, ceremonial, a forge-master's ledger — same night as the tarot page
@@ -291,20 +292,16 @@ const BOONS=["Quick bind — the maturation is halved.","Overcharged — the Sou
 
 /* ── Data → creatures ── */
 const CATS=(window.SF_DATA&&SF_DATA.catalysts||[]).map((c,i)=>({...c,id:i}));
-/* Riders are not catalysts (Eric, 2026-12-18): CR 0–½ creatures give one, kept in SF_DATA.riders, for the Soulcore later. */
-const RIDERS=(window.SF_DATA&&SF_DATA.riders||[]).map((r,i)=>({...r,id:i}));
+/* No riders since 2026-12-18 (Eric): CR 0–½ creatures give materials only, so they are not listed here. */
 const crNum=s=>{const [a,b]=String(s).split("/");return b?(+a)/(+b):+a};
 const CRE={};
-for(const c of CATS){const k=c.creature;(CRE[k]=CRE[k]||{name:k,type:c.type,cr:c.cr,crn:crNum(c.cr),pp:Math.max(1,c.pp_cap),tier:c.tier,cats:[],riders:[]}).cats.push(c)}
-for(const r of RIDERS){const k=r.creature;(CRE[k]=CRE[k]||{name:k,type:r.type,cr:r.cr,crn:crNum(r.cr),pp:0,tier:"Rider",cats:[],riders:[]}).riders.push(r)}
+for(const c of CATS){const k=c.creature;(CRE[k]=CRE[k]||{name:k,type:c.type,cr:c.cr,crn:crNum(c.cr),pp:Math.max(1,c.pp_cap),tier:c.tier,cats:[]}).cats.push(c)}
 const CREATURES=Object.values(CRE);
-for(const c of [...CATS,...RIDERS])CRE[c.creature].bestiary=c.bestiary||"SRD";
+for(const c of CATS)CRE[c.creature].bestiary=c.bestiary||"SRD";
 /* Nymedes bestiary (Eric, 2026-12-14): its own folder, ticked in or out. One switch for the whole Soulforge (Workshop, Inventory, Soulforge). */
 let NYM=FHSoulforgeCore.nymedesEnabled();
 const inBook=x=>NYM||(x&&x.bestiary)!=="Nymedes";
 const kDC=c=>12+Math.floor(c.crn);
-const riderName=r=>FHSoulforgeCore.shortPartName(r.part,r.creature);
-const riderNote=r=>FHSoulforgeCore.notationHtml({kind:"part",partType:"rider",stage:"identified",name:r.part,creature:r.creature,creatureType:r.type,cr:r.cr,power:{desc:r.desc,effect:r.effect}},CATS,esc);
 function mishapText(n,r){
   if(n===1)return `The essence detonates — the forger takes ${r.lifeDice}d10 necrotic (1d10 per PP of the Soulgem being set), and the essence is lost.`;
   if(n===10)return `Catastrophe — item and all components destroyed; the souls burst free: each creature within 10 ft makes a DC ${10+r.catPP} CON save and takes ${3*r.catPP}d10 necrotic (3d10 per PP of the catalyst being bound), or half on a success.`;
@@ -313,9 +310,10 @@ function mishapText(n,r){
 
 /* ── State ── */
 const DV="2026-12-18";   /* data version: catalysts are picked by index, so a piece saved on older data drops its catalysts */
-const blank=()=>({step:0,name:"",form:"weapon",base:"",gems:[],cats:[],rider:null,bonus:5,perf:0,stat:"0",d1:"",d2:"",craft:0,rite:0,rolls:[],roll:null,rerolled:false,dv:DV});
+const blank=()=>({step:0,name:"",form:"weapon",base:"",gems:[],cats:[],bonus:5,perf:0,stat:"0",d1:"",d2:"",craft:0,rite:0,rolls:[],roll:null,rerolled:false,dv:DV});
 let S;try{S=JSON.parse(localStorage.getItem("fh-sf-workshop"))||blank()}catch(e){S=blank()}
-if(S.dv!==DV){S.cats=[];S.rider=null;S.dv=DV;S.rite=0;S.rolls=[];S.roll=null;S.rerolled=false;if(S.step>2)S.step=2}
+delete S.rider;delete S._rq;   /* no riders since 2026-12-18 */
+if(S.dv!==DV){S.cats=[];S.dv=DV;S.rite=0;S.rolls=[];S.roll=null;S.rerolled=false;if(S.step>2)S.step=2}
 /* A piece saved before 2026-12-16 had a frame and one roll: keep its gems and catalysts, drop the rest. */
 if(S.frame!==undefined||!Array.isArray(S.rolls)){delete S.frame;S.rite=0;S.rolls=[];S.roll=null;S.rerolled=false;if(S.step>5)S.step=0}
 const save=()=>{try{localStorage.setItem("fh-sf-workshop",JSON.stringify(S))}catch(e){}};
@@ -328,18 +326,17 @@ let shown=60,sel=null;
 function filtered(){
   const q=$("#q").value.trim().toLowerCase(),t=$("#fType").value,p=+$("#fPP").value,so=$("#fSort").value;
   let L=CREATURES.filter(c=>inBook(c)&&(!t||c.type===t)&&(!p||c.pp===p)&&
-    (!q||c.name.toLowerCase().includes(q)||c.type.toLowerCase().includes(q)||c.cats.some(x=>(x.catalyst_name+" "+x.power.name+" "+x.power.text).toLowerCase().includes(q))||c.riders.some(x=>(x.part+" "+x.name+" "+x.skill+" "+x.effect).toLowerCase().includes(q))));
+    (!q||c.name.toLowerCase().includes(q)||c.type.toLowerCase().includes(q)||c.cats.some(x=>(x.catalyst_name+" "+x.power.name+" "+x.power.text).toLowerCase().includes(q))));
   L.sort(so==="name"?(a,b)=>a.name.localeCompare(b.name):so==="cats"?(a,b)=>b.cats.length-a.cats.length||a.crn-b.crn:(a,b)=>a.crn-b.crn||a.name.localeCompare(b.name));
   return L;
 }
 function renderIndex(){
   const L=filtered();
-  const nr=L.reduce((n,c)=>n+c.riders.length,0);
-  $("#count").textContent=`${L.length} creature${L.length===1?"":"s"} · ${L.reduce((n,c)=>n+c.cats.length,0)} catalysts${nr?` · ${nr} rider${nr>1?"s":""}`:""}`;
+  $("#count").textContent=`${L.length} creature${L.length===1?"":"s"} · ${L.reduce((n,c)=>n+c.cats.length,0)} catalysts`;
   const ny=L.filter(c=>c.bestiary==="Nymedes"),srd=L.filter(c=>c.bestiary!=="Nymedes"),vis=[...ny,...srd].slice(0,shown);
   const card=c=>`<button class="card" data-cr="${esc(c.name)}" aria-pressed="${sel===c.name}">
     <span class="nm">${esc(c.name)}</span><span class="meta">${esc(c.type)} · CR ${esc(c.cr)}</span>
-    <span class="row"><span class="pill ess">${c.crn<1?"No Essence":`Essence <b>${c.pp} PP</b>`}</span><span class="pill cat">${c.riders.length&&!c.cats.length?`<b>${c.riders.length}</b> rider${c.riders.length>1?"s":""}`:`<b>${c.cats.length}</b> catalyst${c.cats.length>1?"s":""}`}</span></span></button>`;
+    <span class="row"><span class="pill ess">Essence <b>${c.pp} PP</b></span><span class="pill cat"><b>${c.cats.length}</b> catalyst${c.cats.length>1?"s":""}</span></span></button>`;
   const vn=vis.filter(c=>c.bestiary==="Nymedes"),vs=vis.filter(c=>c.bestiary!=="Nymedes");
   $("#cards").innerHTML=(vn.length?`<div class="folder" role="heading" aria-level="3">Nymedes bestiary · ${ny.length}</div>`+vn.map(card).join(""):"")
     +(vs.length?(vn.length?`<div class="folder" role="heading" aria-level="3">SRD 5.2.1 · ${srd.length}</div>`:"")+vs.map(card).join(""):"")
@@ -356,15 +353,12 @@ function renderDetail(){
   <dl class="facts">
    <dt>Knowledge</dt><dd>${esc(T.skill)} check, DC ${kDC(c)}</dd>
    <dt>Harvest</dt><dd>Hunting, DC ${kDC(c)} − 1 per HP below 0 · within 1d4 min</dd>
-   <dt>Essence</dt><dd>${c.crn<1?`too little Essence for a Soulgem (CR 0–½) — it gives a <b>rider</b>`:`${esc(T.ess)} → Soulgem of <b>${pp} PP</b> · gem ≥ ${pp<=11?gp(GEM[pp-1]):"unique gem"}`}</dd>
+   <dt>Essence</dt><dd>${esc(T.ess)} → Soulgem of <b>${pp} PP</b> · gem ≥ ${pp<=11?gp(GEM[pp-1]):"unique gem"}</dd>
    <dt>Materials</dt><dd>${esc(T.str)} — plain stock for the object, no PP</dd>
-   <dt>${c.crn<1?"Rider parts":"Catalyst parts"}</dt><dd>${esc(T.cat)}</dd>
+   <dt>Catalyst parts</dt><dd>${esc(T.cat)}</dd>
   </dl>
   ${T.plane?`<p class="small muted">Slain off its home plane (outside a magic circle) it collapses to dust — no essence.</p>`:""}
-  ${c.crn<1?"":`<div class="acts"><button class="btn sm pri" data-use="gem">Use for a Soulgem</button></div>`}
-  ${c.riders.length?`<h3 class="t">Rider (${c.riders.length})</h3>
-  <p class="small muted" style="margin:0 0 8px">Not a catalyst: an edge in a narrow context, 0 PP, no gem. One per item, beside a real power.</p>
-  ${c.riders.map(r=>`<div class="cb">${riderNote(r)}<button class="btn sm" data-setrider="${r.id}">Use as the rider</button></div>`).join("")}`:""}
+  <div class="acts"><button class="btn sm pri" data-use="gem">Use for a Soulgem</button></div>
   ${c.cats.length?`<h3 class="t">Catalysts (${c.cats.length})</h3>`:""}
   ${c.cats.map(x=>`<div class="cb">${FHSoulforgeCore.notationHtml({kind:"part",partType:"catalyst",stage:"identified",name:x.catalyst_name,creature:x.creature,creatureType:x.type,pp:x.power.pp,power:x.power,spirit:x.spirit},CATS,esc)}
    <button class="btn sm" data-addcat="${x.id}">Add to the forge</button></div>`).join("")}`;
@@ -376,9 +370,8 @@ $("#cards").addEventListener("click",e=>{
 });
 $("#detail").addEventListener("click",e=>{
   const c=CRE[sel];if(e.target.id==="dClose"){$("#detail").classList.add("hide");return}
-  const u=e.target.dataset.use,a=e.target.dataset.addcat,rd=e.target.dataset.setrider;
-  if(rd!=null){S.rider=+rd;S.rite=0;S.rolls=[];S.roll=null;save();toast("Rider set on the piece")}
-  if(u==="gem"){if(c.crn<1)return toast("CR 0–½: no Soulgem, only a rider");if(S.gems.length>=3)return toast("Three gems, no more");S.gems.push(c.name);S.rite=0;S.rolls=[];S.roll=null;save();toast(`Soulgem from ${c.name} added`)}
+  const u=e.target.dataset.use,a=e.target.dataset.addcat;
+  if(u==="gem"){if(S.gems.length>=3)return toast("Three gems, no more");S.gems.push(c.name);S.rite=0;S.rolls=[];S.roll=null;save();toast(`Soulgem from ${c.name} added`)}
   if(a!=null){if(S.cats.includes(+a))return toast("Already in the forge");S.cats.push(+a);S.rite=0;S.rolls=[];S.roll=null;save();toast("Catalyst added to the forge")}
   renderCase();
 });
@@ -388,37 +381,35 @@ $("#fNym").addEventListener("change",e=>{NYM=e.target.checked;FHSoulforgeCore.se
 
 /* ── Forge: derived numbers ──
    Laws since 2026-12-16 (Eric): the object has no PP; one power per Soulgem, each catalyst no
-   stronger than its gem; three gems, so three powers; 11 PP of catalysts at most; one rider on top;
+   stronger than its gem; three gems, so three powers; 11 PP of catalysts at most (no riders since 2026-12-18);
    one rite per power, at DC 12 + the item's total PP once that power is bound. Powers are bound weakest first here. */
 function calc(){
   const gems=S.gems.map(n=>CRE[n]).filter(Boolean);
   const cats=S.cats.map(i=>CATS[i]).filter(Boolean),cons=cats.reduce((n,c)=>n+c.power.pp,0);
-  const riders=S.rider!=null&&RIDERS[S.rider]?[RIDERS[S.rider]]:[],real=cats.filter(c=>c.power.pp>=1);
+  const real=cats.filter(c=>c.power.pp>=1);
   const hiCat=real.reduce((m,c)=>Math.max(m,c.power.pp),0);
   /* pair the strongest power with the strongest gem, and so on */
   const gs=[...gems].sort((a,b)=>b.pp-a.pp),cs=[...real].sort((a,b)=>b.power.pp-a.power.pp);
   const pairs=cs.map((c,i)=>({cat:c,gem:gs[i]||null,fits:!!gs[i]&&c.power.pp<=gs[i].pp}));
   const L1=real.length&&gems.length?real.length<=gems.length&&pairs.every(p=>p.fits):null;
   const L2=gems.length?gems.length<=3:null;
-  const L4=riders.length?(riders.length===1&&real.length>0):null;
   const L3=real.length?cons<=11:null;
-  const srcs=[...gems,...cats.map(c=>CRE[c.creature]),...riders.map(r=>CRE[r.creature])].filter(Boolean);
+  const srcs=[...gems,...cats.map(c=>CRE[c.creature])].filter(Boolean);
   const purity=srcs.length>1&&srcs.every(s=>s.name===srcs[0].name)?4:srcs.length>1&&srcs.every(s=>s.type===srcs[0].type)?2:0;
-  const ok=!!(gems.length&&real.length&&L1&&L2&&L3&&L4!==false);
+  const ok=!!(gems.length&&real.length&&L1&&L2&&L3);
   const costAt=t=>t<1?0:t<=11?COST[t-1]:null;
-  /* one rite per power, weakest first; the rider rides with the first rite */
+  /* one rite per power, weakest first */
   let total=0,paid=0;
   const rites=[...pairs].reverse().map((p,i)=>{
     const before=total;total+=p.cat.power.pp;
     const full=costAt(total),diff=full==null?null:Math.max(full-paid,Math.round(full/2));
     if(diff!=null)paid+=diff;
-    const rider=i===0&&riders.length===1;
-    return {cat:p.cat,gem:p.gem,fits:p.fits,before,total,dc:12+total+(rider?1:0),rider,
-      time:(p.cat.power.pp<=11?TIME[p.cat.power.pp-1]:"GM's call")+(rider?" + 1 day (rider)":""),cost:diff,life:p.gem?p.gem.pp:0,perfDC:8+p.cat.power.pp};
+    return {cat:p.cat,gem:p.gem,fits:p.fits,before,total,dc:12+total,
+      time:p.cat.power.pp<=11?TIME[p.cat.power.pp-1]:"GM's call",cost:diff,life:p.gem?p.gem.pp:0,perfDC:8+p.cat.power.pp};
   });
   const cost=costAt(cons),dc=cons?12+cons:0;
   const gemCost=gems.reduce((n,g)=>n+(g.pp<=11?GEM[g.pp-1]:0),0);
-  return {gems,cats,cons,hiCat,pairs,rites,L1,L2,L3,L4,riders,real,purity,ok,dc,cost,gemCost};
+  return {gems,cats,cons,hiCat,pairs,rites,L1,L2,L3,real,purity,ok,dc,cost,gemCost};
 }
 function renderCase(){
   const k=calc(),max=3;
@@ -433,10 +424,8 @@ function renderCase(){
    ${law(k.L2,"Three gems, no more")}
    ${law(k.L3,"11 PP at most in all")}
    ${law(k.real.length?true:null,"One rite per power — DC 12 + the item's total PP")}
-   ${k.L4!==null?law(k.L4,"One rider per item, beside a real power"):""}
   </ul>
   <div class="parts">${k.pairs.length?k.pairs.map(p=>`<div>◆ ${p.gem?esc(p.gem.name)+" gem":"<span class=\"ko\">no gem</span>"} → ${esc(partName(p.cat))} <span>· ${p.cat.power.pp} PP${p.gem&&!p.fits?` <span class="ko">(gem ${p.gem.pp} PP)</span>`:""}</span></div>`).join(""):`<div><span>No power yet</span></div>`}
-   ${k.riders.map(r=>`<div>◇ ${esc(riderName(r))} <span>· rider</span></div>`).join("")}
    ${k.purity?`<div><span>Purity bonus</span> +${k.purity}</div>`:""}</div>`;
 }
 
@@ -451,44 +440,37 @@ function creatureOptions(filter,act,label){
 function stepHTML(){
   const k=calc();
   if(S.step===0)return `<h2 class="t">1 · The object</h2>
-   <p class="rule">The <b>soul-bound object</b> is the item itself — a sword, a cloak, a ring — made under the core rules, in any material. It has <b>no PP</b>: it holds up to three Soulgems, each carrying one power, 11 PP in all, plus one rider. A harvested bone or hide can go into it, for the look.</p>
+   <p class="rule">The <b>soul-bound object</b> is the item itself — a sword, a cloak, a ring — made under the core rules, in any material. It has <b>no PP</b>: it holds up to three Soulgems, each carrying one power, 11 PP in all. A harvested bone or hide can go into it, for the look.</p>
    <div class="grid2"><label class="f">Name of the piece<input type="text" id="iName" value="${esc(S.name)}" placeholder="e.g. Emberfang"></label>
    <label class="f">Kind of item<select id="iForm">${["weapon","armor","wondrous"].map(f=>`<option ${S.form===f?"selected":""}>${f}</option>`).join("")}</select></label>
    <label class="f">Base item (DMG 2024)<input type="text" id="iBase" value="${esc(S.base)}" placeholder="e.g. Longsword"></label>
    <label class="f">Base item craft price (gp)<input type="number" min="0" id="iCraft" value="${S.craft||""}" placeholder="0"></label></div>`;
   if(S.step===1)return `<h2 class="t">2 · Soulgems</h2>
-   <p class="rule">Within the hour of death, a catalog gem held by the <b>signature organ</b> and <i>Transfer Essence</i> make a Soulgem. Its PP comes from the creature's CR. Each Soulgem carries <b>one catalyst of at most its own PP</b>; three gems at most, so three powers. Creatures of CR 0–½ have too little Essence: no Soulgem, only a rider.</p>
+   <p class="rule">Within the hour of death, a catalog gem held by the <b>signature organ</b> and <i>Transfer Essence</i> make a Soulgem. Its PP comes from the creature's CR. Each Soulgem carries <b>one catalyst of at most its own PP</b>; three gems at most, so three powers. Creatures of CR 0–½ have too little Essence: no Soulgem, no catalyst, only materials.</p>
    ${k.gems.map((g,i)=>`<div class="slot filled"><div class="hd"><span>Soulgem ${i+1}: <b class="c" style="color:var(--soul)">${esc(g.name)}</b> · ${esc(TYPES[g.type].ess)} · <b>${g.pp} PP</b></span><button class="btn sm" data-rmgem="${i}">Remove</button></div>
     <p class="small muted" style="margin:6px 0 0">Gem worth at least ${g.pp<=11?gp(GEM[g.pp-1]):"— beyond Epic, a unique gem"}. Carries a catalyst of up to ${g.pp} PP.</p></div>`).join("")}
    ${k.gems.length<3?`<h3 class="t">Add a Soulgem</h3><input type="search" id="sq" value="${esc(S._q||"")}" placeholder="Search creatures" style="width:100%">${creatureOptions(c=>c.crn>=1,"gem","Infuse")}`:`<p class="empty">Three gems, no more.</p>`}`;
   if(S.step===2){
     const q=(S._cq||"").toLowerCase(),hiGem=k.gems.reduce((m,g)=>Math.max(m,g.pp),0);
-    const rq=(S._rq||"").toLowerCase();
-    const RL=RIDERS.filter(r=>inBook(r)&&r.id!==S.rider&&(!rq||(r.creature+" "+r.part+" "+r.name+" "+r.skill+" "+r.context).toLowerCase().includes(rq))).sort((a,b)=>a.skill.localeCompare(b.skill)||a.creature.localeCompare(b.creature)).slice(0,40);
     const L=CATS.filter(c=>inBook(c)&&!S.cats.includes(c.id)&&(!q||(c.creature+" "+c.catalyst_name+" "+c.power.name+" "+c.power.text).toLowerCase().includes(q))&&(!S._fit||!hiGem||c.power.pp<=hiGem))
       .sort((a,b)=>a.power.pp-b.power.pp).slice(0,80);
     return `<h2 class="t">3 · Catalysts</h2>
-   <p class="rule">The power itself, slotted in as is — no check. Only an <i>identify</i> spell reveals what it will do. Each catalyst sits on its own Soulgem, of at least its PP. A <b>rider</b> (from a CR 0–½ creature) costs 0 PP and needs no gem: one per item, on top of the powers, for +1 to its rite's DC and +1 day.</p>
+   <p class="rule">The power itself, slotted in as is — no check. Only an <i>identify</i> spell reveals what it will do. Each catalyst sits on its own Soulgem, of at least its PP.</p>
    ${k.cats.map(c=>`<div class="slot filled"><div class="hd"><span><b style="color:var(--ember)">${esc(partName(c))}</b> <span class="muted small">from ${esc(c.creature)} (CR ${esc(c.cr)}) · ${c.power.pp} PP</span></span><button class="btn sm" data-rmcat="${c.id}">Remove</button></div>
      <p class="small" style="margin:6px 0 0">${esc(FHSoulforgeCore.splitPowerText(c.power).effect)}</p></div>`).join("")}
    <h3 class="t">Add a catalyst</h3>
    <div class="grid2"><input type="search" id="cq" value="${esc(S._cq||"")}" placeholder="Search catalysts, powers, creatures">
    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:15px"><label><input type="checkbox" id="cfit" ${S._fit?"checked":""}> Fits my strongest gem</label></div></div>
-   <div class="pick">${L.map(c=>`<div class="opt"><span class="o1"><b>${esc(partName(c))}</b> · ${c.power.pp} PP</span><span class="o2">${esc(c.creature)} (CR ${esc(c.cr)})</span><button class="btn sm" data-cat="${c.id}">Add</button></div>`).join("")||`<p class="empty">No catalyst matches.</p>`}</div>
-   <h3 class="t">Rider (optional)</h3>
-   ${k.riders.map(r=>`<div class="slot filled"><div class="hd"><span><b style="color:var(--ember)">${esc(riderName(r))}</b> <span class="muted small">from ${esc(r.creature)} (CR ${esc(r.cr)}) · rider</span></span><button class="btn sm" data-rmrider="1">Remove</button></div>
-     <p class="small" style="margin:6px 0 0">${esc(r.effect)}</p></div>`).join("")}
-   <input type="search" id="rq" value="${esc(S._rq||"")}" placeholder="Search riders: skill, tool, creature" style="width:100%">
-   <div class="pick">${RL.map(r=>`<div class="opt"><span class="o1"><b>${esc(riderName(r))}</b> · ${esc(r.skill)}</span><span class="o2">${esc(r.creature)} (CR ${esc(r.cr)}) · ${esc(r.context)}</span><button class="btn sm" data-rider="${r.id}">${k.riders.length?"Swap":"Set"}</button></div>`).join("")||`<p class="empty">No rider matches.</p>`}</div>`;
+   <div class="pick">${L.map(c=>`<div class="opt"><span class="o1"><b>${esc(partName(c))}</b> · ${c.power.pp} PP</span><span class="o2">${esc(c.creature)} (CR ${esc(c.cr)})</span><button class="btn sm" data-cat="${c.id}">Add</button></div>`).join("")||`<p class="empty">No catalyst matches.</p>`}</div>`;
   }
   if(S.step===3){
     const msgs=[];
     if(!k.gems.length)msgs.push("No Soulgem — a power needs a gem to sit on.");
-    if(!k.real.length)msgs.push(k.riders.length?"Only a rider — the piece needs a real power (1 PP or more).":"No catalyst — the piece has no power to bind.");
+    if(!k.real.length)msgs.push("No catalyst — the piece has no power to bind.");
     if(k.real.length>k.gems.length&&k.gems.length)msgs.push(`${k.real.length} powers for ${k.gems.length} gem(s): one power per gem. Add a gem (three at most) or drop a catalyst.`);
     if(k.L3===false)msgs.push(`The powers add up to ${k.cons} PP: an item holds 11 PP at most. Drop or swap a catalyst.`);
     k.pairs.filter(p=>p.gem&&!p.fits).forEach(p=>msgs.push(`${partName(p.cat)} (${p.cat.power.pp} PP) is stronger than its gem (${p.gem.name}, ${p.gem.pp} PP). Use a stronger gem, or a weaker catalyst.`));
-    return `<h2 class="t">4 · Equilibrium</h2><p class="rule">Before you roll: one power per gem, each no stronger than its gem · three gems at most · 11 PP in all · one rider on top.</p>
+    return `<h2 class="t">4 · Equilibrium</h2><p class="rule">Before you roll: one power per gem, each no stronger than its gem · three gems at most · 11 PP in all.</p>
     ${k.ok?`<div class="verdict win"><h4>The piece holds.</h4><p style="margin:0">${k.real.length} power${k.real.length>1?"s":""} on ${k.gems.length} gem${k.gems.length>1?"s":""} · ${k.cons} PP in all · ${3-k.real.length} place${3-k.real.length===1?"":"s"} left to grow it later.</p></div>`
      :`<div class="verdict lose"><h4>The forge would refuse it.</h4><ul style="margin:4px 0 0;padding-left:20px">${msgs.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div>`}
     <h3 class="t">Full price</h3><table class="tb"><tbody>
@@ -503,9 +485,9 @@ function stepHTML(){
     return `<h2 class="t">5 · The rites</h2>
     <p class="rule">A dark ritual <b>per power</b>: the Soulforger, at least <b>Novice</b> with Soulforging Tools, makes a <b>Soulforging Tools (CHA)</b> check at <b>DC 12 + the item's total PP</b> once that power is bound. Here the powers go weakest first, so the early rites are easier. The circle performs: each performer rolls <b>Performance (CHA)</b> once, DC 8 + the catalyst's PP, and each success gives <b>+2</b>. One member who does not perform, at least Novice, may <b>Help</b> (+2). Soulforger, performers and helper together: at most the item's total PP. The attunee must be physically present.</p>
     ${k.rites.length?`<table class="tb"><tbody><tr><td><b>Rite</b></td><td><b>Power</b></td><td class="num"><b>DC</b></td><td><b>Maturation</b></td><td class="num"><b>Cost</b></td><td class="num"><b>Life</b></td></tr>
-     ${k.rites.map((x,j)=>`<tr${j===i?' style="color:var(--gold-hi)"':""}><td>${j+1}${(S.rolls||[])[j]?.result==="success"?" ✓":""}</td><td>${esc(partName(x.cat))} on ${x.gem?esc(x.gem.name)+" gem":"—"}${x.rider?" + rider":""}</td><td class="num">${x.dc}</td><td>${esc(x.time)}</td><td class="num">${x.cost!=null?gp(x.cost):"GM's call"}</td><td class="num">${x.life}d10</td></tr>`).join("")}
+     ${k.rites.map((x,j)=>`<tr${j===i?' style="color:var(--gold-hi)"':""}><td>${j+1}${(S.rolls||[])[j]?.result==="success"?" ✓":""}</td><td>${esc(partName(x.cat))} on ${x.gem?esc(x.gem.name)+" gem":"—"}</td><td class="num">${x.dc}</td><td>${esc(x.time)}</td><td class="num">${x.cost!=null?gp(x.cost):"GM's call"}</td><td class="num">${x.life}d10</td></tr>`).join("")}
     </tbody></table>`:`<p class="empty">No power to bind yet.</p>`}
-    ${r?`<dl class="facts"><dt>This rite</dt><dd>Rite ${i+1} of ${k.rites.length}: <b>${esc(partName(r.cat))}</b> — the item will hold ${r.total} PP</dd><dt>Soulforge DC</dt><dd><b>${r.dc}</b>${r.rider?" (includes +1 for the rider)":""}</dd>
+    ${r?`<dl class="facts"><dt>This rite</dt><dd>Rite ${i+1} of ${k.rites.length}: <b>${esc(partName(r.cat))}</b> — the item will hold ${r.total} PP</dd><dt>Soulforge DC</dt><dd><b>${r.dc}</b></dd>
     <dt>Life cost</dt><dd>${r.life}d10 necrotic (1d10 per PP of the Soulgem being set) — the circle absorbs it, split as the Soulforger decides</dd>
     <dt>On a failure</dt><dd>by less than 5 → one reroll at +25% cost and time, then Mishaps if it fails too · by 5 or more → Mishaps</dd>
     <dt>Purity</dt><dd>${k.purity===4?"+4 — every part from one creature":k.purity===2?"+2 — every part from one creature type":"none (parts from mixed types)"}</dd></dl>`:""}
@@ -529,7 +511,6 @@ function stepHTML(){
     <dl class="facts"><dt>Soulgems</dt><dd>${k.gems.map(g=>`${esc(g.name)} (${g.pp} PP)`).join(", ")||"—"}</dd>
     <dt>Powers</dt><dd>${k.real.length} of 3 · ${k.cons} PP in all</dd></dl>
     ${k.cats.map(c=>`<div class="cb">${FHSoulforgeCore.notationHtml({kind:"part",partType:"catalyst",stage:"identified",name:c.catalyst_name,creature:c.creature,creatureType:c.type,pp:c.power.pp,power:c.power,spirit:c.spirit},CATS,esc)}</div>`).join("")}
-    ${k.riders.map(r=>`<div class="cb">${riderNote(r)}</div>`).join("")}
     <div class="acts"><button class="btn pri" id="copy">Copy the item</button><button class="btn" id="reset">Start a new piece</button></div>`;
   }
 }
@@ -573,7 +554,6 @@ $("#stepBody").addEventListener("input",e=>{
   if(id==="iForm"){S.form=t.value;renderCase()}
   if(id==="sq"){S._q=t.value;keepFocus("#sq",renderForge)}
   if(id==="cq"){S._cq=t.value;keepFocus("#cq",renderForge)}
-  if(id==="rq"){S._rq=t.value;keepFocus("#rq",renderForge)}
   if(id==="cfit"){S._fit=t.checked;renderForge()}
   if(id==="rBonus")S.bonus=+t.value||0;if(id==="rPerf")S.perf=+t.value||0;
   if(id==="rStat")S.stat=t.value;if(id==="rD1")S.d1=t.value;if(id==="rD2")S.d2=t.value;
@@ -587,8 +567,6 @@ $("#stepBody").addEventListener("click",e=>{
   if(ds.rmgem!=null){S.gems.splice(+ds.rmgem,1);resetRites()}
   if(ds.cat!=null&&!S.cats.includes(+ds.cat)){S.cats.push(+ds.cat);resetRites()}
   if(ds.rmcat!=null){S.cats=S.cats.filter(i=>i!==+ds.rmcat);resetRites()}
-  if(ds.rider!=null){S.rider=+ds.rider;resetRites()}
-  if(ds.rmrider!=null){S.rider=null;resetRites()}
   if(d.id==="nextRite"){S.rite=(+S.rite||0)+1;S.roll=null;S.rerolled=false;save();renderForge();return}
   if(d.id==="roll"||d.id==="reroll"){
     const k=calc(),i=Math.min(+S.rite||0,k.rites.length-1),rite=k.rites[i];if(!rite)return;
@@ -598,7 +576,7 @@ $("#stepBody").addEventListener("click",e=>{
     $("#out").innerHTML=verdict(S.roll,k);renderCase();return;
   }
   if(d.id==="copy"){
-    const k=calc(),t=[`${S.name||"Unnamed piece"} — soulforged ${S.base||S.form}`,`Soulgems: ${k.gems.map(g=>g.name+" ("+g.pp+" PP)").join(", ")}`,`${k.real.length} power(s) · ${k.cons} PP in all`,...k.cats.map(c=>`• ${c.power.name} (${c.power.pp} PP) — ${c.power.text}`),...k.riders.map(r=>`• ${r.name} (rider) — ${r.effect}`)].join("\n");
+    const k=calc(),t=[`${S.name||"Unnamed piece"} — soulforged ${S.base||S.form}`,`Soulgems: ${k.gems.map(g=>g.name+" ("+g.pp+" PP)").join(", ")}`,`${k.real.length} power(s) · ${k.cons} PP in all`,...k.cats.map(c=>`• ${c.power.name} (${c.power.pp} PP) — ${c.power.text}`)].join("\n");
     navigator.clipboard.writeText(t).then(()=>toast("Copied"),()=>toast("Copy is blocked here"));return;
   }
   if(d.id==="reset"){S=blank();save();renderForge();toast("New piece");return}
@@ -606,7 +584,7 @@ $("#stepBody").addEventListener("click",e=>{
 });
 
 
-/* ── Power Index: every catalyst, searched by what it does (riders are not catalysts since 2026-12-18: Creature Index) ── */
+/* ── Power Index: every catalyst, searched by what it does ── */
 const KIND_OF={edge_save_type:"Defense",edge_save_ability:"Defense",absorb:"Defense",magic_resistance:"Defense",immunity_1:"Defense",immunity_2:"Defense",legendary_resistance:"Defense",
  darkvision60:"Senses",devils_sight:"Senses",blindsight10:"Senses",tremorsense30:"Senses",blindsight60:"Senses",truesight:"Senses",
  speed_env:"Movement",climb_swim:"Movement",breathe_water:"Movement",spider_climb:"Movement",burrow:"Movement",earth_glide:"Movement",misty_step_1lr:"Movement",amphibious:"Movement",amphibious_plus:"Movement",fly_sustained:"Movement",
