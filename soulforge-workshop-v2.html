@@ -213,13 +213,13 @@ dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflo
 .grp h3{font-size:13.5px;color:var(--mut)}
 .grp button{min-height:30px;padding:2px 10px;font-size:13px;flex:none;white-space:nowrap}
 .warn{color:var(--warn);font-size:13px}
-@media(min-width:1181px){body{overflow:hidden}}
-@media(max-width:1180px){
+@media(min-width:1000px) and (min-height:900px){body{overflow:hidden}}
+@media(max-width:999.98px){
  html,body{height:auto}.app{height:auto}
  .cols,.inv4{grid-template-columns:minmax(0,1fr)!important;height:auto}
  .list{max-height:60vh}
  .itemp{grid-template-columns:minmax(0,1fr);height:auto;gap:10px}
- .zone.m{order:-1}.stage{height:50vh}.tree .g{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .zone.m{order:-1}.stage{flex:none;height:55vh}.tree .g{grid-template-columns:repeat(2,minmax(0,1fr))}
  .scard .side{position:static;transform:none!important;flex-direction:row;margin-top:6px}
  .rit{grid-template-columns:minmax(0,1fr);height:auto}.circle{height:60vh}
  svg.links{display:none}
