@@ -2977,6 +2977,7 @@ def _construire():
     split_species()
     split_classes()
     build_soulforge_data()
+    build_soulcore_paths()
 
 
 # Soulforge workshop data: bundle the vault JSONs into one JS file the
@@ -3009,6 +3010,32 @@ def build_soulforge_data():
     js = "window.SF_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
     SF_DATA_DST.write_text(js, encoding="utf-8")
     print(f"  ok  soulforge-data.js       <- {SF_CATALYSTS.name} + {SF_INGREDIENTS.name}")
+
+
+# Soulcore paths (Eric, 2026-12-18 « Fabrique les chemins ») : 4 types d'objet ×
+# 3 chemins, 5 choix à 3/5/7/9 PP et une trace à 11 PP. Le JSON du vault est la
+# source (tiré du doc « Soulcore awakening tree ») ; le Workshop le lit sans fetch.
+SC_PATHS = SF_TOOLS / "LLM Soulforge engine" / "Soulcore Paths (FH).json"
+SC_PATHS_DST = ROOT / "docs" / "soulcore-paths.js"
+
+
+def soulcore_paths_js(data):
+    import json
+    return ("/* Soulcore paths: 4 item types x 3 paths, 5 choices at 3/5/7/9 PP, a trace at 11 PP.\n"
+            "   Built from \"Soulcore Paths (FH).json\" (vault, LLM Soulforge engine) by sync_from_vault.py; do not edit by hand.\n"
+            "   SF_SOULCORE.tree(path) gives {3:[[name,line],...],5:...,7:...,9:...}; an old path name (Guardian...) works too. */\n"
+            "window.SF_SOULCORE=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
+            "SF_SOULCORE.tree=function(n){var p=SF_SOULCORE.paths[n]||SF_SOULCORE.paths[SF_SOULCORE.was[n]];if(!p)return null;var t={};"
+            "for(var k in p.tiers)t[k]=p.tiers[k].map(function(o){return [o.name,o.line]});return t};\n")
+
+
+def build_soulcore_paths():
+    import json
+    if not SC_PATHS.exists():
+        print("  !! MISSING Soulcore Paths (FH).json — soulcore-paths.js not rebuilt")
+        return
+    SC_PATHS_DST.write_text(soulcore_paths_js(json.loads(SC_PATHS.read_text(encoding="utf-8"))), encoding="utf-8")
+    print(f"  ok  soulcore-paths.js        <- {SC_PATHS.name}")
 
 
 # The dock used to send the player to the Chaos chapter and let them find the
