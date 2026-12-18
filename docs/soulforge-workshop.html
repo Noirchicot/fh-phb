@@ -491,8 +491,8 @@ function renderCreatures(){
  const T=TINFO[c.type]||{};
  $('cDetail').innerHTML=`<div class="ctitle">${gemIcon(c.pp,1)}<div><h2>${esc(c.name)}</h2><span class="o">${typeLine(c)} · ${c.pp} PP · ${TIER[c.pp]}</span></div></div>
   ${target?targetNote():''}
-  <dl class="facts"><dt>Knowledge</dt><dd>${esc(T.skill||'')} check, DC ${kDC(c)}</dd><dt>Harvest</dt><dd>Hunting, DC ${kDC(c)} − 1 per HP below 0 · within 1d4 min</dd>
-  <dt>Essence</dt><dd>${esc(T.ess||'')} → Soulgem of <b>${c.pp} PP</b> · gem ≥ ${gp(GEMV[c.pp-1])}</dd><dt>Materials</dt><dd>${esc(T.str||'')}, plain stock for the object, no PP</dd><dt>Catalyst parts</dt><dd>${esc(T.cat||'')}</dd></dl>
+  <dl class="facts"><dt>Knowledge</dt><dd>${esc(T.skill||'')} check, DC ${kDC(c)}</dd><dt>Harvest</dt><dd>Hunting, DC ${kDC(c)}</dd>
+  <dt>Soulgem</dt><dd><b>${c.pp} PP</b> · ${gp(GEMV[c.pp-1])} gem required</dd></dl>
   ${T.plane?'<p class="note">Slain off its home plane (outside a magic circle) it collapses to dust: no essence.</p>':''}
   <h3 class="sec">Soulgem</h3>
   <div class="fr" style="--fc:${COL(c.pp)}">${gemTag(c.pp)}<div class="grow"><div>${gemBody(c.pp,c.name)}<span class="o" style="display:block;color:var(--mut)">Essence from its ${esc(T.ess||'signature organ')}, within the hour of death</span></div></div><div class="acts"><button data-soulg="${esc(c.name)}">Add to Soulcore</button><button data-invg="${esc(c.name)}">Add to Inventory</button></div></div>
