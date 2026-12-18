@@ -246,7 +246,7 @@ dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflo
 <!-- Creature Index -->
 <section class="view" id="v-creatures" hidden>
  <div class="cols" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)">
-  <div class="col"><h2>Search</h2>
+  <div class="col">
    <div class="filters"><input id="cQ" type="search" placeholder="A creature, catalyst or power" aria-label="Search a creature, catalyst or power">
     <details class="more"><summary>Filters</summary><div class="filters">
      <label class="f">Creature type<select id="cT"><option value="">All types</option></select></label>
@@ -256,13 +256,13 @@ dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflo
     </div></details></div>
    <p class="note" id="cCount"></p>
    <div class="list" id="cList"></div></div>
-  <div class="col"><h2>Catalysts</h2><div class="list" id="cDetail"></div></div>
+  <div class="col"><div class="list" id="cDetail"></div></div>
  </div>
 </section>
 <!-- Catalyst Index -->
 <section class="view" id="v-catalysts" hidden>
  <div class="cols" style="grid-template-columns:minmax(0,.75fr) minmax(0,1.7fr)">
-  <div class="col"><h2>Search</h2>
+  <div class="col">
    <div class="list side">
     <div id="kTarget"></div>
     <label class="f">Search a power, effect or creature<input type="search" id="kQ" placeholder="e.g. fire, Stealth, frightened"></label>
@@ -277,7 +277,7 @@ dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflo
     <label class="f chk"><input type="checkbox" id="kNym"> Include the Nymedes bestiary</label>
     <button id="kReset" type="button">Clear all filters</button>
    </div></div>
-  <div class="col"><h2>Catalysts</h2><div class="chips" id="kChips"></div><p class="note" id="kCount"></p><div class="list" id="kList"></div></div>
+  <div class="col"><div class="chips" id="kChips"></div><p class="note" id="kCount"></p><div class="list" id="kList"></div></div>
  </div>
 </section>
 <!-- Inventory -->
