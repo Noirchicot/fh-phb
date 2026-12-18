@@ -112,8 +112,8 @@ dl.facts dt{color:var(--mut)}dl.facts dd{margin:0}
 /* creature index */
 .crow{display:flex;gap:8px;align-items:center;cursor:pointer}
 .crow .nm{flex:1;text-align:center}.crow .nm .pills{justify-content:center}
-.ctitle{display:flex;gap:12px;align-items:center;justify-content:center;text-align:center;margin-bottom:4px;position:relative;padding:0 44px}.ctitle .gtag{position:absolute;top:2px;right:0;line-height:0}.ctitle .gtag .gi{width:36px;height:36px}.ctitle .gtag .gi span{font-size:14px}
-.crow .nm>b{padding:0 30px}
+.ctitle{display:flex;gap:12px;align-items:center;justify-content:center;text-align:center;margin-bottom:4px;position:relative}.ctitle .gtag{position:absolute;top:2px;right:0;line-height:0}.ctitle .gtag .gi{width:36px;height:36px}.ctitle .gtag .gi span{font-size:14px}
+
 .ctitle h2{font-size:22px}
 .sec{font:700 13.5px var(--deco);color:var(--mut);margin:6px 0 0}
 /* item page */
@@ -483,7 +483,7 @@ function renderCreatures(){
  const L=cFiltered(),ny=L.filter(c=>c.bk==='Nymedes'),srd=L.filter(c=>c.bk!=='Nymedes'),vis=[...ny,...srd].slice(0,cShown);
  if(!curCre||!CRE[curCre]||!inBook(CRE[curCre]))curCre=vis[0]?.name;
  $('cCount').textContent=`${L.length} creature${L.length===1?'':'s'} · ${L.reduce((n,c)=>n+c.cats.length,0)} catalysts`;
- const card=c=>`<div class="fr crow ${c.name===curCre?'sel':''}" style="--fc:${COL(c.pp)}" data-cre="${esc(c.name)}" tabindex="0" role="button" aria-pressed="${c.name===curCre}">${gemTag(c.pp)}<div class="nm"><b>${esc(c.name)}</b><br><span class="o">${typeLine(c)}</span><span class="pills"><span class="pill ess">Essence <b>${c.pp} PP</b></span><span class="pill cat"><b>${c.cats.length}</b> catalyst${c.cats.length>1?'s':''}</span></span></div></div>`;
+ const card=c=>`<div class="fr crow ${c.name===curCre?'sel':''}" style="--fc:${COL(c.pp)}" data-cre="${esc(c.name)}" tabindex="0" role="button" aria-pressed="${c.name===curCre}"><div class="nm"><b>${esc(c.name)}</b><br><span class="o">${typeLine(c)}</span><span class="pills"><span class="pill ess">Essence <b>${c.pp} PP</b></span><span class="pill cat"><b>${c.cats.length}</b> catalyst${c.cats.length>1?'s':''}</span></span></div></div>`;
  const vn=vis.filter(c=>c.bk==='Nymedes'),vs=vis.filter(c=>c.bk!=='Nymedes');
  $('cList').innerHTML=(vn.length?`<div class="folder">Nymedes bestiary · ${ny.length}</div>`+vn.map(card).join(''):'')
   +(vs.length?(vn.length?`<div class="folder">SRD 5.2.1 · ${srd.length}</div>`:'')+vs.map(card).join(''):'')
@@ -491,7 +491,7 @@ function renderCreatures(){
   +(L.length?'':'<p class="empty">No creature matches. Clear a filter.</p>');
  const c=CRE[curCre];if(!c){$('cDetail').innerHTML='<p class="empty">Pick a creature to see what its body yields.</p>';return}
  const T=TINFO[c.type]||{};
- $('cDetail').innerHTML=`<div class="ctitle">${gemTag(c.pp)}<div><h2>${esc(c.name)}</h2><span class="o">${typeLine(c)} · ${c.pp} PP · ${TIER[c.pp]}</span></div></div>
+ $('cDetail').innerHTML=`<div class="ctitle"><div><h2>${esc(c.name)}</h2><span class="o">${typeLine(c)} · ${c.pp} PP · ${TIER[c.pp]}</span></div></div>
   ${target?targetNote():''}
   <dl class="facts"><dt>Knowledge</dt><dd>${esc(T.skill||'')} check, DC ${kDC(c)}</dd><dt>Harvest</dt><dd>Hunting, DC ${kDC(c)}</dd>
   <dt>Soulgem</dt><dd><b>${c.pp} PP</b> · Essence to be infused in a ${gp(GEMV[c.pp-1])} gem</dd></dl>
