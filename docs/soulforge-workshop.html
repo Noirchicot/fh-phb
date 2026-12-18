@@ -1,278 +1,336 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fate's Hand — Soulforge Workshop</title>
-<!-- Fate's Hand — standalone Soulforge Workshop (Eric, 2026-12-07: « que cette version
-     ne soit pas attachée à un personnage », index des créatures + Soulforge étape par étape).
-     The character-bound workshop (soulforge-tool.html) stays for the Player Companion.
-     Not tied to any character: a Creature Index (every creature that yields a
-     catalyst, with its essence, materials and catalysts) and The Soulforge, a
-     step-by-step assistant that follows docs/chapters/soulforge-crafting.md.
-     Data: soulforge-data.js (SF_DATA.catalysts). No riders since 2026-12-18 (Eric): the item has a Soulcore, and the
-     Common Powers that replaced them are not in the Workshop. Rules tables are quoted from
-     the chapter: if the chapter changes, change them here too. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soulforge Workshop · Fate's Hand</title>
+<meta name="claude:search" content="A prototype soulforging workshop for a tabletop RPG, in five screens: a Creature Index and a Catalyst Index that add parts to a character's inventory or straight to an item's Soulcore, a four-column inventory of soulforged items, catalysts, soulgems and raw ingredients, a soulforged item page with a sword, its gem slots and its Soulcore tree, and a ritual screen with the circle and the drain. Dark forge colors, items framed by rarity.">
 <style>
-/* VOICE  dark, ceremonial, a forge-master's ledger — same night as the tarot page
-   IDEA   a soul-forge bench: the piece being built glows in its own case, its three numbers as gauges
-   PICTURE the live "piece" case — gems and powers as gauges, the laws lit or broken
-   COLOUR night navy ground, FH gold, one ember accent for the soul-fire, red only for a broken law
-   TYPE   Cinzel Decorative for titles, Palatino/Iowan for text — as on the FH site
-   LAYOUT tabs under the title; index = filters + cards + detail drawer; forge = steps left, case right */
 @font-face{font-family:"FH Cinzel";src:url("fonts/Cinzel%20Decorative%20Bold.woff2") format("woff2");font-weight:700;font-display:swap}
-:root{color-scheme:dark;--gold:#e9cd84;--gold-hi:#f6e3a8;--gold-lo:#9c7f3e;--parch:#efe4c6;--muted:#b9ae92;--line:rgba(233,205,132,.22);
-  --panel:rgba(14,19,38,.74);--ember:#ff8a3d;--soul:#8fd3ff;--bad:#ff6b6b;--good:#9be38f}
+:root{color-scheme:dark;--bg:#080b17;--pan:rgba(14,19,38,.74);--pan2:rgba(10,14,30,.6);--line:rgba(233,205,132,.22);--ink:#efe4c6;--mut:#b9ae92;--soul:#e9cd84;--gold:#e9cd84;--gold-hi:#f6e3a8;--gold-lo:#9c7f3e;--ess:#8fd3ff;--ember:#ff8a3d;--red:#ff6b6b;--warn:#ff8a3d;--ok:#9be38f;--fx:#ffd6a3;
+--serif:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;--deco:"FH Cinzel","Cinzel Decorative","Iowan Old Style",Georgia,serif;
+--raw:#8c847b;--c1:#c9c4bc;--c2:#2fc22a;--c4:#4a92e6;--c6:#a34de6;--c8:#fe9f2a;--c10:#e0574c}
 *{box-sizing:border-box;min-width:0}
-html{background:#080b17;scroll-padding-top:20px}
-html,body{margin:0;min-height:100vh}
-body{background:radial-gradient(120% 70% at 50% 0%,#2a2346 0%,#121830 42%,#080b17 100%) fixed;color:var(--parch);
-  font:16px/1.55 "Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+html,body{height:100%}
+html{background:#080b17}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#2a2346 0%,#121830 42%,#080b17 100%) fixed;color:var(--ink);font:15px/1.45 var(--serif);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:rgba(10,14,30,.6);border:1px solid var(--gold-lo);border-radius:999px;padding:5px 14px;min-height:36px;cursor:pointer;color:var(--ink)}
+button:hover{filter:brightness(1.18);border-color:var(--gold)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--soul);outline-offset:2px}
+select,input,textarea{background:#121a33;border:1px solid var(--gold-lo);border-radius:8px;padding:6px 10px;min-height:38px;font-size:16px;color:var(--ink)}
 a{color:var(--gold)}
-.c{font-family:"FH Cinzel","Iowan Old Style",Georgia,serif;font-weight:700}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1240px;margin:0 auto;padding:14px clamp(14px,3vw,32px) 0}
-.topbar a{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;padding:6px 0;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
-.topbar .home{color:var(--muted)}
-.topbar .rules{color:var(--gold)}
-.topbar a:hover{color:var(--gold-hi);border-bottom-color:var(--gold-lo)}
-header{text-align:center;padding:10px 16px 0}
-header .kicker{font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
-header h1{font-family:"FH Cinzel",Georgia,serif;color:var(--gold);margin:6px 0 8px;font-size:clamp(28px,5vw,44px);line-height:1.05;letter-spacing:.03em;text-shadow:0 0 18px rgba(255,138,61,.28)}
-header p{margin:0 auto;max-width:640px;color:var(--muted);font-size:15px}
-/* tabs: two quiet side tabs on a gold rule, the Soulforge as the lit hearth in the middle */
-.tabs{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;column-gap:clamp(10px,2.4vw,26px);max-width:900px;margin:22px auto 8px;padding:0 16px}
-.tabs .tline{height:1px;background:linear-gradient(90deg,transparent,var(--gold-lo));position:relative}
-.tabs .tline.r{background:linear-gradient(270deg,transparent,var(--gold-lo))}
-.tabs .tline::after{content:"";position:absolute;right:-4px;top:-3px;width:7px;height:7px;transform:rotate(45deg);background:var(--gold-lo)}
-.tabs .tline.r::after{right:auto;left:-4px}
-.tabs a{position:relative;text-decoration:none;text-align:center;white-space:nowrap}
-.tabs .side{font-size:13.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:10px 4px;transition:color .2s}
-.tabs .side:hover{color:var(--parch)}
-.tabs .side[aria-current="page"]{color:var(--gold-hi)}
-.tabs a::after{content:"";position:absolute;left:50%;bottom:-6px;width:6px;height:6px;margin-left:-3px;transform:rotate(45deg) scale(0);background:var(--gold);transition:transform .2s}
-.tabs .side[aria-current="page"]::after{transform:rotate(45deg) scale(1)}
-.tabs .tforge{font-family:"FH Cinzel",Georgia,serif;font-size:19px;letter-spacing:.06em;color:var(--gold-hi);padding:15px 32px 14px;border-radius:6px;border:1px solid var(--gold-lo);
-  background:radial-gradient(90% 120% at 50% 115%,rgba(255,138,61,.42),rgba(255,138,61,.08) 55%,rgba(10,13,28,.92) 80%),#0c1022;
-  box-shadow:0 0 0 4px rgba(8,11,23,.9),0 0 0 5px rgba(233,205,132,.28),0 8px 34px rgba(255,138,61,.22);transition:box-shadow .25s,color .25s,border-color .25s;text-shadow:0 0 12px rgba(255,138,61,.45)}
-.tabs .tforge:hover{border-color:var(--gold);box-shadow:0 0 0 4px rgba(8,11,23,.9),0 0 0 5px rgba(233,205,132,.5),0 8px 40px rgba(255,138,61,.4)}
-.tabs .tforge[aria-current="page"]{color:#fff3dc;border-color:var(--gold);background:radial-gradient(100% 130% at 50% 115%,rgba(255,150,70,.75),rgba(255,138,61,.22) 55%,rgba(14,14,28,.95) 85%),#120e1a;
-  box-shadow:0 0 0 4px rgba(8,11,23,.9),0 0 0 5px rgba(233,205,132,.6),0 10px 44px rgba(255,138,61,.45)}
-.tabs .tforge::after{bottom:-14px}
-.tabs .tforge[aria-current="page"]::after{transform:rotate(45deg) scale(1)}
-@media(prefers-reduced-motion:no-preference){.tabs .tforge:not([aria-current]){animation:ember 3.6s ease-in-out infinite}}
-@keyframes ember{50%{box-shadow:0 0 0 4px rgba(8,11,23,.9),0 0 0 5px rgba(233,205,132,.4),0 8px 44px rgba(255,138,61,.42)}}
-main{max-width:1240px;margin:0 auto;padding:14px clamp(12px,3vw,32px) 30px}
+h1,h2,h3{font-family:var(--deco);font-weight:700;margin:0;line-height:1.1;color:var(--gold)}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{display:flex;justify-content:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+#nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px clamp(4px,.8vw,12px)}
+#nav a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:4px clamp(7px,.75vw,16px);border:1px solid var(--line);border-radius:7px;background:rgba(10,14,30,.55);color:var(--mut);text-decoration:none;font:700 clamp(10.5px,.72vw,12.5px) var(--deco);letter-spacing:.04em;white-space:nowrap;transition:transform .15s}
+#nav a:hover{color:var(--gold-hi);border-color:var(--gold-lo)}
+#nav .inv b{margin-left:5px;color:var(--gold);font-weight:400}
+#nav [aria-current=page]{min-height:48px;padding:6px clamp(12px,1.2vw,28px);font-size:clamp(13px,1vw,17px);color:#fff3dc;border-color:var(--gold);background:radial-gradient(100% 130% at 50% 115%,rgba(255,150,70,.7),rgba(255,138,61,.2) 55%,rgba(14,14,28,.95) 85%),#120e1a;box-shadow:0 0 22px rgba(255,138,61,.25)}
+main{min-height:0}
+.view{height:100%;min-height:0}
 .view[hidden]{display:none}
-button,select,input{font:inherit;font-size:16px}
-button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
-.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;font-size:15px;border:1px solid var(--gold-lo);color:var(--parch);background:rgba(10,14,30,.6)}
-.btn:hover{filter:brightness(1.15)}
-.btn.pri{background:linear-gradient(180deg,#f6e3a8,#c9a85c 60%,#a5853f);color:#1a1408;font-weight:700;border-color:#6f5523}
-.btn.fire{background:linear-gradient(180deg,#ffb27a,#e0682a);color:#1d0b02;font-weight:700;border-color:#8a3a10;box-shadow:0 0 22px rgba(255,138,61,.3)}
-.btn[disabled]{opacity:.4;cursor:not-allowed;filter:none}
-.btn.sm{min-height:34px;padding:0 12px;font-size:14px}
-input[type=text],input[type=number],input[type=search],select{color:var(--parch);background:#121a33;border:1px solid var(--gold-lo);border-radius:8px;padding:9px 10px;min-height:44px}
-label.f{display:grid;gap:4px;font-size:14px;color:var(--muted)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
-h2.t{font-family:"FH Cinzel",Georgia,serif;color:var(--gold);font-size:clamp(21px,2.6vw,26px);line-height:1.1;margin:0 0 6px}
-h3.t{font-family:"FH Cinzel",Georgia,serif;color:var(--gold);font-size:17px;margin:16px 0 8px}
-.muted{color:var(--muted)}.small{font-size:14px}
-.pill{display:inline-flex;align-items:baseline;gap:5px;border:1px solid var(--gold-lo);background:rgba(233,205,132,.08);border-radius:999px;padding:2px 10px;font-size:14px;white-space:nowrap}
-.pill b{color:var(--gold-hi)}
-.pill.ess{border-color:rgba(143,211,255,.5);background:rgba(143,211,255,.08)}.pill.ess b{color:var(--soul)}
+.cols{height:100%;display:grid;gap:12px;padding:12px 16px}
+.col{display:flex;flex-direction:column;min-height:0}
+.col>h2{font-size:15px;margin:0 0 6px;min-height:30px;color:var(--gold);display:flex;align-items:center;gap:8px}
+.col>h2 button{margin-left:auto;font:500 13px var(--serif);min-height:30px;padding:2px 10px}
+.list{flex:1;min-height:0;overflow:auto;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.filters{display:grid;gap:6px;margin-bottom:8px}
+.empty{color:var(--mut);font-size:13.5px;padding:8px;text-align:center}
+.note{font-size:12.5px;color:var(--mut)}
+/* framed items: border in rarity colour */
+.fr{--fc:var(--raw);border:2px solid var(--fc);background:color-mix(in srgb,var(--fc) 9%,var(--pan2));border-radius:9px;padding:7px 10px;font-size:13.5px;position:relative}
+.fr b.t{display:block;font:700 14px/1.25 var(--deco);color:var(--gold-hi);padding-right:58px}
+.fr .o{color:var(--ess);font-size:13.5px}
+.fr b.t .n{font-family:var(--serif);font-size:15px}
+.fr .e{color:var(--fx);margin-top:3px}
+.fr .e.c{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fr .pp{position:absolute;top:6px;right:8px;font-weight:700;font-size:12px;color:#0b0f1e;background:var(--fc);border-radius:9px;padding:0 7px;line-height:18px}
+.fr .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.fr .acts button{min-height:30px;padding:2px 10px;font-size:13px}
+.fr.sel{box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(233,205,132,.15)}
+.fr.used{opacity:.55}
+.fr.click{cursor:pointer}
+.x{min-height:28px;padding:2px 8px;font-size:12px;background:none}
+.tag{font:500 12px var(--serif);border:1px solid var(--line);border-radius:8px;padding:0 6px;color:var(--mut);white-space:nowrap}
+/* gem icon with roman numeral */
+.gi{width:40px;height:40px;flex:none;display:inline-grid;place-items:center;position:relative;vertical-align:middle;background:var(--gi) center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.gi.none{--gi:url(assets/img/soulforge/gem-socket-empty.webp);opacity:.8}
+.gi span{position:relative;font:700 14px var(--serif);color:#fff;text-shadow:0 0 2px #000,0 0 5px #000,0 1px 2px #000}
+.gi.none span{color:var(--gold)}
+.ci{height:17px;width:auto;vertical-align:-3px;margin-right:5px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.ri{width:42px;height:42px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.ti{width:38px;height:58px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+svg .num{font-family:var(--deco);font-weight:700;fill:#fff;stroke:#0b0f1e;stroke-width:.14em;paint-order:stroke;stroke-linejoin:round}
+svg .num.gem{font-family:var(--serif)}
+svg .num.emp{fill:var(--gold);opacity:.75}
+svg .num.core{fill:#fff3dc;stroke:#3a1606}
+.stage .slot image{transition:filter .15s}
+.stage .slot:hover image,.stage .slot:focus image{filter:brightness(1.2) drop-shadow(0 0 14px var(--gold-hi))}
+.stage .core.lit image{filter:drop-shadow(0 0 22px rgba(255,138,61,.75))}
+.stage .slot.pend .ring{animation:sfpulse 1.6s ease-in-out infinite}
+@keyframes sfpulse{50%{opacity:.3}}
+.circle .rimg{filter:brightness(.72) saturate(.8);transition:filter .6s}
+.circle .rimg.lit{filter:brightness(1.05) drop-shadow(0 0 18px rgba(255,138,61,.55))}
+.circle svg text{paint-order:stroke;stroke:#0b0f1e;stroke-width:3.5px;stroke-linejoin:round}
+.circle .core.lit image{filter:drop-shadow(0 0 16px rgba(255,138,61,.8))}
+@media (prefers-reduced-motion:reduce){.stage .slot.pend .ring{animation:none}}
+.gi.big{width:54px;height:54px}.gi.big span{font-size:18px}
+.grow{display:flex;gap:8px;align-items:center}
+.grow>div{flex:1}
+/* filters and tags kept from the live Workshop */
+label.f{display:grid;gap:3px;font-size:13.5px;color:var(--mut)}
+label.f.chk{display:flex;gap:8px;align-items:center;color:var(--ink)}
+label.f.chk input{width:18px;height:18px;min-height:0}
+details.more{border:1px solid var(--line);border-radius:10px;padding:4px 10px;background:var(--pan)}
+details.more summary{cursor:pointer;color:var(--gold);min-height:32px;display:flex;align-items:center;font-size:14px}
+details.more .filters{margin:6px 0 8px}
+.list.side{gap:10px}
+.pp2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:30px;padding:2px 10px;font-size:13.5px;background:rgba(233,205,132,.08)}
+.folder{margin:6px 0 0;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid currentColor;padding-bottom:3px}
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.pill{display:inline-flex;align-items:baseline;gap:4px;border:1px solid var(--gold-lo);border-radius:999px;padding:0 8px;font-size:12.5px;white-space:nowrap}
+.pill.ess{border-color:rgba(143,211,255,.5);background:rgba(143,211,255,.08)}.pill.ess b{color:var(--ess)}
 .pill.cat{border-color:rgba(255,138,61,.5);background:rgba(255,138,61,.08)}.pill.cat b{color:var(--ember)}
-
-/* ── Index ── */
-.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(5,minmax(0,1fr));gap:10px;align-items:end;margin-bottom:12px}
-.count{font-size:14px;color:var(--muted);margin:0 0 10px}
-.idx{display:grid;grid-template-columns:minmax(200px,250px) minmax(0,1fr);gap:18px;align-items:start}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
-.cards .folder{grid-column:1/-1;margin:8px 0 0;font:600 13px/1.2 var(--sans,inherit);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid currentColor;padding-bottom:4px}
-.nymbox{display:flex;gap:6px;align-items:center;min-height:38px;color:var(--ink,inherit)}
-.card{all:unset;cursor:pointer;display:grid;gap:5px;padding:10px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
-.card:hover{border-color:var(--gold-lo)}
-.card[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px rgba(233,205,132,.35),0 0 22px rgba(233,205,132,.12)}
-.card .nm{font-family:"FH Cinzel",Georgia,serif;color:var(--gold-hi);font-size:16px;line-height:1.2}
-.card .meta{font-size:14px;color:var(--muted)}
-.card .row{display:flex;flex-wrap:wrap;gap:6px}
-.more{grid-column:1/-1;justify-self:center;margin-top:6px}
-.detail{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}
-.detail .close{display:none}
-dl.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0;font-size:15px}
-dl.facts dt{color:var(--muted);font-size:14px;padding-top:1px}
-dl.facts dd{margin:0}
-.cb{border-top:1px solid var(--line);padding:12px 0 4px}
-.cb h4{margin:0;font-size:16px;color:var(--gold-hi)}
-.cb .pw{margin:4px 0;font-size:15px}
-.cb .pw b{color:var(--ember)}
-.cb p.tx{margin:4px 0 8px;font-size:15px;color:#ddd2b3}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-
-/* ── Forge ── */
-.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;list-style:none}
-.steps button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 6px;border-radius:999px;border:1px solid var(--line);font-size:15px;color:var(--muted);background:rgba(10,14,30,.5)}
-.steps .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--gold-lo);font-family:"FH Cinzel",Georgia,serif;font-size:13px;color:var(--gold)}
-.steps button[aria-current="step"]{color:#1a1408;background:linear-gradient(180deg,#e9cd84,#b8964f);border-color:#6f5523;font-weight:700}
-.steps button[aria-current="step"] .n{border-color:#1a1408;color:#1a1408}
-.steps button.done .n{background:var(--gold-lo);color:#1a1408}
-.forge{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:16px;align-items:start}
-.rule{margin:0 0 12px;padding:10px 14px;border-left:3px solid var(--gold);background:rgba(233,205,132,.07);border-radius:0 8px 8px 0;font-size:15px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.slot{border:1px dashed var(--gold-lo);border-radius:12px;padding:12px 14px;margin:10px 0}
-.slot.filled{border-style:solid;border-color:var(--line);background:rgba(10,14,30,.45)}
-.slot .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.pick{display:grid;gap:6px;max-height:420px;overflow:auto;margin-top:8px;padding-right:4px}
-.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(10,14,30,.45)}
-.opt .o1{font-size:15px}.opt .o1 b{color:var(--gold-hi);font-weight:600}
-.opt .o2{grid-column:1;font-size:14px;color:var(--muted)}
-.opt .btn{grid-row:1/3;grid-column:2}
-.opt.no{opacity:.5}
-.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
-.case{position:sticky;top:14px;background:linear-gradient(180deg,rgba(40,26,20,.55),rgba(14,19,38,.85));border:1px solid var(--gold-lo);border-radius:16px;padding:14px 14px;box-shadow:0 0 40px rgba(255,138,61,.08) inset}
-.case .name{font-family:"FH Cinzel",Georgia,serif;color:var(--gold);font-size:18px;line-height:1.15;margin:0}
-.case .sub{font-size:14px;color:var(--muted);margin:2px 0 12px}
-.gauge{margin:0 0 12px}
-.gauge .lb{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
-.gauge .lb b{color:var(--parch);font-variant-numeric:tabular-nums}
-.bar{position:relative;height:12px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:4px}
-.bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;transition:width .4s ease}
-.bar i.fr{background:linear-gradient(90deg,#9c7f3e,#e9cd84)}
-.bar i.su{background:linear-gradient(90deg,#3a7bb0,#8fd3ff)}
-.bar i.co{background:linear-gradient(90deg,#b5481a,#ff8a3d)}
-.bar i.over{background:linear-gradient(90deg,#a32a2a,#ff6b6b)}
-.laws{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;font-size:14.5px}
-.laws li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;align-items:start}
-.laws .ok{color:var(--good)}.laws .ko{color:var(--bad)}.laws .wait{color:var(--muted)}
-.parts{margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line);font-size:14.5px;display:grid;gap:4px}
-.parts span{color:var(--muted)}
-table.tb{width:100%;border-collapse:collapse;font-size:15px}
-table.tb th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);padding:4px 8px 6px 0}
-table.tb td{border-bottom:1px solid rgba(233,205,132,.1);padding:7px 8px 7px 0;vertical-align:top}
-table.tb td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.dice{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:14px 0}
-.d20{width:92px;height:92px;flex:none}
-.d20 svg{width:100%;height:100%}
-.d20.spin svg{animation:spin .7s cubic-bezier(.3,.7,.3,1)}
-@keyframes spin{from{transform:rotate(-540deg) scale(.6)}to{transform:none}}
-.verdict{margin:10px 0 0;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:rgba(10,14,30,.5)}
-.verdict.win{border-color:rgba(155,227,143,.6)}.verdict.lose{border-color:rgba(255,107,107,.6)}.verdict.mid{border-color:rgba(255,138,61,.6)}
-.verdict h4{margin:0 0 4px;font-family:"FH Cinzel",Georgia,serif;font-size:18px}
-.verdict.win h4{color:var(--good)}.verdict.lose h4{color:var(--bad)}.verdict.mid h4{color:var(--ember)}
-.empty{color:var(--muted);font-style:italic;margin:6px 0}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);opacity:0;transition:.3s;background:#1d2440;border:1px solid var(--gold-lo);color:var(--parch);padding:10px 18px;border-radius:999px;font-size:15px;z-index:20;pointer-events:none}
-.toast.on{opacity:1;transform:translateX(-50%)}
-footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px}
-/* ── Power Index ── */
-.pi{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:18px;align-items:start}
-.pi .side{position:sticky;top:14px;display:grid;gap:10px;max-height:calc(100vh - 28px);overflow:auto;padding:14px 16px}
-.pi .side h3.t{margin:4px 0 0}
-.pi .pp2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.chip{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center;border:1px solid var(--gold-lo);border-radius:999px;padding:3px 10px;font-size:14px;background:rgba(233,205,132,.08)}
-.chip:hover{border-color:var(--gold)}
-.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.pc .fx,.pc .ds{margin:0}.pc .ds{opacity:.8}
-.pc{display:grid;gap:6px;align-content:start;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
-.pc .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.pc h4{margin:0;font-family:"FH Cinzel",Georgia,serif;color:var(--gold-hi);font-size:16px;line-height:1.2}
-.pc .pp{font-variant-numeric:tabular-nums;color:var(--ember);font-weight:700;white-space:nowrap}
-.pc .pp.rd{color:var(--soul)}
-.pc .sub{font-size:14px;color:var(--muted)}.pc .fx{margin:6px 0;color:#ffd6a3}.pc .fx b{color:var(--ember)}.pc .sub.sf-origin{color:var(--soul);font-size:15.5px;margin:2px 0 4px}.pc .sub.sf-origin b{font-weight:800}.pc .sub .cr{font-weight:800;border:1px solid var(--soul);border-radius:4px;padding:0 5px;margin-left:4px}.pc .sub .ty{color:var(--muted);font-size:14px}
-.pc .tags{display:flex;flex-wrap:wrap;gap:5px}
-.pc .tags span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:#ddd2b3}
-.pc p{margin:0;font-size:15px;color:#ddd2b3}
-.pc .acts{margin-top:4px}
-@media(max-width:980px){.pi{grid-template-columns:minmax(0,1fr)}.pi .side{position:static;max-height:none;grid-template-columns:repeat(2,minmax(0,1fr))}.pi .side>label:first-child,.pi .side>.pp2,.pi .side>button{grid-column:1/-1}}
-
-@media(max-width:980px){
-  .idx,.forge{grid-template-columns:minmax(0,1fr)}
-  .detail{position:fixed;inset:auto 0 0 0;max-height:82vh;background:#111833;border-radius:16px 16px 0 0;z-index:15;box-shadow:0 -10px 40px rgba(0,0,0,.6)}
-  .detail.hide{display:none}
-  .detail .close{display:inline-flex;float:right}
-  .case{position:static;order:-1}
-  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .filters .q{grid-column:1/-1}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.tags span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:0 8px;color:#ddd2b3}
+.fr .e b{color:var(--ember)}
+.fr .o b{font-weight:800}
+dl.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:4px 0;font-size:14px}
+dl.facts dt{color:var(--mut)}dl.facts dd{margin:0}
+/* fast inventory tabs */
+.ftabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.ftabs button{min-height:32px;padding:2px 10px;font-size:13px;border-radius:16px}
+.ftabs button[aria-selected=true]{background:linear-gradient(180deg,#f6e3a8,#c9a85c 60%,#a5853f);color:#1a1408;border-color:#6f5523;font-weight:700}
+/* creature index */
+.crow{display:flex;gap:8px;align-items:center;cursor:pointer}
+.crow .nm{flex:1}
+.ctitle{display:flex;gap:12px;align-items:center;margin-bottom:4px}
+.ctitle h2{font-size:22px}
+.sec{font:700 13.5px var(--deco);color:var(--mut);margin:6px 0 0}
+/* item page */
+.itemp{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(225px,.7fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0;padding:10px 16px;position:relative}
+.powers{grid-column:1/-1;margin-top:14px;padding:8px 14px 10px;background:var(--pan);border:1px solid var(--line);border-radius:12px;display:grid;gap:6px}
+.zone{min-height:0;display:flex;flex-direction:column;gap:10px;padding:10px 14px;border-radius:12px}
+.zone.l,.zone.r{background:var(--pan);border:1px solid var(--line)}
+.zone.m{background:linear-gradient(180deg,rgba(40,26,20,.55),rgba(14,19,38,.85));border:1px solid var(--gold-lo);box-shadow:0 0 40px rgba(255,138,61,.08) inset;margin:0 10px}
+.zone>h2{font-size:17px}
+.slots{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:0}
+.scard{min-height:112px;width:90%;align-self:center;padding:10px 12px 12px;flex:none;display:flex;flex-direction:column;justify-content:center}
+.scard b.t{font-size:13.5px}.scard .o,.scard .e{font-size:13px}
+.scard .pmb{position:absolute;right:8px;bottom:8px;display:flex;gap:5px}
+.scard .pmb .pm{min-width:26px;width:26px;min-height:26px;font-size:15px}
+.scard .e,.scard .o{padding-right:62px}
+.scard .hint{color:var(--mut)}
+.scard.empty{--fc:var(--line);border-style:dashed;background:none}
+.scard .side{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px}
+.zone.l .scard .side{left:-8px;transform:translate(-100%,-50%)}
+.zone.r .scard .side{right:-8px;transform:translate(100%,-50%)}
+.side button{min-height:28px;padding:1px 8px;font-size:12px}
+.st{font-size:12px;font-weight:700}
+.st.b{color:var(--soul)}.st.p{color:var(--warn)}
+.ihead{display:grid;gap:6px;justify-items:center;text-align:center}
+.ihead input{text-align:center;font:700 18px var(--deco);width:min(100%,320px)}
+.ihead .pw{color:var(--ember);font-weight:700}
+.ihead .dd{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.ihead select{min-height:34px;font-size:14px}
+.stage{flex:1;min-height:120px;position:relative}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tree h3{font-size:15px;text-align:center;margin-bottom:6px}
+.tree h3 .pid{font:400 13px var(--serif);color:var(--mut);letter-spacing:0;margin-left:6px}
+.tree .g{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.tree .g .tier{flex:1 1 0;max-width:200px;min-width:0}
+button.pm{min-width:30px;min-height:30px;width:30px;padding:0;font:700 17px/1 var(--serif);border-radius:50%;display:inline-grid;place-items:center}
+.tier{border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:13px;background:var(--pan2);display:flex;flex-direction:column;gap:2px;min-height:96px;position:relative}
+.tier .rn{font:700 22px/1 var(--deco);color:var(--mut);text-align:center}
+.tier .lv{font-size:11.5px;color:var(--mut);text-align:center}
+.tier.on{border-color:var(--soul);box-shadow:0 0 14px rgba(143,211,255,.12) inset}.tier.on .rn{color:var(--soul)}
+.tier.off{opacity:.5}
+.tier .ch{font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tier .d{color:var(--mut);font-size:12px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tier .tb{display:flex;gap:4px;justify-content:center;margin-top:auto}
+.tier button{min-height:26px;padding:0 8px;font-size:12px}
+.tier button.pm{min-width:28px;width:28px;min-height:28px;font-size:16px;padding:0}
+.forge{display:grid;justify-items:center;gap:4px;padding-top:4px}
+.forge button{min-width:220px;min-height:46px;font:700 17px var(--deco);border-width:2px}
+.forge button.grey{color:var(--mut)}
+.forge button.green{background:linear-gradient(180deg,#c6f2bd,#6fbf62);border-color:#2f6a28;color:#0c2108;box-shadow:0 0 22px rgba(155,227,143,.3)}
+.forge button.red{background:linear-gradient(180deg,#ffb3ab,#d9483f);border-color:#7a1c16;color:#250504}
+.forge button.grey{background:rgba(10,14,30,.6);border-color:var(--line)}
+.forge .why{font-size:12.5px;color:var(--mut);text-align:center}
+svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
+svg.links .arc{fill:none;stroke:#bfe6ff;stroke-width:1.1;stroke-linejoin:round;opacity:.9}
+svg.links .arc.dim{stroke:#8fd3ff;opacity:.28}
+/* inventory */
+.inv4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.invh{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:12px 16px 0}
+.invh h2{font-size:22px;margin-right:8px}
+.invh label{color:var(--mut);font-size:13px}
+.mini{display:flex;gap:2px;margin-top:4px}
+.mini .gi{width:30px;height:30px}.mini .gi span{font-size:10px}
+/* popover / dialog */
+dialog{background:#111833;color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:min(560px,92vw);width:100%;max-height:80vh}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog textarea{width:100%;height:220px;font:13px ui-monospace,monospace}
+dialog .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2a1420;border:1px solid var(--red);padding:9px 18px;border-radius:999px;z-index:9;max-width:90vw}
+.toast.ok{background:#1d2440;border-color:var(--gold-lo)}
+.toast[hidden]{display:none}
+/* ritual */
+.rit{height:100%;display:grid;grid-template-columns:350px minmax(0,1fr) 430px;gap:12px;padding:12px 16px}
+.rit .pan{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:0;overflow:auto}
+.rit .sub{color:var(--soul);font-weight:700}
+.rit input[type=text]#rName{width:100%;font-family:var(--deco);font-size:18px;font-weight:700}
+.go{width:100%;margin:10px 0;min-height:48px;font:700 17px var(--deco);background:linear-gradient(180deg,#ffb27a,#e0682a);color:#1d0b02;border-color:#8a3a10;box-shadow:0 0 22px rgba(255,138,61,.3)}
+.step{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.step .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);color:var(--mut);font-weight:700}
+.step.act .n{border-color:var(--soul);color:var(--soul)}.step.done .n{background:var(--gold-lo);color:#1a1408;border-color:var(--gold-lo)}
+.step.lock{opacity:.45}
+.step b{font-size:14.5px;line-height:1.25}
+.step .bd{grid-column:2;font-size:13.5px;color:var(--mut)}
+.step .bd strong{color:var(--ink)}
+.step button{margin-top:4px;min-height:34px}
+.res{font-weight:700}.res.ok{color:var(--ok)}.res.ko{color:var(--red)}.res.gold{color:var(--c8)}
+.dice{display:inline-flex;flex-wrap:wrap;gap:3px;vertical-align:middle;margin:1px 2px}
+.dice span{width:24px;height:24px;display:grid;place-items:center;border-radius:5px;background:#2a1420;color:#ffd9d4;font-size:12.5px;font-weight:700}
+.circle{display:grid;place-items:center;min-height:0;position:relative}
+.circle svg{position:absolute;inset:0;width:100%;height:100%}
+.mem{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin-bottom:6px;display:grid;grid-template-columns:minmax(0,1fr) 62px 54px 40px;gap:4px 6px;align-items:center;font-size:13px}
+.mem.att{border-color:var(--c8)}
+.mem input,.mem select{min-height:32px;padding:2px 6px;font-size:14px;width:100%}
+.mem .lb{color:var(--mut);font-size:12px}
+.mem .full{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mem .full select{width:auto;flex:1}
+.mem .full input{width:60px}
+.mem label{display:flex;gap:3px;align-items:center}
+.mem input[type=checkbox]{width:18px;height:18px;min-height:0}
+.grp{display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px}
+.grp h3{font-size:13.5px;color:var(--mut)}
+.grp button{min-height:30px;padding:2px 10px;font-size:13px;flex:none;white-space:nowrap}
+.warn{color:var(--warn);font-size:13px}
+@media(min-width:1000px) and (min-height:900px){body{overflow:hidden}}
+@media(max-width:999.98px){
+ html,body{height:auto}.app{height:auto}
+ .cols,.inv4{grid-template-columns:minmax(0,1fr)!important;height:auto}
+ .list{max-height:60vh}
+ .itemp{grid-template-columns:minmax(0,1fr);height:auto;gap:10px}
+ .zone.m{order:-1}.stage{flex:none;height:55vh}.tree .g{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scard .side{position:static;transform:none!important;flex-direction:row;margin-top:6px}
+ .rit{grid-template-columns:minmax(0,1fr);height:auto}.circle{height:60vh}
+ svg.links{display:none}
 }
-@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.tabs{grid-template-columns:1fr 1fr;grid-template-areas:"forge forge" "a b";row-gap:14px;margin-top:18px}.tabs .tline{display:none}.tabs .tforge{grid-area:forge;justify-self:center;font-size:18px;padding:14px 30px 13px}#tabIndex{grid-area:a}#tabPowers{grid-area:b}.tabs .side{font-size:12.5px;letter-spacing:.12em;border:1px solid var(--line);border-radius:6px;padding:9px 6px}.tabs .side[aria-current="page"]{border-color:var(--gold-lo);background:rgba(233,205,132,.06)}.tabs .side::after{bottom:-4px}.topbar a{font-size:11.5px;letter-spacing:.1em}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-  .sf-note{line-height:1.45;margin-bottom:6px}.sf-note .sf-l1 b{font-weight:800}.sf-note i{opacity:.8}.sf-note .sf-l1{color:var(--gold-hi)}.sf-note .sf-origin{color:var(--soul)}.sf-note .sf-fields{color:var(--muted)}.sf-note .sf-effect{margin:7px 0;color:#ffd6a3}.sf-note .sf-effect b{color:var(--ember)}.sf-note i{color:var(--muted)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="stylesheets/fh-sidenav.css">
-<script src="javascripts/fh-nav.js" defer></script>
-<script src="javascripts/fh-sidenav.js" defer></script>
 </head>
 <body>
-<div class="topbar"><a class="home" href="./">← Fate's Hand</a><a class="rules" href="chapters/soulforge-crafting/">Soulforging rules →</a></div>
+<div class="app">
 <header>
-  <div class="kicker">Fate's Hand · Soulforge Crafting</div>
-  <h1>Soulforge Workshop</h1>
-  <p>Look up any creature's parts, search every catalyst by what it does, then forge a piece step by step — the object, soulgems, catalysts, one rite per power. No character sheet needed.</p>
+ <nav id="nav" class="tabs" aria-label="Soulforge">
+  <a class="ext" data-n="rules" href="https://noirchicot.github.io/fh-phb/chapters/soulforge-crafting/">Soulforging Rules</a>
+  <a href="#catalysts" data-v="catalysts" data-n="catalysts">Catalyst Index</a>
+  <a href="#item" data-v="item" data-n="item">Soulforge Workshop</a>
+  <a href="#inventory" data-v="inventory" data-n="inventory" class="inv">Inventory<b id="navChar"></b></a>
+  <a href="#creatures" data-v="creatures" data-n="creatures">Creature Index</a>
+ </nav>
 </header>
-<nav class="tabs" aria-label="Workshop sections"><span class="tline"></span><a href="#index" id="tabIndex" class="side">Creature Index</a><a href="#forge" id="tabForge" class="tforge">The Soulforge</a><a href="#powers" id="tabPowers" class="side">Power Index</a><span class="tline r"></span></nav>
 <main>
-  <section class="view" id="vIndex">
-    <div class="filters">
-      <label class="f q">Search a creature, catalyst or power<input type="search" id="q" placeholder="e.g. dragon, fire, Hezrou"></label>
-      <label class="f">Creature type<select id="fType"><option value="">All types</option></select></label>
-      <label class="f">Essence tier<select id="fPP"><option value="">All tiers</option></select></label>
-      <label class="f nym" title="Creatures of the Fate's Hand campaign, kept apart from the SRD"><span>Nymedes bestiary</span><span class="nymbox"><input type="checkbox" id="fNym"> Include</span></label>
-      <label class="f">Sort<select id="fSort"><option value="cr">By CR</option><option value="name">By name</option><option value="cats">Most catalysts</option></select></label>
-    </div>
-    <p class="count" id="count"></p>
-    <div class="idx">
-      <div class="cards" id="cards"></div>
-      <aside class="panel detail hide" id="detail"><p class="empty">Pick a creature to see what its body yields.</p></aside>
-    </div>
-  </section>
-
-  <section class="view" id="vPowers" hidden>
-    <div class="pi">
-      <aside class="panel side" aria-label="Power filters">
-        <label class="f">Search a power, effect or creature<input type="search" id="pq" placeholder="e.g. fire, Stealth, frightened, breath"></label>
-        <label class="f">Power type<select id="pKind"></select></label>
-        <label class="f">Element (dealt or resisted)<select id="pEl"></select></label>
-        <label class="f">Condition (inflicted or resisted)<select id="pCond"></select></label>
-        <label class="f">Skill or tool<select id="pSkill"></select></label>
-        <div class="pp2"><label class="f">PP from<select id="pMin"></select></label><label class="f">PP to<select id="pMax"></select></label></div>
-        <label class="f">Uses<select id="pUse"></select></label>
-        <label class="f">Creature type<select id="pType"></select></label>
-        <label class="f">Sort<select id="pSort"><option value="pp">Cheapest first</option><option value="ppd">Strongest first</option><option value="name">By power name</option><option value="cre">By creature</option></select></label>
-        <button class="btn sm" id="pReset" type="button">Clear all filters</button>
-      </aside>
-      <div>
-        <div class="chips" id="pChips"></div>
-        <p class="count" id="pCount"></p>
-        <div class="pcards" id="pCards"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="view" id="vForge" hidden>
-    <ol class="steps" id="steps"></ol>
-    <div class="forge">
-      <div class="panel" id="stepBody"></div>
-      <aside class="case" id="case"></aside>
-    </div>
-  </section>
+<!-- Creature Index -->
+<section class="view" id="v-creatures" hidden>
+ <div class="cols" style="grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr) minmax(0,1fr)">
+  <div class="col"><h2>Search</h2>
+   <div class="filters"><input id="cQ" type="search" placeholder="A creature, catalyst or power" aria-label="Search a creature, catalyst or power">
+    <details class="more"><summary>Filters</summary><div class="filters">
+     <label class="f">Creature type<select id="cT"><option value="">All types</option></select></label>
+     <label class="f">Essence tier<select id="cP"><option value="">All tiers</option></select></label>
+     <label class="f chk" title="Creatures of the Fate's Hand campaign, kept apart from the SRD"><input type="checkbox" id="cNym"> Include the Nymedes bestiary</label>
+     <label class="f">Sort<select id="cS"><option value="cr">By CR</option><option value="name">By name</option><option value="cats">Most catalysts</option></select></label>
+    </div></details></div>
+   <p class="note" id="cCount"></p>
+   <div class="list" id="cList"></div></div>
+  <div class="col"><h2>Catalysts</h2><div class="list" id="cDetail"></div></div>
+  <div class="col fast" data-fast="creatures"></div>
+ </div>
+</section>
+<!-- Catalyst Index -->
+<section class="view" id="v-catalysts" hidden>
+ <div class="cols" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1fr)">
+  <div class="col"><h2>Search</h2>
+   <div class="list side">
+    <div id="kTarget"></div>
+    <label class="f">Search a power, effect or creature<input type="search" id="kQ" placeholder="e.g. fire, Stealth, frightened"></label>
+    <label class="f">Power type<select id="kKind"></select></label>
+    <label class="f">Element (dealt or resisted)<select id="kEl"></select></label>
+    <label class="f">Condition (inflicted or resisted)<select id="kCond"></select></label>
+    <label class="f">Skill or tool<select id="kSkill"></select></label>
+    <div class="pp2"><label class="f">PP from<select id="kMin"></select></label><label class="f">PP to<select id="kMax"></select></label></div>
+    <label class="f">Uses<select id="kUse"></select></label>
+    <label class="f">Creature type<select id="kType"></select></label>
+    <label class="f">Sort<select id="kSort"><option value="pp">Cheapest first</option><option value="ppd">Strongest first</option><option value="name">By power name</option><option value="cre">By creature</option></select></label>
+    <label class="f chk"><input type="checkbox" id="kNym"> Include the Nymedes bestiary</label>
+    <button id="kReset" type="button">Clear all filters</button>
+   </div></div>
+  <div class="col"><h2>Catalysts</h2><div class="chips" id="kChips"></div><p class="note" id="kCount"></p><div class="list" id="kList"></div></div>
+  <div class="col fast" data-fast="catalysts"></div>
+ </div>
+</section>
+<!-- Inventory -->
+<section class="view" id="v-inventory" hidden>
+ <div style="height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)">
+ <div class="invh"><h2>Inventory</h2>
+  <label for="charSel">Character</label><select id="charSel"></select>
+  <button id="bNew">New</button><button id="bDel">Delete</button><button id="bExp">Export</button><button id="bImp">Import</button>
+  <span class="note">Saved in this browser.</span></div>
+ <div class="cols inv4" id="invCols"></div>
+ </div>
+</section>
+<!-- Soulforged item -->
+<section class="view" id="v-item" hidden>
+ <div class="itemp" id="itemp">
+  <div class="zone l"><h2>Catalysts</h2><div class="slots" id="iCats"></div></div>
+  <div class="zone m">
+   <div class="ihead" id="iHead"></div>
+   <div class="stage" id="stage"></div>
+  </div>
+  <div class="zone r"><h2>Soulgems</h2><div class="slots" id="iGems"></div></div>
+  <div class="powers"><div class="tree" id="iTree"></div><div class="forge" id="iForge"></div></div>
+  <svg class="links" id="links"></svg>
+ </div>
+</section>
+<!-- Ritual -->
+<section class="view" id="v-ritual" hidden>
+ <div class="rit">
+  <div class="pan" id="rSeq"></div>
+  <div class="circle" id="rCircle"></div>
+  <div class="pan" id="rRoster"></div>
+ </div>
+</section>
 </main>
-<footer>Rules: <a href="chapters/soulforge-crafting/">Soulforge Crafting</a> · Everything on this page is Fate's Hand — the base game says nothing about it.</footer>
-<div class="toast" id="toast" role="status"></div>
+</div>
+<dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
+<div class="toast" id="toast" hidden></div>
 <script src="soulforge-data.js"></script>
+<script src="soulcore-paths.js"></script>
 <script src="javascripts/fh-soulforge-core.js"></script>
+<script>/* the site's side navigation, only on the site itself */
+if(/github\.io$/.test(location.hostname)){const l=document.createElement('link');l.rel='stylesheet';l.href='stylesheets/fh-sidenav.css';document.head.appendChild(l);for(const s of['javascripts/fh-nav.js','javascripts/fh-sidenav.js']){const e=document.createElement('script');e.src=s;e.defer=true;document.body.appendChild(e)}}</script>
 <script>
 {
-const $=s=>document.querySelector(s);
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const gp=n=>n>=1e6?(n/1e6).toLocaleString("en")+"M gp":n.toLocaleString("en")+" gp";
-
-/* ── Rules, quoted from docs/chapters/soulforge-crafting.md ── */
-const TIERS=["Common","Uncommon","Uncommon+","Rare","Rare+","Very Rare","Very Rare+","Legendary","Legendary+","Epic","Epic+"];
-const GEM=[50,100,250,500,750,1000,2500,5000,10000,25000,50000];
-const DC=[13,16,18,20,22,24,26,28,30,32,34];
-const TIME=["hours","1 day","2 days","3 days","5 days","1 week","2 weeks","1 month","6 weeks","2 months","3 months"];
-const COST=[25,100,300,1000,3000,10000,22500,50000,110000,250000,560000]; /* 1/4 of the DMG 2024 price of the tier; tier = total Consumption */
-const tierOf=pp=>pp<=11?TIERS[pp-1]:"Beyond Epic";
-const TYPES={
+/* ---------- data ---------- */
+const CORE=window.FHSoulforgeCore||null;
+/* Live data of the site: soulforge-data.js (SF_DATA.catalysts). Row = [name,creature,cr,type,pp,family,effect,gemPP,spirit] + .x (source), .id, .bk (bestiary) */
+const CATS=((window.SF_DATA&&SF_DATA.catalysts)||[]).map((x,i)=>{const p=x.power||{};const eff=p.effect!=null?p.effect:CORE?CORE.splitPowerText(p).effect:(p.text||'');
+ const r=[x.catalyst_name,x.creature,String(x.cr),x.type,p.pp||1,p.family||'',String(eff).replace(/\s+/g,' ').trim(),Math.max(1,x.pp_cap||1),x.spirit?1:0];r.x=x;r.id=i;r.bk=x.bestiary||'SRD';return r});
+const partName=c=>CORE?CORE.shortPartName(c[0],c[1]):c[0];
+let NYM=CORE?CORE.nymedesEnabled():true;
+const inBook=o=>NYM||(o&&o.bk)!=='Nymedes';
+const KEY=c=>c[0]+'|'+c[1];
+const BY=new Map(CATS.map(c=>[KEY(c),c]));
+const TINFO={
  Aberration:{ess:"main eye",str:"bone, chitin",cat:"brain, tentacle, blood",skill:"Arcana"},
  Beast:{ess:"heart",str:"bone, pelt, horn",cat:"claws, teeth, poison gland",skill:"Nature"},
  Celestial:{ess:"divine spark",str:"bone, skin",cat:"heart, blood, feathers",skill:"Religion",plane:1},
@@ -287,305 +345,163 @@ const TYPES={
  Ooze:{ess:"vesicle",str:"membrane",cat:"acid, mucus",skill:"Nature"},
  Plant:{ess:"sap",str:"bark, roots",cat:"spores, seeds, poison gland",skill:"Nature"},
  Undead:{ess:"undying heart",str:"bone, undying flesh",cat:"marrow, ethereal ichor, teeth",skill:"Religion or Medicine"}};
-const MISHAPS=["The essence detonates — the forger takes 1d10 necrotic per PP of the Soulgem being set, and the essence is lost.","The catalyst is destroyed — the gem stays set, empty, waiting for another.","The essence is wasted (gem spent), but the catalyst survives — re-infuse to try again.","The item is cursed with a fitting drawback (GM) until remade.","Volatile bind — the first use each day forces a Chaos roll.","A shred of soul lingers — the item attunes only to a bearer it deems worthy (GM).","Overreach — the forger suffers a Chaos effect.","Brittle work — the item breaks on a natural 1, or sheds a charge unbidden.","The forge demands double — pay the forge cost again now, or lose everything.","Catastrophe — item and all components destroyed; the souls burst free: each creature within 10 ft makes a CON save (DC 10 + PP) and takes 3d10 necrotic per PP of the catalyst being bound, or half on a success."];
-const BOONS=["Quick bind — the maturation is halved.","Overcharged — the Soulgem just set gains +1 PP; it can later carry a stronger catalyst.","A catalyst is preserved — keep one component, unspent.","Free attunement — the item doesn't count against the attunement limit.","Arcana's blessing — a minor flavour power tied to the soul's Major Arcana.","Thrifty forge — half the forge cost is refunded.","Self-mending — the item repairs minor damage over a long rest.","A second minor property emerges for free (within the item's theme).","Willing soul — once/day the item grants a small Destiny boon (e.g. reroll a 1).","Masterwork — the item's save DC / attack bonus is +1 above normal."];
 
-/* ── Data → creatures ── */
-const CATS=(window.SF_DATA&&SF_DATA.catalysts||[]).map((c,i)=>({...c,id:i}));
-/* No riders since 2026-12-18 (Eric): CR 0–½ creatures give materials only, so they are not listed here. */
-const crNum=s=>{const [a,b]=String(s).split("/");return b?(+a)/(+b):+a};
+const crNum=s=>{const[a,b]=String(s).split('/');return b?(+a)/(+b):+a};
 const CRE={};
-for(const c of CATS){const k=c.creature;(CRE[k]=CRE[k]||{name:k,type:c.type,cr:c.cr,crn:crNum(c.cr),pp:Math.max(1,c.pp_cap),tier:c.tier,cats:[]}).cats.push(c)}
+for(const c of CATS){const k=(CRE[c[1]]=CRE[c[1]]||{name:c[1],type:c[3],cr:c[2],crn:crNum(c[2]),pp:c[7],spirit:0,bk:c.bk,cats:[]});k.cats.push(c);if(c[8])k.spirit=1}
 const CREATURES=Object.values(CRE);
-for(const c of CATS)CRE[c.creature].bestiary=c.bestiary||"SRD";
-/* Nymedes bestiary (Eric, 2026-12-14): its own folder, ticked in or out. One switch for the whole Soulforge (Workshop, Inventory, Soulforge). */
-let NYM=FHSoulforgeCore.nymedesEnabled();
-const inBook=x=>NYM||(x&&x.bestiary)!=="Nymedes";
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const TIER=['','Common','Uncommon','Uncommon+','Rare','Rare+','Very Rare','Very Rare+','Legendary','Legendary+','Epic','Epic+'];
+const ROMAN=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+const COL=pp=>!pp?'var(--raw)':pp<=1?'var(--c1)':pp<=3?'var(--c2)':pp<=5?'var(--c4)':pp<=7?'var(--c6)':pp<=9?'var(--c8)':'var(--c10)';
+const FORGE={0:0,1:25,2:100,3:300,4:1000,5:3000,6:10000,7:22500,8:50000,9:110000,10:250000,11:560000};
+const gp=n=>n.toLocaleString('en-US')+' gp';
+const ROM=['I','II','III'];
+const IMG='assets/img/soulforge/';
+const RAR=pp=>pp<=1?'common':pp<=3?'uncommon':pp<=5?'rare':pp<=7?'very-rare':pp<=9?'legendary':'epic';
+const GEMF=pp=>IMG+'gem-'+RAR(pp)+'.webp';
+const RAWF=m=>{m=String(m||'').toLowerCase();const k=['bone','pelt','horn','scale','chitin','skin','plating','bark'].find(x=>m.includes(x));return IMG+'raw-'+(k==='scale'?'scales':k||(/gear/.test(m)?'plating':/root/.test(m)?'bark':/membrane|flesh/.test(m)?'skin':'bone'))+'.webp'};
+const rawIcon=m=>`<img class="ri" src="${RAWF(m)}" alt="" loading="lazy">`;
+const catIcon=`<img class="ci" src="${IMG}catalyst.webp" alt="">`;
+const gemIcon=(pp,big)=>`<span class="gi${big?' big':''}" style="--gi:url(${GEMF(pp)})" title="${pp} PP soulgem"><span>${pp}</span></span>`;
+
+const TYPES={weapon:{l:'Weapon',paths:['Guardian','Explorer','Offensive'],bases:['Longsword','Shortsword','Greatsword','Rapier','Scimitar','Dagger','Battleaxe','Greataxe','Warhammer','Mace','Spear','Glaive','Halberd','Quarterstaff','Longbow','Shortbow','Light Crossbow','Heavy Crossbow']},
+ armor:{l:'Armor',paths:['Light','Medium','Heavy'],bases:['Leather','Studded Leather','Chain Shirt','Scale Mail','Breastplate','Half Plate','Chain Mail','Splint','Plate','Shield']},
+ wondrous:{l:'Wondrous',paths:['Savant','Cannon','Support'],bases:['Amulet','Ring','Cloak','Boots','Gloves','Belt','Circlet','Bracers','Orb','Wand','Staff']},
+ body:{l:'Body Forging',paths:['Druid','Monk','Barbarian'],bases:['Hands','Eyes','Heart','Skin','Spine']}};
+const PROFILE={Guardian:'Protect the bearer and their allies',Explorer:'Travel, survive, discover',Offensive:'Hit hard',Light:'Mobility and stealth',Medium:'Versatility',Heavy:'Take the blow and hold the line',Savant:'Knowledge, detection, utility',Cannon:'Offensive spells, melee or ranged',Support:'Healing and bolstering allies',Druid:'Nature, senses, animal forms',Monk:'Unarmed strikes, mobility, discipline',Barbarian:'Rage and endurance'};
+/* The 12 Soulcore paths come from soulcore-paths.js (window.SF_SOULCORE); the Guardian list below is only a fallback. */
+const SC=window.SF_SOULCORE||null;
+if(SC){for(const k in TYPES)if(SC.types[k])TYPES[k].paths=SC.types[k].paths;for(const n in SC.paths)PROFILE[n]=SC.paths[n].identity;}
+const TIERS=[[3,'I','Edge'],[5,'II','Cantrip, 1/short rest'],[7,'III','Minor boost'],[9,'IV','1st-level spell, 1/long rest'],[11,'V','Immortal Soul']];
+const TREE=SC?Object.fromEntries(Object.keys(SC.paths).map(n=>[n,SC.tree(n)])):{Guardian:{
+3:[['Sentinel','Edge on Vigilance when you keep watch or look out for an ambush'],['Shepherd','Edge on Leadership when you direct allies to protect one another'],['Shoulder','Edge on Athletics when you carry or drag an ally to safety'],['Field Medic','Edge on Medicine when you stabilize or treat an ally'],['Campaign Forge','Edge on Smith’s, always']],
+5:[['Resistance','An ally reduces damage of a chosen type by 1d4'],['Spare the Dying','Stabilize a fallen ally within 30 ft'],['Guidance','An ally adds 1d4 to checks with a chosen skill'],['Sacred Flame','Radiant, ignores cover: 2d8 from 5 to 10 PP'],['Shocking Grasp','Lightning, no opportunity attacks: 2d8']],
+7:[['Careful Ward','Metamagic 1/short rest: up to 2 allies succeed on a catalyst’s save'],['Steadfast','Metamagic 1/short rest: a catalyst’s duration doubles'],['Firm Guard','+1 to the DC of every spell-type catalyst'],['Iron Mind','+2 to Concentration saves'],['Anchor','Edge to resist or escape a grapple']],
+9:[['Shield','+5 AC until your next turn'],['Bless','Allies add 1d4 to attacks and saves, 7 creatures at 9 PP'],['Shield of Faith','+2 AC to an ally for 10 minutes'],['Sanctuary','Attackers of the ward must pass a Wisdom save'],['Healing Word','Heal an ally within 60 ft, 10d4 + mod at 9 PP']]}};
+const SOUL11='The item remembers its bearer: it reforms if destroyed, senses its bearer and returns to their hand.';
+
+/* Shapes: drawn from the generated pictures (assets/img/soulforge/item-*.webp).
+   Coordinates are in the original 1024 x 1536 picture; crop = [x, y, w, h] kept in the webp.
+   slots = socket centres, gw/gh = drawn gem size, core = round socket, cs = drawn Soulcore height. */
+const SHAPES={
+weapon:{crop:[282,43,459,1450],slots:[[510,320],[510,487],[510,657]],gw:112,gh:136,core:[510,1405],cs:200,empty:1},
+armor:{crop:[28,91,967,1377],slots:[[379,491],[641,491],[509,670]],gw:146,gh:180,core:[509,1030],cs:210},
+wondrous:{crop:[45,38,925,1368],slots:[[509,665],[275,1038],[743,1038]],gw:206,gh:206,core:[510,912],cs:268},
+body:{crop:[141,49,737,1436],slots:[[511,112],[229,741],[790,741]],gw:58,gh:70,core:[543,396],cs:150,empty:1}};
+
+/* ---------- state ---------- */
+const LS='fh-sf-proto-v2';
+let uidN=Date.now();const uid=()=>'u'+(uidN++).toString(36);
+const blankItem=()=>({id:uid(),name:'New item',type:'weapon',base:'Longsword',path:'',slots:[0,1,2].map(()=>({g:null,c:null,bound:null})),picks:{},rite:null});
+function demo(){
+ const inv=[],add=o=>{const u=uid();inv.push({u,...o});return u};
+ const g4=add({k:'g',pp:4,cre:'Tyrannosaurus Rex'}),g2=add({k:'g',pp:2,cre:'Nightmare'}),g1=add({k:'g',pp:1,cre:'Animated Armor'}),g3=add({k:'g',pp:3,cre:'Troll'});add({k:'g',pp:5,cre:'Guardian Naga'});
+ const c4=add({k:'c',key:'Serrated Rex Fang|Tyrannosaurus Rex'}),c2=add({k:'c',key:'Charred Iron Horseshoe|Nightmare'}),c1=add({k:'c',key:'Visor of the Hollow Sentinel|Animated Armor'}),c3=add({k:'c',key:'Ever-Knitting Heart of the Troll|Troll'});
+ ['Blessed Coil of the Naga Sentinel|Guardian Naga','Crackling Gullet Shard|Young Blue Dragon','Mane of Smoldering Dusk|Nightmare'].forEach(key=>add({k:'c',key}));
+ [['bone','Tyrannosaurus Rex'],['pelt','Tyrannosaurus Rex'],['horn','Nightmare'],['bone','Troll'],['chitin','Ankheg']].forEach(([n,cre])=>add({k:'r',name:n,cre}));
+ const a={...blankItem(),name:'Wardbrand',path:'Guardian',picks:{3:0}};
+ a.slots=[{g:g4,c:c4},{g:g2,c:c2},{g:g1,c:c1}].map((s,i)=>({...s,bound:i<2?{g:s.g,c:s.c}:null}));
+ const b={...blankItem(),name:'Mantle of Embers',type:'wondrous',base:'Cloak'};b.slots[0]={g:g3,c:c3,bound:{g:g3,c:c3}};
+ return{inv,items:[a,b],curItem:a.id,fast:'c'};
+}
+let store=null;try{store=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!store||!store.chars||!Object.keys(store.chars).length)store={cur:'Bob (example)',chars:{'Bob (example)':demo()}};
+if(!store.chars[store.cur])store.cur=Object.keys(store.chars)[0];
+const ch=()=>store.chars[store.cur];
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
+function it(){const c=ch();let x=c.items.find(i=>i.id===c.curItem);if(!x){x=c.items[0];if(!x){x=blankItem();c.items.push(x)}c.curItem=x.id}return x}
+const inv=u=>ch().inv.find(x=>x.u===u);
+const catOf=e=>BY.get(e.key);
+const ppOf=e=>!e?0:e.k==='c'?catOf(e)[4]:e.k==='g'?e.pp:0;
+const usedIn=u=>{for(const i of ch().items)for(let s=0;s<3;s++){const sl=i.slots[s];if(sl.g===u||sl.c===u)return{i,s}}return null};
+const itemPP=i=>i.slots.reduce((t,s)=>t+(s.c&&inv(s.c)?ppOf(inv(s.c)):0),0);
+const $=id=>document.getElementById(id);
+let tt;const toast=(m,ok)=>{const t=$('toast');t.textContent=m;t.className='toast'+(ok?' ok':'');t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2800)};
+let target=null; // {kind:'c'|'g', slot}
+
+/* ---------- framed entries ---------- */
+function creLine(name){const c=CRE[name];return c?`${esc(c.name)} (${esc(c.type)}${c.spirit?' Spirit':''}) · CR ${esc(c.cr)}`:esc(name||'')}
+const typeLine=c=>c?`${esc(c.type)}${c.spirit?' · Spirit':''} · CR ${esc(c.cr)}`:'';
+function gemBody(pp,name){const c=CRE[name];return `<b class="t"><span class="n">${pp} PP</span> · ${esc(name||'Unknown creature')}</b><span class="o">${typeLine(c)}</span>`}
+function catFrame(c,acts='',extra='',full){return `<div class="fr ${extra}" style="--fc:${COL(c[4])}"><span class="pp">${c[4]} PP</span><b class="t" title="${esc(c[0])}">${catIcon}${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' Spirit':''}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`}
+function invFrame(e,acts=''){
+ const u=usedIn(e.u),usedTxt=u?`<span class="tag">in ${esc(u.i.name)} · ${ROM[u.s]}</span>`:'';
+ if(e.k==='c')return catFrame(catOf(e),usedTxt+acts,u?'used':'');
+ if(e.k==='g')return `<div class="fr ${u?'used':''}" style="--fc:${COL(e.pp)}"><div class="grow">${gemIcon(e.pp)}<div>${gemBody(e.pp,e.cre)}</div></div><div class="acts">${usedTxt}${acts}</div></div>`;
+ return `<div class="fr"><div class="grow">${rawIcon(e.name)}<div><b class="t">${esc(e.cre)} ${esc(e.name)}</b><span class="o">${esc(CRE[e.cre]?.type||'Material')} · raw ingredient, no PP</span></div></div>${acts?`<div class="acts">${acts}</div>`:''}</div>`;
+}
+function itemFrame(i){const X=itemPP(i);return `<div class="fr click" style="--fc:${COL(Math.min(X,11))}" data-open="${i.id}" tabindex="0"><span class="pp">${X} PP</span><div class="grow"><img class="ti" src="${IMG}item-${i.type}.webp" alt="" loading="lazy"><div><b class="t">${esc(i.name)}</b><span class="o">${esc(i.base)} · ${TYPES[i.type].l}${i.path?' · '+esc(i.path):''}</span><div class="mini">${i.slots.map(s=>{const g=s.g&&inv(s.g);return g?gemIcon(g.pp):'<span class="gi none"><span></span></span>'}).join('')}</div></div></div><div class="e">${X?TIER[Math.min(X,11)]:'No power yet'}${pendingOf(i).length?' · <span style="color:var(--warn)">changes waiting for the forge</span>':''}</div></div>`}
+
+/* ---------- fast inventory ---------- */
+const FT=[['i','Soulforged items'],['c','Catalysts'],['g','Soulgems'],['r','Raw ingredients']];
+function fastActs(e){if(e.k==='r'||usedIn(e.u))return `<button data-rm="${e.u}" aria-label="Remove">✕</button>`;return `<button data-set="${e.u}">Set in ${esc(it().name)}</button><button data-rm="${e.u}" aria-label="Remove">✕</button>`}
+function renderFast(){
+ const f=ch().fast||'c',c=ch();
+ const body=f==='i'?(c.items.map(itemFrame).join('')+'<button data-newitem="1">+ New soulforged item</button>'):(c.inv.filter(e=>e.k===f).map(e=>invFrame(e,fastActs(e))).join('')||`<p class="empty">Nothing here yet.</p>`);
+ document.querySelectorAll('.fast').forEach(el=>{el.innerHTML=`<h2>Fast inventory · ${esc(store.cur)}</h2><div class="ftabs" role="tablist">${FT.map(([k,l])=>`<button role="tab" data-ft="${k}" aria-selected="${k===f}">${l}</button>`).join('')}</div><div class="list">${body}</div>`});
+}
+
+/* ---------- adding things ---------- */
+function setInItem(u,slot){
+ const e=inv(u),i=it();let s=slot;if(!e)return false;
+ if(e.k==='c'){
+  const pp=ppOf(e);
+  if(s==null)s=i.slots.findIndex(x=>x.g&&!x.c&&inv(x.g).pp>=pp);
+  if(s==null||s<0){toast(`${i.name} has no free soulgem of ${pp} PP or more.`);return false}
+  const sl=i.slots[s];
+  if(!sl.g){toast(`Slot ${ROM[s]} has no soulgem yet.`);return false}
+  if(inv(sl.g).pp<pp){toast(`${pp} PP catalyst: slot ${ROM[s]} holds a ${inv(sl.g).pp} PP gem.`);return false}
+  const o=usedIn(u);if(o)o.i.slots[o.s].c=null;sl.c=u;
+ }else if(e.k==='g'){
+  if(s==null)s=i.slots.findIndex(x=>!x.g);
+  if(s==null||s<0){toast(`${i.name} already holds three soulgems.`);return false}
+  const sl=i.slots[s],cur=sl.c&&inv(sl.c);
+  if(cur&&ppOf(cur)>e.pp){toast(`That gem is too small for the catalyst in slot ${ROM[s]}.`);return false}
+  const o=usedIn(u);if(o){o.i.slots[o.s].g=null;o.i.slots[o.s].c=null}sl.g=u;
+ }else return false;
+ toast(`Set in ${i.name}, slot ${ROM[s]}.`,1);return true;
+}
+function addInv(o){const u=uid();ch().inv.push({u,...o});return u}
+function addCat(key,soul){const u=addInv({k:'c',key});const slot=target?.kind==='c'?target.slot:null;if(soul){if(setInItem(u,slot)){target=null;save();go('item');return}}else toast(`${partName(BY.get(key))} added to the inventory.`,1);save();render()}
+function addGem(cre,soul){const c=CRE[cre],u=addInv({k:'g',pp:c.pp,cre});const slot=target?.kind==='g'?target.slot:null;if(soul){if(setInItem(u,slot)){target=null;save();go('item');return}}else toast(`${c.pp} PP soulgem of ${cre} added.`,1);save();render()}
+
+/* ---------- Creature Index (search kept from the live Workshop) ---------- */
+let curCre=null,cShown=80;
 const kDC=c=>12+Math.floor(c.crn);
-function mishapText(n,r){
-  if(n===1)return `The essence detonates — the forger takes ${r.gemPP||1}d10 necrotic (1d10 per PP of the Soulgem being set), and the essence is lost.`;
-  if(n===10)return `Catastrophe — item and all components destroyed; the souls burst free: each creature within 10 ft makes a DC ${10+r.catPP} CON save and takes ${3*r.catPP}d10 necrotic (3d10 per PP of the catalyst being bound), or half on a success.`;
-  return MISHAPS[n-1];
+const GEMV=[50,100,250,500,750,1000,2500,5000,10000,25000,50000];
+function cFiltered(){
+ const q=$('cQ').value.trim().toLowerCase(),t=$('cT').value,p=+$('cP').value,so=$('cS').value;
+ const L=CREATURES.filter(c=>inBook(c)&&(!t||c.type===t)&&(!p||c.pp===p)&&(!q||c.name.toLowerCase().includes(q)||c.type.toLowerCase().includes(q)||c.cats.some(x=>(x[0]+' '+(x.x.power.name||'')+' '+(x.x.power.text||'')).toLowerCase().includes(q))));
+ L.sort(so==='name'?(a,b)=>a.name.localeCompare(b.name):so==='cats'?(a,b)=>b.cats.length-a.cats.length||a.crn-b.crn:(a,b)=>a.crn-b.crn||a.name.localeCompare(b.name));
+ return L;
+}
+function renderCreatures(){
+ const L=cFiltered(),ny=L.filter(c=>c.bk==='Nymedes'),srd=L.filter(c=>c.bk!=='Nymedes'),vis=[...ny,...srd].slice(0,cShown);
+ if(!curCre||!CRE[curCre]||!inBook(CRE[curCre]))curCre=vis[0]?.name;
+ $('cCount').textContent=`${L.length} creature${L.length===1?'':'s'} · ${L.reduce((n,c)=>n+c.cats.length,0)} catalysts`;
+ const card=c=>`<div class="fr crow ${c.name===curCre?'sel':''}" style="--fc:${COL(c.pp)}" data-cre="${esc(c.name)}" tabindex="0" role="button" aria-pressed="${c.name===curCre}">${gemIcon(c.pp)}<div class="nm"><b>${esc(c.name)}</b><br><span class="o">${typeLine(c)}</span><span class="pills"><span class="pill ess">Essence <b>${c.pp} PP</b></span><span class="pill cat"><b>${c.cats.length}</b> catalyst${c.cats.length>1?'s':''}</span></span></div></div>`;
+ const vn=vis.filter(c=>c.bk==='Nymedes'),vs=vis.filter(c=>c.bk!=='Nymedes');
+ $('cList').innerHTML=(vn.length?`<div class="folder">Nymedes bestiary · ${ny.length}</div>`+vn.map(card).join(''):'')
+  +(vs.length?(vn.length?`<div class="folder">SRD 5.2.1 · ${srd.length}</div>`:'')+vs.map(card).join(''):'')
+  +(L.length>cShown?`<button data-cmore="1">Show ${Math.min(80,L.length-cShown)} more</button>`:'')
+  +(L.length?'':'<p class="empty">No creature matches. Clear a filter.</p>');
+ const c=CRE[curCre];if(!c){$('cDetail').innerHTML='<p class="empty">Pick a creature to see what its body yields.</p>';return}
+ const T=TINFO[c.type]||{};
+ $('cDetail').innerHTML=`<div class="ctitle">${gemIcon(c.pp,1)}<div><h2>${esc(c.name)}</h2><span class="o">${typeLine(c)} · ${c.pp} PP · ${TIER[c.pp]}</span></div></div>
+  ${target?targetNote():''}
+  <dl class="facts"><dt>Knowledge</dt><dd>${esc(T.skill||'')} check, DC ${kDC(c)}</dd><dt>Harvest</dt><dd>Hunting, DC ${kDC(c)} − 1 per HP below 0 · within 1d4 min</dd>
+  <dt>Essence</dt><dd>${esc(T.ess||'')} → Soulgem of <b>${c.pp} PP</b> · gem ≥ ${gp(GEMV[c.pp-1])}</dd><dt>Materials</dt><dd>${esc(T.str||'')}, plain stock for the object, no PP</dd><dt>Catalyst parts</dt><dd>${esc(T.cat||'')}</dd></dl>
+  ${T.plane?'<p class="note">Slain off its home plane (outside a magic circle) it collapses to dust: no essence.</p>':''}
+  <h3 class="sec">Soulgem</h3>
+  <div class="fr" style="--fc:${COL(c.pp)}"><div class="grow">${gemIcon(c.pp)}<div>${gemBody(c.pp,c.name)}<span class="o" style="display:block;color:var(--mut)">Essence from its ${esc(T.ess||'signature organ')}, within the hour of death</span></div></div><div class="acts"><button data-soulg="${esc(c.name)}">Add to Soulcore</button><button data-invg="${esc(c.name)}">Add to Inventory</button></div></div>
+  <h3 class="sec">Catalysts (${c.cats.length})</h3>
+  ${c.cats.map(k=>catFrame(k,`<button data-soulc="${esc(KEY(k))}">Add to Soulcore</button><button data-invc="${esc(KEY(k))}">Add to Inventory</button>`,'',1)).join('')}
+  <h3 class="sec">Raw ingredients</h3>
+  ${(T.str||'bone').split(/,\s*/).map(m=>`<div class="fr"><div class="grow">${rawIcon(m)}<div><b class="t">${esc(c.name)} ${esc(m)}</b><span class="o">Plain stock for the object, no PP</span></div></div><div class="acts"><button data-invr="${esc(m)}" data-cre2="${esc(c.name)}">Add to Inventory</button></div></div>`).join('')}`;
 }
 
-/* ── State ── */
-const DV="2026-12-18";   /* data version: catalysts are picked by index, so a piece saved on older data drops its catalysts */
-const blank=()=>({step:0,name:"",form:"weapon",base:"",gems:[],cats:[],bonus:5,perf:0,stat:"0",d1:"",d2:"",craft:0,rite:0,rolls:[],roll:null,rerolled:false,dv:DV});
-let S;try{S=JSON.parse(localStorage.getItem("fh-sf-workshop"))||blank()}catch(e){S=blank()}
-delete S.rider;delete S._rq;   /* no riders since 2026-12-18 */
-if(S.dv!==DV){S.cats=[];S.dv=DV;S.rite=0;S.rolls=[];S.roll=null;S.rerolled=false;if(S.step>2)S.step=2}
-/* A piece saved before 2026-12-16 had a frame and one roll: keep its gems and catalysts, drop the rest. */
-if(S.frame!==undefined||!Array.isArray(S.rolls)){delete S.frame;S.rite=0;S.rolls=[];S.roll=null;S.rerolled=false;if(S.step>5)S.step=0}
-const save=()=>{try{localStorage.setItem("fh-sf-workshop",JSON.stringify(S))}catch(e){}};
-const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),1800)};
-
-/* ── Index ── */
-for(const t of Object.keys(TYPES))$("#fType").insertAdjacentHTML("beforeend",`<option>${t}</option>`);
-for(let p=1;p<=11;p++)$("#fPP").insertAdjacentHTML("beforeend",`<option value="${p}">${p} PP · ${TIERS[p-1]}</option>`);
-let shown=60,sel=null;
-function filtered(){
-  const q=$("#q").value.trim().toLowerCase(),t=$("#fType").value,p=+$("#fPP").value,so=$("#fSort").value;
-  let L=CREATURES.filter(c=>inBook(c)&&(!t||c.type===t)&&(!p||c.pp===p)&&
-    (!q||c.name.toLowerCase().includes(q)||c.type.toLowerCase().includes(q)||c.cats.some(x=>(x.catalyst_name+" "+x.power.name+" "+x.power.text).toLowerCase().includes(q))));
-  L.sort(so==="name"?(a,b)=>a.name.localeCompare(b.name):so==="cats"?(a,b)=>b.cats.length-a.cats.length||a.crn-b.crn:(a,b)=>a.crn-b.crn||a.name.localeCompare(b.name));
-  return L;
-}
-function renderIndex(){
-  const L=filtered();
-  $("#count").textContent=`${L.length} creature${L.length===1?"":"s"} · ${L.reduce((n,c)=>n+c.cats.length,0)} catalysts`;
-  const ny=L.filter(c=>c.bestiary==="Nymedes"),srd=L.filter(c=>c.bestiary!=="Nymedes"),vis=[...ny,...srd].slice(0,shown);
-  const card=c=>`<button class="card" data-cr="${esc(c.name)}" aria-pressed="${sel===c.name}">
-    <span class="nm">${esc(c.name)}</span><span class="meta">${esc(c.type)} · CR ${esc(c.cr)}</span>
-    <span class="row"><span class="pill ess">Essence <b>${c.pp} PP</b></span><span class="pill cat"><b>${c.cats.length}</b> catalyst${c.cats.length>1?"s":""}</span></span></button>`;
-  const vn=vis.filter(c=>c.bestiary==="Nymedes"),vs=vis.filter(c=>c.bestiary!=="Nymedes");
-  $("#cards").innerHTML=(vn.length?`<div class="folder" role="heading" aria-level="3">Nymedes bestiary · ${ny.length}</div>`+vn.map(card).join(""):"")
-    +(vs.length?(vn.length?`<div class="folder" role="heading" aria-level="3">SRD 5.2.1 · ${srd.length}</div>`:"")+vs.map(card).join(""):"")
-    +(L.length>shown?`<button class="btn more" id="more">Show ${Math.min(60,L.length-shown)} more</button>`:"")
-    +(L.length?"":`<p class="empty">No creature matches. Clear a filter.</p>`);
-}
-const partName=c=>FHSoulforgeCore.shortPartName(c.catalyst_name,c.creature);
-function renderDetail(){
-  const c=CRE[sel],d=$("#detail");if(!c){d.innerHTML=`<p class="empty">Pick a creature to see what its body yields.</p>`;return}
-  const T=TYPES[c.type]||{},pp=c.pp;
-  d.classList.remove("hide");
-  d.innerHTML=`<button class="btn sm close" id="dClose">Close</button><h2 class="t">${esc(c.name)}</h2>
-  <p class="muted small" style="margin:0 0 10px">${esc(c.type)} · CR ${esc(c.cr)} · ${esc(c.tier)}</p>
-  <dl class="facts">
-   <dt>Knowledge</dt><dd>${esc(T.skill)} check, DC ${kDC(c)}</dd>
-   <dt>Harvest</dt><dd>Hunting, DC ${kDC(c)} − 1 per HP below 0 · within 1d4 min</dd>
-   <dt>Essence</dt><dd>${esc(T.ess)} → Soulgem of <b>${pp} PP</b> · gem ≥ ${pp<=11?gp(GEM[pp-1]):"unique gem"}</dd>
-   <dt>Materials</dt><dd>${esc(T.str)} — plain stock for the object, no PP</dd>
-   <dt>Catalyst parts</dt><dd>${esc(T.cat)}</dd>
-  </dl>
-  ${T.plane?`<p class="small muted">Slain off its home plane (outside a magic circle) it collapses to dust — no essence.</p>`:""}
-  <div class="acts"><button class="btn sm pri" data-use="gem">Use for a Soulgem</button></div>
-  ${c.cats.length?`<h3 class="t">Catalysts (${c.cats.length})</h3>`:""}
-  ${c.cats.map(x=>`<div class="cb">${FHSoulforgeCore.notationHtml({kind:"part",partType:"catalyst",stage:"identified",name:x.catalyst_name,creature:x.creature,creatureType:x.type,pp:x.power.pp,power:x.power,spirit:x.spirit},CATS,esc)}
-   <button class="btn sm" data-addcat="${x.id}">Add to the forge</button></div>`).join("")}`;
-}
-$("#cards").addEventListener("click",e=>{
-  if(e.target.id==="more"){shown+=60;renderIndex();return}
-  const b=e.target.closest(".card");if(!b)return;sel=b.dataset.cr;renderIndex();renderDetail();
-  if(innerWidth>980)$("#detail").scrollTop=0;
-});
-$("#detail").addEventListener("click",e=>{
-  const c=CRE[sel];if(e.target.id==="dClose"){$("#detail").classList.add("hide");return}
-  const u=e.target.dataset.use,a=e.target.dataset.addcat;
-  if(u==="gem"){if(S.gems.length>=3)return toast("Three gems, no more");S.gems.push(c.name);S.rite=0;S.rolls=[];S.roll=null;save();toast(`Soulgem from ${c.name} added`)}
-  if(a!=null){if(S.cats.includes(+a))return toast("Already in the forge");S.cats.push(+a);S.rite=0;S.rolls=[];S.roll=null;save();toast("Catalyst added to the forge")}
-  renderCase();
-});
-for(const id of ["#q","#fType","#fPP","#fSort"])$(id).addEventListener("input",()=>{shown=60;renderIndex()});
-$("#fNym").checked=NYM;
-$("#fNym").addEventListener("change",e=>{NYM=e.target.checked;FHSoulforgeCore.setNymedesEnabled(NYM);shown=60;renderIndex();renderPowers();renderForge();toast(NYM?"Nymedes bestiary included":"Nymedes bestiary set aside")});
-
-/* ── Forge: derived numbers ──
-   Laws since 2026-12-16 (Eric): the object has no PP; one power per Soulgem, each catalyst no
-   stronger than its gem; three gems, so three powers; 11 PP of catalysts at most (no riders since 2026-12-18);
-   one rite per power, at DC 12 + the item's total PP once that power is bound. Powers are bound weakest first here. */
-function calc(){
-  const gems=S.gems.map(n=>CRE[n]).filter(Boolean);
-  const cats=S.cats.map(i=>CATS[i]).filter(Boolean),cons=cats.reduce((n,c)=>n+c.power.pp,0);
-  const real=cats.filter(c=>c.power.pp>=1);
-  const hiCat=real.reduce((m,c)=>Math.max(m,c.power.pp),0);
-  /* pair the strongest power with the strongest gem, and so on */
-  const gs=[...gems].sort((a,b)=>b.pp-a.pp),cs=[...real].sort((a,b)=>b.power.pp-a.power.pp);
-  const pairs=cs.map((c,i)=>({cat:c,gem:gs[i]||null,fits:!!gs[i]&&c.power.pp<=gs[i].pp}));
-  const L1=real.length&&gems.length?real.length<=gems.length&&pairs.every(p=>p.fits):null;
-  const L2=gems.length?gems.length<=3:null;
-  const L3=real.length?cons<=11:null;
-  const srcs=[...gems,...cats.map(c=>CRE[c.creature])].filter(Boolean);
-  const purity=srcs.length>1&&srcs.every(s=>s.name===srcs[0].name)?4:srcs.length>1&&srcs.every(s=>s.type===srcs[0].type)?2:0;
-  const ok=!!(gems.length&&real.length&&L1&&L2&&L3);
-  const costAt=t=>t<1?0:t<=11?COST[t-1]:null;
-  /* one rite per power, weakest first */
-  let total=0,paid=0;
-  const rites=[...pairs].reverse().map((p,i)=>{
-    const before=total;total+=p.cat.power.pp;
-    const full=costAt(total),diff=full==null?null:Math.max(full-paid,Math.round(full/2));
-    if(diff!=null)paid+=diff;
-    return {cat:p.cat,gem:p.gem,fits:p.fits,before,total,dc:12+total,
-      time:p.cat.power.pp<=11?TIME[p.cat.power.pp-1]:"GM's call",cost:diff,life:total,gemPP:p.gem?p.gem.pp:0,perfDC:8+p.cat.power.pp};   /* drain (Eric, 2026-12-18): 1d10 necrotic and 1 fatigue per PP the item holds after the rite */
-  });
-  const cost=costAt(cons),dc=cons?12+cons:0;
-  const gemCost=gems.reduce((n,g)=>n+(g.pp<=11?GEM[g.pp-1]:0),0);
-  return {gems,cats,cons,hiCat,pairs,rites,L1,L2,L3,real,purity,ok,dc,cost,gemCost};
-}
-function renderCase(){
-  const k=calc(),max=3;
-  const g=(lb,v,cls,txt)=>`<div class="gauge"><div class="lb"><span>${lb}</span><b>${txt}</b></div><div class="bar"><i class="${cls}" style="width:${Math.min(100,v/max*100)}%"></i></div></div>`;
-  const law=(v,t)=>`<li><span class="${v===null?"wait":v?"ok":"ko"}">${v===null?"○":v?"✓":"✕"}</span><span>${t}</span></li>`;
-  $("#case").innerHTML=`<p class="name">${esc(S.name||"Unnamed piece")}</p>
-  <p class="sub">${esc(S.base||S.form)} · ${k.cons} PP in all${k.cons?` · last rite DC ${k.dc}`:""}</p>
-  ${g("Soulgems",k.gems.length,"su",`${k.gems.length}/3`)}
-  ${g("Powers (one per gem)",k.real.length,k.L1===false?"over":"co",`${k.real.length}/3`)}
-  <ul class="laws">
-   ${law(k.L1,"One power per gem — each catalyst no stronger than its gem")}
-   ${law(k.L2,"Three gems, no more")}
-   ${law(k.L3,"11 PP at most in all")}
-   ${law(k.real.length?true:null,"One rite per power — DC 12 + the item's total PP")}
-  </ul>
-  <div class="parts">${k.pairs.length?k.pairs.map(p=>`<div>◆ ${p.gem?esc(p.gem.name)+" gem":"<span class=\"ko\">no gem</span>"} → ${esc(partName(p.cat))} <span>· ${p.cat.power.pp} PP${p.gem&&!p.fits?` <span class="ko">(gem ${p.gem.pp} PP)</span>`:""}</span></div>`).join(""):`<div><span>No power yet</span></div>`}
-   ${k.purity?`<div><span>Purity bonus</span> +${k.purity}</div>`:""}</div>`;
-}
-
-/* ── Forge: steps ── */
-const STEPS=["The object","Soulgems","Catalysts","Equilibrium","The rites","The piece"];
-function creatureOptions(filter,act,label){
-  const q=(S._q||"").toLowerCase();
-  const L=CREATURES.filter(inBook).filter(c=>!q||c.name.toLowerCase().includes(q)||c.type.toLowerCase().includes(q)).filter(filter).sort((a,b)=>a.crn-b.crn).slice(0,80);
-  return `<div class="pick">${L.map(c=>`<div class="opt"><span class="o1"><b>${esc(c.name)}</b> · ${c.pp} PP</span><span class="o2">${esc(c.type)} · CR ${esc(c.cr)} · ${esc(TYPES[c.type].ess)}</span>
-    <button class="btn sm" data-${act}="${esc(c.name)}">${label}</button></div>`).join("")||`<p class="empty">No creature matches.</p>`}</div>`;
-}
-function stepHTML(){
-  const k=calc();
-  if(S.step===0)return `<h2 class="t">1 · The object</h2>
-   <p class="rule">The <b>soul-bound object</b> is the item itself — a sword, a cloak, a ring — made under the core rules, in any material. It has <b>no PP</b>: it holds up to three Soulgems, each carrying one power, 11 PP in all. A harvested bone or hide can go into it, for the look.</p>
-   <div class="grid2"><label class="f">Name of the piece<input type="text" id="iName" value="${esc(S.name)}" placeholder="e.g. Emberfang"></label>
-   <label class="f">Kind of item<select id="iForm">${["weapon","armor","wondrous"].map(f=>`<option ${S.form===f?"selected":""}>${f}</option>`).join("")}</select></label>
-   <label class="f">Base item (DMG 2024)<input type="text" id="iBase" value="${esc(S.base)}" placeholder="e.g. Longsword"></label>
-   <label class="f">Base item craft price (gp)<input type="number" min="0" id="iCraft" value="${S.craft||""}" placeholder="0"></label></div>`;
-  if(S.step===1)return `<h2 class="t">2 · Soulgems</h2>
-   <p class="rule">Within the hour of death, a catalog gem held by the <b>signature organ</b> and <i>Transfer Essence</i> make a Soulgem. Its PP comes from the creature's CR. Each Soulgem carries <b>one catalyst of at most its own PP</b>; three gems at most, so three powers. Creatures of CR 0–½ have too little Essence: no Soulgem, no catalyst, only materials.</p>
-   ${k.gems.map((g,i)=>`<div class="slot filled"><div class="hd"><span>Soulgem ${i+1}: <b class="c" style="color:var(--soul)">${esc(g.name)}</b> · ${esc(TYPES[g.type].ess)} · <b>${g.pp} PP</b></span><button class="btn sm" data-rmgem="${i}">Remove</button></div>
-    <p class="small muted" style="margin:6px 0 0">Gem worth at least ${g.pp<=11?gp(GEM[g.pp-1]):"— beyond Epic, a unique gem"}. Carries a catalyst of up to ${g.pp} PP.</p></div>`).join("")}
-   ${k.gems.length<3?`<h3 class="t">Add a Soulgem</h3><input type="search" id="sq" value="${esc(S._q||"")}" placeholder="Search creatures" style="width:100%">${creatureOptions(c=>c.crn>=1,"gem","Infuse")}`:`<p class="empty">Three gems, no more.</p>`}`;
-  if(S.step===2){
-    const q=(S._cq||"").toLowerCase(),hiGem=k.gems.reduce((m,g)=>Math.max(m,g.pp),0);
-    const L=CATS.filter(c=>inBook(c)&&!S.cats.includes(c.id)&&(!q||(c.creature+" "+c.catalyst_name+" "+c.power.name+" "+c.power.text).toLowerCase().includes(q))&&(!S._fit||!hiGem||c.power.pp<=hiGem))
-      .sort((a,b)=>a.power.pp-b.power.pp).slice(0,80);
-    return `<h2 class="t">3 · Catalysts</h2>
-   <p class="rule">The power itself, slotted in as is — no check. Only an <i>identify</i> spell reveals what it will do. Each catalyst sits on its own Soulgem, of at least its PP.</p>
-   ${k.cats.map(c=>`<div class="slot filled"><div class="hd"><span><b style="color:var(--ember)">${esc(partName(c))}</b> <span class="muted small">from ${esc(c.creature)} (CR ${esc(c.cr)}) · ${c.power.pp} PP</span></span><button class="btn sm" data-rmcat="${c.id}">Remove</button></div>
-     <p class="small" style="margin:6px 0 0">${esc(FHSoulforgeCore.splitPowerText(c.power).effect)}</p></div>`).join("")}
-   <h3 class="t">Add a catalyst</h3>
-   <div class="grid2"><input type="search" id="cq" value="${esc(S._cq||"")}" placeholder="Search catalysts, powers, creatures">
-   <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:15px"><label><input type="checkbox" id="cfit" ${S._fit?"checked":""}> Fits my strongest gem</label></div></div>
-   <div class="pick">${L.map(c=>`<div class="opt"><span class="o1"><b>${esc(partName(c))}</b> · ${c.power.pp} PP</span><span class="o2">${esc(c.creature)} (CR ${esc(c.cr)})</span><button class="btn sm" data-cat="${c.id}">Add</button></div>`).join("")||`<p class="empty">No catalyst matches.</p>`}</div>`;
-  }
-  if(S.step===3){
-    const msgs=[];
-    if(!k.gems.length)msgs.push("No Soulgem — a power needs a gem to sit on.");
-    if(!k.real.length)msgs.push("No catalyst — the piece has no power to bind.");
-    if(k.real.length>k.gems.length&&k.gems.length)msgs.push(`${k.real.length} powers for ${k.gems.length} gem(s): one power per gem. Add a gem (three at most) or drop a catalyst.`);
-    if(k.L3===false)msgs.push(`The powers add up to ${k.cons} PP: an item holds 11 PP at most. Drop or swap a catalyst.`);
-    k.pairs.filter(p=>p.gem&&!p.fits).forEach(p=>msgs.push(`${partName(p.cat)} (${p.cat.power.pp} PP) is stronger than its gem (${p.gem.name}, ${p.gem.pp} PP). Use a stronger gem, or a weaker catalyst.`));
-    return `<h2 class="t">4 · Equilibrium</h2><p class="rule">Before you roll: one power per gem, each no stronger than its gem · three gems at most · 11 PP in all.</p>
-    ${k.ok?`<div class="verdict win"><h4>The piece holds.</h4><p style="margin:0">${k.real.length} power${k.real.length>1?"s":""} on ${k.gems.length} gem${k.gems.length>1?"s":""} · ${k.cons} PP in all · ${3-k.real.length} place${3-k.real.length===1?"":"s"} left to grow it later.</p></div>`
-     :`<div class="verdict lose"><h4>The forge would refuse it.</h4><ul style="margin:4px 0 0;padding-left:20px">${msgs.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div>`}
-    <h3 class="t">Full price</h3><table class="tb"><tbody>
-     <tr><td>Object (core rules)</td><td class="num">${gp(+S.craft||0)}</td></tr>
-     <tr><td>Soulforge cost (total ${k.cons||"—"} PP)</td><td class="num">${k.cost!=null?gp(k.cost):"GM's call"}</td></tr>
-     <tr><td>Soulgems (minimum catalog value)</td><td class="num">${gp(k.gemCost)}</td></tr>
-     <tr><td><b>Total</b></td><td class="num"><b>${k.cost!=null?gp((+S.craft||0)+k.cost+k.gemCost):"—"}</b></td></tr></tbody></table>`;
-  }
-  if(S.step===4){
-    const i=Math.min(Math.max(0,+S.rite||0),Math.max(0,k.rites.length-1)),r=k.rites[i];
-    const done=(S.rolls||[]).filter(x=>x&&x.result==="success").length;
-    return `<h2 class="t">5 · The rites</h2>
-    <p class="rule">A dark ritual <b>per power</b>: the Soulforger, at least <b>Novice</b> with Soulforging Tools, makes a <b>Soulforging Tools (CHA)</b> check at <b>DC 12 + the item's total PP</b> once that power is bound. Here the powers go weakest first, so the early rites are easier. The circle performs: each performer rolls <b>Performance (CHA)</b> once, DC 8 + the catalyst's PP, and each success gives <b>+2</b>. One member who does not perform, at least Novice, may <b>Help</b>: Advantage. Soulforger, performers and helper together: at most the item's total PP. The attunee must be physically present. If the bind holds, the rite <b>drains</b> the circle: 1d10 necrotic and 1 fatigue per PP the item will hold, split by the Soulforger; that life force is what grows the Soulcore. At <b>1 PP</b> only the Soulforger rolls: the attunee stays outside the rite but still takes at least 1 damage and 1 fatigue.</p>
-    ${k.rites.length?`<table class="tb"><tbody><tr><td><b>Rite</b></td><td><b>Power</b></td><td class="num"><b>DC</b></td><td><b>Maturation</b></td><td class="num"><b>Cost</b></td><td class="num"><b>Drain</b></td></tr>
-     ${k.rites.map((x,j)=>`<tr${j===i?' style="color:var(--gold-hi)"':""}><td>${j+1}${(S.rolls||[])[j]?.result==="success"?" ✓":""}</td><td>${esc(partName(x.cat))} on ${x.gem?esc(x.gem.name)+" gem":"—"}</td><td class="num">${x.dc}</td><td>${esc(x.time)}</td><td class="num">${x.cost!=null?gp(x.cost):"GM's call"}</td><td class="num">${x.life}d10 · ${x.life} fatigue</td></tr>`).join("")}
-    </tbody></table>`:`<p class="empty">No power to bind yet.</p>`}
-    ${r?`<dl class="facts"><dt>This rite</dt><dd>Rite ${i+1} of ${k.rites.length}: <b>${esc(partName(r.cat))}</b> — the item will hold ${r.total} PP</dd><dt>Soulforge DC</dt><dd><b>${r.dc}</b></dd>
-    <dt>Drain</dt><dd>If the bind holds: <b>${r.life}d10 necrotic and ${r.life} fatigue</b> (1d10 and 1 point per PP the item will hold). The Soulforger splits both among the circle; the attunee takes at least 1 of each, even outside the circle. A member who succeeds on a <b>DC ${12+r.total} Charisma save</b> halves their share (rounded down, minimum 1).</dd>
-    <dt>On a failure</dt><dd>by less than 5 → one reroll at +25% cost and time, then Mishaps if it fails too · by 5 or more → Mishaps</dd>
-    <dt>Purity</dt><dd>${k.purity===4?"+4 — every part from one creature":k.purity===2?"+2 — every part from one creature type":"none (parts from mixed types)"}</dd></dl>`:""}
-    <h3 class="t">Roll modifiers</h3>
-    <div class="grid2"><label class="f">Soulforger's Soulforging Tools bonus<input type="number" id="rBonus" value="${S.bonus}"></label>
-    <label class="f">Performers who succeed (+2 each, up to ${Math.max(0,(r?r.total:1)-1)}, one less with a helper)<input type="number" id="rPerf" min="0" max="${Math.max(0,(r?r.total:1)-1)}" value="${Math.min(+S.perf||0,Math.max(0,(r?r.total:1)-1))}"></label>
-    <label class="f">Help and edges (Leadership…)<select id="rStat">${[["dis","Disadvantage"],["0","None"],["2","1 edge: +2"],["adv","Advantage (Help, or 2 edges)"],["adv2","Advantage + 2 (ceiling)"]].map(([v,t])=>`<option value="${v}" ${S.stat===v?"selected":""}>${t}</option>`).join("")}</select></label>
-    <label class="f">Dice bonus 1 (Bardic, Destiny…)<select id="rD1">${["","d4","d6","d8","d10","d12"].map(d=>`<option value="${d}" ${S.d1===d?"selected":""}>${d||"None"}</option>`).join("")}</select></label>
-    <label class="f">Dice bonus 2<select id="rD2">${["","d4","d6","d8","d10","d12"].map(d=>`<option value="${d}" ${S.d2===d?"selected":""}>${d||"None"}</option>`).join("")}</select></label></div>
-    <div class="dice"><div class="d20" id="d20">${d20svg(S.roll?S.roll.nat:20)}</div>
-     <div style="display:grid;gap:8px"><button class="btn fire" id="roll" ${k.ok&&r?"":"disabled"}>⚒ Rite ${i+1} — roll the check</button>
-     ${k.ok?`<span class="small muted">${done} of ${k.rites.length} power${k.rites.length>1?"s":""} bound.</span>`:`<span class="small muted">The laws must hold first (step 4).</span>`}</div></div>
-    <div id="out">${S.roll?verdict(S.roll,k):""}</div>`;
-  }
-  if(S.step===5){
-    const rolls=S.rolls||[],won=k.rites.length&&k.rites.every((x,j)=>rolls[j]&&rolls[j].result==="success");
-    const boons=rolls.filter(x=>x&&x.boon).map(x=>BOONS[x.boon-1]);
-    return `<h2 class="t">6 · The piece</h2>
-    ${!rolls.some(Boolean)?`<p class="empty">Not forged yet — this is the piece as planned.</p>`:won?`<div class="verdict win"><h4>Forged.</h4><p style="margin:0">It leaves the forge already attuned to its maker.${boons.length?` Boon${boons.length>1?"s":""}: ${esc(boons.join(" · "))}`:""}</p></div>`:`<div class="verdict mid"><h4>Not finished.</h4><p style="margin:0">${rolls.filter(x=>x&&x.result==="success").length} of ${k.rites.length} powers bound so far.</p></div>`}
-    <h3 class="t">${esc(S.name||"Unnamed piece")}</h3><p class="muted" style="margin:0 0 8px">Soulforged ${esc(S.base||S.form)} · ${esc(tierOf(Math.max(k.cons,1)))} · attuned when made</p>
-    <dl class="facts"><dt>Soulgems</dt><dd>${k.gems.map(g=>`${esc(g.name)} (${g.pp} PP)`).join(", ")||"—"}</dd>
-    <dt>Powers</dt><dd>${k.real.length} of 3 · ${k.cons} PP in all</dd></dl>
-    ${k.cats.map(c=>`<div class="cb">${FHSoulforgeCore.notationHtml({kind:"part",partType:"catalyst",stage:"identified",name:c.catalyst_name,creature:c.creature,creatureType:c.type,pp:c.power.pp,power:c.power,spirit:c.spirit},CATS,esc)}</div>`).join("")}
-    <div class="acts"><button class="btn pri" id="copy">Copy the item</button><button class="btn" id="reset">Start a new piece</button></div>`;
-  }
-}
-function d20svg(n){return `<svg viewBox="0 0 100 100" aria-label="d20 showing ${n}"><polygon points="50,4 92,28 92,72 50,96 8,72 8,28" fill="#1d2440" stroke="#e9cd84" stroke-width="2.5"/><polygon points="50,22 78,66 22,66" fill="none" stroke="rgba(233,205,132,.45)" stroke-width="1.5"/><path d="M50 4 50 22M92 28 78 66M8 28 22 66M50 96 22 66M50 96 78 66M92 72 78 66M8 72 22 66M92 28 50 22M8 28 50 22" stroke="rgba(233,205,132,.3)" stroke-width="1.2"/><text x="50" y="58" text-anchor="middle" font-family="FH Cinzel,Georgia,serif" font-weight="700" font-size="${n>9?22:26}" fill="${n===20?"#9be38f":n===1?"#ff6b6b":"#f6e3a8"}">${n}</text></svg>`}
-const die=s=>s?1+Math.floor(Math.random()*+s.slice(1)):0;
-function doRoll(k,rite){
-  const a=1+Math.floor(Math.random()*20),b=1+Math.floor(Math.random()*20);
-  const nat=S.stat==="adv"||S.stat==="adv2"?Math.max(a,b):S.stat==="dis"?Math.min(a,b):a;
-  const x1=die(S.d1),x2=die(S.d2),stat=S.stat==="2"||S.stat==="adv2"?2:0,bonus=+S.bonus||0,circle=2*Math.min(Math.max(0,+S.perf||0),Math.max(0,(rite.total||1)-1));
-  const total=nat+bonus+k.purity+circle+stat+x1+x2,diff=total-rite.dc;
-  const r={nat,pair:S.stat==="adv"||S.stat==="adv2"||S.stat==="dis"?[a,b]:null,x1,x2,stat,bonus,circle,purity:k.purity,total,dc:rite.dc,lifeDice:rite.life,fatigue:rite.life,gemPP:rite.gemPP,catPP:rite.cat.power.pp,life:Array.from({length:rite.life},()=>die("d10")).reduce((s,v)=>s+v,0)};
-  if(diff>=0||nat===20){r.result="success";if(diff>=5||nat===20)r.boon=1+Math.floor(Math.random()*10)}
-  else if(diff>-5&&!S.rerolled){r.result="near";r.text=`Failed by ${-diff} — you may reroll once, at +25% forge cost and time.`}
-  else{r.result="mishap";r.mishap=1+Math.floor(Math.random()*10);r.text="Mishap: "+mishapText(r.mishap,r)}
-  return r;
-}
-function verdict(r,k){
-  const parts=[`d20 ${r.pair?`(${r.pair.join(" / ")}) `:""}${r.nat}`,`tools ${r.bonus>=0?"+":""}${r.bonus}`];
-  if(r.purity)parts.push(`purity +${r.purity}`);if(r.circle)parts.push(`circle +${r.circle}`);if(r.stat)parts.push("+2");if(r.x1)parts.push(`${S.d1} ${r.x1}`);if(r.x2)parts.push(`${S.d2} ${r.x2}`);
-  const line=`<p class="small muted" style="margin:0 0 6px">${esc(parts.join(" · "))} = <b style="color:var(--parch)">${r.total}</b> vs DC ${r.dc}</p>`;
-  const drain=`<p style="margin:0 0 6px"><b>Drain:</b> ${r.life} necrotic (${r.lifeDice}d10) and ${r.fatigue??r.lifeDice} fatigue, split by the Soulforger; the attunee takes at least 1 of each. A DC ${r.dc} Charisma save halves a member's share (rounded down, minimum 1).</p>`;
-  const i=+S.rite||0,last=i>=k.rites.length-1;
-  if(r.result==="success")return `<div class="verdict win"><h4>${r.nat===20?"Natural 20 — the souls sing true":"The bind holds"}</h4>${line}${drain}${r.boon?`<p style="margin:0"><b>Boon (d10 = ${r.boon}):</b> ${esc(BOONS[r.boon-1])}</p>`:`<p style="margin:0">The item gains the bound power.</p>`}<div class="acts">${last?`<button class="btn pri" data-go="5">See the piece</button>`:`<button class="btn pri" id="nextRite">Next rite →</button>`}</div></div>`;
-  if(r.result==="near")return `<div class="verdict mid"><h4>So close — the bind wavers</h4>${line}<p style="margin:0">${esc(r.text)}</p>
-   <div class="acts"><button class="btn fire" id="reroll">Reroll once (+25% cost and time)</button></div></div>`;
-  return `<div class="verdict lose"><h4>The forge turns on you</h4>${line}<p style="margin:0"><b>Mishap (d10 = ${r.mishap}):</b> ${esc(mishapText(r.mishap,r))}</p>
-   ${S.rerolled?`<p class="small muted" style="margin:6px 0 0">The reroll is spent (+25% cost and time paid).</p>`:""}</div>`;
-}
-function renderForge(){
-  $("#steps").innerHTML=STEPS.map((s,i)=>`<li><button data-step="${i}" ${i===S.step?'aria-current="step"':""} class="${i<S.step?"done":""}"><span class="n">${i+1}</span>${s}</button></li>`).join("");
-  $("#stepBody").innerHTML=stepHTML()+`<div class="nav"><button class="btn" data-go="${S.step-1}" ${S.step?"":"disabled"}>← Back</button>${S.step<5?`<button class="btn pri" data-go="${S.step+1}">${STEPS[S.step+1]} →</button>`:""}</div>`;
-  renderCase();
-}
-const keepFocus=(id,fn)=>{fn();const el=$(id);if(el){el.focus();const v=el.value;try{el.setSelectionRange(v.length,v.length)}catch(e){}}};
-const resetRites=()=>{S.rite=0;S.rolls=[];S.roll=null;S.rerolled=false};
-$("#steps").addEventListener("click",e=>{const b=e.target.closest("[data-step]");if(b){S.step=+b.dataset.step;S._q="";save();renderForge()}});
-$("#stepBody").addEventListener("input",e=>{
-  const t=e.target,id=t.id;
-  if(id==="iName"){S.name=t.value;renderCase()}
-  if(id==="iBase"){S.base=t.value;renderCase()}
-  if(id==="iCraft")S.craft=+t.value||0;
-  if(id==="iForm"){S.form=t.value;renderCase()}
-  if(id==="sq"){S._q=t.value;keepFocus("#sq",renderForge)}
-  if(id==="cq"){S._cq=t.value;keepFocus("#cq",renderForge)}
-  if(id==="cfit"){S._fit=t.checked;renderForge()}
-  if(id==="rBonus")S.bonus=+t.value||0;if(id==="rPerf")S.perf=+t.value||0;
-  if(id==="rStat")S.stat=t.value;if(id==="rD1")S.d1=t.value;if(id==="rD2")S.d2=t.value;
-  if(/^r/.test(id)&&S.roll&&S.roll.result!=="success"){S.roll=null;S.rerolled=false;$("#out").innerHTML=""}
-  save();
-});
-$("#stepBody").addEventListener("click",e=>{
-  const d=e.target.closest("button");if(!d)return;const ds=d.dataset;
-  if(ds.go!=null){S.step=+ds.go;S._q="";save();renderForge();scrollTo({top:$("#steps").offsetTop-10,behavior:"smooth"});return}
-  if(ds.gem){if(S.gems.length<3)S.gems.push(ds.gem);S._q="";resetRites()}
-  if(ds.rmgem!=null){S.gems.splice(+ds.rmgem,1);resetRites()}
-  if(ds.cat!=null&&!S.cats.includes(+ds.cat)){S.cats.push(+ds.cat);resetRites()}
-  if(ds.rmcat!=null){S.cats=S.cats.filter(i=>i!==+ds.rmcat);resetRites()}
-  if(d.id==="nextRite"){S.rite=(+S.rite||0)+1;S.roll=null;S.rerolled=false;save();renderForge();return}
-  if(d.id==="roll"||d.id==="reroll"){
-    const k=calc(),i=Math.min(+S.rite||0,k.rites.length-1),rite=k.rites[i];if(!rite)return;
-    if(d.id==="reroll")S.rerolled=true;else S.rerolled=false;
-    S.roll=doRoll(k,rite);S.rolls=S.rolls||[];S.rolls[i]=S.roll;save();
-    const dd=$("#d20");dd.innerHTML=d20svg(S.roll.nat);dd.classList.remove("spin");void dd.offsetWidth;dd.classList.add("spin");
-    $("#out").innerHTML=verdict(S.roll,k);renderCase();return;
-  }
-  if(d.id==="copy"){
-    const k=calc(),t=[`${S.name||"Unnamed piece"} — soulforged ${S.base||S.form}`,`Soulgems: ${k.gems.map(g=>g.name+" ("+g.pp+" PP)").join(", ")}`,`${k.real.length} power(s) · ${k.cons} PP in all`,...k.cats.map(c=>`• ${c.power.name} (${c.power.pp} PP) — ${c.power.text}`)].join("\n");
-    navigator.clipboard.writeText(t).then(()=>toast("Copied"),()=>toast("Copy is blocked here"));return;
-  }
-  if(d.id==="reset"){S=blank();save();renderForge();toast("New piece");return}
-  save();renderForge();
-});
-
-
-/* ── Power Index: every catalyst, searched by what it does ── */
+/* ---------- Catalyst Index (filters and tags of the live Power Index) ---------- */
 const KIND_OF={edge_save_type:"Defense",edge_save_ability:"Defense",absorb:"Defense",magic_resistance:"Defense",immunity_1:"Defense",immunity_2:"Defense",legendary_resistance:"Defense",
  darkvision60:"Senses",devils_sight:"Senses",blindsight10:"Senses",tremorsense30:"Senses",blindsight60:"Senses",truesight:"Senses",
  speed_env:"Movement",climb_swim:"Movement",breathe_water:"Movement",spider_climb:"Movement",burrow:"Movement",earth_glide:"Movement",misty_step_1lr:"Movement",amphibious:"Movement",amphibious_plus:"Movement",fly_sustained:"Movement",
@@ -595,104 +511,389 @@ const KIND_OF={edge_save_type:"Defense",edge_save_ability:"Defense",absorb:"Defe
 const KINDS=["Area attack","Single-target attack","Spell","Defense","Senses","Movement","Weapon bonus","Armor bonus","Skill or tool edge","Healing","Pack Tactics","Other"];
 const ELS=["acid","bludgeoning","cold","fire","force","lightning","necrotic","piercing","poison","psychic","radiant","slashing","thunder"];
 const CONDS=["blinded","charmed","frightened","grappled","incapacitated","paralyzed","petrified","poisoned","prone","restrained","slowed","stunned"];
-/* "Same power as" chip: the first sentence of the effect that isn't the activation line */
-function sameAsLabel(p){const s=String(p.effect!=null?p.effect:p.text.split(". ").pop()).split(/\.\s+/);return (s.find(x=>!x.includes(" · "))||s[s.length-1]).replace(/\.$/,"")}
+function sameAsLabel(p){const s=String(p.effect!=null?p.effect:String(p.text||'').split(". ").pop()).split(/\.\s+/);return (s.find(x=>!x.includes(" · "))||s[s.length-1]).replace(/\.$/,"")}
 function tagPower(c){
-  const p=c.power,t=p.text.toLowerCase(),fk=p.flat_key;
-  let kind=p.dice?(p.area==="single"?"Single-target attack":"Area attack"):p.spell?"Spell":(KIND_OF[fk]||"Other");
-  if(kind==="Other"&&/regain .*hit points/.test(t))kind="Healing";
-  const el=new Set();if(p.element)el.add(p.element);
-  /* since 2026-12-18 the rules text lives apart in power.effect (spell-style: activation · area · save · uses) */
-  const mech=p.effect!=null?p.effect.toLowerCase():t.slice(t.lastIndexOf(". ",t.search(/(rider —|you |this |\d\/short rest|\d\/long rest|cast |on a hit|for 3 rounds|at the start|once per|three times per)/))+1);
-  const typed=!/^(Senses|Movement|Skill or tool edge)/.test(kind);
-  if(typed)for(const e of ELS)if(new RegExp(`\\b${e}\\b`).test(mech)&&!(p.dice&&e!==p.element))el.add(e);
-  const co=new Set();if(typed){for(const x of p.conditions||[])co.add(x.label);for(const k of CONDS)if(new RegExp(`\\b${k}\\b`).test(mech))co.add(k)}
-  /* one track since 2026-12-16: a limited power has 3 uses per long rest, the strongest 1 */
-  const lim=p.dice||p.spell||p.uses!=null||/(once|three times) per (long rest|day)/.test(mech);
-  const use=!lim?"Always on":(p.uses===1||/\b1\/long rest|once per (long rest|day)/.test(mech))?"1 per long rest":"3 per long rest";
-  return {kind,el:[...el],co:[...co],sk:p.skill||"",use,hay:(c.creature+" "+c.catalyst_name+" "+p.name+" "+p.text+" "+(p.skill||"")+" "+(p.spell||"")).toLowerCase()};
+ const p=c.power,t=String(p.text||'').toLowerCase(),fk=p.flat_key;
+ let kind=p.dice?(p.area==="single"?"Single-target attack":"Area attack"):p.spell?"Spell":(KIND_OF[fk]||"Other");
+ if(kind==="Other"&&/regain .*hit points/.test(t))kind="Healing";
+ const el=new Set();if(p.element)el.add(p.element);
+ const mech=p.effect!=null?p.effect.toLowerCase():t.slice(t.lastIndexOf(". ",t.search(/(rider —|you |this |\d\/short rest|\d\/long rest|cast |on a hit|for 3 rounds|at the start|once per|three times per)/))+1);
+ const typed=!/^(Senses|Movement|Skill or tool edge)/.test(kind);
+ if(typed)for(const e of ELS)if(new RegExp(`\\b${e}\\b`).test(mech)&&!(p.dice&&e!==p.element))el.add(e);
+ const co=new Set();if(typed){for(const x of p.conditions||[])co.add(x.label);for(const k of CONDS)if(new RegExp(`\\b${k}\\b`).test(mech))co.add(k)}
+ const lim=p.dice||p.spell||p.uses!=null||/(once|three times) per (long rest|day)/.test(mech);
+ const use=!lim?"Always on":(p.uses===1||/\b1\/long rest|once per (long rest|day)/.test(mech))?"1 per long rest":"3 per long rest";
+ return {kind,el:[...el],co:[...co],sk:p.skill||"",use,hay:(c.creature+" "+c.catalyst_name+" "+p.name+" "+(p.text||'')+" "+(p.skill||"")+" "+(p.spell||"")).toLowerCase()};
 }
-const PW=CATS.map(c=>({c,t:tagPower(c),crn:crNum(c.cr)}));
-const PF={q:"",kind:"",el:"",co:"",sk:"",fk:"",min:0,max:99,use:"",type:"",sort:"pp"};
-const PMAX=Math.max(...CATS.map(c=>c.power.pp));
-function pMatch(x,skip){
-  const f=PF,t=x.t,p=x.c.power;
-  if(f.q&&!f.q.split(/\s+/).every(w=>t.hay.includes(w)))return false;
-  if(skip!=="kind"&&f.kind&&t.kind!==f.kind)return false;
-  if(skip!=="el"&&f.el&&!t.el.includes(f.el))return false;
-  if(skip!=="co"&&f.co&&!t.co.includes(f.co))return false;
-  if(skip!=="sk"&&f.sk&&t.sk!==f.sk)return false;
-  if(f.fk&&p.flat_key!==f.fk)return false;
-  if(p.pp<f.min||p.pp>f.max)return false;
-  if(skip!=="use"&&f.use&&t.use!==f.use)return false;
-  if(skip!=="type"&&f.type&&x.c.type!==f.type)return false;
-  return true;
+CATS.forEach(r=>r.t=tagPower(r.x));
+const tagsOf=r=>[r.t.kind,...r.t.el,...r.t.co,r.t.sk,r.t.use].filter(Boolean);
+const PF={q:"",kind:"",el:"",co:"",sk:"",fk:"",fkName:"",min:0,max:99,use:"",type:"",sort:"pp"};
+const PMAX=Math.max(...CATS.map(c=>c[4]||0));
+function pMatch(r,skip){
+ const f=PF,t=r.t,p=r.x.power;
+ if(f.q&&!f.q.split(/\s+/).every(w=>t.hay.includes(w)))return false;
+ if(skip!=="kind"&&f.kind&&t.kind!==f.kind)return false;
+ if(skip!=="el"&&f.el&&!t.el.includes(f.el))return false;
+ if(skip!=="co"&&f.co&&!t.co.includes(f.co))return false;
+ if(skip!=="sk"&&f.sk&&t.sk!==f.sk)return false;
+ if(f.fk&&p.flat_key!==f.fk)return false;
+ if(r[4]<f.min||r[4]>f.max)return false;
+ if(skip!=="use"&&f.use&&t.use!==f.use)return false;
+ if(skip!=="type"&&f.type&&r[3]!==f.type)return false;
+ return true;
 }
 function pOptions(id,key,all,label,get){
-  const base=PW.filter(x=>inBook(x.c)&&pMatch(x,key)),n={};
-  for(const x of base)for(const v of [].concat(get(x)))if(v)n[v]=(n[v]||0)+1;
-  const cur=PF[key];
-  $(id).innerHTML=`<option value="">${label} (${base.length})</option>`+all.filter(v=>n[v]||v===cur).map(v=>`<option value="${esc(v)}"${v===cur?" selected":""}>${esc(v)} (${n[v]||0})</option>`).join("");
+ const base=CATS.filter(r=>inBook(r)&&pMatch(r,key)),n={};
+ for(const r of base)for(const v of [].concat(get(r)))if(v)n[v]=(n[v]||0)+1;
+ const cur=PF[key];
+ $(id).innerHTML=`<option value="">${label} (${base.length})</option>`+all.filter(v=>n[v]||v===cur).map(v=>`<option value="${esc(v)}"${v===cur?" selected":""}>${esc(v)} (${n[v]||0})</option>`).join("");
 }
 let pShown=60;
-function renderPowers(){
-  const skills=[...new Set(PW.map(x=>x.t.sk).filter(Boolean))].sort();
-  pOptions("#pKind","kind",KINDS,"All power types",x=>x.t.kind);
-  pOptions("#pEl","el",ELS,"Any element",x=>x.t.el);
-  pOptions("#pCond","co",CONDS,"Any condition",x=>x.t.co);
-  pOptions("#pSkill","sk",skills,"Any skill or tool",x=>x.t.sk);
-  pOptions("#pUse","use",["Always on","3 per long rest","1 per long rest"],"Any uses",x=>x.t.use);
-  pOptions("#pType","type",Object.keys(TYPES),"Any creature type",x=>x.c.type);
-  const ppo=(v,lab)=>Array.from({length:PMAX+1},(_,i)=>`<option value="${i}"${i===v?" selected":""}>${i+" PP"}</option>`).join("");
-  $("#pMin").innerHTML=ppo(PF.min);$("#pMax").innerHTML=ppo(Math.min(PF.max,PMAX));
-  const L=PW.filter(x=>inBook(x.c)&&pMatch(x));
-  const by={pp:(a,b)=>a.c.power.pp-b.c.power.pp||a.c.power.name.localeCompare(b.c.power.name),ppd:(a,b)=>b.c.power.pp-a.c.power.pp||a.c.power.name.localeCompare(b.c.power.name),
-    name:(a,b)=>a.c.power.name.localeCompare(b.c.power.name),cre:(a,b)=>a.c.creature.localeCompare(b.c.creature)||a.c.power.pp-b.c.power.pp}[PF.sort];
-  L.sort(by);
-  const chips=[];
-  for(const [k,lab] of [["q","Search"],["fk","Same power as"],["kind","Type"],["el","Element"],["co","Condition"],["sk","Skill/tool"],["use","Uses"],["type","Creature"]])if(PF[k])chips.push(`<button class="chip" data-clr="${k}">${lab}: ${esc(k==="fk"?PF.fkName||PF.fk:PF[k])} ✕</button>`);
-  if(PF.min>0||PF.max<PMAX)chips.push(`<button class="chip" data-clr="pp">PP ${PF.min}–${Math.min(PF.max,PMAX)} ✕</button>`);
-  $("#pChips").innerHTML=chips.join("");
-  $("#pCount").textContent=`${L.length} catalyst${L.length===1?"":"s"} from ${new Set(L.map(x=>x.c.creature)).size} creatures`;
-  $("#pCards").innerHTML=L.slice(0,pShown).map(x=>{const c=x.c,p=c.power,t=x.t;
-    const tags=[t.kind,...t.el,...t.co,t.sk,t.use].filter(Boolean);   /* no slot tag: the item's type decides what it carries (Eric, 2026-12-18) */
-    return `<article class="pc"><div class="top"><h4>${esc(partName(c))}</h4><span class="pp">${p.pp} PP</span></div>
-     <div class="sub sf-origin"><b>${esc(c.creature)}</b> <span class="cr">CR ${esc(c.cr)}</span> <span class="ty">${esc(c.type)}</span></div>
-     <div class="tags">${tags.map(v=>`<span>${esc(v)}</span>`).join("")}</div>
-     ${(sp=>`<p class="fx"><b>Effect</b> ${esc(sp.effect)}</p>${sp.desc?`<p class="ds"><i>${esc(sp.desc)}</i></p>`:""}`)(FHSoulforgeCore.splitPowerText(p))}
-     <div class="acts"><button class="btn sm" data-padd="${c.id}">Add to the forge</button><button class="btn sm" data-peq="${c.id}">Same power elsewhere</button><button class="btn sm" data-pcre="${esc(c.creature)}">Creature</button></div></article>`}).join("")
-    +(L.length>pShown?`<button class="btn more" id="pMore">Show ${Math.min(60,L.length-pShown)} more</button>`:"")
-    +(L.length?"":`<p class="empty">No catalyst matches. Clear a filter.</p>`);
+function renderCatalysts(){
+ const skills=[...new Set(CATS.map(r=>r.t.sk).filter(Boolean))].sort();
+ pOptions("kKind","kind",KINDS,"All power types",r=>r.t.kind);
+ pOptions("kEl","el",ELS,"Any element",r=>r.t.el);
+ pOptions("kCond","co",CONDS,"Any condition",r=>r.t.co);
+ pOptions("kSkill","sk",skills,"Any skill or tool",r=>r.t.sk);
+ pOptions("kUse","use",["Always on","3 per long rest","1 per long rest"],"Any uses",r=>r.t.use);
+ pOptions("kType","type",Object.keys(TINFO),"Any creature type",r=>r[3]);
+ const ppo=v=>Array.from({length:PMAX+1},(_,i)=>`<option value="${i}"${i===v?" selected":""}>${i} PP</option>`).join("");
+ $("kMin").innerHTML=ppo(PF.min);$("kMax").innerHTML=ppo(Math.min(PF.max,PMAX));
+ const L=CATS.filter(r=>inBook(r)&&pMatch(r));
+ const by={pp:(a,b)=>a[4]-b[4]||a[0].localeCompare(b[0]),ppd:(a,b)=>b[4]-a[4]||a[0].localeCompare(b[0]),name:(a,b)=>partName(a).localeCompare(partName(b)),cre:(a,b)=>a[1].localeCompare(b[1])||a[4]-b[4]}[PF.sort];
+ L.sort(by);
+ const chips=[];
+ for(const [k,lab] of [["q","Search"],["fk","Same power as"],["kind","Type"],["el","Element"],["co","Condition"],["sk","Skill/tool"],["use","Uses"],["type","Creature"]])if(PF[k])chips.push(`<button class="chip" data-clr="${k}">${lab}: ${esc(k==="fk"?PF.fkName||PF.fk:PF[k])} ✕</button>`);
+ if(PF.min>0||PF.max<PMAX)chips.push(`<button class="chip" data-clr="pp">PP ${PF.min}–${Math.min(PF.max,PMAX)} ✕</button>`);
+ $('kTarget').innerHTML=target?targetNote():'';
+ $("kChips").innerHTML=chips.join("");
+ $("kCount").textContent=`${L.length} catalyst${L.length===1?"":"s"} from ${new Set(L.map(r=>r[1])).size} creatures`;
+ $("kList").innerHTML=L.slice(0,pShown).map(r=>catFrame(r,`<button data-soulc="${esc(KEY(r))}">Add to Soulcore</button><button data-invc="${esc(KEY(r))}">Add to Inventory</button><button data-peq="${r.id}">Same power elsewhere</button><button data-pcre="${esc(r[1])}">Creature</button>`,'',1)).join("")
+  +(L.length>pShown?`<button data-pmore="1">Show ${Math.min(60,L.length-pShown)} more</button>`:"")
+  +(L.length?"":'<p class="empty">No catalyst matches. Clear a filter.</p>');
 }
-const pSet=(k,v)=>{PF[k]=v;pShown=60;renderPowers()};
-$("#pq").addEventListener("input",e=>pSet("q",e.target.value.trim().toLowerCase()));
-for(const [id,k] of [["#pKind","kind"],["#pEl","el"],["#pCond","co"],["#pSkill","sk"],["#pUse","use"],["#pType","type"],["#pSort","sort"]])$(id).addEventListener("change",e=>pSet(k,e.target.value));
-$("#pMin").addEventListener("change",e=>{PF.min=+e.target.value;if(PF.max<PF.min)PF.max=PF.min;pShown=60;renderPowers()});
-$("#pMax").addEventListener("change",e=>{PF.max=+e.target.value;if(PF.min>PF.max)PF.min=PF.max;pShown=60;renderPowers()});
-$("#pReset").addEventListener("click",()=>{Object.assign(PF,{q:"",kind:"",el:"",co:"",sk:"",fk:"",min:0,max:99,use:"",type:""});$("#pq").value="";pShown=60;renderPowers()});
-$("#pChips").addEventListener("click",e=>{const k=e.target.closest("[data-clr]")?.dataset.clr;if(!k)return;if(k==="pp"){PF.min=0;PF.max=99}else PF[k]="";if(k==="q")$("#pq").value="";pShown=60;renderPowers()});
-$("#pCards").addEventListener("click",e=>{
-  if(e.target.id==="pMore"){pShown+=60;renderPowers();return}
-  const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.padd!=null){const id=+b.dataset.padd;if(S.cats.includes(id))return toast("Already in the forge");S.cats.push(id);save();renderCase();toast("Added to the forge")}
-  if(b.dataset.peq!=null){const x=PW[+b.dataset.peq],t=x.t;
-    const fk=x.c.power.flat_key||"";
-    Object.assign(PF,{q:"",kind:t.kind,el:"",co:"",sk:"",fk:"",min:0,max:99,use:"",type:"",sort:"pp"});$("#pq").value="";
-    if(t.sk)PF.sk=t.sk;else if(fk){PF.fk=fk;PF.fkName=sameAsLabel(x.c.power)}else if(t.el.length)PF.el=t.el[0];else if(t.co.length)PF.co=t.co[0];
-    pShown=60;renderPowers();scrollTo({top:0,behavior:"smooth"});toast("Every source of this power, cheapest first")}
-  if(b.dataset.pcre!=null){sel=b.dataset.pcre;location.hash="#index";setTimeout(()=>{renderDetail();$("#detail").classList.remove("hide")},0)}
-});
+const pSet=(k,v)=>{PF[k]=v;pShown=60;renderCatalysts()};
+function pReset(){Object.assign(PF,{q:"",kind:"",el:"",co:"",sk:"",fk:"",fkName:"",min:0,max:99,use:"",type:""});$("kQ").value="";pShown=60}
 
-/* ── Routing ── */
-function route(){
-  const v=location.hash==="#forge"?"forge":location.hash==="#powers"?"powers":"index";
-  $("#vIndex").hidden=v!=="index";$("#vPowers").hidden=v!=="powers";$("#vForge").hidden=v!=="forge";
-  for(const [id,k] of [["#tabIndex","index"],["#tabPowers","powers"],["#tabForge","forge"]]){if(v===k)$(id).setAttribute("aria-current","page");else $(id).removeAttribute("aria-current")}
-  if(v==="forge")renderForge();else if(v==="powers")renderPowers();else renderIndex();
+function targetNote(){const i=it(),s=i.slots[target.slot],g=s.g&&inv(s.g);return `<div class="fr" style="--fc:var(--soul)"><b class="t">Choosing a ${target.kind==='c'?'catalyst':'soulgem'} for ${esc(i.name)}, slot ${ROM[target.slot]}</b><span class="o">${target.kind==='c'&&g?`Its gem holds ${g.pp} PP.`:'“Add to Soulcore” sets it there.'}</span><div class="acts"><button data-untarget="1">Cancel</button></div></div>`}
+
+/* ---------- Inventory ---------- */
+function renderInventory(){
+ const c=ch(),col=(k,l,body,btn='')=>`<div class="col"><h2>${l}${btn}</h2><div class="list">${body}</div></div>`;
+ const part=k=>c.inv.filter(e=>e.k===k).map(e=>invFrame(e,`<button data-rm="${e.u}" aria-label="Remove">✕</button>`)).join('')||'<p class="empty">Nothing yet. Find some in the Creature or Catalyst Index.</p>';
+ $('invCols').innerHTML=col('i','Soulforged items',c.items.map(itemFrame).join(''),'<button data-newitem="1">+ New</button>')+col('c','Catalysts',part('c'))+col('g','Soulgems',part('g'))+col('r','Raw ingredients',part('r'));
+ $('charSel').innerHTML=Object.keys(store.chars).map(n=>`<option ${n===store.cur?'selected':''}>${esc(n)}</option>`).join('');
 }
-addEventListener("hashchange",route);
-route();renderCase();
+/* ---------- Soulforged item ---------- */
+const keyOf=s=>JSON.stringify({g:s.g||null,c:s.c||null});
+const pendingOf=i=>i.slots.map((s,k)=>keyOf(s)!==keyOf(s.bound||{})?k:-1).filter(k=>k>=0);
+function forgeState(i){
+ const X=itemPP(i),why=[];
+ i.slots.forEach((s,k)=>{const g=s.g&&inv(s.g),c=s.c&&inv(s.c);if(c&&!g)why.push(`Slot ${ROM[k]}: a catalyst needs a soulgem.`);if(c&&g&&ppOf(c)>g.pp)why.push(`Slot ${ROM[k]}: ${ppOf(c)} PP catalyst in a ${g.pp} PP gem.`)});
+ if(X>11)why.push(`${X} PP: an item holds 11 PP at most.`);
+ const p=pendingOf(i);
+ if(why.length)return{st:'red',why};
+ if(!p.length)return{st:'grey',why:['Nothing new to bind.']};
+ return{st:'green',why:[`${p.length} change${p.length>1?'s':''} to bind, one rite each. Rite DC ${12+X}.`]};
 }
+function slotStatus(s,part){const b=s.bound||{};if((s[part]||null)===(b[part]||null))return s[part]?'<span class="st b">Bound</span>':'';return s[part]?'<span class="st p">New, not forged</span>':'<span class="st p">Removed, not forged</span>'}
+function renderItem(){
+ const i=it(),X=itemPP(i),sh=SHAPES[i.type],T=TYPES[i.type];
+ if(!T.bases.includes(i.base))i.base=T.bases[0];if(SC&&SC.was[i.path])i.path=SC.was[i.path];if(i.path&&!T.paths.includes(i.path))i.path='';
+ $('iHead').innerHTML=`<input id="iName" value="${esc(i.name)}" aria-label="Item name">
+  <div class="pw">Soulcore · power ${X} PP${X?' · '+TIER[Math.min(X,11)]:''}</div>
+  <div class="dd"><select id="iType" aria-label="Type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${i.type===k?'selected':''}>${t.l}</option>`).join('')}</select>
+  <select id="iBase" aria-label="Item">${T.bases.map(b=>`<option ${i.base===b?'selected':''}>${b}</option>`).join('')}</select>
+  <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>`<option ${i.path===p?'selected':''}>${p}</option>`).join('')}</select></div>`;
+ $('iCats').innerHTML=i.slots.map((s,k)=>{const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard" id="cc${k}" style="--fc:${COL(ppOf(c))}"><span class="pp">${ppOf(c)} PP</span><b class="t" title="${esc(catOf(c)[0])}">${catIcon}${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><div class="e c" title="${esc(catOf(c)[6])}">${esc(catOf(c)[6])}</div>${slotStatus(s,'c')}</div>`:`<div class="fr scard empty" id="cc${k}"><b class="t">Catalyst ${ROM[k]}</b><span class="hint">${g?`Up to ${g.pp} PP.`:'Set a soulgem first.'}</span> ${slotStatus(s,'c')}</div>`;
+  return card.replace(/<\/div>$/,`<div class="pmb"><button data-addc="${k}" class="pm" aria-label="Add a catalyst to slot ${ROM[k]}">+</button><button data-remc="${k}" class="pm" aria-label="Remove the catalyst from slot ${ROM[k]}" ${c?'':'disabled'}>−</button></div></div>`)}).join('');
+ $('iGems').innerHTML=i.slots.map((s,k)=>{const g=s.g&&inv(s.g);const card=g?`<div class="fr scard" id="gc${k}" style="--fc:${COL(g.pp)}"><div class="grow">${gemIcon(g.pp,1)}<div>${gemBody(g.pp,g.cre)}<br>${slotStatus(s,'g')}</div></div></div>`:`<div class="fr scard empty" id="gc${k}"><div class="grow"><span class="gi big none"><span>${ROM[k]}</span></span><div><b class="t">Soulgem ${ROM[k]}</b><span class="hint">Empty</span> ${slotStatus(s,'g')}</div></div></div>`;
+  return card.replace(/<\/div>$/,`<div class="pmb"><button data-addg="${k}" class="pm" aria-label="Add a soulgem to slot ${ROM[k]}">+</button><button data-remg="${k}" class="pm" aria-label="Remove the soulgem from slot ${ROM[k]}" ${g?'':'disabled'}>−</button></div></div>`)}).join('');
+ const pend=pendingOf(i),f1=n=>+n.toFixed(1);
+ const slots=sh.slots.map(([x,y],k)=>{const s=i.slots[k],g=s.g&&inv(s.g),c=s.c&&inv(s.c),w=sh.gw,h=sh.gh,p=pend.includes(k),dd=`M${x} ${y-h/2} L${x+w/2} ${y} L${x} ${y+h/2} L${x-w/2} ${y} Z`,fs=f1(Math.max(h*.3,34));
+  const tip=g?`${g.pp} PP soulgem · ${g.cre}${c?' · catalyst '+partName(catOf(c))+' ('+ppOf(c)+' PP)':''}`:`Slot ${ROM[k]}: empty`;
+  return `<g class="slot${p?' pend':''}" data-addg="${k}" style="cursor:pointer"><title>${esc(tip)}${p?' · not forged yet':''}</title>
+   ${c?`<ellipse cx="${x}" cy="${y}" rx="${f1(w*.95)}" ry="${f1(h*.8)}" fill="url(#halo${k})"/>`:''}
+   ${g?`<image href="${GEMF(g.pp)}" x="${f1(x-w*.52)}" y="${f1(y-h*.52)}" width="${f1(w*1.04)}" height="${f1(h*1.04)}" preserveAspectRatio="none"/>`:sh.empty?`<image href="${IMG}gem-socket-empty.webp" x="${f1(x-w*.52)}" y="${f1(y-h*.52)}" width="${f1(w*1.04)}" height="${f1(h*1.04)}" preserveAspectRatio="none" opacity=".9"/>`:''}
+   <path class="ring" id="sl${k}" d="${dd}" fill="transparent" stroke="${p?'var(--ember)':'none'}" stroke-width="${f1(Math.max(w*.06,8))}" stroke-dasharray="${f1(w*.16)} ${f1(w*.1)}"/>
+   <text x="${x}" y="${f1(y+fs*.36)}" text-anchor="middle" class="num ${g?'gem':'emp'}" font-size="${fs}">${g?g.pp:ROM[k]}</text>
+   ${c?`<image href="${IMG}catalyst.webp" x="${f1(x+w*.26)}" y="${f1(y+h*.02)}" width="${f1(Math.max(w*.34,40))}" height="${f1(Math.max(w*.66,78))}"/>`:''}</g>`}).join('');
+ const[cx,cy]=sh.core,cs=sh.cs,cw=cs*.883,[bx,by,bw,bh]=sh.crop;
+ const ext=[[bx,by,bx+bw,by+bh],[cx-cw/2,cy-cs/2,cx+cw/2,cy+cs/2],...sh.slots.map(([x,y])=>[x-sh.gw*.6,y-sh.gh*.6,x+sh.gw*.9,y+sh.gh*.8])];
+ const vx0=Math.min(...ext.map(e=>e[0]))-12,vy0=Math.min(...ext.map(e=>e[1]))-12,vx1=Math.max(...ext.map(e=>e[2]))+12,vy1=Math.max(...ext.map(e=>e[3]))+30;
+ const halos=i.slots.map((s,k)=>{const c=s.c&&inv(s.c);return c?`<radialGradient id="halo${k}"><stop offset="0" style="stop-color:${COL(ppOf(c))};stop-opacity:.85"/><stop offset=".55" style="stop-color:${COL(ppOf(c))};stop-opacity:.35"/><stop offset="1" style="stop-color:${COL(ppOf(c))};stop-opacity:0"/></radialGradient>`:''}).join('');
+ $('stage').innerHTML=`<svg viewBox="${f1(vx0)} ${f1(vy0)} ${f1(vx1-vx0)} ${f1(vy1-vy0)}" role="img" aria-label="${esc(i.base)}"><defs>${halos}<radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="${bx+bw/2}" cy="${f1(vy1-34)}" rx="${f1(bw*.42)}" ry="26" fill="url(#shadow)"/>
+  <image href="${IMG}item-${i.type}.webp" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>
+  <g class="core ${X?'lit':''}" id="core"><title>Soulcore · ${X} PP${X?' · '+TIER[Math.min(X,11)]:' · dormant'}</title><image href="${IMG}${X?'soulcore':'soulcore-dormant'}.webp" x="${f1(cx-cw/2)}" y="${f1(cy-cs/2)}" width="${f1(cw)}" height="${cs}"/><text x="${cx}" y="${f1(cy+cs*.1)}" text-anchor="middle" class="num core" font-size="${f1(cs*(String(ROMAN[Math.min(X,11)]||'').length>3?.2:.27))}">${X?ROMAN[Math.min(X,11)]:''}</text></g>${slots}</svg>`;
+ const tree=TREE[i.path];
+ $('iTree').innerHTML=`<h3>Awakened Soulcore Powers${i.path?` <span class="pid">${esc(i.path)} · ${esc(PROFILE[i.path]||'')}</span>`:' <span class="pid">choose a path</span>'}</h3><div class="g">${X<3?'<p class="note" style="text-align:center">No power awakened yet: the first one wakes at 3 PP.</p>':''}${TIERS.map(([lv,rn,lab],n)=>{const on=X>=lv;if(!on)return '';const pk=i.picks[lv],tr=SC&&SC.paths[i.path]?SC.paths[i.path].trace11:'',o=lv===11?['Immortal Soul',tr?'Trace of the '+i.path+': '+tr:'']:tree&&pk!=null?tree[lv][pk]:null;
+  return `<div class="tier ${on?'on':'off'}" id="tv${n}"${lv===11?` title="${esc((SC&&SC.immortal)||SOUL11)}"`:''}><span class="rn">${rn}</span><span class="lv">${lv} PP · ${esc(lab)}</span><span class="ch">${o?esc(o[0]):'<span class="note">Not chosen</span>'}</span>${o&&o[1]&&(lv!==11||on)?`<span class="d">${esc(o[1])}</span>`:''}${lv===11?'':`<span class="tb"><button data-addt="${lv}" class="pm" ${on?'':'disabled'} aria-label="${pk!=null?'Change':'Choose'} the ${lv} PP power">+</button><button data-remt="${lv}" class="pm" ${pk!=null?'':'disabled'} aria-label="Remove the ${lv} PP power">−</button></span>`}</div>`}).join('')}</div>`;
+ const F=forgeState(i);
+ $('iForge').innerHTML=`<button id="bForge" class="${F.st}" ${F.st==='grey'?'aria-disabled="true"':''}>Soulforge</button><div class="why">${F.why.map(esc).join('<br>')}</div>`;
+ requestAnimationFrame(drawLinks);
+}
+/* Thin electric arcs: card -> socket -> gem card, and Soulcore -> each power of the row below. */
+let arcs=[],arcT=0;
+function arcPath(x1,y1,x2,y2,amp){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,n=Math.max(4,Math.round(L/22));let d=`M${x1.toFixed(1)} ${y1.toFixed(1)}`;
+ for(let k=1;k<n;k++){const t=k/n,j=(Math.random()*2-1)*amp*Math.sin(Math.PI*t);d+=` L${(x1+dx*t+nx*j).toFixed(1)} ${(y1+dy*t+ny*j).toFixed(1)}`}return d+` L${x2.toFixed(1)} ${y2.toFixed(1)}`}
+function paintArcs(){const svg=$('links');if(!svg)return;
+ svg.innerHTML=`<defs><filter id="zap" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`+arcs.map(a=>`<path d="${arcPath(...a.p,a.amp)}" class="arc ${a.dim?'dim':''}" filter="url(#zap)"/>`).join('')}
+function drawLinks(){
+ const svg=$('links');if(!svg||$('v-item').hidden||getComputedStyle(svg).display==='none'){arcs=[];return}
+ const box=$('itemp').getBoundingClientRect(),R=e=>{const r=e.getBoundingClientRect();return{l:r.left-box.left,r:r.right-box.left,t:r.top-box.top,b:r.bottom-box.top,cx:r.left+r.width/2-box.left,cy:r.top+r.height/2-box.top}};arcs=[];
+ for(let k=0;k<3;k++){const d=$('sl'+k),cc=$('cc'+k),gc=$('gc'+k);if(!d)continue;const s=R(d),i=it().slots[k];
+  if(cc){const a=R(cc);arcs.push({p:[a.r,a.cy,s.l,s.cy],amp:9,dim:!i.c})}
+  if(gc){const a=R(gc);arcs.push({p:[s.r,s.cy,a.l,a.cy],amp:9,dim:!i.g})}}
+ const c=$('core');if(c){const s=R(c),X=itemPP(it());for(let n=0;n<5;n++){const tv=$('tv'+n);if(!tv)continue;const a=R(tv);arcs.push({p:[s.cx,s.b,a.cx,a.t],amp:12,dim:!tv.classList.contains('on')})}}
+ paintArcs();
+ if(!arcT&&!matchMedia('(prefers-reduced-motion: reduce)').matches)arcT=setInterval(()=>{if($('v-item').hidden||document.hidden)return;paintArcs()},140);
+}
+
+/* ---------- picker dialog ---------- */
+let mode='',picks=[];const dlg=$('dlg');
+function openDlg(m,title,note,{input=false,text=null,list=null}={}){mode=m;$('dT').textContent=title;$('dN').textContent=note;$('dIn').hidden=!input;$('dIn').value='';$('dTa').hidden=text===null;$('dTa').value=text||'';
+ picks=list||[];$('dList').hidden=!list;$('dList').innerHTML=(list||[]).map((p,k)=>`<div data-pick="${k}" style="cursor:pointer">${p.html}</div>`).join('');
+ $('dCopy').hidden=m!=='exp';$('dOk').hidden=m==='pick';$('dOk').textContent=m==='exp'?'Close':m==='del'?'Delete':'OK';$('dCancel').textContent=m==='pick'?'Close':'Cancel';$('dCancel').hidden=m==='exp';dlg.showModal()}
+function pickCat(k){const i=it(),g=i.slots[k].g&&inv(i.slots[k].g);if(!g){toast(`Set a soulgem in slot ${ROM[k]} first.`);return}
+ const fit=ch().inv.filter(e=>e.k==='c'&&!usedIn(e.u)&&ppOf(e)<=g.pp);
+ openDlg('pick',`Catalyst for slot ${ROM[k]}`,`From the inventory, up to ${g.pp} PP.`,{list:[...fit.map(e=>({html:invFrame(e),fn:()=>setInItem(e.u,k)})),{html:`<button style="width:100%">Find one in the Catalyst Index</button>`,fn:()=>{target={kind:'c',slot:k};pReset();PF.max=g.pp;go('catalysts')}}]})}
+function pickGem(k){const cur=it().slots[k].c&&inv(it().slots[k].c),need=cur?ppOf(cur):0;
+ const fit=ch().inv.filter(e=>e.k==='g'&&!usedIn(e.u)&&e.pp>=need);
+ openDlg('pick',`Soulgem for slot ${ROM[k]}`,need?`From the inventory, at least ${need} PP for the catalyst already there.`:'From the inventory.',{list:[...fit.map(e=>({html:invFrame(e),fn:()=>setInItem(e.u,k)})),{html:`<button style="width:100%">Find one in the Creature Index</button>`,fn:()=>{target={kind:'g',slot:k};go('creatures')}}]})}
+function pickTier(lv){const i=it(),tree=TREE[i.path];
+ if(!i.path){toast('Choose a path first.');return}if(!tree){toast(`The ${i.path} list is not written yet.`);return}
+ openDlg('pick',`${i.path} · ${lv} PP`,'Pick one of five. The choice holds until a growth rite changes it.',{list:tree[lv].map((o,k)=>({html:`<div class="fr" style="--fc:var(--soul)"><b class="t">${esc(o[0])}</b><div class="e">${esc(o[1])}</div></div>`,fn:()=>{i.picks[lv]=k}}))})}
+
+/* ---------- ritual ---------- */
+/* ---------- ritual ---------- */
+const SH=[['all','Takes all'],['half','Half'],['q','25%'],['even','Balanced evenly'],['man','Manual']];
+const d=n=>1+Math.floor(Math.random()*n);
+const d20=adv=>{const a=d(20);if(!adv)return{r:[a],v:a};const b=d(20);return{r:[a,b],v:Math.max(a,b)}};
+let mN=Date.now();const mid=()=>'m'+(mN++).toString(36);
+const mem=o=>({id:mid(),name:'',role:'ritualist',att:false,bonus:0,adv:false,share:'even',manD:0,manF:0,save:0,...o});
+function newRite(){return{name:'',bound:null,members:[mem({role:'leader',name:'Soulforger',bonus:5,save:3}),mem({role:'ritualist',name:store.cur.replace(/ \(example\)$/,''),att:true,bonus:2,save:1}),mem({role:'assistant',name:'Assistant'}),mem({role:'ritualist',name:'Bard',bonus:5,save:4})],st:{phase:0}}}
+const R=()=>{const i=it();if(!i.rite)i.rite=newRite();return i.rite};
+const totalPP=()=>itemPP(it());
+const leader=()=>R().members.find(m=>m.role==='leader');
+const attunee=()=>R().members.find(m=>m.att);
+const circle=()=>R().members.filter(m=>m.role!=='outside');
+const ritualists=()=>R().members.filter(m=>m.role==='ritualist');
+const assistants=()=>R().members.filter(m=>m.role==='assistant');
+const takers=()=>R().members.filter(m=>m.role!=='outside'||m.att);
+const filled=()=>pendingOf(it());
+const boundIdx=()=>{const f=filled(),b=R().bound;return f.includes(b)?b:f[f.length-1]};
+const boundPP=()=>{const k=boundIdx(),s=k==null?null:it().slots[k];return s&&s.c?ppOf(inv(s.c)):0};
+const roleL={leader:'Circle leader',assistant:'Assistant',ritualist:'Ritualist',outside:'Outside the circle'};
+
+function shares(total,key){
+ const T=takers(),out={},ev=[];let fixed=0;
+ T.forEach(m=>{const p={all:1,half:.5,q:.25}[m.share];if(p!=null){out[m.id]=Math.round(total*p);fixed+=out[m.id]}else if(m.share==='man'){out[m.id]=Math.max(0,Math.round(+(key==='d'?m.manD:m.manF)||0));fixed+=out[m.id]}else ev.push(m)});
+ const rem=total-fixed;
+ if(ev.length){const r=Math.max(rem,0),b=Math.floor(r/ev.length);let x=r-b*ev.length;ev.forEach(m=>{out[m.id]=b+(x-->0?1:0)})}
+ else if(rem>0){const L=leader();out[L.id]=(out[L.id]||0)+rem}
+ const A=attunee();
+ if(A&&total>0&&!(out[A.id]>0)){const big=T.filter(m=>m!==A).sort((a,b)=>(out[b.id]||0)-(out[a.id]||0))[0];if(big&&out[big.id]>0)out[big.id]--;out[A.id]=1}
+ return{out,over:rem<0?-rem:0};
+}
+function ritCheck(){
+ const X=totalPP(),n=circle().length,msg=[];
+ if(!filled().length)msg.push('Nothing new to bind on this item.');
+ if(X===1&&n>1)msg.push('A 1-PP item is forged alone: only the Soulforger rolls. Set the others outside the circle.');
+ else if(n>X)msg.push(`The circle holds ${n}: at most ${X} (the item’s total PP).`);
+ if(!attunee())msg.push('Name the attunee.');
+ return msg;
+}
+function rollComm(m){const st=R().st,dc=8+boundPP(),x=d20(m.adv),t=x.v+(+m.bonus||0);st.comm=st.comm||{};st.comm[m.id]={r:x.r,t,ok:t>=dc}}
+const commOk=()=>{const c=R().st.comm||{};return ritualists().filter(m=>c[m.id]?.ok).length};
+const forgeDC=()=>12+totalPP()-2*commOk();
+function rollBind(){
+ const st=R().st,L=leader(),hlp=assistants().length>0,adv=hlp||L.adv,help=hlp&&L.adv?2:0,x=d20(adv),t=x.v+(+L.bonus||0)+help,dc=forgeDC();
+ const b={att:(st.bind?.att||0)+1,r:x.r,adv,help,t,dc,nat:x.v};
+ if(x.v===20||t>=dc+5){b.res='boon';b.boon=d(10)}
+ else if(t>=dc)b.res='ok';
+ else if(dc-t<5&&b.att===1)b.res='retry';
+ else{b.res='mishap';b.mishap=d(10)}
+ st.bind=b;st.phase=(b.res==='ok'||b.res==='boon')?4:3;
+}
+function rollDrain(){
+ const st=R().st,X=totalPP(),dice=Array.from({length:X},()=>d(10)),tot=dice.reduce((a,b)=>a+b,0);
+ const sd=shares(tot,'d').out,sf=shares(X,'f').out,dc=12+X,per={};
+ takers().forEach(m=>{const x=d(20),t=x+(+m.save||0),ok=m.role!=='outside'&&t>=dc,h=v=>v>0?Math.max(1,Math.floor(v/2)):0;per[m.id]={x,t,ok,d0:sd[m.id]||0,f0:sf[m.id]||0,d:ok?h(sd[m.id]||0):(sd[m.id]||0),f:ok?h(sf[m.id]||0):(sf[m.id]||0)}});
+ st.drain={dice,tot,fat:X,dc,per};st.phase=5;const bs=it().slots[boundIdx()];if(bs)bs.bound=(bs.g||bs.c)?{g:bs.g,c:bs.c}:null;
+}
+const BOON=['','Quick bind: maturation halved','Overcharged: the gem gains +1 PP','A catalyst is preserved','Free attunement','Arcana’s blessing: a minor flavour power','Thrifty forge: half the cost refunded','Self-mending','A second minor property','Willing soul: a small Destiny boon each day','Masterwork: DC or attack +1'];
+const MISHAP=['','The Essence detonates','The catalyst is destroyed','The Essence is wasted','The item is cursed','Volatile bind','A shred of soul lingers','Overreach: a Chaos effect','Brittle work','The forge demands double','Catastrophe'];
+const dice=a=>`<span class="dice">${a.map(v=>`<span>${v}</span>`).join('')}</span>`;
+const nm=m=>esc(m.name||roleL[m.role]);
+
+function renderRitual(){
+ const r=R(),st=r.st,X=totalPP(),b=it(),warn=ritCheck(),bi=boundIdx(),bpp=boundPP();
+ const ph=st.phase||0;
+ const stp=(k,title,body,btn,cond)=>{const cls=ph>k?'done':ph===k?'act':'lock';return `<div class="step ${cls}"><span class="n">${k}</span><b>${title}</b><div class="bd">${body||''}${ph===k&&btn&&cond!==false?btn:''}</div></div>`};
+ const comm=st.comm||{},rits=ritualists();
+ const s1=ph>1&&rits.length?`${commOk()} of ${rits.length} succeeded: DC −${2*commOk()}.`:rits.length?rits.map(m=>{const c=comm[m.id];return `${nm(m)}: ${c?`${dice(c.r)} → <strong>${c.t}</strong> <span class="res ${c.ok?'ok':'ko'}">${c.ok?'DC −2':'fails'}</span>`:'waiting'}`}).join('<br>')+`<br>Performance DC ${8+bpp} (8 + the ${bpp} PP bound).`:'No ritualists: the forge DC stays as it is.';
+ const avgD=Math.round(5.5*X),pd=shares(avgD,'d'),pf=shares(X,'f');
+ const s2=ph>2?'Shares set: '+takers().map(m=>`${nm(m)} ${SH.find(x=>x[0]===m.share)[1].toLowerCase()}`).join(', ')+'.':takers().map(m=>`${nm(m)}${m.att?' (attunee)':''}: <strong>~${pd.out[m.id]||0}</strong> necrotic, <strong>${pf.out[m.id]||0}</strong> fatigue`).join('<br>')+(pd.over||pf.over?`<br><span class="warn">The shares exceed the total.</span>`:'')+`<br>On an average roll of ${avgD}. Set shares on the right.`;
+ const B=st.bind;
+ const s3=`Soulforging Tools vs DC <strong>${forgeDC()}</strong> (12 + ${X}${commOk()?` − ${2*commOk()}`:''})${assistants().length?', Advantage from the Help action'+(leader().adv?' + 2 for the edge':''):''}.`+(B?`<br>${dice(B.r)} + ${+leader().bonus||0}${B.help?' + 2':''} = <strong>${B.t}</strong> → ${B.res==='boon'?`<span class="res gold">Success and boon: ${BOON[B.boon]} (d10: ${B.boon})</span>`:B.res==='ok'?'<span class="res ok">Success</span>':B.res==='retry'?`<span class="res ko">Failed by ${B.dc-B.t}</span>: you may start again once, for +25% cost and time.`:`<span class="res ko">Failure. Mishap (d10: ${B.mishap}): ${MISHAP[B.mishap]}</span>`}${B.att>1?' (second attempt)':''}`:'');
+ const btn3=B?.res==='retry'?`<button id="rRetry">Start again (+25% cost and time)</button>`:`<button id="rBind">Roll the bind</button>`;
+ const D=st.drain;
+ const s4=D?`${dice(D.dice)}<strong>${D.tot}</strong> necrotic, <strong>${D.fat}</strong> fatigue. Charisma saves DC ${D.dc} halve a share.<br>`+takers().map(m=>{const p=D.per[m.id];return p?`${nm(m)}: ${m.role==='outside'?'outside, no save':`save ${p.x}+${+m.save||0}=${p.t} <span class="res ${p.ok?'ok':'ko'}">${p.ok?'halved':'full'}</span>`} → <strong>${p.d}</strong> necrotic, <strong>${p.f}</strong> fatigue`:''}).join('<br>'):`${X}d10 necrotic and ${X} fatigue points, on the item’s total PP.`;
+ $('rSeq').innerHTML=`<input type="text" id="rName" value="${esc(b.name)}" placeholder="Item name" aria-label="Item name">
+  <div class="sub">Soulcore power ${X} PP · ${esc(TIER[Math.min(X,11)]||'—')}</div>
+  <div class="note">Binds <select id="rBound" aria-label="Power bound">${filled().map(i=>`<option value="${i}" ${i===bi?'selected':''}>${ROM[i]} · ${b.slots[i].c?esc(partName(catOf(inv(b.slots[i].c))))+' ('+ppOf(inv(b.slots[i].c))+' PP)':'removal'}</option>`).join('')}</select> · forge cost ${X?gp(FORGE[Math.min(X,11)]):'—'}</div>
+  ${warn.map(w=>`<p class="warn">${esc(w)}</p>`).join('')}
+  <button class="go" id="rStart" ${warn.length?'disabled':''}>${ph?'Restart the ritual':'Start the ritual'}</button>
+  ${stp(1,'The ritualists begin their communion',s1,`<br><button id="rComm">${rits.length?'Roll the communion':'Continue'}</button>`)}
+  ${stp(2,'The Soulforger decides how the drain is shared',s2,`<br><button id="rShare">Confirm the sharing</button>`)}
+  ${stp(3,'Soulforger and assistants chant and bind the Soulcore',s3,'<br>'+btn3)}
+  ${stp(4,'The drain',s4,`<br><button id="rDrain">Roll ${X}d10</button>`)}
+  ${ph===5?`<p class="res ok">The Soulcore is bound. Maturation follows the catalyst bound.</p><button data-v2="item">Back to ${esc(b.name)}</button>`:''}${st.bind&&st.bind.res==='mishap'?`<button data-v2="item">Back to ${esc(b.name)}</button>`:''}`;
+ renderRoster();renderCircle();
+}
+function memRow(m){
+ const L=m.role==='leader',sh=`<select data-m="${m.id}" data-f="share" aria-label="Share">${SH.map(([k,l])=>`<option value="${k}" ${m.share===k?'selected':''}>${l}</option>`).join('')}</select>${m.share==='man'?`<input type="number" min="0" data-m="${m.id}" data-f="manD" value="${m.manD}" aria-label="Damage"> dmg <input type="number" min="0" data-m="${m.id}" data-f="manF" value="${m.manF}" aria-label="Fatigue"> fat`:''}`;
+ const roll=m.role==='ritualist'?`<button class="x" data-rollc="${m.id}">Roll</button>`:L?`<button class="x" data-rollb="1">Roll</button>`:'';
+ return `<div class="mem ${m.att?'att':''}">
+  <input type="text" data-m="${m.id}" data-f="name" value="${esc(m.name)}" aria-label="Name" style="font:700 14px var(--serif)">
+  ${m.role==='assistant'||m.role==='outside'?'<span></span>':`<input type="number" data-m="${m.id}" data-f="bonus" value="${m.bonus}" aria-label="Bonus" title="${L?'Soulforging Tools (Cha)':'Performance (Cha)'}">`}
+  ${m.role==='assistant'||m.role==='outside'?'<span></span>':`<label title="Advantage"><input type="checkbox" data-m="${m.id}" data-f="adv" ${m.adv?'checked':''}>adv</label>`}
+  ${m.att&&!L?'':`<button class="x" data-rmm="${m.id}" aria-label="Remove" ${L?'hidden':''}>✕</button>`}
+  <div class="full">${L?`<span class="lb">Attunee?</span><select data-lead-att="1" aria-label="Leader is the attunee"><option value="0">No</option><option value="1" ${m.att?'selected':''}>Yes</option></select>`:''}
+   ${m.att&&!L?`<span class="lb">Role</span><select data-m="${m.id}" data-f="role" aria-label="Attunee role">${['assistant','ritualist','outside'].map(k=>`<option value="${k}" ${m.role===k?'selected':''}>${roleL[k]}</option>`).join('')}</select>`:''}
+   ${m.role!=='outside'||m.att?`<span class="lb">Drain</span>${sh}`:''}
+   <span class="lb">Cha save</span><input type="number" data-m="${m.id}" data-f="save" value="${m.save}" aria-label="Charisma save">${roll}</div></div>`;
+}
+function renderRoster(){
+ const ms=R().members,L=leader(),A=attunee();
+ const grp=(t,role,list,add)=>`<div class="grp"><h3>${t}</h3>${add?`<button data-addm="${role}">+ Add</button>`:''}</div>${list.map(memRow).join('')}`;
+ $('rRoster').innerHTML=grp('Circle leader · Soulforger','leader',[L])
+  +grp('Assistant · Help: Advantage to the leader','assistant',ms.filter(m=>m.role==='assistant'&&!m.att),1)
+  +grp('Ritualists · each success DC −2','ritualist',ms.filter(m=>m.role==='ritualist'&&!m.att),1)
+  +(A&&!A.role!=='leader'&&A!==L?grp('Attunee','att',[A]):'')
+  +`<p class="note">Circle: ${circle().length} of ${totalPP()} places (the item’s total PP). The attunee takes at least 1 damage and 1 fatigue, even outside the circle.</p>`;
+}
+function renderCircle(){
+ const ms=R().members,st=R().st,inC=ms.filter(m=>m.role!=='outside'),out=ms.filter(m=>m.role==='outside'),X=totalPP();
+ const col={leader:'var(--c8)',assistant:'var(--c4)',ritualist:'var(--soul)',outside:'var(--mut)'};
+ const node=(m,x,y)=>{const c=st.comm?.[m.id],p=st.drain?.per[m.id],lab=c?(c.ok?'✓':'✗'):'';return `<g><circle cx="${x}" cy="${y}" r="26" fill="#121a33" stroke="${col[m.role]}" stroke-width="3"/>${m.att?`<circle cx="${x}" cy="${y}" r="32" fill="none" stroke="var(--c8)" stroke-dasharray="4 3"/>`:''}<text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="${col[m.role]}">${esc((m.name||'?').slice(0,2))}</text><text x="${x}" y="${y+48}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(m.name||roleL[m.role])}${lab?' '+lab:''}</text>${p?`<text x="${x}" y="${y+64}" text-anchor="middle" font-size="12.5" fill="#ff9d94">−${p.d} · ${p.f} fat.</text>`:''}</g>`};
+ const n=inC.length,R0=150;
+ const nodes=inC.map((m,i)=>{const a=-Math.PI/2+i*2*Math.PI/Math.max(n,1);return node(m,250+R0*Math.cos(a),250+R0*Math.sin(a))}).join('')+out.map((m,i)=>node(m,60+i*90,540)).join('');
+ const lit=st.phase>=4;
+ $('rCircle').innerHTML=`<svg viewBox="0 0 500 610" role="img" aria-label="Ritual circle">
+  <image class="rimg ${lit?'lit':''}" href="${IMG}ritual-circle.webp" x="10" y="5" width="480" height="489"/>
+  <g class="core ${lit?'lit':''}"><image href="${IMG}${lit?'soulcore':'soulcore-dormant'}.webp" x="${250-62}" y="${250-70}" width="124" height="140"/>
+  <text x="250" y="262" text-anchor="middle" class="num core" font-size="${String(ROMAN[Math.min(X,11)]||'').length>3?26:34}">${X?ROMAN[Math.min(X,11)]:''}</text><text x="250" y="286" text-anchor="middle" font-size="11" fill="var(--gold-hi)" style="paint-order:stroke;stroke:#000;stroke-width:3px">PP Soulcore</text></g>
+  ${out.length?`<text x="250" y="512" text-anchor="middle" font-size="12" fill="var(--mut)">Outside the circle</text>`:''}
+  ${nodes}</svg>`;
+}
+
+function ritClick(t){let d;
+ if((d=t.closest('[data-v2]'))){go(d.dataset.v2);return true}
+ if(t.id==='rStart'){R().st={phase:1};save();renderRitual();return true}
+ if(t.id==='rComm'){ritualists().forEach(m=>{if(!R().st.comm?.[m.id])rollComm(m)});R().st.phase=2;save();renderRitual();return true}
+ if(t.id==='rShare'){R().st.phase=3;save();renderRitual();return true}
+ if(t.id==='rBind'||t.id==='rRetry'||t.closest('[data-rollb]')){if(R().st.phase!==3){toast('Not yet: follow the steps on the left.');return true}rollBind();save();renderRitual();return true}
+ if(t.id==='rDrain'){rollDrain();save();renderRitual();return true}
+ if((d=t.closest('[data-rollc]'))){const st=R().st;if(st.phase!==1){toast('The communion is step 1.');return true}rollComm(R().members.find(m=>m.id===d.dataset.rollc));if(ritualists().every(m=>st.comm[m.id]))st.phase=2;save();renderRitual();return true}
+ if((d=t.closest('[data-addm]'))){R().members.push(mem({role:d.dataset.addm,name:d.dataset.addm==='assistant'?'Assistant':'Ritualist'}));save();renderRitual();return true}
+ if((d=t.closest('[data-rmm]'))){R().members=R().members.filter(m=>m.id!==d.dataset.rmm);save();renderRitual();return true}
+ return false}
+function ritChange(t){
+ if(t.dataset.m){const m=R().members.find(x=>x.id===t.dataset.m);if(m){const f=t.dataset.f;m[f]=t.type==='checkbox'?t.checked:t.type==='number'?+t.value:t.value;save();renderRitual()}}
+ else if(t.dataset.leadAtt){const r=R(),L=leader();if(t.value==='1'){r.members=r.members.filter(m=>!m.att||m===L);L.att=true}else{L.att=false;r.members.push(mem({role:'ritualist',name:'Attunee',att:true}))}save();renderRitual()}
+ else if(t.id==='rName'){it().name=t.value;save()}
+ else if(t.id==='rBound'){R().bound=+t.value;save();renderRitual()}
+}
+
+
+/* ---------- routing & render ---------- */
+const VIEWS=['creatures','catalysts','inventory','item','ritual'];
+let view='item';
+function go(v){v=({index:'creatures',forge:'item',powers:'catalysts'})[v]||v;if(!VIEWS.includes(v))v='item';view=v;try{history.replaceState(null,'','#'+v)}catch(e){}render()}
+function render(){
+ VIEWS.forEach(v=>$('v-'+v).hidden=v!==view);
+ document.querySelectorAll('#nav [data-v]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===view||(view==='ritual'&&a.dataset.v==='item')));
+ document.querySelectorAll('#nav [aria-current]').forEach(a=>a.setAttribute('aria-current','page'));
+ {const N=['rules','catalysts','item','inventory','creatures'],act=view==='ritual'?'item':view,k=N.indexOf(act);
+  N.forEach((n,i)=>{const el=document.querySelector(`#nav [data-n="${n}"]`);if(el)el.style.order=((i-k+2)%5+5)%5})}
+ $('navChar').textContent='· '+store.cur.replace(/ \(example\)$/,'');
+ if(view==='creatures')renderCreatures();if(view==='catalysts')renderCatalysts();if(view==='inventory')renderInventory();if(view==='item')renderItem();if(view==='ritual')renderRitual();
+ if(view==='creatures'||view==='catalysts')renderFast();
+}
+
+/* ---------- events ---------- */
+if(!CATS.length)document.querySelector('main').insertAdjacentHTML('afterbegin','<p class="warn" style="padding:12px 16px">The catalyst data (soulforge-data.js) did not load.</p>');
+$('cT').innerHTML+=Object.keys(TINFO).map(t=>`<option>${esc(t)}</option>`).join('');
+$('cP').innerHTML+=Array.from({length:11},(_,k)=>`<option value="${k+1}">${k+1} PP · ${TIER[k+1]}</option>`).join('');
+['cQ','cT','cP','cS'].forEach(id=>$(id).addEventListener('input',()=>{cShown=80;renderCreatures()}));
+const nymSync=()=>{['cNym','kNym'].forEach(id=>{if($(id))$(id).checked=NYM})};nymSync();
+['cNym','kNym'].forEach(id=>$(id)?.addEventListener('change',e=>{NYM=e.target.checked;CORE?.setNymedesEnabled(NYM);nymSync();render()}));
+$('kQ').addEventListener('input',e=>pSet('q',e.target.value.trim().toLowerCase()));
+for(const [id,k] of [['kKind','kind'],['kEl','el'],['kCond','co'],['kSkill','sk'],['kUse','use'],['kType','type'],['kSort','sort']])$(id).addEventListener('change',e=>pSet(k,e.target.value));
+$('kMin').addEventListener('change',e=>{PF.min=+e.target.value;if(PF.max<PF.min)PF.max=PF.min;pShown=60;renderCatalysts()});
+$('kMax').addEventListener('change',e=>{PF.max=+e.target.value;if(PF.min>PF.max)PF.min=PF.max;pShown=60;renderCatalysts()});
+$('kReset').addEventListener('click',()=>{pReset();renderCatalysts()});
+document.querySelectorAll('#nav [data-v]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.v)}));
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+addEventListener('resize',()=>requestAnimationFrame(drawLinks));
+
+document.addEventListener('click',e=>{
+ const t=e.target;let d;
+ if(t.closest('dialog')){if((d=t.closest('[data-pick]'))){const p=picks[+d.dataset.pick];dlg.close();p?.fn();save();render()}return}
+ if((d=t.closest('[data-cre]'))){curCre=d.dataset.cre;renderCreatures();return}
+ if(t.closest('[data-cmore]')){cShown+=80;renderCreatures();return}
+ if(t.closest('[data-pmore]')){pShown+=60;renderCatalysts();return}
+ if((d=t.closest('[data-clr]'))){const k=d.dataset.clr;if(k==='pp'){PF.min=0;PF.max=99}else PF[k]='';if(k==='q')$('kQ').value='';pShown=60;renderCatalysts();return}
+ if((d=t.closest('[data-peq]'))){const r=CATS[+d.dataset.peq],tg=r.t,fk=r.x.power.flat_key||'';pReset();PF.kind=tg.kind;if(tg.sk)PF.sk=tg.sk;else if(fk){PF.fk=fk;PF.fkName=sameAsLabel(r.x.power)}else if(tg.el.length)PF.el=tg.el[0];else if(tg.co.length)PF.co=tg.co[0];renderCatalysts();$('kList').scrollTop=0;toast('Every source of this power, cheapest first',1);return}
+ if((d=t.closest('[data-pcre]'))){curCre=d.dataset.pcre;$('cQ').value='';go('creatures');return}
+ if((d=t.closest('[data-soulc]'))){addCat(d.dataset.soulc,1);return}
+ if((d=t.closest('[data-invc]'))){addCat(d.dataset.invc,0);return}
+ if((d=t.closest('[data-soulg]'))){addGem(d.dataset.soulg,1);return}
+ if((d=t.closest('[data-invg]'))){addGem(d.dataset.invg,0);return}
+ if((d=t.closest('[data-invr]'))){addInv({k:'r',name:d.dataset.invr,cre:d.dataset.cre2});toast('Added to the inventory.',1);save();render();return}
+ if((d=t.closest('[data-untarget]'))){target=null;pReset();render();return}
+ if((d=t.closest('[data-ft]'))){ch().fast=d.dataset.ft;save();renderFast();return}
+ if((d=t.closest('[data-set]'))){if(setInItem(d.dataset.set,target&&inv(d.dataset.set).k===target.kind?target.slot:null))target=null;save();render();return}
+ if((d=t.closest('[data-rm]'))){const u=d.dataset.rm,o=usedIn(u);if(o){const s=o.i.slots[o.s];if(s.g===u){s.g=null;s.c=null}else s.c=null}ch().inv=ch().inv.filter(x=>x.u!==u);save();render();return}
+ if((d=t.closest('[data-open]'))){ch().curItem=d.dataset.open;save();go('item');return}
+ if((d=t.closest('[data-newitem]'))){const x=blankItem();ch().items.push(x);ch().curItem=x.id;save();go('item');return}
+ if((d=t.closest('[data-addc]'))){pickCat(+d.dataset.addc);return}
+ if((d=t.closest('[data-addg]'))){pickGem(+d.dataset.addg);return}
+ if((d=t.closest('[data-remc]'))){it().slots[+d.dataset.remc].c=null;save();render();return}
+ if((d=t.closest('[data-remg]'))){const s=it().slots[+d.dataset.remg];s.g=null;s.c=null;save();render();return}
+ if((d=t.closest('[data-addt]'))){pickTier(+d.dataset.addt);return}
+ if((d=t.closest('[data-remt]'))){delete it().picks[d.dataset.remt];save();render();return}
+ if(t.id==='bForge'){const F=forgeState(it());if(F.st==='green'){const i=it();if(!i.rite)i.rite=newRite();i.rite.st={phase:0};i.rite.name=i.name;save();go('ritual')}else toast(F.why[0]);return}
+ if(ritClick(t))return;
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-open],[data-cre]')){e.preventDefault();e.target.click()}});
+document.addEventListener('change',e=>{const t=e.target,i=it();
+ if(t.id==='iName'){i.name=t.value||'Unnamed item';save();return}
+ if(t.id==='iType'){i.type=t.value;save();render();return}
+ if(t.id==='iBase'){i.base=t.value;save();return}
+ if(t.id==='iPath'){i.path=t.value;i.picks={};save();render();return}
+ if(t.id==='charSel'){store.cur=t.value;target=null;save();render();return}
+ ritChange(t);
+});
+/* characters */
+$('bNew').onclick=()=>openDlg('new','New character','Each character keeps their own inventory and items.',{input:true});
+$('bDel').onclick=()=>openDlg('del',`Delete “${store.cur}”?`,'Their inventory and items are removed from this browser.');
+$('bExp').onclick=()=>openDlg('exp','Export',`Copy this text to keep “${store.cur}”, or to move them to another browser or the future desktop app.`,{text:JSON.stringify({name:store.cur,...ch()},null,1)});
+$('bImp').onclick=()=>openDlg('imp','Import a character','Paste text from Export.',{text:''});
+$('dCancel').onclick=()=>dlg.close();
+$('dCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('dTa').value);toast('Copied.',1)}catch(e){$('dTa').select();toast('Select all and copy by hand.')}};
+$('dOk').onclick=()=>{
+ if(mode==='new'){const n=$('dIn').value.trim();if(!n){toast('Give a name.');return}if(store.chars[n]){toast('That name exists.');return}const x=blankItem();store.chars[n]={inv:[],items:[x],curItem:x.id,fast:'c'};store.cur=n}
+ else if(mode==='del'){delete store.chars[store.cur];if(!Object.keys(store.chars).length)store.chars['Bob (example)']=demo();store.cur=Object.keys(store.chars)[0]}
+ else if(mode==='imp'){try{const o=JSON.parse($('dTa').value);if(!o.name||!Array.isArray(o.inv)||!Array.isArray(o.items))throw 0;const{name,...rest}=o;store.chars[name]=rest;store.cur=name}catch(e){toast('That text is not an exported character.');return}}
+ dlg.close();target=null;save();render()};
+$('dIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('dOk').click()});
+const ro=new ResizeObserver(()=>requestAnimationFrame(drawLinks));ro.observe($('itemp'));
+go(location.hash.slice(1)||'item');
+}
+
 </script>
 </body>
 </html>
