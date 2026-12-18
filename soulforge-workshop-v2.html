@@ -62,9 +62,26 @@ main{min-height:0}
 .x{min-height:28px;padding:2px 8px;font-size:12px;background:none}
 .tag{font:500 12px var(--serif);border:1px solid var(--line);border-radius:8px;padding:0 6px;color:var(--mut);white-space:nowrap}
 /* gem icon with roman numeral */
-.gi{--gc:var(--c1);width:40px;height:40px;flex:none;display:inline-grid;place-items:center;position:relative;vertical-align:middle}
-.gi::before{content:"";position:absolute;inset:6px;transform:rotate(45deg);background:linear-gradient(135deg,color-mix(in srgb,var(--gc) 55%,#fff),var(--gc) 55%,color-mix(in srgb,var(--gc) 60%,#000));border:1.5px solid rgba(255,255,255,.5);border-radius:3px;box-shadow:0 0 10px color-mix(in srgb,var(--gc) 45%,transparent)}
-.gi span{position:relative;font:700 12px var(--deco);color:#111}
+.gi{width:40px;height:40px;flex:none;display:inline-grid;place-items:center;position:relative;vertical-align:middle;background:var(--gi) center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.gi.none{--gi:url(assets/img/soulforge/gem-socket-empty.webp);opacity:.8}
+.gi span{position:relative;font:700 12px var(--deco);color:#fff;text-shadow:0 0 2px #000,0 0 5px #000,0 1px 2px #000}
+.gi.none span{color:var(--gold)}
+.ci{height:17px;width:auto;vertical-align:-3px;margin-right:5px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.ri{width:42px;height:42px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.ti{width:38px;height:58px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+svg .num{font-family:var(--deco);font-weight:700;fill:#fff;stroke:#0b0f1e;stroke-width:.14em;paint-order:stroke;stroke-linejoin:round}
+svg .num.emp{fill:var(--gold);opacity:.75}
+svg .num.core{fill:#fff3dc;stroke:#3a1606}
+.stage .slot image{transition:filter .15s}
+.stage .slot:hover image,.stage .slot:focus image{filter:brightness(1.2) drop-shadow(0 0 14px var(--gold-hi))}
+.stage .core.lit image{filter:drop-shadow(0 0 22px rgba(255,138,61,.75))}
+.stage .slot.pend .ring{animation:sfpulse 1.6s ease-in-out infinite}
+@keyframes sfpulse{50%{opacity:.3}}
+.circle .rimg{filter:brightness(.72) saturate(.8);transition:filter .6s}
+.circle .rimg.lit{filter:brightness(1.05) drop-shadow(0 0 18px rgba(255,138,61,.55))}
+.circle svg text{paint-order:stroke;stroke:#0b0f1e;stroke-width:3.5px;stroke-linejoin:round}
+.circle .core.lit image{filter:drop-shadow(0 0 16px rgba(255,138,61,.8))}
+@media (prefers-reduced-motion:reduce){.stage .slot.pend .ring{animation:none}}
 .gi.big{width:54px;height:54px}.gi.big span{font-size:15px}
 .grow{display:flex;gap:8px;align-items:center}
 .grow>div{flex:1}
@@ -148,7 +165,6 @@ svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;o
 .invh label{color:var(--mut);font-size:13px}
 .mini{display:flex;gap:2px;margin-top:4px}
 .mini .gi{width:30px;height:30px}.mini .gi span{font-size:10px}
-.mini .gi.none::before{background:none;border-style:dashed;box-shadow:none}
 /* popover / dialog */
 dialog{background:#111833;color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:min(560px,92vw);width:100%;max-height:80vh}
 dialog::backdrop{background:rgba(0,0,0,.6)}
@@ -294,6 +310,7 @@ dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflo
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
 <script src="soulforge-data.js"></script>
+<script src="soulcore-paths.js"></script>
 <script src="javascripts/fh-soulforge-core.js"></script>
 <script>/* the site's side navigation, only on the site itself */
 if(/github\.io$/.test(location.hostname)){const l=document.createElement('link');l.rel='stylesheet';l.href='stylesheets/fh-sidenav.css';document.head.appendChild(l);for(const s of['javascripts/fh-nav.js','javascripts/fh-sidenav.js']){const e=document.createElement('script');e.src=s;e.defer=true;document.body.appendChild(e)}}</script>
@@ -336,43 +353,38 @@ const COL=pp=>!pp?'var(--raw)':pp<=1?'var(--c1)':pp<=3?'var(--c2)':pp<=5?'var(--
 const FORGE={0:0,1:25,2:100,3:300,4:1000,5:3000,6:10000,7:22500,8:50000,9:110000,10:250000,11:560000};
 const gp=n=>n.toLocaleString('en-US')+' gp';
 const ROM=['I','II','III'];
-const gemIcon=(pp,big)=>`<span class="gi${big?' big':''}" style="--gc:${COL(pp)}" title="${pp} PP soulgem"><span>${ROMAN[pp]||pp}</span></span>`;
+const IMG='assets/img/soulforge/';
+const RAR=pp=>pp<=1?'common':pp<=3?'uncommon':pp<=5?'rare':pp<=7?'very-rare':pp<=9?'legendary':'epic';
+const GEMF=pp=>IMG+'gem-'+RAR(pp)+'.webp';
+const RAWF=m=>{m=String(m||'').toLowerCase();const k=['bone','pelt','horn','scale','chitin','skin','plating','bark'].find(x=>m.includes(x));return IMG+'raw-'+(k==='scale'?'scales':k||(/gear/.test(m)?'plating':/root/.test(m)?'bark':/membrane|flesh/.test(m)?'skin':'bone'))+'.webp'};
+const rawIcon=m=>`<img class="ri" src="${RAWF(m)}" alt="" loading="lazy">`;
+const catIcon=`<img class="ci" src="${IMG}catalyst.webp" alt="">`;
+const gemIcon=(pp,big)=>`<span class="gi${big?' big':''}" style="--gi:url(${GEMF(pp)})" title="${pp} PP soulgem"><span>${ROMAN[pp]||pp}</span></span>`;
 
 const TYPES={weapon:{l:'Weapon',paths:['Guardian','Explorer','Offensive'],bases:['Longsword','Shortsword','Greatsword','Rapier','Scimitar','Dagger','Battleaxe','Greataxe','Warhammer','Mace','Spear','Glaive','Halberd','Quarterstaff','Longbow','Shortbow','Light Crossbow','Heavy Crossbow']},
  armor:{l:'Armor',paths:['Light','Medium','Heavy'],bases:['Leather','Studded Leather','Chain Shirt','Scale Mail','Breastplate','Half Plate','Chain Mail','Splint','Plate','Shield']},
  wondrous:{l:'Wondrous',paths:['Savant','Cannon','Support'],bases:['Amulet','Ring','Cloak','Boots','Gloves','Belt','Circlet','Bracers','Orb','Wand','Staff']},
  body:{l:'Body Forging',paths:['Druid','Monk','Barbarian'],bases:['Hands','Eyes','Heart','Skin','Spine']}};
 const PROFILE={Guardian:'Protect the bearer and their allies',Explorer:'Travel, survive, discover',Offensive:'Hit hard',Light:'Mobility and stealth',Medium:'Versatility',Heavy:'Take the blow and hold the line',Savant:'Knowledge, detection, utility',Cannon:'Offensive spells, melee or ranged',Support:'Healing and bolstering allies',Druid:'Nature, senses, animal forms',Monk:'Unarmed strikes, mobility, discipline',Barbarian:'Rage and endurance'};
+/* The 12 Soulcore paths come from soulcore-paths.js (window.SF_SOULCORE); the Guardian list below is only a fallback. */
+const SC=window.SF_SOULCORE||null;
+if(SC){for(const k in TYPES)if(SC.types[k])TYPES[k].paths=SC.types[k].paths;for(const n in SC.paths)PROFILE[n]=SC.paths[n].identity;}
 const TIERS=[[3,'I','Edge'],[5,'II','Cantrip, 1/short rest'],[7,'III','Minor boost'],[9,'IV','1st-level spell, 1/long rest'],[11,'V','Immortal Soul']];
-const TREE={Guardian:{
+const TREE=SC?Object.fromEntries(Object.keys(SC.paths).map(n=>[n,SC.tree(n)])):{Guardian:{
 3:[['Sentinel','Edge on Vigilance when you keep watch or look out for an ambush'],['Shepherd','Edge on Leadership when you direct allies to protect one another'],['Shoulder','Edge on Athletics when you carry or drag an ally to safety'],['Field Medic','Edge on Medicine when you stabilize or treat an ally'],['Campaign Forge','Edge on Smith’s, always']],
 5:[['Resistance','An ally reduces damage of a chosen type by 1d4'],['Spare the Dying','Stabilize a fallen ally within 30 ft'],['Guidance','An ally adds 1d4 to checks with a chosen skill'],['Sacred Flame','Radiant, ignores cover: 2d8 from 5 to 10 PP'],['Shocking Grasp','Lightning, no opportunity attacks: 2d8']],
 7:[['Careful Ward','Metamagic 1/short rest: up to 2 allies succeed on a catalyst’s save'],['Steadfast','Metamagic 1/short rest: a catalyst’s duration doubles'],['Firm Guard','+1 to the DC of every spell-type catalyst'],['Iron Mind','+2 to Concentration saves'],['Anchor','Edge to resist or escape a grapple']],
 9:[['Shield','+5 AC until your next turn'],['Bless','Allies add 1d4 to attacks and saves, 7 creatures at 9 PP'],['Shield of Faith','+2 AC to an ally for 10 minutes'],['Sanctuary','Attackers of the ward must pass a Wisdom save'],['Healing Word','Heal an ally within 60 ft, 10d4 + mod at 9 PP']]}};
 const SOUL11='The item remembers its bearer: it reforms if destroyed, senses its bearer and returns to their hand.';
 
+/* Shapes: drawn from the generated pictures (assets/img/soulforge/item-*.webp).
+   Coordinates are in the original 1024 x 1536 picture; crop = [x, y, w, h] kept in the webp.
+   slots = socket centres, gw/gh = drawn gem size, core = round socket, cs = drawn Soulcore height. */
 const SHAPES={
-weapon:{slots:[[120,125],[120,195],[120,265]],core:[120,440],svg:`
- <path d="M120 18 L146 84 L146 330 L94 330 L94 84 Z" fill="url(#steel)" stroke="#8d8279" stroke-width="2"/>
- <path d="M120 30 L120 320" stroke="#6d635c" stroke-width="2"/>
- <path d="M30 338 Q22 372 60 372 Q100 368 120 354 Q140 368 180 372 Q218 372 210 338 Q170 356 120 348 Q70 356 30 338 Z" fill="url(#bronze)" stroke="#5b4630" stroke-width="2"/>
- <rect x="92" y="326" width="56" height="26" rx="4" fill="url(#bronze)" stroke="#5b4630" stroke-width="2"/>
- <rect x="106" y="360" width="28" height="56" rx="5" fill="#4a3226" stroke="#2c1d16" stroke-width="2"/>
- <path d="M106 372 L134 366 M106 386 L134 380 M106 400 L134 394" stroke="#2c1d16" stroke-width="3"/>`},
-armor:{slots:[[86,175],[154,175],[120,250]],core:[120,330],svg:`
- <path d="M62 78 Q120 56 178 78 L222 112 L200 196 L188 330 Q120 392 52 330 L40 196 L18 112 Z" fill="url(#steel)" stroke="#8d8279" stroke-width="2"/>
- <path d="M90 70 Q120 104 150 70" fill="none" stroke="#5f5650" stroke-width="4"/>
- <path d="M120 100 L120 372" stroke="#6d635c" stroke-width="2"/>
- <path d="M48 214 Q120 240 192 214 M52 284 Q120 310 188 284" fill="none" stroke="#6d635c" stroke-width="2"/>
- <path d="M18 112 L40 196 L62 150 Z M222 112 L200 196 L178 150 Z" fill="url(#bronze)" stroke="#5b4630" stroke-width="2"/>`},
-wondrous:{slots:[[120,245],[66,350],[174,350]],core:[120,330],svg:`
- <path d="M40 30 Q50 180 104 232 M200 30 Q190 180 136 232" fill="none" stroke="#b08a4a" stroke-width="5" stroke-dasharray="9 5" stroke-linecap="round"/>
- <circle cx="120" cy="325" r="100" fill="url(#bronze)" stroke="#5b4630" stroke-width="3"/>
- <circle cx="120" cy="325" r="82" fill="none" stroke="#5b4630" stroke-width="2" stroke-dasharray="4 6"/>`},
-body:{slots:[[120,58],[34,262],[206,262]],core:[120,165],svg:`
- <circle cx="120" cy="58" r="34" fill="url(#bone)" stroke="#7d7066" stroke-width="2"/>
- <path d="M78 104 L162 104 L176 252 L152 262 L156 446 L130 446 L120 304 L110 446 L84 446 L88 262 L64 252 Z" fill="url(#bone)" stroke="#7d7066" stroke-width="2"/>
- <path d="M80 110 L40 250 M160 110 L200 250" stroke="#bcae9e" stroke-width="20" stroke-linecap="round"/>`}};
+weapon:{crop:[282,43,459,1450],slots:[[510,320],[510,487],[510,657]],gw:112,gh:136,core:[510,1405],cs:200,empty:1},
+armor:{crop:[28,91,967,1377],slots:[[379,491],[641,491],[509,670]],gw:146,gh:180,core:[509,1030],cs:210},
+wondrous:{crop:[45,38,925,1368],slots:[[509,665],[275,1038],[743,1038]],gw:206,gh:206,core:[510,912],cs:268},
+body:{crop:[141,49,737,1436],slots:[[511,112],[229,741],[790,741]],gw:58,gh:70,core:[543,396],cs:150,empty:1}};
 
 /* ---------- state ---------- */
 const LS='fh-sf-proto-v2';
@@ -408,14 +420,14 @@ let target=null; // {kind:'c'|'g', slot}
 function creLine(name){const c=CRE[name];return c?`${esc(c.name)} (${esc(c.type)}${c.spirit?' Spirit':''}) · CR ${esc(c.cr)}`:esc(name||'')}
 const typeLine=c=>c?`${esc(c.type)}${c.spirit?' · Spirit':''} · CR ${esc(c.cr)}`:'';
 function gemBody(pp,name){const c=CRE[name];return `<b class="t">${pp} PP · ${esc(name||'Unknown creature')}</b><span class="o">${typeLine(c)}</span>`}
-function catFrame(c,acts='',extra='',full){return `<div class="fr ${extra}" style="--fc:${COL(c[4])}"><span class="pp">${c[4]} PP</span><b class="t" title="${esc(c[0])}">${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' Spirit':''}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`}
+function catFrame(c,acts='',extra='',full){return `<div class="fr ${extra}" style="--fc:${COL(c[4])}"><span class="pp">${c[4]} PP</span><b class="t" title="${esc(c[0])}">${catIcon}${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' Spirit':''}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`}
 function invFrame(e,acts=''){
  const u=usedIn(e.u),usedTxt=u?`<span class="tag">in ${esc(u.i.name)} · ${ROM[u.s]}</span>`:'';
  if(e.k==='c')return catFrame(catOf(e),usedTxt+acts,u?'used':'');
  if(e.k==='g')return `<div class="fr ${u?'used':''}" style="--fc:${COL(e.pp)}"><div class="grow">${gemIcon(e.pp)}<div>${gemBody(e.pp,e.cre)}</div></div><div class="acts">${usedTxt}${acts}</div></div>`;
- return `<div class="fr"><b class="t">${esc(e.cre)} ${esc(e.name)}</b><span class="o">${esc(CRE[e.cre]?.type||'Material')} · raw ingredient, no PP</span>${acts?`<div class="acts">${acts}</div>`:''}</div>`;
+ return `<div class="fr"><div class="grow">${rawIcon(e.name)}<div><b class="t">${esc(e.cre)} ${esc(e.name)}</b><span class="o">${esc(CRE[e.cre]?.type||'Material')} · raw ingredient, no PP</span></div></div>${acts?`<div class="acts">${acts}</div>`:''}</div>`;
 }
-function itemFrame(i){const X=itemPP(i);return `<div class="fr click" style="--fc:${COL(Math.min(X,11))}" data-open="${i.id}" tabindex="0"><span class="pp">${X} PP</span><b class="t">${esc(i.name)}</b><span class="o">${esc(i.base)} · ${TYPES[i.type].l}${i.path?' · '+esc(i.path):''}</span><div class="mini">${i.slots.map(s=>{const g=s.g&&inv(s.g);return g?gemIcon(g.pp):'<span class="gi none"><span></span></span>'}).join('')}</div><div class="e">${X?TIER[Math.min(X,11)]:'No power yet'}${pendingOf(i).length?' · <span style="color:var(--warn)">changes waiting for the forge</span>':''}</div></div>`}
+function itemFrame(i){const X=itemPP(i);return `<div class="fr click" style="--fc:${COL(Math.min(X,11))}" data-open="${i.id}" tabindex="0"><span class="pp">${X} PP</span><div class="grow"><img class="ti" src="${IMG}item-${i.type}.webp" alt="" loading="lazy"><div><b class="t">${esc(i.name)}</b><span class="o">${esc(i.base)} · ${TYPES[i.type].l}${i.path?' · '+esc(i.path):''}</span><div class="mini">${i.slots.map(s=>{const g=s.g&&inv(s.g);return g?gemIcon(g.pp):'<span class="gi none"><span></span></span>'}).join('')}</div></div></div><div class="e">${X?TIER[Math.min(X,11)]:'No power yet'}${pendingOf(i).length?' · <span style="color:var(--warn)">changes waiting for the forge</span>':''}</div></div>`}
 
 /* ---------- fast inventory ---------- */
 const FT=[['i','Soulforged items'],['c','Catalysts'],['g','Soulgems'],['r','Raw ingredients']];
@@ -482,7 +494,7 @@ function renderCreatures(){
   <h3 class="sec">Catalysts (${c.cats.length})</h3>
   ${c.cats.map(k=>catFrame(k,`<button data-soulc="${esc(KEY(k))}">Add to Soulcore</button><button data-invc="${esc(KEY(k))}">Add to Inventory</button>`,'',1)).join('')}
   <h3 class="sec">Raw ingredients</h3>
-  ${(T.str||'bone').split(/,\s*/).map(m=>`<div class="fr"><b class="t">${esc(c.name)} ${esc(m)}</b><span class="o">Plain stock for the object, no PP</span><div class="acts"><button data-invr="${esc(m)}" data-cre2="${esc(c.name)}">Add to Inventory</button></div></div>`).join('')}`;
+  ${(T.str||'bone').split(/,\s*/).map(m=>`<div class="fr"><div class="grow">${rawIcon(m)}<div><b class="t">${esc(c.name)} ${esc(m)}</b><span class="o">Plain stock for the object, no PP</span></div></div><div class="acts"><button data-invr="${esc(m)}" data-cre2="${esc(c.name)}">Add to Inventory</button></div></div>`).join('')}`;
 }
 
 /* ---------- Catalyst Index (filters and tags of the live Power Index) ---------- */
@@ -583,25 +595,36 @@ function forgeState(i){
 function slotStatus(s,part){const b=s.bound||{};if((s[part]||null)===(b[part]||null))return s[part]?'<span class="st b">Bound</span>':'';return s[part]?'<span class="st p">New, not forged</span>':'<span class="st p">Removed, not forged</span>'}
 function renderItem(){
  const i=it(),X=itemPP(i),sh=SHAPES[i.type],T=TYPES[i.type];
- if(!T.bases.includes(i.base))i.base=T.bases[0];if(i.path&&!T.paths.includes(i.path))i.path='';
+ if(!T.bases.includes(i.base))i.base=T.bases[0];if(SC&&SC.was[i.path])i.path=SC.was[i.path];if(i.path&&!T.paths.includes(i.path))i.path='';
  $('iHead').innerHTML=`<input id="iName" value="${esc(i.name)}" aria-label="Item name">
   <div class="pw">Soulcore · power ${X} PP${X?' · '+TIER[Math.min(X,11)]:''}</div>
   <div class="dd"><select id="iType" aria-label="Type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${i.type===k?'selected':''}>${t.l}</option>`).join('')}</select>
   <select id="iBase" aria-label="Item">${T.bases.map(b=>`<option ${i.base===b?'selected':''}>${b}</option>`).join('')}</select>
   <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>`<option ${i.path===p?'selected':''}>${p}</option>`).join('')}</select></div>`;
- $('iCats').innerHTML=i.slots.map((s,k)=>{const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard" id="cc${k}" style="--fc:${COL(ppOf(c))}"><span class="pp">${ppOf(c)} PP</span><b class="t" title="${esc(catOf(c)[0])}">${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><div class="e c" title="${esc(catOf(c)[6])}">${esc(catOf(c)[6])}</div>${slotStatus(s,'c')}</div>`:`<div class="fr scard empty" id="cc${k}"><b class="t">Catalyst ${ROM[k]}</b><span class="hint">${g?`Up to ${g.pp} PP.`:'Set a soulgem first.'}</span> ${slotStatus(s,'c')}</div>`;
+ $('iCats').innerHTML=i.slots.map((s,k)=>{const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard" id="cc${k}" style="--fc:${COL(ppOf(c))}"><span class="pp">${ppOf(c)} PP</span><b class="t" title="${esc(catOf(c)[0])}">${catIcon}${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><div class="e c" title="${esc(catOf(c)[6])}">${esc(catOf(c)[6])}</div>${slotStatus(s,'c')}</div>`:`<div class="fr scard empty" id="cc${k}"><b class="t">Catalyst ${ROM[k]}</b><span class="hint">${g?`Up to ${g.pp} PP.`:'Set a soulgem first.'}</span> ${slotStatus(s,'c')}</div>`;
   return `<div class="grow"><div class="side" style="display:flex;flex-direction:column;gap:4px;flex:none"><button data-addc="${k}">Add</button><button data-remc="${k}" ${c?'':'disabled'}>Remove</button></div>${card}</div>`}).join('');
- $('iGems').innerHTML=i.slots.map((s,k)=>{const g=s.g&&inv(s.g);const card=g?`<div class="fr scard" id="gc${k}" style="--fc:${COL(g.pp)}"><div class="grow">${gemIcon(g.pp,1)}<div>${gemBody(g.pp,g.cre)}<br>${slotStatus(s,'g')}</div></div></div>`:`<div class="fr scard empty" id="gc${k}"><b class="t">Soulgem ${ROM[k]}</b><span class="hint">Empty</span> ${slotStatus(s,'g')}</div>`;
+ $('iGems').innerHTML=i.slots.map((s,k)=>{const g=s.g&&inv(s.g);const card=g?`<div class="fr scard" id="gc${k}" style="--fc:${COL(g.pp)}"><div class="grow">${gemIcon(g.pp,1)}<div>${gemBody(g.pp,g.cre)}<br>${slotStatus(s,'g')}</div></div></div>`:`<div class="fr scard empty" id="gc${k}"><div class="grow"><span class="gi big none"><span>${ROM[k]}</span></span><div><b class="t">Soulgem ${ROM[k]}</b><span class="hint">Empty</span> ${slotStatus(s,'g')}</div></div></div>`;
   return `<div class="grow">${card}<div class="side" style="display:flex;flex-direction:column;gap:4px;flex:none"><button data-addg="${k}">Add</button><button data-remg="${k}" ${g?'':'disabled'}>Remove</button></div></div>`}).join('');
- const slots=sh.slots.map(([x,y],k)=>{const s=i.slots[k],g=s.g&&inv(s.g),c=s.c,r=24,dd=`M${x} ${y-r} L${x+r} ${y} L${x} ${y+r} L${x-r} ${y} Z`;
-  return `<g class="slot" data-addg="${k}" style="cursor:pointer">${c?`<circle cx="${x}" cy="${y}" r="30" fill="none" stroke="var(--soul)" stroke-width="2" opacity=".7"/>`:''}<path class="ring" id="sl${k}" d="${dd}" fill="${g?COL(g.pp):'rgba(0,0,0,.35)'}" stroke="${g?'rgba(255,255,255,.6)':'#cbbfb2'}" stroke-width="2" ${g?'':'stroke-dasharray="5 4"'}/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="Cinzel Decorative,Georgia,serif" font-size="14" font-weight="700" fill="${g?'#111':'#cbbfb2'}">${g?ROMAN[g.pp]:ROM[k]}</text></g>`}).join('');
- const[cx,cy]=sh.core,pent=[0,1,2,3,4].map(k=>{const a=-Math.PI/2+k*2*Math.PI/5;return `${(cx+19*Math.cos(a)).toFixed(1)},${(cy+19*Math.sin(a)).toFixed(1)}`}).join(' ');
- $('stage').innerHTML=`<svg viewBox="0 0 240 480" role="img" aria-label="${esc(i.base)}"><defs><linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#e6e2dc"/><stop offset=".5" stop-color="#a9a39c"/><stop offset="1" stop-color="#6f6a65"/></linearGradient><linearGradient id="bronze" x1="0" x2="1"><stop offset="0" stop-color="#d9a861"/><stop offset="1" stop-color="#7a5326"/></linearGradient><linearGradient id="bone" x1="0" x2="1"><stop offset="0" stop-color="#5a4b42"/><stop offset="1" stop-color="#3a2f29"/></linearGradient><radialGradient id="soul"><stop offset="0" stop-color="#fff3dc"/><stop offset="1" stop-color="#ff8a3d"/></radialGradient></defs>
-  <ellipse cx="120" cy="468" rx="90" ry="8" fill="#000" opacity=".35"/>${sh.svg}
-  <g><circle cx="${cx}" cy="${cy}" r="30" fill="#121a33" stroke="#e9cd84" stroke-width="3"/><polygon points="${pent}" fill="${X?'url(#soul)':'#3a2f29'}" stroke="#fff3dc" stroke-width="1.5"/><text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#1a1408">${X}</text></g>${slots}</svg>`;
+ const pend=pendingOf(i),f1=n=>+n.toFixed(1);
+ const slots=sh.slots.map(([x,y],k)=>{const s=i.slots[k],g=s.g&&inv(s.g),c=s.c&&inv(s.c),w=sh.gw,h=sh.gh,p=pend.includes(k),dd=`M${x} ${y-h/2} L${x+w/2} ${y} L${x} ${y+h/2} L${x-w/2} ${y} Z`,fs=f1(Math.max(h*.3,34));
+  const tip=g?`${g.pp} PP soulgem · ${g.cre}${c?' · catalyst '+partName(catOf(c))+' ('+ppOf(c)+' PP)':''}`:`Slot ${ROM[k]}: empty`;
+  return `<g class="slot${p?' pend':''}" data-addg="${k}" style="cursor:pointer"><title>${esc(tip)}${p?' · not forged yet':''}</title>
+   ${c?`<ellipse cx="${x}" cy="${y}" rx="${f1(w*.95)}" ry="${f1(h*.8)}" fill="url(#halo${k})"/>`:''}
+   ${g?`<image href="${GEMF(g.pp)}" x="${f1(x-w*.52)}" y="${f1(y-h*.52)}" width="${f1(w*1.04)}" height="${f1(h*1.04)}" preserveAspectRatio="none"/>`:sh.empty?`<image href="${IMG}gem-socket-empty.webp" x="${f1(x-w*.52)}" y="${f1(y-h*.52)}" width="${f1(w*1.04)}" height="${f1(h*1.04)}" preserveAspectRatio="none" opacity=".9"/>`:''}
+   <path class="ring" id="sl${k}" d="${dd}" fill="transparent" stroke="${p?'var(--ember)':'none'}" stroke-width="${f1(Math.max(w*.06,8))}" stroke-dasharray="${f1(w*.16)} ${f1(w*.1)}"/>
+   <text x="${x}" y="${f1(y+fs*.36)}" text-anchor="middle" class="num ${g?'':'emp'}" font-size="${fs}">${g?ROMAN[g.pp]:ROM[k]}</text>
+   ${c?`<image href="${IMG}catalyst.webp" x="${f1(x+w*.26)}" y="${f1(y+h*.02)}" width="${f1(Math.max(w*.34,40))}" height="${f1(Math.max(w*.66,78))}"/>`:''}</g>`}).join('');
+ const[cx,cy]=sh.core,cs=sh.cs,cw=cs*.883,[bx,by,bw,bh]=sh.crop;
+ const ext=[[bx,by,bx+bw,by+bh],[cx-cw/2,cy-cs/2,cx+cw/2,cy+cs/2],...sh.slots.map(([x,y])=>[x-sh.gw*.6,y-sh.gh*.6,x+sh.gw*.9,y+sh.gh*.8])];
+ const vx0=Math.min(...ext.map(e=>e[0]))-12,vy0=Math.min(...ext.map(e=>e[1]))-12,vx1=Math.max(...ext.map(e=>e[2]))+12,vy1=Math.max(...ext.map(e=>e[3]))+30;
+ const halos=i.slots.map((s,k)=>{const c=s.c&&inv(s.c);return c?`<radialGradient id="halo${k}"><stop offset="0" style="stop-color:${COL(ppOf(c))};stop-opacity:.85"/><stop offset=".55" style="stop-color:${COL(ppOf(c))};stop-opacity:.35"/><stop offset="1" style="stop-color:${COL(ppOf(c))};stop-opacity:0"/></radialGradient>`:''}).join('');
+ $('stage').innerHTML=`<svg viewBox="${f1(vx0)} ${f1(vy0)} ${f1(vx1-vx0)} ${f1(vy1-vy0)}" role="img" aria-label="${esc(i.base)}"><defs>${halos}<radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="${bx+bw/2}" cy="${f1(vy1-34)}" rx="${f1(bw*.42)}" ry="26" fill="url(#shadow)"/>
+  <image href="${IMG}item-${i.type}.webp" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>
+  <g class="core ${X?'lit':''}"><title>Soulcore · ${X} PP${X?' · '+TIER[Math.min(X,11)]:' · dormant'}</title><image href="${IMG}${X?'soulcore':'soulcore-dormant'}.webp" x="${f1(cx-cw/2)}" y="${f1(cy-cs/2)}" width="${f1(cw)}" height="${cs}"/><text x="${cx}" y="${f1(cy+cs*.1)}" text-anchor="middle" class="num core" font-size="${f1(cs*.3)}">${X}</text></g>${slots}</svg>`;
  const tree=TREE[i.path];
- $('iTree').innerHTML=`<h3>Common tree${i.path?' · '+esc(i.path)+': '+esc(PROFILE[i.path]):''}</h3><div class="g">${TIERS.map(([lv,rn,lab])=>{const on=X>=lv,pk=i.picks[lv],o=lv===11?['Immortal Soul',SOUL11]:tree&&pk!=null?tree[lv][pk]:null;
-  return `<div class="tier ${on?'on':'off'}"><span class="lv">${rn} · ${lv} PP</span><span class="ch">${o?esc(o[0]):`<span class="note">${esc(lab)}</span>`}</span>${lv===11?'<span></span>':`<span><button data-addt="${lv}" ${on?'':'disabled'}>Add</button> <button data-remt="${lv}" ${pk!=null?'':'disabled'}>✕</button></span>`}${o&&lv!==11?`<span class="d">${esc(o[1])}</span>`:''}</div>`}).join('')}</div>`;
+ $('iTree').innerHTML=`<h3>Common tree${i.path?' · '+esc(i.path)+': '+esc(PROFILE[i.path]):''}</h3><div class="g">${TIERS.map(([lv,rn,lab])=>{const on=X>=lv,pk=i.picks[lv],tr=SC&&SC.paths[i.path]?SC.paths[i.path].trace11:'',o=lv===11?['Immortal Soul',tr?'Trace of the '+i.path+': '+tr:'']:tree&&pk!=null?tree[lv][pk]:null;
+  return `<div class="tier ${on?'on':'off'}"${lv===11?` title="${esc((SC&&SC.immortal)||SOUL11)}"`:''}><span class="lv">${rn} · ${lv} PP</span><span class="ch">${o?esc(o[0]):`<span class="note">${esc(lab)}</span>`}</span>${lv===11?'<span></span>':`<span><button data-addt="${lv}" ${on?'':'disabled'}>Add</button> <button data-remt="${lv}" ${pk!=null?'':'disabled'}>✕</button></span>`}${o&&o[1]&&(lv!==11||on)?`<span class="d">${esc(o[1])}</span>`:''}</div>`}).join('')}</div>`;
  const F=forgeState(i);
  $('iForge').innerHTML=`<button id="bForge" class="${F.st}" ${F.st==='grey'?'aria-disabled="true"':''}>Soulforge</button><div class="why">${F.why.map(esc).join('<br>')}</div>`;
  requestAnimationFrame(drawLinks);
@@ -743,16 +766,14 @@ function renderCircle(){
  const ms=R().members,st=R().st,inC=ms.filter(m=>m.role!=='outside'),out=ms.filter(m=>m.role==='outside'),X=totalPP();
  const col={leader:'var(--c8)',assistant:'var(--c4)',ritualist:'var(--soul)',outside:'var(--mut)'};
  const node=(m,x,y)=>{const c=st.comm?.[m.id],p=st.drain?.per[m.id],lab=c?(c.ok?'✓':'✗'):'';return `<g><circle cx="${x}" cy="${y}" r="26" fill="#121a33" stroke="${col[m.role]}" stroke-width="3"/>${m.att?`<circle cx="${x}" cy="${y}" r="32" fill="none" stroke="var(--c8)" stroke-dasharray="4 3"/>`:''}<text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="${col[m.role]}">${esc((m.name||'?').slice(0,2))}</text><text x="${x}" y="${y+48}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(m.name||roleL[m.role])}${lab?' '+lab:''}</text>${p?`<text x="${x}" y="${y+64}" text-anchor="middle" font-size="12.5" fill="#ff9d94">−${p.d} · ${p.f} fat.</text>`:''}</g>`};
- const n=inC.length,R0=140;
- const nodes=inC.map((m,i)=>{const a=-Math.PI/2+i*2*Math.PI/Math.max(n,1);return node(m,250+R0*Math.cos(a),250+R0*Math.sin(a))}).join('')+out.map((m,i)=>node(m,60+i*90,470)).join('');
- const runes=Array.from({length:24},(_,i)=>{const a=i*Math.PI/12;return `<path d="M${250+205*Math.cos(a)} ${250+205*Math.sin(a)} l4 -8 l4 8" stroke="var(--soul)" stroke-width="1.5" fill="none" opacity=".5"/>`}).join('');
+ const n=inC.length,R0=150;
+ const nodes=inC.map((m,i)=>{const a=-Math.PI/2+i*2*Math.PI/Math.max(n,1);return node(m,250+R0*Math.cos(a),250+R0*Math.sin(a))}).join('')+out.map((m,i)=>node(m,60+i*90,540)).join('');
  const lit=st.phase>=4;
- $('rCircle').innerHTML=`<svg viewBox="0 0 500 520" role="img" aria-label="Ritual circle">
-  <circle cx="250" cy="250" r="215" fill="none" stroke="var(--soul)" stroke-width="2" opacity="${lit?.9:.35}"/>
-  <circle cx="250" cy="250" r="195" fill="none" stroke="var(--soul)" stroke-width="1" opacity=".3"/>${runes}
-  <polygon points="${[0,1,2,3,4].map(k=>{const a=-Math.PI/2+k*4*Math.PI/5;return `${250+150*Math.cos(a)},${250+150*Math.sin(a)}`}).join(' ')}" fill="none" stroke="var(--c8)" stroke-width="1.2" opacity=".35"/>
-  <circle cx="250" cy="250" r="58" fill="${lit?'#3a2412':'#121a33'}" stroke="#e9cd84" stroke-width="3"/>
-  <text x="250" y="245" text-anchor="middle" font-size="30" font-weight="700" fill="var(--soul)">${X}</text><text x="250" y="268" text-anchor="middle" font-size="12" fill="var(--mut)">PP Soulcore</text>
+ $('rCircle').innerHTML=`<svg viewBox="0 0 500 610" role="img" aria-label="Ritual circle">
+  <image class="rimg ${lit?'lit':''}" href="${IMG}ritual-circle.webp" x="10" y="5" width="480" height="489"/>
+  <g class="core ${lit?'lit':''}"><image href="${IMG}${lit?'soulcore':'soulcore-dormant'}.webp" x="${250-62}" y="${250-70}" width="124" height="140"/>
+  <text x="250" y="262" text-anchor="middle" class="num core" font-size="38">${X}</text><text x="250" y="286" text-anchor="middle" font-size="11" fill="var(--gold-hi)" style="paint-order:stroke;stroke:#000;stroke-width:3px">PP Soulcore</text></g>
+  ${out.length?`<text x="250" y="512" text-anchor="middle" font-size="12" fill="var(--mut)">Outside the circle</text>`:''}
   ${nodes}</svg>`;
 }
 
