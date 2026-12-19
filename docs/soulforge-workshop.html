@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A prototype soulforging workshop for a tabletop RPG, in five screens: a Creature Index and a Catalyst Index that add parts to a character's inventory or straight to an item's Soulcore, a four-column inventory of soulforged items, catalysts, soulgems and raw ingredients, a soulforged item page with a sword, its gem slots and its Soulcore tree, and a ritual screen with the circle and the drain. Dark forge colors, items framed by rarity.">
 <style>
 @font-face{font-family:"FH Cinzel";src:url("fonts/Cinzel%20Decorative%20Bold.woff2") format("woff2");font-weight:700;font-display:swap}
-:root{color-scheme:dark;--bg:#080b17;--pan:rgba(14,19,38,.74);--pan2:rgba(10,14,30,.6);--line:rgba(233,205,132,.22);--ink:#efe4c6;--mut:#b9ae92;--soul:#e9cd84;--gold:#e9cd84;--gold-hi:#f6e3a8;--gold-lo:#9c7f3e;--ess:#8fd3ff;--ember:#ff8a3d;--red:#ff6b6b;--warn:#ff8a3d;--ok:#9be38f;--fx:#ffd6a3;
+:root{color-scheme:dark;--bg:#080b17;--pan:rgba(14,19,38,.74);--pan2:rgba(10,14,30,.6);--line:rgba(233,205,132,.22);--ink:#efe4c6;--mut:#b9ae92;--soul:#e9cd84;--gold:#e9cd84;--gold-hi:#f6e3a8;--gold-lo:#9c7f3e;--ess:#8fd3ff;--yel:#ffd84d;--ember:#ff8a3d;--red:#ff6b6b;--warn:#ff8a3d;--ok:#9be38f;--fx:#ffd6a3;
 --serif:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;--deco:"FH Cinzel","Cinzel Decorative","Iowan Old Style",Georgia,serif;
 --raw:#8c847b;--c1:#c9c4bc;--c2:#2fc22a;--c4:#4a92e6;--c6:#a34de6;--c8:#fe9f2a;--c10:#e0574c}
 *{box-sizing:border-box;min-width:0}
@@ -52,7 +52,8 @@ main{min-height:0}
 .fr .acts button{min-height:30px;padding:2px 10px;font-size:13px}
 .fr.sel{box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(233,205,132,.15)}
 .fr.used{opacity:.55}
-.fr.cat b.t{color:var(--red)}
+.fr .kick{display:block;font:700 11px/1.35 var(--deco);letter-spacing:.09em;text-transform:uppercase;color:var(--ess)}.fr.cat .kick{color:var(--ember)}
+.fr.cat b.t{font:700 15.5px/1.3 var(--serif);color:var(--yel);text-transform:none;letter-spacing:0}.fr.cat .e{color:var(--yel)}.fr.cat .e b{color:var(--ember)}.fr .o i{font-style:italic;opacity:.9}
 .fr.gem{padding:6px 10px}.fr.gem .o{display:block}.fr.gem .st{display:block;margin-top:2px}.fr.gem .acts{margin-top:4px}
 .scard.gem{min-height:76px}
 .fr .gtag{position:absolute;top:4px;right:6px;line-height:0}.fr .gtag .gi{width:28px;height:28px}.fr .gtag .gi span{font-size:12px}
@@ -423,12 +424,12 @@ let tt;const toast=(m,ok)=>{const t=$('toast');t.textContent=m;t.className='toas
 let target=null; // {kind:'c'|'g', slot}
 
 /* ---------- framed entries ---------- */
-function creLine(name){const c=CRE[name];return c?`${esc(c.name)} (${esc(c.type)}${c.spirit?' Spirit':''}) · CR ${esc(c.cr)}`:esc(name||'')}
-const typeLine=c=>c?`${esc(c.type)}${c.spirit?' · Spirit':''} · CR ${esc(c.cr)}`:'';
+function creLine(name){const c=CRE[name];return c?`${esc(c.name)} (${esc(c.type)}${c.spirit?' spirit':''}) · CR ${esc(c.cr)}`:esc(name||'')}
+const typeLine=c=>c?`${esc(c.type)}${c.spirit?' <i>spirit</i>':''} · CR ${esc(c.cr)}`:'';
 const gemTag=pp=>`<span class="gtag">${gemIcon(pp)}</span>`;
-const gemFrame=(pp,cre,{cls='',id='',sub='',acts=''}={})=>`<div class="fr gem ${cls}"${id?` id="${id}"`:''}>${gemTag(pp)}${gemBody(pp,cre)}${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>`;
+const gemFrame=(pp,cre,{cls='',id='',sub='',acts='',ess=0}={})=>`<div class="fr gem ${cls}"${id?` id="${id}"`:''}>${ess?'':gemTag(pp)}<span class="kick">${ess?'Essence':'Soulgem'}</span>${gemBody(pp,cre)}${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>`;
 function gemBody(pp,name){const c=CRE[name];return `<b class="t">${esc(name||'Unknown creature')}</b><span class="o">${typeLine(c)}</span>`}
-function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="pp">${c[4]} PP</span><b class="t" title="${esc(c[0])}">${catIcon}${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' Spirit':''}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`}
+function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="pp">${c[4]} PP</span><span class="kick">Catalyst</span><b class="t" title="${esc(c[0])}">${catIcon}${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>spirit</i>':''}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`}
 function invFrame(e,acts=''){
  const u=usedIn(e.u),usedTxt=u?`<span class="tag">in ${esc(u.i.name)} · ${ROM[u.s]}</span>`:'';
  if(e.k==='c')return catFrame(catOf(e),usedTxt+acts,u?'used':'');
@@ -495,10 +496,9 @@ function renderCreatures(){
  $('cDetail').innerHTML=`<div class="ctitle"><div><h2>${esc(c.name)}</h2><span class="o">${typeLine(c)} · ${c.pp} PP · ${TIER[c.pp]}</span></div></div>
   ${target?targetNote():''}
   <dl class="facts"><dt>Knowledge</dt><dd>${esc(T.skill||'')} check, DC ${kDC(c)}</dd><dt>Harvest</dt><dd>Hunting, DC ${kDC(c)}</dd>
-  <dt>Soulgem</dt><dd><b>${c.pp} PP</b> · Essence to be infused in a ${gp(GEMV[c.pp-1])} gem</dd></dl>
+  <dt>Soulgem</dt><dd><b>${c.pp} PP</b> · ${c.spirit?'embedded in its body':`Essence to be infused in a ${gp(GEMV[c.pp-1])} gem`}</dd></dl>
   ${T.plane?'<p class="note">Slain off its home plane (outside a magic circle) it collapses to dust: no essence.</p>':''}
-  <h3 class="sec">Soulgem</h3>
-  ${gemFrame(c.pp,c.name,{acts:`<button data-soulg="${esc(c.name)}">Add to Soulcore</button><button data-invg="${esc(c.name)}">Add to Inventory</button>`})}
+  ${gemFrame(c.pp,c.name,{ess:!c.spirit,sub:c.spirit?'':`<span class="o">Infuse in a ${gp(GEMV[c.pp-1])} gem to produce a ${c.pp} PP Soulgem</span>`,acts:`<button data-soulg="${esc(c.name)}">Add to Soulcore</button><button data-invg="${esc(c.name)}">Add to Inventory</button>`})}
   <h3 class="sec">Catalysts (${c.cats.length})</h3>
   ${c.cats.map(k=>catFrame(k,`<button data-soulc="${esc(KEY(k))}">Add to Soulcore</button><button data-invc="${esc(KEY(k))}">Add to Inventory</button>`,'',1)).join('')}`;
 }
@@ -607,7 +607,7 @@ function renderItem(){
   <div class="dd"><select id="iType" aria-label="Type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${i.type===k?'selected':''}>${t.l}</option>`).join('')}</select>
   <select id="iBase" aria-label="Item">${T.bases.map(b=>`<option ${i.base===b?'selected':''}>${b}</option>`).join('')}</select>
   <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>`<option ${i.path===p?'selected':''}>${p}</option>`).join('')}</select></div>`;
- $('iCats').innerHTML=i.slots.map((s,k)=>{const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat" id="cc${k}" style="--fc:${COL(ppOf(c))}"><span class="pp">${ppOf(c)} PP</span><b class="t" title="${esc(catOf(c)[0])}">${catIcon}${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><div class="e c" title="${esc(catOf(c)[6])}">${esc(catOf(c)[6])}</div>${slotStatus(s,'c')}</div>`:`<div class="fr scard empty" id="cc${k}"><b class="t">Catalyst ${ROM[k]}</b><span class="hint">${g?`Up to ${g.pp} PP.`:'Set a soulgem first.'}</span> ${slotStatus(s,'c')}</div>`;
+ $('iCats').innerHTML=i.slots.map((s,k)=>{const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat" id="cc${k}" style="--fc:${COL(ppOf(c))}"><span class="pp">${ppOf(c)} PP</span><span class="kick">Catalyst</span><b class="t" title="${esc(catOf(c)[0])}">${catIcon}${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><div class="e c" title="${esc(catOf(c)[6])}">${esc(catOf(c)[6])}</div>${slotStatus(s,'c')}</div>`:`<div class="fr scard empty" id="cc${k}"><b class="t">Catalyst ${ROM[k]}</b><span class="hint">${g?`Up to ${g.pp} PP.`:'Set a soulgem first.'}</span> ${slotStatus(s,'c')}</div>`;
   return card.replace(/<\/div>$/,`<div class="pmb"><button data-addc="${k}" class="pm" aria-label="Add a catalyst to slot ${ROM[k]}">+</button><button data-remc="${k}" class="pm" aria-label="Remove the catalyst from slot ${ROM[k]}" ${c?'':'disabled'}>−</button></div></div>`)}).join('');
  $('iGems').innerHTML=i.slots.map((s,k)=>{const g=s.g&&inv(s.g);const card=g?gemFrame(g.pp,g.cre,{cls:'scard',id:'gc'+k,sub:slotStatus(s,'g')}):`<div class="fr scard empty" id="gc${k}"><div class="grow"><span class="gi big none"><span>${ROM[k]}</span></span><div><b class="t">Soulgem ${ROM[k]}</b><span class="hint">Empty</span> ${slotStatus(s,'g')}</div></div></div>`;
   return card.replace(/<\/div>$/,`<div class="pmb"><button data-addg="${k}" class="pm" aria-label="Add a soulgem to slot ${ROM[k]}">+</button><button data-remg="${k}" class="pm" aria-label="Remove the soulgem from slot ${ROM[k]}" ${g?'':'disabled'}>−</button></div></div>`)}).join('');
