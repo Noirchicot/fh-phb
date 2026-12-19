@@ -378,9 +378,9 @@ const rawIcon=m=>`<img class="ri" src="${RAWF(m)}" alt="" loading="lazy">`;
 const catIcon='';
 const gemIcon=(pp,big)=>`<span class="gi${big?' big':''}" style="--gi:url(${GEMF(pp)})" title="${pp} PP soulgem"><span>${pp}</span></span>`;
 
-const TYPES={weapon:{l:'Weapon',paths:['Guardian','Explorer','Offensive'],bases:['Longsword','Shortsword','Greatsword','Rapier','Scimitar','Dagger','Battleaxe','Greataxe','Warhammer','Mace','Spear','Glaive','Halberd','Quarterstaff','Longbow','Shortbow','Light Crossbow','Heavy Crossbow']},
- armor:{l:'Armor',paths:['Light','Medium','Heavy'],bases:['Leather','Studded Leather','Chain Shirt','Scale Mail','Breastplate','Half Plate','Chain Mail','Splint','Plate','Shield']},
- wondrous:{l:'Wondrous',paths:['Savant','Cannon','Support'],bases:['Amulet','Ring','Cloak','Boots','Gloves','Belt','Circlet','Bracers','Orb','Wand','Staff']},
+const TYPES={weapon:{l:'Weapon',paths:['Guardian','Explorer','Offensive'],bases:['Longsword','Shortsword','Greatsword','Rapier','Scimitar','Sickle','Dagger','Dart','Handaxe','Battleaxe','Greataxe','Mace','Morningstar','Flail','Club','Greatclub','Light Hammer','Warhammer','Maul','War Pick','Spear','Javelin','Pike','Lance','Trident','Glaive','Halberd','Quarterstaff','Shortbow','Longbow','Hand Crossbow','Light Crossbow','Heavy Crossbow','Pistol','Musket','Whip','Sling','Blowgun']},
+ armor:{l:'Armor',paths:['Light','Medium','Heavy'],bases:['Padded','Leather','Studded Leather','Hide','Chain Shirt','Ring Mail','Chain Mail','Scale Mail','Breastplate','Half Plate','Splint','Plate','Shield']},
+ wondrous:{l:'Wondrous',paths:['Savant','Cannon','Support'],bases:['Amulet','Ring','Cloak','Robe','Boots','Gloves','Bracers','Belt','Circlet','Helmet','Hat','Headband','Wand','Staff','Rod','Orb','Horn','Instrument','Tome']},
  body:{l:'Body Forging',paths:['Druid','Monk','Barbarian'],bases:['Hands','Eyes','Heart','Skin','Spine']}};
 const PROFILE={Guardian:'Protect the bearer and their allies',Explorer:'Travel, survive, discover',Offensive:'Hit hard',Light:'Mobility and stealth',Medium:'Versatility',Heavy:'Take the blow and hold the line',Savant:'Knowledge, detection, utility',Cannon:'Offensive spells, melee or ranged',Support:'Healing and bolstering allies',Druid:'Nature, senses, animal forms',Monk:'Unarmed strikes, mobility, discipline',Barbarian:'Rage and endurance'};
 /* The 12 Soulcore paths come from soulcore-paths.js (window.SF_SOULCORE); the Guardian list below is only a fallback. */
@@ -403,6 +403,49 @@ armor:{crop:[28,91,967,1377],slots:[[379,491],[641,491],[509,670]],gw:146,gh:180
 wondrous:{crop:[45,38,925,1368],slots:[[509,665],[275,1038],[743,1038]],gw:206,gh:206,core:[510,912],cs:268},
 body:{crop:[141,49,737,1436],slots:[[511,112],[229,741],[790,741]],gw:58,gh:70,core:[543,396],cs:150,empty:1}};
 
+/* Ink pictures, one per item family (assets/img/soulforge/ink-<family>.webp), same 1024 x 1536 coordinates. */
+const INK={amulet:{crop:[277,10,469,1503],slots:[[512,887],[512,975],[512,1064]],gw:28,gh:55,core:[510,1320],cs:141},
+axe:{crop:[313,15,503,1484],slots:[[511,440],[511,522],[511,605]],gw:31,gh:56,core:[511,1418],cs:89},
+belt:{crop:[8,527,1008,530],slots:[[512,619],[511,718],[511,817]],gw:37,gh:65,core:[511,946],cs:99},
+body:{crop:[149,4,720,1519],slots:[[511,75],[511,274],[512,609]],gw:22,gh:44,core:[512,389],cs:51},
+boots:{crop:[77,45,784,1447],slots:[[592,520],[592,593],[592,666]],gw:20,gh:42,core:[598,1159],cs:77},
+bow:{crop:[393,11,255,1512],slots:[[454,352],[453,420],[454,488]],gw:26,gh:43,core:[484,777],cs:66},
+bracers:{crop:[184,10,654,1513],slots:[[512,561],[511,636],[512,712]],gw:22,gh:48,core:[511,1314],cs:151},
+breastplate:{crop:[86,130,852,1306],slots:[[512,527],[512,613],[512,697]],gw:24,gh:50,core:[512,1120],cs:142},
+circlet:{crop:[22,37,980,1409],slots:[[512,590],[513,665],[513,740]],gw:20,gh:46,core:[512,1201],cs:113},
+cloak:{crop:[61,11,886,1510],slots:[[512,600],[512,706],[512,811]],gw:36,gh:68,core:[511,1051],cs:79},
+crossbow:{crop:[23,34,978,1469],slots:[[511,786],[511,894],[511,1001]],gw:35,gh:70,core:[511,1397],cs:95},
+dagger:{crop:[289,7,446,1520],slots:[[512,422],[512,521],[512,619]],gw:36,gh:60,core:[511,1415],cs:81},
+firearm:{crop:[359,2,290,1531],slots:[[478,1064],[481,1140],[483,1215]],gw:30,gh:48,core:[519,1388],cs:106},
+gloves:{crop:[138,5,666,1526],slots:[[513,660],[513,737],[513,815]],gw:19,gh:41,core:[512,1243],cs:128},
+greataxe:{crop:[155,14,714,1508],slots:[[511,756],[512,850],[512,947]],gw:27,gh:56,core:[512,1403],cs:72},
+greatsword:{crop:[319,8,386,1510],slots:[[512,846],[512,886],[512,927]],gw:12,gh:23,core:[512,1444],cs:44},
+hammer:{crop:[226,8,607,1504],slots:[[511,619],[511,718],[511,816]],gw:29,gh:54,core:[512,1415],cs:102},
+hide:{crop:[20,20,983,1504],slots:[[512,479],[512,553],[512,626]],gw:16,gh:38,core:[512,935],cs:104},
+horn:{crop:[265,8,477,1488],slots:[[444,854],[426,966],[425,1077]],gw:36,gh:63,core:[512,1427],cs:72},
+leather:{crop:[55,38,913,1470],slots:[[512,533],[512,627],[512,720]],gw:22,gh:51,core:[514,1044],cs:104},
+longsword:{crop:[323,7,378,1490],slots:[[511,771],[512,849],[512,927]],gw:22,gh:48,core:[511,1427],cs:73},
+mace:{crop:[339,17,345,1499],slots:[[511,638],[512,747],[512,856]],gw:24,gh:52,core:[512,1427],cs:94},
+mail:{crop:[2,54,1017,1446],slots:[[511,366],[511,495],[511,623]],gw:47,gh:87,core:[511,848],cs:109},
+orb:{crop:[259,12,501,1499],slots:[[511,680],[511,770],[511,859]],gw:28,gh:58,core:[511,1364],cs:91},
+plate:{crop:[9,91,1005,1382],slots:[[512,550],[512,623],[512,698]],gw:22,gh:41,core:[511,1016],cs:91},
+polearm:{crop:[269,13,457,1502],slots:[[513,608],[513,682],[513,756]],gw:25,gh:48,core:[513,1106],cs:60},
+quarterstaff:{crop:[452,17,119,1498],slots:[[511,267],[512,369],[512,470]],gw:28,gh:58,core:[512,740],cs:56},
+rapier:{crop:[262,15,500,1484],slots:[[512,740],[511,819],[512,899]],gw:27,gh:51,core:[512,1427],cs:78},
+ring:{crop:[191,24,637,1484],slots:[[480,320],[481,398],[480,476]],gw:23,gh:50,core:[469,809],cs:127},
+robe:{crop:[134,4,754,1515],slots:[[512,389],[512,467],[512,544]],gw:34,gh:50,core:[511,645],cs:61},
+rod:{crop:[294,16,436,1502],slots:[[512,690],[511,801],[512,913]],gw:40,gh:72,core:[512,1407],cs:114},
+scale:{crop:[0,41,1024,1477],slots:[[512,341],[511,423],[512,507]],gw:22,gh:43,core:[512,862],cs:96},
+scimitar:{crop:[316,9,384,1508],slots:[[486,744],[475,821],[471,902]],gw:27,gh:54,core:[500,1419],cs:75},
+shield:{crop:[122,11,778,1519],slots:[[512,483],[512,552],[512,620]],gw:18,gh:37,core:[512,998],cs:116},
+sling:{crop:[323,8,375,1520],slots:[[511,377],[511,461],[511,545]],gw:32,gh:57,core:[511,1369],cs:85},
+spear:{crop:[438,11,148,1509],slots:[[512,412],[512,477],[511,541]],gw:23,gh:40,core:[512,879],cs:64},
+staff:{crop:[401,4,293,1520],slots:[[510,499],[511,570],[510,641]],gw:27,gh:49,core:[511,981],cs:62},
+tome:{crop:[59,135,906,1260],slots:[[521,480],[521,591],[521,700]],gw:27,gh:66,core:[522,1101],cs:146},
+wand:{crop:[406,8,212,1516],slots:[[513,630],[513,723],[513,816]],gw:32,gh:60,core:[512,1369],cs:89},
+whip:{crop:[274,6,439,1524],slots:[[512,222],[512,299],[512,377]],gw:30,gh:49,core:[512,77],cs:80}};
+const FAM={'Longsword':'longsword','Shortsword':'longsword','Greatsword':'greatsword','Rapier':'rapier','Scimitar':'scimitar','Sickle':'scimitar','Dagger':'dagger','Dart':'dagger','Handaxe':'axe','Battleaxe':'axe','Greataxe':'greataxe','Mace':'mace','Morningstar':'mace','Flail':'mace','Club':'mace','Greatclub':'mace','Light Hammer':'hammer','Warhammer':'hammer','Maul':'hammer','War Pick':'hammer','Spear':'spear','Javelin':'spear','Pike':'spear','Lance':'spear','Trident':'spear','Glaive':'polearm','Halberd':'polearm','Quarterstaff':'quarterstaff','Shortbow':'bow','Longbow':'bow','Hand Crossbow':'crossbow','Light Crossbow':'crossbow','Heavy Crossbow':'crossbow','Pistol':'firearm','Musket':'firearm','Whip':'whip','Sling':'sling','Blowgun':'sling','Padded':'leather','Leather':'leather','Studded Leather':'leather','Hide':'hide','Chain Shirt':'mail','Ring Mail':'mail','Chain Mail':'mail','Scale Mail':'scale','Breastplate':'breastplate','Half Plate':'breastplate','Splint':'plate','Plate':'plate','Shield':'shield','Amulet':'amulet','Ring':'ring','Cloak':'cloak','Robe':'robe','Boots':'boots','Gloves':'gloves','Bracers':'bracers','Belt':'belt','Circlet':'circlet','Helmet':'circlet','Hat':'circlet','Headband':'circlet','Wand':'wand','Staff':'staff','Rod':'rod','Orb':'orb','Horn':'horn','Instrument':'horn','Tome':'tome','Hands':'body','Eyes':'body','Heart':'body','Skin':'body','Spine':'body'};
+const shapeOf=i=>{const f=FAM[i.base];return f&&INK[f]?{...INK[f],img:'ink-'+f}:{...SHAPES[i.type],img:'item-'+i.type}};
 /* ---------- state ---------- */
 const LS='fh-sf-proto-v2';
 let uidN=Date.now();const uid=()=>'u'+(uidN++).toString(36);
@@ -447,7 +490,7 @@ function invFrame(e,acts=''){
  if(e.k==='e')return gemFrame(e.pp,e.cre,{ess:1,sub:infLine(e.pp),acts:`<button data-infuse="${e.u}">Infuse</button>`+acts});
  return `<div class="fr"><div class="grow">${rawIcon(e.name)}<div><b class="t">${esc(e.cre)} ${esc(e.name)}</b><span class="o">${esc(CRE[e.cre]?.type||'Material')} · raw ingredient, no PP</span></div></div>${acts?`<div class="acts">${acts}</div>`:''}</div>`;
 }
-function itemFrame(i){const X=itemPP(i);return `<div class="fr click" style="--fc:${COL(Math.min(X,11))}" data-open="${i.id}" tabindex="0"><span class="pp">${X} PP</span><div class="grow"><img class="ti" src="${IMG}item-${i.type}.webp" alt="" loading="lazy"><div><b class="t">${esc(i.name)}</b><span class="o">${esc(i.base)} · ${TYPES[i.type].l}${i.path?' · '+esc(i.path):''}</span><div class="mini">${i.slots.map(s=>{const g=s.g&&inv(s.g);return g?gemIcon(g.pp):'<span class="gi none"><span></span></span>'}).join('')}</div></div></div><div class="e">${X?TIER[Math.min(X,11)]:'No power yet'}${pendingOf(i).length?' · <span style="color:var(--warn)">changes waiting for the forge</span>':''}</div></div>`}
+function itemFrame(i){const X=itemPP(i);return `<div class="fr click" style="--fc:${COL(Math.min(X,11))}" data-open="${i.id}" tabindex="0"><span class="pp">${X} PP</span><div class="grow"><img class="ti" src="${IMG}${shapeOf(i).img}.webp" alt="" loading="lazy"><div><b class="t">${esc(i.name)}</b><span class="o">${esc(i.base)} · ${TYPES[i.type].l}${i.path?' · '+esc(i.path):''}</span><div class="mini">${i.slots.map(s=>{const g=s.g&&inv(s.g);return g?gemIcon(g.pp):'<span class="gi none"><span></span></span>'}).join('')}</div></div></div><div class="e">${X?TIER[Math.min(X,11)]:'No power yet'}${pendingOf(i).length?' · <span style="color:var(--warn)">changes waiting for the forge</span>':''}</div></div>`}
 
 /* ---------- fast inventory ---------- */
 const FT=[['i','Soulforged items'],['c','Catalysts'],['g','Soulgems']];
@@ -615,8 +658,8 @@ function forgeState(i){
 }
 function slotStatus(s,part){const b=s.bound||{};if((s[part]||null)===(b[part]||null))return s[part]?'<span class="st b">Bound</span>':'';return s[part]?'<span class="st p">New, not forged</span>':'<span class="st p">Removed, not forged</span>'}
 function renderItem(){
- const i=it(),X=itemPP(i),sh=SHAPES[i.type],T=TYPES[i.type];
- if(!T.bases.includes(i.base))i.base=T.bases[0];if(SC&&SC.was[i.path])i.path=SC.was[i.path];if(i.path&&!T.paths.includes(i.path))i.path='';
+ const i=it(),X=itemPP(i),T=TYPES[i.type];
+ if(!T.bases.includes(i.base))i.base=T.bases[0];const sh=shapeOf(i);if(SC&&SC.was[i.path])i.path=SC.was[i.path];if(i.path&&!T.paths.includes(i.path))i.path='';
  $('iHead').innerHTML=`<input id="iName" value="${esc(i.name)}" aria-label="Item name">
   <div class="pw">Soulcore · power ${X} PP${X?' · '+TIER[Math.min(X,11)]:''}</div>
   <div class="dd"><select id="iType" aria-label="Type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${i.type===k?'selected':''}>${t.l}</option>`).join('')}</select>
@@ -627,7 +670,7 @@ function renderItem(){
  $('iGems').innerHTML=i.slots.map((s,k)=>{const g=s.g&&inv(s.g);const card=g?gemFrame(g.pp,g.cre,{cls:'scard',id:'gc'+k,sub:slotStatus(s,'g')}):`<div class="fr scard empty" id="gc${k}"><div class="grow"><span class="gi big none"><span>${ROM[k]}</span></span><div><b class="t">Soulgem ${ROM[k]}</b><span class="hint">Empty</span> ${slotStatus(s,'g')}</div></div></div>`;
   return card.replace(/<\/div>$/,`<div class="pmb"><button data-addg="${k}" class="pm" aria-label="Add a soulgem to slot ${ROM[k]}">+</button><button data-remg="${k}" class="pm" aria-label="Remove the soulgem from slot ${ROM[k]}" ${g?'':'disabled'}>−</button></div></div>`)}).join('');
  const pend=pendingOf(i),f1=n=>+n.toFixed(1);
- const slots=sh.slots.map(([x,y],k)=>{const s=i.slots[k],g=s.g&&inv(s.g),c=s.c&&inv(s.c),w=sh.gw,h=sh.gh,p=pend.includes(k),dd=`M${x} ${y-h/2} L${x+w/2} ${y} L${x} ${y+h/2} L${x-w/2} ${y} Z`,fs=f1(Math.max(h*.3,34));
+ const slots=sh.slots.map(([x,y],k)=>{const s=i.slots[k],g=s.g&&inv(s.g),c=s.c&&inv(s.c),w=sh.gw,h=sh.gh,p=pend.includes(k),dd=`M${x} ${y-h/2} L${x+w/2} ${y} L${x} ${y+h/2} L${x-w/2} ${y} Z`,fs=f1(Math.max(h*(sh.img.startsWith("ink")?.62:.3),sh.img.startsWith("ink")?14:34));
   const tip=g?`${g.pp} PP soulgem · ${g.cre}${c?' · catalyst '+partName(catOf(c))+' ('+ppOf(c)+' PP)':''}`:`Slot ${ROM[k]}: empty`;
   return `<g class="slot${p?' pend':''}" data-addg="${k}" style="cursor:pointer"><title>${esc(tip)}${p?' · not forged yet':''}</title>
    ${c?`<ellipse cx="${x}" cy="${y}" rx="${f1(w*.95)}" ry="${f1(h*.8)}" fill="url(#halo${k})"/>`:''}
@@ -641,7 +684,7 @@ function renderItem(){
  const halos=i.slots.map((s,k)=>{const c=s.c&&inv(s.c);return c?`<radialGradient id="halo${k}"><stop offset="0" style="stop-color:${COL(ppOf(c))};stop-opacity:.85"/><stop offset=".55" style="stop-color:${COL(ppOf(c))};stop-opacity:.35"/><stop offset="1" style="stop-color:${COL(ppOf(c))};stop-opacity:0"/></radialGradient>`:''}).join('');
  $('stage').innerHTML=`<svg viewBox="${f1(vx0)} ${f1(vy0)} ${f1(vx1-vx0)} ${f1(vy1-vy0)}" role="img" aria-label="${esc(i.base)}"><defs>${halos}<radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
   <ellipse cx="${bx+bw/2}" cy="${f1(vy1-34)}" rx="${f1(bw*.42)}" ry="26" fill="url(#shadow)"/>
-  <image href="${IMG}item-${i.type}.webp" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>
+  <image class="ink" href="${IMG}${sh.img}.webp" x="${bx}" y="${by}" width="${bw}" height="${bh}"/>
   <g class="core ${X?'lit':''}" id="core"><title>Soulcore · ${X} PP${X?' · '+TIER[Math.min(X,11)]:' · dormant'}</title><image href="${IMG}${X?'soulcore':'soulcore-dormant'}.webp" x="${f1(cx-cw/2)}" y="${f1(cy-cs/2)}" width="${f1(cw)}" height="${cs}"/><text x="${cx}" y="${f1(cy+cs*.1)}" text-anchor="middle" class="num core" font-size="${f1(cs*(String(ROMAN[Math.min(X,11)]||'').length>3?.2:.27))}">${X?ROMAN[Math.min(X,11)]:''}</text></g>${slots}</svg>`;
  const tree=TREE[i.path];
  $('iTree').innerHTML=`<h3>Awakened Soulcore Powers${i.path?` <span class="pid">${esc(i.path)} · ${esc(PROFILE[i.path]||'')}</span>`:' <span class="pid">choose a path</span>'}</h3><div class="g">${X<3?'<p class="note" style="text-align:center">No power awakened yet: the first one wakes at 3 PP.</p>':''}${TIERS.map(([lv,rn,lab],n)=>{const on=X>=lv;if(!on)return '';const pk=i.picks[lv],tr=SC&&SC.paths[i.path]?SC.paths[i.path].trace11:'',o=lv===11?['Immortal Soul',tr?'Trace of the '+i.path+': '+tr:'']:tree&&pk!=null?tree[lv][pk]:null;
@@ -890,7 +933,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 document.addEventListener('change',e=>{const t=e.target,i=it();
  if(t.id==='iName'){i.name=t.value||'Unnamed item';save();return}
  if(t.id==='iType'){i.type=t.value;save();render();return}
- if(t.id==='iBase'){i.base=t.value;save();return}
+ if(t.id==='iBase'){i.base=t.value;save();render();return}
  if(t.id==='iPath'){i.path=t.value;i.picks={};save();render();return}
  if(t.id==='charSel'){store.cur=t.value;target=null;save();render();return}
  ritChange(t);
