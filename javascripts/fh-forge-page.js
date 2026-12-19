@@ -31,7 +31,14 @@
       ".fh-wsnav a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:4px 14px;border:1px solid rgba(233,205,132,.22);border-radius:7px;background:rgba(10,14,30,.55);color:#b9ae92 !important;text-decoration:none;font:700 12px 'Cinzel Decorative',Georgia,serif;letter-spacing:.06em;text-transform:uppercase}" +
       ".fh-wsnav a:hover{color:#f6e3a8 !important;border-color:#9c7f3e}" +
       ".fh-wsnav a[aria-current=page]{min-height:48px;padding:6px 24px;font-size:16px;color:#fff3dc !important;border-color:#e9cd84;background:radial-gradient(100% 130% at 50% 115%,rgba(255,150,70,.7),rgba(255,138,61,.2) 55%,rgba(14,14,28,.95) 85%),#120e1a;box-shadow:0 0 22px rgba(255,138,61,.25)}" +
-      ".fh-forge .fh-forge-tabs{display:none}";
+      ".fh-forge .fh-forge-tabs{display:none}" +
+      /* Eric, 2026-12-19 02h12 : le bandeau (liens, surtitre, fil d'Ariane, titre) dégage ;
+         le menu monte dans la barre du haut, sur une seule ligne, à la taille du Workshop. */
+      ".fh-forge .fh-forge-top,.fh-forge .fh-forge-kicker,.fh-forge .fhsn-crumbs,.fh-forge #soulforge-crafting{display:none!important}" +
+      ".fh-forge .md-header__title{display:none}" +
+      ".md-header .fh-wsnav{flex:1;flex-wrap:nowrap;margin:0;gap:clamp(4px,.8vw,12px);padding:6px 0}" +
+      ".fh-wsnav a{min-height:36px;padding:4px clamp(7px,.75vw,16px);font-size:clamp(10.5px,.72vw,12.5px);white-space:nowrap}" +
+      ".fh-wsnav a[aria-current=page]{min-height:48px;padding:6px clamp(12px,1.2vw,28px);font-size:clamp(13px,1vw,17px)}";
     document.head.appendChild(css);
     var tabs = document.createElement("nav");
     tabs.className = "fh-wsnav";
@@ -42,7 +49,8 @@
       '<a aria-current="page">Soulforging Rules</a>' +
       '<a href="' + shop + '#catalysts">Catalyst Index</a>' +
       '<a href="' + shop + '#item">Soulforge Workshop</a>';
-    h1.parentNode.insertBefore(tabs, h1.nextSibling);
+    var hi = document.querySelector(".md-header__inner"), ht = document.querySelector(".md-header__title");
+    if (hi && ht) ht.parentNode.insertBefore(tabs, ht.nextSibling); else h1.parentNode.insertBefore(tabs, h1.nextSibling);
 
     /* les quatre phases : « 1 · Knowledge » → pastille ronde « 1 » + titre */
     document.querySelectorAll(".md-typeset h3[id]").forEach(function (h) {
