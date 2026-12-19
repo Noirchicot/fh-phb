@@ -6,6 +6,11 @@
    quatre phases comme les étapes de la forge. L'habit est dans fh-night.css
    (section « .fh-forge »). Le menu de droite n'est pas touché. */
 (function () {
+  function invName() {
+    try { var st = JSON.parse(localStorage.getItem("fh-sf-proto-v2") || "null");
+      return st && st.cur ? '<b>· ' + String(st.cur).replace(/ \(example\)$/, "").replace(/[<&>"]/g, "") + '</b>' : ""; }
+    catch (e) { return ""; }
+  }
   function go() {
     var h1 = document.getElementById("soulforge-crafting");
     if (!h1 || document.querySelector(".fh-forge-top")) return;
@@ -28,7 +33,7 @@
     var css = document.createElement("style");
     css.textContent =
       ".fh-wsnav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;margin:.4rem 0 1.4rem}" +
-      ".fh-wsnav a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:4px 14px;border:1px solid rgba(233,205,132,.22);border-radius:7px;background:rgba(10,14,30,.55);color:#b9ae92 !important;text-decoration:none;font:700 12px 'Cinzel Decorative',Georgia,serif;letter-spacing:.06em;text-transform:uppercase}" +
+      ".fh-wsnav a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:4px 14px;border:1px solid rgba(233,205,132,.22);border-radius:7px;background:rgba(10,14,30,.55);color:#b9ae92 !important;text-decoration:none;font:700 12px \"FH Cinzel\",\"Cinzel Decorative\",\"Iowan Old Style\",Georgia,serif;letter-spacing:.04em;text-transform:none}.fh-wsnav a b{margin-left:5px;color:#e9cd84;font-weight:400}" +
       ".fh-wsnav a:hover{color:#f6e3a8 !important;border-color:#9c7f3e}" +
       ".fh-wsnav a[aria-current=page]{min-height:48px;padding:6px 24px;font-size:16px;color:#fff3dc !important;border-color:#e9cd84;background:radial-gradient(100% 130% at 50% 115%,rgba(255,150,70,.7),rgba(255,138,61,.2) 55%,rgba(14,14,28,.95) 85%),#120e1a;box-shadow:0 0 22px rgba(255,138,61,.25)}" +
       ".fh-forge .fh-forge-tabs{display:none}" +
@@ -45,7 +50,7 @@
     tabs.className = "fh-wsnav";
     tabs.setAttribute("aria-label", "Soulforge Workshop");
     tabs.innerHTML =
-      '<a href="' + shop + '#inventory">Inventory</a>' +
+      '<a href="' + shop + '#inventory">Inventory' + invName() + '</a>' +
       '<a href="' + shop + '#creatures">Creature Index</a>' +
       '<a aria-current="page">Soulforging Rules</a>' +
       '<a href="' + shop + '#catalysts">Catalyst Index</a>' +
