@@ -36,6 +36,7 @@
          le menu monte dans la barre du haut, sur une seule ligne, à la taille du Workshop. */
       ".fh-forge .fh-forge-top,.fh-forge .fh-forge-kicker,.fh-forge .fhsn-crumbs,.fh-forge #soulforge-crafting{display:none!important}" +
       ".fh-forge .md-header__title{display:none}" +
+      ".fh-forge .md-header{border-bottom:0!important}" +
       ".md-header .fh-wsnav{flex:1;flex-wrap:nowrap;margin:0;gap:clamp(4px,.8vw,12px);padding:6px 0}" +
       ".fh-wsnav a{min-height:36px;padding:4px clamp(7px,.75vw,16px);font-size:clamp(10.5px,.72vw,12.5px);white-space:nowrap}" +
       ".fh-wsnav a[aria-current=page]{min-height:48px;padding:6px clamp(12px,1.2vw,28px);font-size:clamp(13px,1vw,17px)}";
