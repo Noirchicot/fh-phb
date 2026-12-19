@@ -424,16 +424,18 @@ let tt;const toast=(m,ok)=>{const t=$('toast');t.textContent=m;t.className='toas
 let target=null; // {kind:'c'|'g', slot}
 
 /* ---------- framed entries ---------- */
-function creLine(name){const c=CRE[name];return c?`${esc(c.name)} (${esc(c.type)}${c.spirit?' spirit':''}) · CR ${esc(c.cr)}`:esc(name||'')}
-const typeLine=c=>c?`${esc(c.type)}${c.spirit?' <i>spirit</i>':''} · CR ${esc(c.cr)}`:'';
+function creLine(name){const c=CRE[name];return c?`${esc(c.name)} (${esc(c.type)}${c.spirit?' Spirit':''}) · CR ${esc(c.cr)}`:esc(name||'')}
+const typeLine=c=>c?`${esc(c.type)}${c.spirit?' <i>Spirit</i>':''} · CR ${esc(c.cr)}`:'';
+const infLine=pp=>`<span class="o" style="display:block">Infuse in a ${gp(GEMV[pp-1])} gem to produce a ${pp} PP Soulgem</span>`;
 const gemTag=pp=>`<span class="gtag">${gemIcon(pp)}</span>`;
 const gemFrame=(pp,cre,{cls='',id='',sub='',acts='',ess=0}={})=>`<div class="fr gem ${cls}"${id?` id="${id}"`:''}>${ess?'':gemTag(pp)}${gemBody(pp,cre,ess?'Essence':'Soulgem')}${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>`;
-function gemBody(pp,name,kick='Soulgem'){const c=CRE[name];return `<b class="t"><span class="kick">${kick}</span> ${esc(name||'Unknown creature')}${c?` <span class="cl">CR ${esc(c.cr)} · ${esc(c.type)}${c.spirit?' <i>spirit</i>':''}</span>`:''}</b>`}
-function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="pp">${c[4]} PP</span><b class="t" title="${esc(c[0])}"><span class="kick">Catalyst</span> ${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>spirit</i>':''}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`}
+function gemBody(pp,name,kick='Soulgem'){const c=CRE[name];return `<b class="t"><span class="kick">${kick}</span></b><span class="o"><b>${esc(name||'Unknown creature')}</b>${c?` CR ${esc(c.cr)} · ${esc(c.type)}${c.spirit?' <i>Spirit</i>':''}`:''}</span>`}
+function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="pp">${c[4]} PP</span><b class="t" title="${esc(c[0])}"><span class="kick">Catalyst</span> ${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`}
 function invFrame(e,acts=''){
  const u=usedIn(e.u),usedTxt=u?`<span class="tag">in ${esc(u.i.name)} · ${ROM[u.s]}</span>`:'';
  if(e.k==='c')return catFrame(catOf(e),usedTxt+acts,u?'used':'');
  if(e.k==='g')return gemFrame(e.pp,e.cre,{cls:u?'used':'',acts:usedTxt+acts});
+ if(e.k==='e')return gemFrame(e.pp,e.cre,{ess:1,sub:infLine(e.pp),acts:`<button data-infuse="${e.u}">Infuse</button>`+acts});
  return `<div class="fr"><div class="grow">${rawIcon(e.name)}<div><b class="t">${esc(e.cre)} ${esc(e.name)}</b><span class="o">${esc(CRE[e.cre]?.type||'Material')} · raw ingredient, no PP</span></div></div>${acts?`<div class="acts">${acts}</div>`:''}</div>`;
 }
 function itemFrame(i){const X=itemPP(i);return `<div class="fr click" style="--fc:${COL(Math.min(X,11))}" data-open="${i.id}" tabindex="0"><span class="pp">${X} PP</span><div class="grow"><img class="ti" src="${IMG}item-${i.type}.webp" alt="" loading="lazy"><div><b class="t">${esc(i.name)}</b><span class="o">${esc(i.base)} · ${TYPES[i.type].l}${i.path?' · '+esc(i.path):''}</span><div class="mini">${i.slots.map(s=>{const g=s.g&&inv(s.g);return g?gemIcon(g.pp):'<span class="gi none"><span></span></span>'}).join('')}</div></div></div><div class="e">${X?TIER[Math.min(X,11)]:'No power yet'}${pendingOf(i).length?' · <span style="color:var(--warn)">changes waiting for the forge</span>':''}</div></div>`}
@@ -469,7 +471,11 @@ function setInItem(u,slot){
 }
 function addInv(o){const u=uid();ch().inv.push({u,...o});return u}
 function addCat(key,soul){const u=addInv({k:'c',key});const slot=target?.kind==='c'?target.slot:null;if(soul){if(setInItem(u,slot)){target=null;save();go('item');return}}else toast(`${partName(BY.get(key))} added to the inventory.`,1);save();render()}
-function addGem(cre,soul){const c=CRE[cre],u=addInv({k:'g',pp:c.pp,cre});const slot=target?.kind==='g'?target.slot:null;if(soul){if(setInItem(u,slot)){target=null;save();go('item');return}}else toast(`${c.pp} PP soulgem of ${cre} added.`,1);save();render()}
+function addGem(cre,soul){const c=CRE[cre];const slot=target?.kind==='g'?target.slot:null;
+ if(!c.spirit){const u=addInv({k:'e',pp:c.pp,cre});save();if(soul){infuse(u,slot,true);return}toast(`Essence of ${cre} (${c.pp} PP) added. Infuse it to make a Soulgem.`,1);render();return}
+ const u=addInv({k:'g',pp:c.pp,cre});if(soul){if(setInItem(u,slot)){target=null;save();go('item');return}}else toast(`${c.pp} PP soulgem of ${cre} added.`,1);save();render()}
+let infU=null,infSlot=null,infForge=false;
+function infuse(u,slot=null,forge=false){const e=inv(u);if(!e||e.k!=='e')return;infU=u;infSlot=slot;infForge=forge;openDlg('infuse',`Infuse the essence of ${e.cre}`,`To make a ${e.pp} PP Soulgem, cast Transfer Essence (1st level) and hold a gem worth at least ${gp(GEMV[e.pp-1])} against the essence. Done?`)}
 
 /* ---------- Creature Index (search kept from the live Workshop) ---------- */
 let curCre=null,cShown=80;
@@ -485,7 +491,7 @@ function renderCreatures(){
  const L=cFiltered(),ny=L.filter(c=>c.bk==='Nymedes'),srd=L.filter(c=>c.bk!=='Nymedes'),vis=[...ny,...srd].slice(0,cShown);
  if(!curCre||!CRE[curCre]||!inBook(CRE[curCre]))curCre=vis[0]?.name;
  $('cCount').textContent=`${L.length} creature${L.length===1?'':'s'} · ${L.reduce((n,c)=>n+c.cats.length,0)} catalysts`;
- const card=c=>`<div class="fr crow ${c.name===curCre?'sel':''}" style="--fc:${COL(c.pp)}" data-cre="${esc(c.name)}" tabindex="0" role="button" aria-pressed="${c.name===curCre}"><div class="nm"><b>${esc(c.name)}</b><br><span class="o">${typeLine(c)}</span><span class="pills"><span class="pill ess">Essence <b>${c.pp} PP</b></span><span class="pill cat"><b>${c.cats.length}</b> catalyst${c.cats.length>1?'s':''}</span></span></div></div>`;
+ const card=c=>`<div class="fr crow ${c.name===curCre?'sel':''}" style="--fc:${COL(c.pp)}" data-cre="${esc(c.name)}" tabindex="0" role="button" aria-pressed="${c.name===curCre}"><div class="nm"><b>${esc(c.name)}</b><br><span class="o">${typeLine(c)}</span><span class="pills"><span class="pill ess">${c.spirit?'Soulgem':'Essence'} <b>${c.pp} PP</b></span><span class="pill cat"><b>${c.cats.length}</b> catalyst${c.cats.length>1?'s':''}</span></span></div></div>`;
  const vn=vis.filter(c=>c.bk==='Nymedes'),vs=vis.filter(c=>c.bk!=='Nymedes');
  $('cList').innerHTML=(vn.length?`<div class="folder">Nymedes bestiary · ${ny.length}</div>`+vn.map(card).join(''):'')
   +(vs.length?(vn.length?`<div class="folder">SRD 5.2.1 · ${srd.length}</div>`:'')+vs.map(card).join(''):'')
@@ -498,7 +504,7 @@ function renderCreatures(){
   <dl class="facts"><dt>Knowledge</dt><dd>${esc(T.skill||'')} check, DC ${kDC(c)}</dd><dt>Harvest</dt><dd>Hunting, DC ${kDC(c)}</dd>
   <dt>Soulgem</dt><dd><b>${c.pp} PP</b> · ${c.spirit?'embedded in its body':`Essence to be infused in a ${gp(GEMV[c.pp-1])} gem`}</dd></dl>
   ${T.plane?'<p class="note">Slain off its home plane (outside a magic circle) it collapses to dust: no essence.</p>':''}
-  ${gemFrame(c.pp,c.name,{ess:!c.spirit,sub:c.spirit?'':`<span class="o">Infuse in a ${gp(GEMV[c.pp-1])} gem to produce a ${c.pp} PP Soulgem</span>`,acts:`<button data-soulg="${esc(c.name)}">Add to Soulcore</button><button data-invg="${esc(c.name)}">Add to Inventory</button>`})}
+  ${gemFrame(c.pp,c.name,{ess:!c.spirit,sub:c.spirit?'':infLine(c.pp),acts:`<button data-soulg="${esc(c.name)}">Add to Soulcore</button><button data-invg="${esc(c.name)}">Add to Inventory</button>`})}
   <h3 class="sec">Catalysts (${c.cats.length})</h3>
   ${c.cats.map(k=>catFrame(k,`<button data-soulc="${esc(KEY(k))}">Add to Soulcore</button><button data-invc="${esc(KEY(k))}">Add to Inventory</button>`,'',1)).join('')}`;
 }
@@ -583,7 +589,7 @@ function targetNote(){const i=it(),s=i.slots[target.slot],g=s.g&&inv(s.g);return
 function renderInventory(){
  const c=ch(),col=(k,l,body,btn='')=>`<div class="col"><h2>${l}${btn}</h2><div class="list">${body}</div></div>`;
  const part=k=>c.inv.filter(e=>e.k===k).map(e=>invFrame(e,`<button data-rm="${e.u}" aria-label="Remove">✕</button>`)).join('')||'<p class="empty">Nothing yet. Find some in the Creature or Catalyst Index.</p>';
- $('invCols').innerHTML=col('i','Soulforged items',c.items.map(itemFrame).join(''),'<button data-newitem="1">+ New</button>')+col('c','Catalysts',part('c'))+col('g','Soulgems',part('g'));
+ $('invCols').innerHTML=col('i','Soulforged items',c.items.map(itemFrame).join(''),'<button data-newitem="1">+ New</button>')+col('c','Catalysts',part('c'))+col('g','Soulgems & essences',(c.inv.some(e=>e.k==='g'||e.k==='e')?part('g')+part('e').replace(/<p class="empty">.*<\/p>/,''):part('g')));
  $('charSel').innerHTML=Object.keys(store.chars).map(n=>`<option ${n===store.cur?'selected':''}>${esc(n)}</option>`).join('');
 }
 /* ---------- Soulforged item ---------- */
@@ -656,13 +662,13 @@ function drawLinks(){
 let mode='',picks=[];const dlg=$('dlg');
 function openDlg(m,title,note,{input=false,text=null,list=null}={}){mode=m;$('dT').textContent=title;$('dN').textContent=note;$('dIn').hidden=!input;$('dIn').value='';$('dTa').hidden=text===null;$('dTa').value=text||'';
  picks=list||[];$('dList').hidden=!list;$('dList').innerHTML=(list||[]).map((p,k)=>`<div data-pick="${k}" style="cursor:pointer">${p.html}</div>`).join('');
- $('dCopy').hidden=m!=='exp';$('dOk').hidden=m==='pick';$('dOk').textContent=m==='exp'?'Close':m==='del'?'Delete':'OK';$('dCancel').textContent=m==='pick'?'Close':'Cancel';$('dCancel').hidden=m==='exp';dlg.showModal()}
+ $('dCopy').hidden=m!=='exp';$('dOk').hidden=m==='pick';$('dOk').textContent=m==='exp'?'Close':m==='del'?'Delete':m==='infuse'?'Infuse':'OK';$('dCancel').textContent=m==='pick'?'Close':'Cancel';$('dCancel').hidden=m==='exp';dlg.showModal()}
 function pickCat(k){const i=it(),g=i.slots[k].g&&inv(i.slots[k].g);if(!g){toast(`Set a soulgem in slot ${ROM[k]} first.`);return}
  const fit=ch().inv.filter(e=>e.k==='c'&&!usedIn(e.u)&&ppOf(e)<=g.pp);
  openDlg('pick',`Catalyst for slot ${ROM[k]}`,`From the inventory, up to ${g.pp} PP.`,{list:[...fit.map(e=>({html:invFrame(e),fn:()=>setInItem(e.u,k)})),{html:`<button style="width:100%">Find one in the Catalyst Index</button>`,fn:()=>{target={kind:'c',slot:k};pReset();PF.max=g.pp;go('catalysts')}}]})}
 function pickGem(k){const cur=it().slots[k].c&&inv(it().slots[k].c),need=cur?ppOf(cur):0;
- const fit=ch().inv.filter(e=>e.k==='g'&&!usedIn(e.u)&&e.pp>=need);
- openDlg('pick',`Soulgem for slot ${ROM[k]}`,need?`From the inventory, at least ${need} PP for the catalyst already there.`:'From the inventory.',{list:[...fit.map(e=>({html:invFrame(e),fn:()=>setInItem(e.u,k)})),{html:`<button style="width:100%">Find one in the Creature Index</button>`,fn:()=>{target={kind:'g',slot:k};go('creatures')}}]})}
+ const fit=ch().inv.filter(e=>(e.k==='g'||e.k==='e')&&!usedIn(e.u)&&e.pp>=need);
+ openDlg('pick',`Soulgem for slot ${ROM[k]}`,need?`From the inventory, at least ${need} PP for the catalyst already there.`:'From the inventory.',{list:[...fit.map(e=>({html:invFrame(e),fn:()=>e.k==='e'?setTimeout(()=>infuse(e.u,k,true),0):setInItem(e.u,k)})),{html:`<button style="width:100%">Find one in the Creature Index</button>`,fn:()=>{target={kind:'g',slot:k};go('creatures')}}]})}
 function pickTier(lv){const i=it(),tree=TREE[i.path];
  if(!i.path){toast('Choose a path first.');return}if(!tree){toast(`The ${i.path} list is not written yet.`);return}
  openDlg('pick',`${i.path} · ${lv} PP`,'Pick one of five. The choice holds until a growth rite changes it.',{list:tree[lv].map((o,k)=>({html:`<div class="fr" style="--fc:var(--soul)"><b class="t">${esc(o[0])}</b><div class="e">${esc(o[1])}</div></div>`,fn:()=>{i.picks[lv]=k}}))})}
@@ -852,6 +858,7 @@ document.addEventListener('click',e=>{
  if((d=t.closest('[data-pcre]'))){curCre=d.dataset.pcre;$('cQ').value='';go('creatures');return}
  if((d=t.closest('[data-soulc]'))){addCat(d.dataset.soulc,1);return}
  if((d=t.closest('[data-invc]'))){addCat(d.dataset.invc,0);return}
+ if((d=t.closest('[data-infuse]'))){infuse(d.dataset.infuse);return}
  if((d=t.closest('[data-soulg]'))){addGem(d.dataset.soulg,1);return}
  if((d=t.closest('[data-invg]'))){addGem(d.dataset.invg,0);return}
  if((d=t.closest('[data-invr]'))){addInv({k:'r',name:d.dataset.invr,cre:d.dataset.cre2});toast('Added to the inventory.',1);save();render();return}
@@ -890,6 +897,7 @@ $('dOk').onclick=()=>{
  if(mode==='new'){const n=$('dIn').value.trim();if(!n){toast('Give a name.');return}if(store.chars[n]){toast('That name exists.');return}const x=blankItem();store.chars[n]={inv:[],items:[x],curItem:x.id,fast:'c'};store.cur=n}
  else if(mode==='del'){delete store.chars[store.cur];if(!Object.keys(store.chars).length)store.chars['Bob (example)']=demo();store.cur=Object.keys(store.chars)[0]}
  else if(mode==='imp'){try{const o=JSON.parse($('dTa').value);if(!o.name||!Array.isArray(o.inv)||!Array.isArray(o.items))throw 0;const{name,...rest}=o;store.chars[name]=rest;store.cur=name}catch(e){toast('That text is not an exported character.');return}}
+ else if(mode==='infuse'){const e=inv(infU);dlg.close();if(e){e.k='g';toast(`${e.pp} PP Soulgem of ${e.cre} infused.`,1);if(infForge&&setInItem(e.u,infSlot)){target=null;save();go('item');return}}target=null;save();render();return}
  dlg.close();target=null;save();render()};
 $('dIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('dOk').click()});
 const ro=new ResizeObserver(()=>requestAnimationFrame(drawLinks));ro.observe($('itemp'));
