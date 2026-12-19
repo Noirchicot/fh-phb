@@ -120,7 +120,7 @@ dl.facts dt{color:var(--mut)}dl.facts dd{margin:0}
 .ctitle h2{font-size:22px;color:#f4f4f4}.crow .nm>b{color:#f4f4f4}.fr.gem b.t{color:#f4f4f4}
 .sec{font:700 13.5px var(--deco);color:var(--mut);margin:6px 0 0}
 /* item page */
-.itemp{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(225px,.7fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:0;padding:10px 16px;position:relative}
+.itemp{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(225px,.7fr) minmax(0,1fr);grid-template-rows:auto minmax(min-content,1fr) auto;gap:0;padding:10px 16px;position:relative}
 .powers{grid-column:1/-1;margin-top:14px;padding:8px 14px 10px;background:var(--pan);border:1px solid var(--line);border-radius:12px;display:grid;gap:6px}
 .zone{min-height:0;display:flex;flex-direction:column;gap:10px;padding:10px 14px;border-radius:12px}
 .zone.l,.zone.r{background:var(--pan);border:1px solid var(--line)}
@@ -240,6 +240,21 @@ dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflo
 .fr b.t{padding:0 46px}
 .fr .pp{right:6px}
 .fr button[data-rm]{position:absolute;top:5px;left:6px;min-height:24px;height:24px;width:24px;min-width:24px;padding:0;font-size:12px;line-height:1;display:grid;place-items:center}
+
+/* Top bar of the item page: titles, type, item, name, Soulcore, path on one line (Eric 19/12) */
+.ibar{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(225px,.7fr) minmax(0,1fr);align-items:center;margin-bottom:10px;padding:6px 0;border:1px solid var(--line);border-radius:12px}
+.ibar>div{display:flex;align-items:center;gap:8px;padding:0 14px;min-width:0;flex-wrap:wrap}
+.ibar .bl,.ibar .br{justify-content:space-between}
+.ibar .bm{justify-content:center;padding:0 10px}
+.ibar h2{font-size:17px;margin:0}
+.ibar .dd{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ibar .br .dd{align-items:center}
+.ibar input{text-align:center;font:700 18px var(--deco);width:100%;max-width:320px}
+.ibar .pw{color:var(--ember);font-weight:700;white-space:nowrap}
+.ibar select{min-height:34px;font-size:14px}
+@media(max-width:1300px){.ibar h2{font-size:15px}.ibar .pw{font-size:13px}.ibar select{font-size:13px}.ibar input{font-size:16px}}
+.slots{justify-content:safe center}
+@media(max-width:999.98px){.ibar{grid-template-columns:minmax(0,1fr);gap:8px}.ibar .bm{order:-1}.ibar .bl,.ibar .br{justify-content:center}}
 </style>
 </head>
 <body>
@@ -304,12 +319,12 @@ dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflo
 <!-- Soulforged item -->
 <section class="view" id="v-item" hidden>
  <div class="itemp" id="itemp">
-  <div class="zone l"><h2>Catalysts</h2><div class="slots" id="iCats"></div></div>
+  <div class="ibar" id="iHead"></div>
+  <div class="zone l"><div class="slots" id="iCats"></div></div>
   <div class="zone m">
-   <div class="ihead" id="iHead"></div>
    <div class="stage" id="stage"></div>
   </div>
-  <div class="zone r"><h2>Soulgems</h2><div class="slots" id="iGems"></div></div>
+  <div class="zone r"><div class="slots" id="iGems"></div></div>
   <div class="powers"><div class="tree" id="iTree"></div><div class="forge" id="iForge"></div></div>
   <svg class="links" id="links"></svg>
  </div>
@@ -660,11 +675,11 @@ function slotStatus(s,part){const b=s.bound||{};if((s[part]||null)===(b[part]||n
 function renderItem(){
  const i=it(),X=itemPP(i),T=TYPES[i.type];
  if(!T.bases.includes(i.base))i.base=T.bases[0];const sh=shapeOf(i);if(SC&&SC.was[i.path])i.path=SC.was[i.path];if(i.path&&!T.paths.includes(i.path))i.path='';
- $('iHead').innerHTML=`<input id="iName" value="${esc(i.name)}" aria-label="Item name">
-  <div class="pw">Soulcore · power ${X} PP${X?' · '+TIER[Math.min(X,11)]:''}</div>
-  <div class="dd"><select id="iType" aria-label="Type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${i.type===k?'selected':''}>${t.l}</option>`).join('')}</select>
-  <select id="iBase" aria-label="Item">${T.bases.map(b=>`<option ${i.base===b?'selected':''}>${b}</option>`).join('')}</select>
-  <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>`<option ${i.path===p?'selected':''}>${p}</option>`).join('')}</select></div>`;
+ $('iHead').innerHTML=`<div class="bl"><h2>Catalysts</h2><div class="dd"><select id="iType" aria-label="Type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${i.type===k?'selected':''}>${t.l}</option>`).join('')}</select>
+  <select id="iBase" aria-label="Item">${T.bases.map(b=>`<option ${i.base===b?'selected':''}>${b}</option>`).join('')}</select></div></div>
+  <div class="bm"><input id="iName" value="${esc(i.name)}" aria-label="Item name"></div>
+  <div class="br"><h2>Soulgems</h2><div class="dd"><span class="pw"${X?` title="${TIER[Math.min(X,11)]}"`:''}>Soulcore · power ${X} PP</span>
+  <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>`<option ${i.path===p?'selected':''}>${p}</option>`).join('')}</select></div></div>`;
  $('iCats').innerHTML=i.slots.map((s,k)=>{const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat" id="cc${k}" style="--fc:${COL(ppOf(c))}"><span class="pp">${ppOf(c)} PP</span><b class="t" title="${esc(catOf(c)[0])}"><span class="kick">Catalyst</span> ${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><div class="e c" title="${esc(catOf(c)[6])}">${esc(catOf(c)[6])}</div>${slotStatus(s,'c')}</div>`:`<div class="fr scard empty" id="cc${k}"><b class="t">Catalyst ${ROM[k]}</b><span class="hint">${g?`Up to ${g.pp} PP.`:'Set a soulgem first.'}</span> ${slotStatus(s,'c')}</div>`;
   return card.replace(/<\/div>$/,`<div class="pmb"><button data-addc="${k}" class="pm" aria-label="Add a catalyst to slot ${ROM[k]}">+</button><button data-remc="${k}" class="pm" aria-label="Remove the catalyst from slot ${ROM[k]}" ${c?'':'disabled'}>−</button></div></div>`)}).join('');
  $('iGems').innerHTML=i.slots.map((s,k)=>{const g=s.g&&inv(s.g);const card=g?gemFrame(g.pp,g.cre,{cls:'scard',id:'gc'+k,sub:slotStatus(s,'g')}):`<div class="fr scard empty" id="gc${k}"><div class="grow"><span class="gi big none"><span>${ROM[k]}</span></span><div><b class="t">Soulgem ${ROM[k]}</b><span class="hint">Empty</span> ${slotStatus(s,'g')}</div></div></div>`;
