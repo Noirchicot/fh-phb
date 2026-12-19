@@ -23,7 +23,7 @@ select,input,textarea{background:#121a33;border:1px solid var(--gold-lo);border-
 a{color:var(--gold)}
 h1,h2,h3{font-family:var(--deco);font-weight:700;margin:0;line-height:1.1;color:var(--gold)}
 .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
-header{display:flex;justify-content:center;padding:10px 16px}
+header{display:flex;justify-content:center;align-items:center;min-height:60px;padding:6px 16px;box-sizing:border-box;background:rgba(8,11,23,.8);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 1px 0 rgba(0,0,0,.5),0 10px 30px rgba(0,0,0,.25)}
 #nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px clamp(4px,.8vw,12px)}
 #nav a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:4px clamp(7px,.75vw,16px);border:1px solid var(--line);border-radius:7px;background:rgba(10,14,30,.55);color:var(--mut);text-decoration:none;font:700 clamp(10.5px,.72vw,12.5px) var(--deco);letter-spacing:.04em;white-space:nowrap;transition:transform .15s}
 #nav a:hover{color:var(--gold-hi);border-color:var(--gold-lo)}
