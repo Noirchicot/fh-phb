@@ -505,7 +505,7 @@ function renderCreatures(){
   <dt>Soulgem</dt><dd><b>${c.pp} PP</b> · ${c.spirit?'embedded in its body':`Essence to be infused in a ${gp(GEMV[c.pp-1])} gem`}</dd></dl>
   ${T.plane?'<p class="note">Slain off its home plane (outside a magic circle) it collapses to dust: no essence.</p>':''}
   ${gemFrame(c.pp,c.name,{ess:!c.spirit,sub:c.spirit?'':infLine(c.pp),acts:`<button data-soulg="${esc(c.name)}">Add to Soulcore</button><button data-invg="${esc(c.name)}">Add to Inventory</button>`})}
-  <h3 class="sec">Catalysts (${c.cats.length})</h3>
+  
   ${c.cats.map(k=>catFrame(k,`<button data-soulc="${esc(KEY(k))}">Add to Soulcore</button><button data-invc="${esc(KEY(k))}">Add to Inventory</button>`,'',1)).join('')}`;
 }
 
