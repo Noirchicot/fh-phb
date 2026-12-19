@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A prototype soulforging workshop for a tabletop RPG, in five screens: a Creature Index and a Catalyst Index that add parts to a character's inventory or straight to an item's Soulcore, a four-column inventory of soulforged items, catalysts, soulgems and raw ingredients, a soulforged item page with a sword, its gem slots and its Soulcore tree, and a ritual screen with the circle and the drain. Dark forge colors, items framed by rarity.">
 <style>
 @font-face{font-family:"FH Cinzel";src:url("fonts/Cinzel%20Decorative%20Bold.woff2") format("woff2");font-weight:700;font-display:swap}
-:root{color-scheme:dark;--bg:#080b17;--pan:rgba(14,19,38,.74);--pan2:rgba(10,14,30,.6);--line:rgba(233,205,132,.22);--ink:#efe4c6;--mut:#b9ae92;--soul:#e9cd84;--gold:#e9cd84;--gold-hi:#f6e3a8;--gold-lo:#9c7f3e;--ess:#8fd3ff;--yel:#f6e3a8;--ember:#ff8a3d;--red:#ff6b6b;--warn:#ff8a3d;--ok:#9be38f;--fx:#ffd6a3;
+:root{color-scheme:dark;--bg:#080b17;--pan:transparent;--pan2:transparent;--line:rgba(233,205,132,.22);--ink:#efe4c6;--mut:#b9ae92;--soul:#e9cd84;--gold:#e9cd84;--gold-hi:#f6e3a8;--gold-lo:#9c7f3e;--ess:#8fd3ff;--yel:#f6e3a8;--ember:#ff8a3d;--red:#ff6b6b;--warn:#ff8a3d;--ok:#9be38f;--fx:#ffd6a3;
 --serif:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;--deco:"FH Cinzel","Cinzel Decorative","Iowan Old Style",Georgia,serif;
 --raw:#8c847b;--c1:#c9c4bc;--c2:#2fc22a;--c4:#4a92e6;--c6:#a34de6;--c8:#fe9f2a;--c10:#e0574c}
 *{box-sizing:border-box;min-width:0}
@@ -23,7 +23,7 @@ select,input,textarea{background:#121a33;border:1px solid var(--gold-lo);border-
 a{color:var(--gold)}
 h1,h2,h3{font-family:var(--deco);font-weight:700;margin:0;line-height:1.1;color:var(--gold)}
 .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
-header{display:flex;justify-content:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+header{display:flex;justify-content:center;padding:10px 16px}
 #nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px clamp(4px,.8vw,12px)}
 #nav a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:4px clamp(7px,.75vw,16px);border:1px solid var(--line);border-radius:7px;background:rgba(10,14,30,.55);color:var(--mut);text-decoration:none;font:700 clamp(10.5px,.72vw,12.5px) var(--deco);letter-spacing:.04em;white-space:nowrap;transition:transform .15s}
 #nav a:hover{color:var(--gold-hi);border-color:var(--gold-lo)}
@@ -107,7 +107,7 @@ details.more .filters{margin:6px 0 8px}
 .fr .o b{font-weight:800}
 dl.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:4px 0;font-size:14px}
 dl.facts dt{color:var(--mut)}dl.facts dd{margin:0}
-#cDetail{text-align:center}#cDetail .tags,#cDetail .acts{justify-content:center}#cDetail .fr{padding-left:9%;padding-right:9%}#cDetail .fr b.t{padding:0}#cDetail dl.facts{width:max-content;max-width:100%;margin:4px auto;text-align:left}
+#cDetail{text-align:center}.fr{text-align:center;padding-left:9%;padding-right:9%}.fr .tags,.fr .acts,.fr .grow,.fr .mini{justify-content:center}.fr b.t{padding:0}#cDetail dl.facts{width:max-content;max-width:100%;margin:4px auto;text-align:left}
 /* fast inventory tabs */
 .ftabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
 .ftabs button{min-height:32px;padding:2px 10px;font-size:13px;border-radius:16px}
@@ -131,7 +131,7 @@ dl.facts dt{color:var(--mut)}dl.facts dd{margin:0}
 .scard b.t{font-size:13.5px}.scard .o,.scard .e{font-size:13px}
 .scard .pmb{position:absolute;right:8px;bottom:8px;display:flex;gap:5px}
 .scard .pmb .pm{min-width:26px;width:26px;min-height:26px;font-size:15px}
-.scard .e,.scard .o{padding-right:62px}
+
 .scard .hint{color:var(--mut)}
 .scard.empty{--fc:var(--line);border-style:dashed;background:none}
 .scard .side{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px}
@@ -232,6 +232,7 @@ dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflo
  svg.links{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.scard{padding-left:9%;padding-right:9%}
 </style>
 </head>
 <body>
