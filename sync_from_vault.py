@@ -2977,7 +2977,7 @@ def _construire():
     split_species()
     split_classes()
     build_soulforge_data()
-    build_soulcore_paths()
+    build_soulcore_boosts()
 
 
 # Soulforge workshop data: bundle the vault JSONs into one JS file the
@@ -3012,30 +3012,33 @@ def build_soulforge_data():
     print(f"  ok  soulforge-data.js       <- {SF_CATALYSTS.name} + {SF_INGREDIENTS.name}")
 
 
-# Soulcore paths (Eric, 2026-12-18 « Fabrique les chemins ») : 4 types d'objet ×
-# 3 chemins, 5 choix à 3/5/7/9 PP et une trace à 11 PP. Le JSON du vault est la
-# source (tiré du doc « Soulcore awakening tree ») ; le Workshop le lit sans fetch.
-SC_PATHS = SF_TOOLS / "LLM Soulforge engine" / "Soulcore Paths (FH).json"
-SC_PATHS_DST = ROOT / "docs" / "soulcore-paths.js"
+# Soulcore boosts (Eric, 2026-12-20, PDF « Soulcores 02 · Catalyseurs et Boosts »,
+# handouts › Rules) : 5 éveils (I 3 PP mineur + Edge, II 5 PP majeur, III 7 PP
+# majeur + mineur, IV 9 PP majeur + mineur + Edge, V 11 PP artefact du MJ), boosts
+# par famille d'objet et par voie, 3 majeurs communs. Remplace « Soulcore Paths »
+# (archivé). Le JSON du vault est la source ; le Workshop le lit sans fetch. Les
+# familles d'objets de chaque catalyseur sont dans soulforge-data.js (champ items).
+SC_BOOSTS = SF_TOOLS / "LLM Soulforge engine" / "Soulcore Boosts (FH).json"
+SC_BOOSTS_DST = ROOT / "docs" / "soulcore-boosts.js"
 
 
-def soulcore_paths_js(data):
+def soulcore_boosts_js(data):
     import json
-    return ("/* Soulcore paths: 4 item types x 3 paths, 5 choices at 3/5/7/9 PP, a trace at 11 PP.\n"
-            "   Built from \"Soulcore Paths (FH).json\" (vault, LLM Soulforge engine) by sync_from_vault.py; do not edit by hand.\n"
-            "   SF_SOULCORE.tree(path) gives {3:[[name,line],...],5:...,7:...,9:...}; an old path name (Guardian...) works too. */\n"
-            "window.SF_SOULCORE=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
-            "SF_SOULCORE.tree=function(n){var p=SF_SOULCORE.paths[n]||SF_SOULCORE.paths[SF_SOULCORE.was[n]];if(!p)return null;var t={};"
-            "for(var k in p.tiers)t[k]=p.tiers[k].map(function(o){return [o.name,o.line]});return t};\n")
+    meta = data.get("_meta", {})
+    out = {"version": meta.get("version", ""), "source": meta.get("source", "")}
+    out.update({k: v for k, v in data.items() if k != "_meta"})
+    return ("/* Soulcore boosts (Fate's Hand): awakenings I-V, boosts per item family and per path, common majors.\n"
+            "   Built from \"Soulcore Boosts (FH).json\" (vault, LLM Soulforge engine) by sync_from_vault.py; do not edit by hand. */\n"
+            "window.SF_SOULCORE2=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
 
 
-def build_soulcore_paths():
+def build_soulcore_boosts():
     import json
-    if not SC_PATHS.exists():
-        print("  !! MISSING Soulcore Paths (FH).json — soulcore-paths.js not rebuilt")
+    if not SC_BOOSTS.exists():
+        print("  !! MISSING Soulcore Boosts (FH).json — soulcore-boosts.js not rebuilt")
         return
-    SC_PATHS_DST.write_text(soulcore_paths_js(json.loads(SC_PATHS.read_text(encoding="utf-8"))), encoding="utf-8")
-    print(f"  ok  soulcore-paths.js        <- {SC_PATHS.name}")
+    SC_BOOSTS_DST.write_text(soulcore_boosts_js(json.loads(SC_BOOSTS.read_text(encoding="utf-8"))), encoding="utf-8")
+    print(f"  ok  soulcore-boosts.js       <- {SC_BOOSTS.name}")
 
 
 # The dock used to send the player to the Chaos chapter and let them find the

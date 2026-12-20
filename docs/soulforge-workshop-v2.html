@@ -336,6 +336,28 @@ dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflo
 .scard.bnd,.fr.tier.bnd{border-color:rgba(160,220,255,.85)!important;box-shadow:0 0 26px rgba(143,211,255,.6),0 0 10px rgba(143,211,255,.55),0 0 8px rgba(143,211,255,.35) inset!important}
 svg.links .arc{stroke-width:.6}
 
+/* Eric 20/12: new Soulcore (Soulcores 02). Item families on every catalyst; awakening cards list their boosts; chooser dialog. */
+.fr .itm{display:block;font:italic 12.5px/1.3 var(--serif);color:var(--gold);letter-spacing:.02em}
+.fr .itm.no{color:var(--red);font-style:normal;font-weight:700}
+.fr.tier .bk{display:flex;flex-direction:column;gap:1px;padding-top:5px;margin-top:3px;border-top:1px solid rgba(233,205,132,.14)}
+.fr.tier .ey+.bk{border-top:0;margin-top:0;padding-top:2px}
+.fr.tier .rk{font-size:11px;color:var(--mut);letter-spacing:.03em;text-transform:uppercase}
+.fr.tier .bk .note{font-size:12.5px;color:var(--mut);font-style:italic}
+.tree .sum{text-align:center;font-size:12.5px;color:var(--mut);margin:10px auto 0;max-width:900px;line-height:1.45}
+dialog.wide{max-width:min(980px,94vw)}
+dialog.wide h3{font-family:var(--serif);letter-spacing:.02em}
+dialog h4{font:700 15px/1.2 var(--serif);color:var(--gold);margin:12px 0 6px}
+dialog .plist.tierl{display:block;max-height:62vh}
+dialog .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+dialog .opt{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;text-align:center;font-size:13px}
+dialog .opt:hover,dialog .opt:focus-visible{border-color:var(--soul)}
+dialog .opt .rk{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+dialog .opt .ch{font-weight:700;color:var(--ink)}
+dialog .opt .d{color:var(--fx);font-size:12.5px;line-height:1.35}
+dialog .opt.off{opacity:.42;cursor:not-allowed}
+dialog .chip.sel{border-color:rgba(160,220,255,.9);box-shadow:0 0 12px rgba(143,211,255,.55);color:#fff}
+dialog .chip[disabled]{opacity:.4;cursor:not-allowed}
+
 /* Eric 20/12: no Previous / Next links under the Workshop */
 .fhsn-pager{display:none!important}
 </style>
@@ -376,6 +398,7 @@ svg.links .arc{stroke-width:.6}
     <div id="kTarget"></div>
     <input type="search" id="kQ" placeholder="Search a power, effect or creature" aria-label="Search a power, effect or creature">
     <label class="f">Power type<select id="kKind"></select></label>
+    <label class="f">Item that can bind it<select id="kIt"></select></label>
     <label class="f">Element (dealt or resisted)<select id="kEl"></select></label>
     <label class="f">Condition (inflicted or resisted)<select id="kCond"></select></label>
     <label class="f">Skill or tool<select id="kSkill"></select></label>
@@ -424,8 +447,8 @@ svg.links .arc{stroke-width:.6}
 </div>
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
-<script src="soulforge-data.js?v=20261219a"></script>
-<script src="soulcore-paths.js?v=20261219a"></script>
+<script src="soulforge-data.js?v=20261220a"></script>
+<script src="soulcore-boosts.js?v=20261220a"></script>
 <script src="javascripts/fh-soulforge-core.js?v=20261219a"></script>
 <script>/* the site's side navigation, only on the site itself */
 if(/github\.io$/.test(location.hostname)){const l=document.createElement('link');l.rel='stylesheet';l.href='stylesheets/fh-sidenav.css';document.head.appendChild(l);for(const s of['javascripts/fh-nav.js','javascripts/fh-sidenav.js']){const e=document.createElement('script');e.src=s;e.defer=true;document.body.appendChild(e)}}</script>
@@ -435,7 +458,12 @@ if(/github\.io$/.test(location.hostname)){const l=document.createElement('link')
 const CORE=window.FHSoulforgeCore||null;
 /* Live data of the site: soulforge-data.js (SF_DATA.catalysts). Row = [name,creature,cr,type,pp,family,effect,gemPP,spirit] + .x (source), .id, .bk (bestiary) */
 const CATS=((window.SF_DATA&&SF_DATA.catalysts)||[]).map((x,i)=>{const p=x.power||{};const eff=p.effect!=null?p.effect:CORE?CORE.splitPowerText(p).effect:(p.text||'');
- const r=[x.catalyst_name,x.creature,String(x.cr),x.type,p.pp||1,p.family||'',String(eff).replace(/\s+/g,' ').trim(),Math.max(1,x.pp_cap||1),x.spirit?1:0];r.x=x;r.id=i;r.bk=x.bestiary||'SRD';return r});
+ const r=[x.catalyst_name,x.creature,String(x.cr),x.type,p.pp||1,p.family||'',String(eff).replace(/\s+/g,' ').trim(),Math.max(1,x.pp_cap||1),x.spirit?1:0];r.x=x;r.id=i;r.bk=x.bestiary||'SRD';r.it=Array.isArray(x.items)&&x.items.length?x.items:['weapon','armor','body','wondrous'];return r});
+/* Item families that can bind a catalyst (vault field "items", Eric 2026-12-20): all four = Versatile. */
+const FAMS=['weapon','armor','body','wondrous'],FAML={weapon:'Weapon',armor:'Armor',body:'Body Forging',wondrous:'Wondrous'};
+const itemsLabel=l=>l.length>=4?'Versatile':FAMS.filter(f=>l.includes(f)).map(f=>FAML[f]).join(' · ');
+const fits=(c,type)=>!c||c.it.includes(type);
+const THIS={weapon:'this weapon',armor:'this armor',wondrous:'this wondrous item',body:'this body forging'};
 const partName=c=>CORE?CORE.shortPartName(c[0],c[1]):c[0];
 let NYM=CORE?CORE.nymedesEnabled():true;
 const inBook=o=>NYM||(o&&o.bk)!=='Nymedes';
@@ -481,16 +509,31 @@ const TYPES={weapon:{l:'Weapon',paths:['Guardian','Explorer','Offensive'],bases:
  wondrous:{l:'Wondrous',paths:['Savant','Cannon','Support'],bases:['Amulet','Ring','Cloak','Robe','Boots','Gloves','Bracers','Belt','Circlet','Helmet','Hat','Headband','Wand','Staff','Rod','Orb','Horn','Instrument','Tome']},
  body:{l:'Body Forging',paths:['Druid','Monk','Barbarian'],bases:['Hands','Eyes','Heart','Skin','Spine']}};
 const PROFILE={Guardian:'Protect the bearer and their allies',Explorer:'Travel, survive, discover',Offensive:'Hit hard',Light:'Mobility and stealth',Medium:'Versatility',Heavy:'Take the blow and hold the line',Savant:'Knowledge, detection, utility',Cannon:'Offensive spells, melee or ranged',Support:'Healing and bolstering allies',Druid:'Nature, senses, animal forms',Monk:'Unarmed strikes, mobility, discipline',Barbarian:'Rage and endurance'};
-/* The 12 Soulcore paths come from soulcore-paths.js (window.SF_SOULCORE); the Guardian list below is only a fallback. */
-const SC=window.SF_SOULCORE||null;
-if(SC){for(const k in TYPES)if(SC.types[k])TYPES[k].paths=SC.types[k].paths;for(const n in SC.paths)PROFILE[n]=SC.paths[n].identity;}
-const TIERS=[[3,'I','Edge'],[5,'II','Cantrip, 1/short rest'],[7,'III','Minor boost'],[9,'IV','1st-level spell, 1/long rest'],[11,'V','Immortal Soul']];
-const TREE=SC?Object.fromEntries(Object.keys(SC.paths).map(n=>[n,SC.tree(n)])):{Guardian:{
-3:[['Sentinel','Edge on Vigilance when you keep watch or look out for an ambush'],['Shepherd','Edge on Leadership when you direct allies to protect one another'],['Shoulder','Edge on Athletics when you carry or drag an ally to safety'],['Field Medic','Edge on Medicine when you stabilize or treat an ally'],['Campaign Forge','Edge on Smith’s, always']],
-5:[['Resistance','An ally reduces damage of a chosen type by 1d4'],['Spare the Dying','Stabilize a fallen ally within 30 ft'],['Guidance','An ally adds 1d4 to checks with a chosen skill'],['Sacred Flame','Radiant, ignores cover: 2d8 from 5 to 10 PP'],['Shocking Grasp','Lightning, no opportunity attacks: 2d8']],
-7:[['Careful Ward','Metamagic 1/short rest: up to 2 allies succeed on a catalyst’s save'],['Steadfast','Metamagic 1/short rest: a catalyst’s duration doubles'],['Firm Guard','+1 to the DC of every spell-type catalyst'],['Iron Mind','+2 to Concentration saves'],['Anchor','Edge to resist or escape a grapple']],
-9:[['Shield','+5 AC until your next turn'],['Bless','Allies add 1d4 to attacks and saves, 7 creatures at 9 PP'],['Shield of Faith','+2 AC to an ally for 10 minutes'],['Sanctuary','Attackers of the ward must pass a Wisdom save'],['Healing Word','Heal an ally within 60 ft, 10d4 + mod at 9 PP']]}};
-const SOUL11='The item remembers its bearer: it reforms if destroyed, senses its bearer and returns to their hand.';
+/* Soulcore awakenings (Eric, 2026-12-20, « Soulcores 02 · Catalyseurs et Boosts »): soulcore-boosts.js (window.SF_SOULCORE2).
+   I 3 PP: a minor boost + an Edge choice · II 5 PP: a major · III 7 PP: a major + a minor · IV 9 PP: a major + a minor + an Edge choice · V 11 PP: Artifact.
+   Boosts come from the item family, its path and, for majors, the three common majors. Picks: i.aw = {lv: {ma, mi, ed:{s}|{t:[a,b]}}}. */
+const S2=window.SF_SOULCORE2||{tiers:[],families:{},paths:{},common:[],rules:{}};
+for(const k in TYPES)if(S2.families[k])TYPES[k].paths=S2.families[k].paths;
+for(const n in S2.paths)PROFILE[n]=S2.paths[n].tag;
+const WAS={Guardian:'Warden',Explorer:'Wayfarer',Offensive:'Reaver',Light:'Shade',Medium:'Aegis',Heavy:'Bastion',Savant:'Oracle',Cannon:'Tempest',Support:'Hearth',Druid:'Wildblood',Monk:'Stillwater',Barbarian:'Bloodfire'};
+const TIERS=S2.tiers.map(t=>[t.lv,t.rn,t]);
+const RANK={ma:'Major',mi:'Minor',ed:'Edge'};
+const needOf=t=>[...(t.major?['ma']:[]),...(t.minor?['mi']:[]),...(t.edge?['ed']:[])];
+function boostPool(i,rk){const F=S2.families[i.type],P=S2.paths[i.path],L=[];if(!F)return L;
+ const add=(arr,src)=>(arr||[]).forEach(b=>L.push({...b,src}));
+ if(rk==='mi'){add(F.minor,F.name);add(P&&P.minor,i.path)}else{add(F.major,F.name);add(P&&P.major,i.path);add(S2.common,'Common')}
+ return L}
+const boostOf=(i,rk,n)=>n?boostPool(i,rk).find(b=>b.name===n)||null:null;
+const edgeDone=e=>!!e&&(!!e.s||(e.t||[]).length===2);
+const edgeText=e=>!e?'':e.s?e.s:(e.t||[]).join(' & ');
+const tierDone=(i,t)=>{const a=(i.aw||{})[t.lv]||{};return needOf(t).every(k=>k==='ed'?edgeDone(a.ed):!!boostOf(i,k,a[k]))};
+const tierMissing=(i,t)=>{const a=(i.aw||{})[t.lv]||{};return needOf(t).filter(k=>k==='ed'?!edgeDone(a.ed):!boostOf(i,k,a[k]))};
+/* Uses per long rest: one per choice, a repeated limited boost adds a use; a permanent one stays on and never stacks. */
+function boostSummary(i,X){const n=new Map(),perm=new Set(),edges=[];
+ for(const [lv,,t] of TIERS){if(X<lv||t.artifact)continue;const a=(i.aw||{})[lv]||{};
+  for(const k of ['ma','mi']){const b=boostOf(i,k,a[k]);if(!b)continue;if(b.perm)perm.add(b.name);else n.set(b.name,(n.get(b.name)||0)+1)}
+  if(edgeDone(a.ed))edges.push(...(a.ed.s?[a.ed.s]:a.ed.t))}
+ return{uses:[...n].map(([k,v])=>`${k} ×${v}`),perm:[...perm],edges}}
 
 /* Shapes: drawn from the generated pictures (assets/img/soulforge/item-*.webp).
    Coordinates are in the original 1024 x 1536 picture; crop = [x, y, w, h] kept in the webp.
@@ -547,13 +590,13 @@ const shapeOf=i=>{const f=FAM[i.base];return f&&INK[f]?{...INK[f],img:'ink-'+f}:
 /* ---------- state ---------- */
 const LS='fh-sf-proto-v2';
 let uidN=Date.now();const uid=()=>'u'+(uidN++).toString(36);
-const blankItem=()=>({id:uid(),name:'New item',type:'weapon',base:'Longsword',path:'',slots:[0,1,2].map(()=>({g:null,c:null,bound:null})),picks:{},rite:null});
+const blankItem=()=>({id:uid(),name:'New item',type:'weapon',base:'Longsword',path:'',slots:[0,1,2].map(()=>({g:null,c:null,bound:null})),aw:{},rite:null});
 function demo(){
  const inv=[],add=o=>{const u=uid();inv.push({u,...o});return u};
  const g4=add({k:'g',pp:4,cre:'Tyrannosaurus Rex'}),g2=add({k:'g',pp:2,cre:'Nightmare'}),g1=add({k:'g',pp:1,cre:'Animated Armor'}),g3=add({k:'g',pp:3,cre:'Troll'});add({k:'g',pp:5,cre:'Guardian Naga'});
  const c4=add({k:'c',key:'Serrated Rex Fang|Tyrannosaurus Rex'}),c2=add({k:'c',key:'Charred Iron Horseshoe|Nightmare'}),c1=add({k:'c',key:'Visor of the Hollow Sentinel|Animated Armor'}),c3=add({k:'c',key:'Ever-Knitting Heart of the Troll|Troll'});
  ['Blessed Coil of the Naga Sentinel|Guardian Naga','Crackling Gullet Shard|Young Blue Dragon','Mane of Smoldering Dusk|Nightmare'].forEach(key=>add({k:'c',key}));
- const a={...blankItem(),name:'Wardbrand',path:'Guardian',picks:{3:0}};
+ const a={...blankItem(),name:'Wardbrand',path:'Warden',aw:{3:{mi:'Sure Grip',ed:{s:'Vigilance'}}}};
  a.slots=[{g:g4,c:c4},{g:g2,c:c2},{g:g1,c:c1}].map((s,i)=>({...s,bound:i<2?{g:s.g,c:s.c}:null}));
  const b={...blankItem(),name:'Mantle of Embers',type:'wondrous',base:'Cloak'};b.slots[0]={g:g3,c:c3,bound:{g:g3,c:c3}};
  return{inv,items:[a,b],curItem:a.id,fast:'c'};
@@ -580,7 +623,7 @@ const infLine=pp=>`<span class="o" style="display:block">Infuse in a ${gp(GEMV[p
 const gemTag=pp=>`<span class="gtag">${gemIcon(pp)}</span>`;
 const gemFrame=(pp,cre,{cls='',id='',sub='',acts='',ess=0}={})=>`<div class="fr gem ${cls}"${id?` id="${id}"`:''}>${gemTag(pp)}${gemBody(pp,cre,ess?'Essence':'Soulgem')}${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>`;
 function gemBody(pp,name,kick='Soulgem'){const c=CRE[name];return `<b class="t"><span class="kick">${kick}</span></b><span class="o"><b>${esc(name||'Unknown creature')}</b>${c?` CR ${esc(c.cr)} · ${esc(c.type)}${c.spirit?' <i>Spirit</i>':''}`:''}</span>`}
-function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="pp">${c[4]} PP</span><b class="t" title="${esc(c[0])}"><span class="kick">Catalyst</span> ${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`}
+function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="pp">${c[4]} PP</span><b class="t" title="${esc(c[0])}"><span class="kick">Catalyst</span> ${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''}</span><span class="itm">${esc(itemsLabel(c.it))}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`}
 function invFrame(e,acts=''){
  const u=usedIn(e.u),usedTxt=u?`<span class="tag">in ${esc(u.i.name)} · ${ROM[u.s]}</span>`:'';
  if(e.k==='c')return catFrame(catOf(e),usedTxt+acts,u?'used':'');
@@ -603,7 +646,8 @@ function renderFast(){
 function setInItem(u,slot){
  const e=inv(u),i=it();let s=slot;if(!e)return false;
  if(e.k==='c'){
-  const pp=ppOf(e);
+  const pp=ppOf(e),cr=catOf(e);
+  if(!fits(cr,i.type)){toast(`${partName(cr)} cannot go in ${THIS[i.type]}: ${itemsLabel(cr.it)} only.`);return false}
   if(s==null)s=i.slots.findIndex(x=>x.g&&!x.c&&inv(x.g).pp>=pp);
   if(s==null||s<0){toast(`${i.name} has no free soulgem of ${pp} PP or more.`);return false}
   const sl=i.slots[s];
@@ -685,12 +729,13 @@ function tagPower(c){
 }
 CATS.forEach(r=>r.t=tagPower(r.x));
 const tagsOf=r=>[r.t.kind,...r.t.el,...r.t.co,r.t.sk,r.t.use].filter(Boolean);
-const PF={q:"",kind:"",el:"",co:"",sk:"",fk:"",fkName:"",min:0,max:99,use:"",type:"",sort:"pp"};
+const PF={q:"",kind:"",it:"",el:"",co:"",sk:"",fk:"",fkName:"",min:0,max:99,use:"",type:"",sort:"pp"};
 const PMAX=Math.max(...CATS.map(c=>c[4]||0));
 function pMatch(r,skip){
  const f=PF,t=r.t,p=r.x.power;
  if(f.q&&!f.q.split(/\s+/).every(w=>t.hay.includes(w)))return false;
  if(skip!=="kind"&&f.kind&&t.kind!==f.kind)return false;
+ if(skip!=="it"&&f.it&&!r.it.includes(f.it))return false;
  if(skip!=="el"&&f.el&&!t.el.includes(f.el))return false;
  if(skip!=="co"&&f.co&&!t.co.includes(f.co))return false;
  if(skip!=="sk"&&f.sk&&t.sk!==f.sk)return false;
@@ -710,6 +755,7 @@ let pShown=60;
 function renderCatalysts(){
  const skills=[...new Set(CATS.map(r=>r.t.sk).filter(Boolean))].sort();
  pOptions("kKind","kind",KINDS,"All power types",r=>r.t.kind);
+ pOptions("kIt","it",FAMS,"Any item",r=>r.it);[...$("kIt").options].forEach(o=>{if(FAML[o.value])o.textContent=o.textContent.replace(o.value,FAML[o.value])});
  pOptions("kEl","el",ELS,"Any element",r=>r.t.el);
  pOptions("kCond","co",CONDS,"Any condition",r=>r.t.co);
  pOptions("kSkill","sk",skills,"Any skill or tool",r=>r.t.sk);
@@ -721,7 +767,7 @@ function renderCatalysts(){
  const by={pp:(a,b)=>a[4]-b[4]||a[0].localeCompare(b[0]),ppd:(a,b)=>b[4]-a[4]||a[0].localeCompare(b[0]),name:(a,b)=>partName(a).localeCompare(partName(b)),cre:(a,b)=>a[1].localeCompare(b[1])||a[4]-b[4]}[PF.sort];
  L.sort(by);
  const chips=[];
- for(const [k,lab] of [["q","Search"],["fk","Same power as"],["kind","Type"],["el","Element"],["co","Condition"],["sk","Skill/tool"],["use","Uses"],["type","Creature"]])if(PF[k])chips.push(`<button class="chip" data-clr="${k}">${lab}: ${esc(k==="fk"?PF.fkName||PF.fk:PF[k])} ✕</button>`);
+ for(const [k,lab] of [["q","Search"],["fk","Same power as"],["kind","Type"],["it","Item"],["el","Element"],["co","Condition"],["sk","Skill/tool"],["use","Uses"],["type","Creature"]])if(PF[k])chips.push(`<button class="chip" data-clr="${k}">${lab}: ${esc(k==="fk"?PF.fkName||PF.fk:k==="it"?FAML[PF[k]]:PF[k])} ✕</button>`);
  if(PF.min>0||PF.max<PMAX)chips.push(`<button class="chip" data-clr="pp">PP ${PF.min}–${Math.min(PF.max,PMAX)} ✕</button>`);
  $('kTarget').innerHTML=target?targetNote():'';
  $("kChips").innerHTML=chips.join("");
@@ -731,7 +777,7 @@ function renderCatalysts(){
   +(L.length?"":'<p class="empty">No catalyst matches. Clear a filter.</p>');
 }
 const pSet=(k,v)=>{PF[k]=v;pShown=60;renderCatalysts()};
-function pReset(){Object.assign(PF,{q:"",kind:"",el:"",co:"",sk:"",fk:"",fkName:"",min:0,max:99,use:"",type:""});$("kQ").value="";pShown=60}
+function pReset(){Object.assign(PF,{q:"",kind:"",it:"",el:"",co:"",sk:"",fk:"",fkName:"",min:0,max:99,use:"",type:""});$("kQ").value="";pShown=60}
 
 function targetNote(){const i=it(),s=i.slots[target.slot],g=s.g&&inv(s.g);return `<div class="fr" style="--fc:var(--soul)"><b class="t">Choosing a ${target.kind==='c'?'catalyst':'soulgem'} for ${esc(i.name)}, slot ${ROM[target.slot]}</b><span class="o">${target.kind==='c'&&g?`Its gem holds ${g.pp} PP.`:'“Add to Soulcore” sets it there.'}</span><div class="acts"><button data-untarget="1">Cancel</button></div></div>`}
 
@@ -747,7 +793,7 @@ const keyOf=s=>JSON.stringify({g:s.g||null,c:s.c||null});
 const pendingOf=i=>i.slots.map((s,k)=>keyOf(s)!==keyOf(s.bound||{})?k:-1).filter(k=>k>=0);
 function forgeState(i){
  const X=itemPP(i),why=[];
- i.slots.forEach((s,k)=>{const g=s.g&&inv(s.g),c=s.c&&inv(s.c);if(c&&!g)why.push(`Slot ${ROM[k]}: a catalyst needs a soulgem.`);if(c&&g&&ppOf(c)>g.pp)why.push(`Slot ${ROM[k]}: ${ppOf(c)} PP catalyst in a ${g.pp} PP gem.`)});
+ i.slots.forEach((s,k)=>{const g=s.g&&inv(s.g),c=s.c&&inv(s.c);if(c&&!g)why.push(`Slot ${ROM[k]}: a catalyst needs a soulgem.`);if(c&&g&&ppOf(c)>g.pp)why.push(`Slot ${ROM[k]}: ${ppOf(c)} PP catalyst in a ${g.pp} PP gem.`);if(c&&!fits(catOf(c),i.type))why.push(`Slot ${ROM[k]}: ${partName(catOf(c))} cannot go in ${THIS[i.type]} (${itemsLabel(catOf(c).it)} only).`)});
  if(X>11)why.push(`${X} PP: an item holds 11 PP at most.`);
  const p=pendingOf(i);
  if(why.length)return{st:'red',why};
@@ -760,14 +806,14 @@ const isBound=(s,p)=>!!s[p]&&(s.bound||{})[p]===s[p];
 const eyeIcon=rn=>`<svg class="eye" viewBox="0 0 64 32" aria-hidden="true"><path d="M2 16 Q32 -6 62 16 Q32 38 2 16 Z" fill="rgba(18,26,51,.9)" stroke="currentColor" stroke-width="2"/><text x="32" y="21.5" text-anchor="middle" font-size="15" fill="currentColor" font-family="Georgia,serif" font-weight="700">${rn}</text></svg>`;
 function renderItem(){
  const i=it(),X=itemPP(i),T=TYPES[i.type];
- if(!T.bases.includes(i.base))i.base=T.bases[0];const sh=shapeOf(i);if(SC&&SC.was[i.path])i.path=SC.was[i.path];if(i.path&&!T.paths.includes(i.path))i.path='';
+ if(!T.bases.includes(i.base))i.base=T.bases[0];const sh=shapeOf(i);if(WAS[i.path])i.path=WAS[i.path];if(i.picks){delete i.picks;i.aw={}}if(!i.aw)i.aw={};if(i.path&&!T.paths.includes(i.path)){i.path='';i.aw={}}
  $('iHead').innerHTML=`<input id="iName" value="${esc(i.name)}" aria-label="Item name">
   <div class="bx"><select id="iType" aria-label="Type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${i.type===k?'selected':''}>${t.l}</option>`).join('')}</select>
   <select id="iBase" aria-label="Item">${T.bases.map(b=>`<option ${i.base===b?'selected':''}>${b}</option>`).join('')}</select>
   <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>`<option ${i.path===p?'selected':''}>${p}</option>`).join('')}</select></div>`;
  const lvN=TIERS.filter(t=>X>=t[0]).length;
  $('iPow').innerHTML=`<span${X?` title="${TIER[Math.min(X,11)]}"`:''}>Soulcore power ${X} PP</span><span>Awakening level ${lvN?eyeIcon(TIERS[lvN-1][1]):'none'}</span>`;
- $('iCats').innerHTML=i.slots.map((s,k)=>{const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat${isBound(s,'c')?' bnd':''}${OPENC.has(k)?' open':''}" id="cc${k}" data-exp="${k}" title="Click to see the whole card" style="--fc:${COL(ppOf(c))}"><span class="pp">${ppOf(c)} PP</span><b class="t" title="${esc(catOf(c)[0])}"><span class="kick">Catalyst</span> ${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span>${catOf(c).x&&catOf(c).x.power&&catOf(c).x.power.desc?`<i class="fl">${esc(catOf(c).x.power.desc)}</i>`:''}<div class="e c" title="${esc(catOf(c)[6])}">${esc(catOf(c)[6])}</div>${slotStatus(s,'c')}</div>`:`<div class="fr scard empty" id="cc${k}"><b class="t">Catalyst ${ROM[k]}</b><span class="hint">${g?`Up to ${g.pp} PP.`:'Set a soulgem first.'}</span> ${slotStatus(s,'c')}</div>`;
+ $('iCats').innerHTML=i.slots.map((s,k)=>{const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat${isBound(s,'c')?' bnd':''}${OPENC.has(k)?' open':''}" id="cc${k}" data-exp="${k}" title="Click to see the whole card" style="--fc:${COL(ppOf(c))}"><span class="pp">${ppOf(c)} PP</span><b class="t" title="${esc(catOf(c)[0])}"><span class="kick">Catalyst</span> ${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><span class="itm${fits(catOf(c),i.type)?'':' no'}"${fits(catOf(c),i.type)?'':` title="It cannot go in ${THIS[i.type]}"`}>${esc(itemsLabel(catOf(c).it))}</span>${catOf(c).x&&catOf(c).x.power&&catOf(c).x.power.desc?`<i class="fl">${esc(catOf(c).x.power.desc)}</i>`:''}<div class="e c" title="${esc(catOf(c)[6])}">${esc(catOf(c)[6])}</div>${slotStatus(s,'c')}</div>`:`<div class="fr scard empty" id="cc${k}"><b class="t">Catalyst ${ROM[k]}</b><span class="hint">${g?`Up to ${g.pp} PP.`:'Set a soulgem first.'}</span> ${slotStatus(s,'c')}</div>`;
   return card.replace(/<\/div>$/,`<div class="pmb"><button data-addc="${k}" class="pm" aria-label="Add a catalyst to slot ${ROM[k]}">+</button><button data-remc="${k}" class="pm" aria-label="Remove the catalyst from slot ${ROM[k]}" ${c?'':'disabled'}>−</button></div></div>`)}).join('');
  $('iGems').innerHTML=i.slots.map((s,k)=>{const g=s.g&&inv(s.g);const card=g?gemFrame(g.pp,g.cre,{cls:'scard'+(isBound(s,'g')?' bnd':''),id:'gc'+k,sub:slotStatus(s,'g')}):`<div class="fr scard empty" id="gc${k}"><div class="grow"><span class="gi big none"><span>${ROM[k]}</span></span><div><b class="t">Soulgem ${ROM[k]}</b><span class="hint">Empty</span> ${slotStatus(s,'g')}</div></div></div>`;
   return card.replace(/<\/div>$/,`<div class="pmb"><button data-addg="${k}" class="pm" aria-label="Add a soulgem to slot ${ROM[k]}">+</button><button data-remg="${k}" class="pm" aria-label="Remove the soulgem from slot ${ROM[k]}" ${g?'':'disabled'}>−</button></div></div>`)}).join('');
@@ -792,17 +838,20 @@ function renderItem(){
   <ellipse cx="${f1((vx0+vx1)/2)}" cy="${f1(vy1-34)}" rx="${f1((vx1-vx0)*.32)}" ry="26" fill="url(#shadow)"/>
   <image class="ink" href="${IMG}${sh.img}.webp?v=20261220" x="${bx}" y="${by}" width="${bw}" height="${bh}"${sh.spin?` transform="${sh.spin}"`:''}/>
   <g class="core ${X?'lit':''}" id="core"><title>Soulcore · ${X} PP${X?' · '+TIER[Math.min(X,11)]:' · dormant'}</title><image href="${IMG}${X?'soulcore':'soulcore-dormant'}.webp" x="${f1(cx-cw/2)}" y="${f1(cy-cs/2)}" width="${f1(cw)}" height="${cs}"/><text x="${cx}" y="${f1(cy+cs*.1)}" text-anchor="middle" class="num core" font-size="${f1(cs*(String(ROMAN[Math.min(X,11)]||'').length>3?.2:.27))}">${X?ROMAN[Math.min(X,11)]:''}</text></g>${slots}</svg>`;
- const tree=TREE[i.path];
- $('iTree').innerHTML=`<div class="g">${X<3?'<p class="note" style="text-align:center">No power awakened yet: the first one wakes at 3 PP.</p>':''}${TIERS.map(([lv,rn,lab],n)=>{const on=X>=lv;if(!on)return '';const pk=i.picks[lv],tr=SC&&SC.paths[i.path]?SC.paths[i.path].trace11:'',o=lv===11?['Immortal Soul',tr?'Trace of the '+i.path+': '+tr:'']:tree&&pk!=null?tree[lv][pk]:null;
-  return `<div class="fr tier on${lv<11?' pick':''}${o?' bnd':''}" id="tv${n}"${lv<11?` data-addt="${lv}" role="button" tabindex="0" aria-label="${pk!=null?'Change':'Choose'} the power of Soulcore Awakening ${rn}"`:''}${lv===11?` title="${esc((SC&&SC.immortal)||SOUL11)}"`:''}><span class="ey" title="Soulcore Awakening ${rn}">${eyeIcon(rn)}</span><span class="ch">${o?esc(o[0]):'<span class="note">Choose a power</span>'}</span>${o&&o[1]?`<span class="d">${esc(o[1])}</span>`:''}</div>`}).join('')}</div>`;
+ const blk=(rk,b,lab)=>`<span class="bk"><span class="rk">${RANK[rk]}${b&&b.when?' · '+esc(b.when):''}</span>${lab?`<b class="ch">${esc(lab)}</b>`:'<span class="note">Choose</span>'}${b?`<span class="d">${esc(b.text)}</span>`:''}</span>`;
+ const sum=boostSummary(i,X);
+ $('iTree').innerHTML=`<div class="g">${X<3?'<p class="note" style="text-align:center">No power awakened yet: the first one wakes at 3 PP.</p>':''}${TIERS.map(([lv,rn,t],n)=>{if(X<lv)return '';
+  if(t.artifact)return `<div class="fr tier on bnd" id="tv${n}" title="${esc(S2.rules.artifact||'')}"><span class="ey" title="Soulcore Awakening ${rn}">${eyeIcon(rn)}</span><b class="ch">Artifact</b><span class="d">The GM composes this awakening freely.</span></div>`;
+  const a=i.aw[lv]||{},done=tierDone(i,t);
+  return `<div class="fr tier on pick${done?' bnd':''}" id="tv${n}" data-addt="${lv}" role="button" tabindex="0" aria-label="${done?'Change':'Choose'} the boosts of Soulcore Awakening ${rn}"><span class="ey" title="Soulcore Awakening ${rn} · ${lv} PP">${eyeIcon(rn)}</span>${needOf(t).map(k=>k==='ed'?blk('ed',null,edgeText(edgeDone(a.ed)&&a.ed)):blk(k,boostOf(i,k,a[k]),a[k]&&boostOf(i,k,a[k])?a[k]:'')).join('')}</div>`}).join('')}</div>${X>=3&&(sum.uses.length||sum.perm.length||sum.edges.length)?`<p class="sum">${[sum.uses.length?'Per long rest: '+sum.uses.map(esc).join(', '):'',sum.perm.length?'Always on: '+sum.perm.map(esc).join(', '):'',sum.edges.length?'Edge (+2): '+sum.edges.map(esc).join(', '):'',`Boost save DC ${10+Math.min(X,11)}`].filter(Boolean).join(' · ')}</p>`:''}`;
  const F=forgeState(i);
  {const sl=i.slots,pd=pendingOf(i),free=sl.findIndex(x=>!x.g),noc=sl.findIndex(x=>x.g&&!x.c);let t;
-  const todo=TIERS.find(([lv])=>lv<11&&X>=lv&&i.picks[lv]==null);
+  const todo=i.path?TIERS.find(([lv,,t])=>!t.artifact&&X>=lv&&!tierDone(i,t)):null,miss=todo?tierMissing(i,todo[2]).map(k=>k==='ed'?'its Edge':k==='ma'?'a major boost':'a minor boost'):[];
   if(F.st==='red')t=F.why.join(' ');
   else if(!sl.some(x=>x.g))t='Start with a soulgem: press + on Soulgem I and pick one from your inventory.';
   else if(noc>=0)t=`Soulgem ${ROM[noc]} is set. Press + on Catalyst ${ROM[noc]} to add a catalyst of up to ${inv(sl[noc].g).pp} PP.`;
   else if(X>=3&&!i.path)t='Your Soulcore has awakened: choose a path in the box at the top.';
-  else if(todo)t=`Soulcore Awakening ${todo[1]} is open: click its card to choose its power.`;
+  else if(todo)t=`Soulcore Awakening ${todo[1]} is open: click its card to choose ${miss.length>1?miss.slice(0,-1).join(', ')+' and '+miss[miss.length-1]:miss[0]}.`;
   else if(pd.length)t=`Press Soulforge to bind ${pd.length} change${pd.length>1?'s':''}, one rite each, DC ${12+X}.`;
   else if(free>=0)t=`Everything is bound. Add a soulgem to slot ${ROM[free]} to make the Soulcore grow.`;
   else t='Everything is bound. Swap a soulgem for a stronger one to make the Soulcore grow.';
@@ -831,16 +880,31 @@ function drawLinks(){
 let mode='',picks=[];const dlg=$('dlg');
 function openDlg(m,title,note,{input=false,text=null,list=null}={}){mode=m;$('dT').textContent=title;$('dN').textContent=note;$('dIn').hidden=!input;$('dIn').value='';$('dTa').hidden=text===null;$('dTa').value=text||'';
  picks=list||[];$('dList').hidden=!list;$('dList').innerHTML=(list||[]).map((p,k)=>`<div data-pick="${k}" style="cursor:pointer">${p.html}</div>`).join('');
- $('dCopy').hidden=m!=='exp';$('dOk').hidden=m==='pick';$('dOk').textContent=m==='exp'?'Close':m==='del'?'Delete':m==='infuse'?'Infuse':'OK';$('dCancel').textContent=m==='pick'?'Close':'Cancel';$('dCancel').hidden=m==='exp';dlg.showModal()}
+ $('dList').classList.remove('tierl');dlg.classList.toggle('wide',m==='tier');$('dCopy').hidden=m!=='exp';$('dOk').hidden=m==='pick'||m==='tier';$('dOk').textContent=m==='exp'?'Close':m==='del'?'Delete':m==='infuse'?'Infuse':'OK';$('dCancel').textContent=m==='pick'?'Close':m==='tier'?'Done':'Cancel';$('dCancel').hidden=m==='exp';dlg.showModal()}
 function pickCat(k){const i=it(),g=i.slots[k].g&&inv(i.slots[k].g);if(!g){toast(`Set a soulgem in slot ${ROM[k]} first.`);return}
- const fit=ch().inv.filter(e=>e.k==='c'&&!usedIn(e.u)&&ppOf(e)<=g.pp);
- openDlg('pick',`Catalyst for slot ${ROM[k]}`,`From the inventory, up to ${g.pp} PP.`,{list:[...fit.map(e=>({html:invFrame(e),fn:()=>setInItem(e.u,k)})),{html:`<button style="width:100%">Find one in the Catalyst Index</button>`,fn:()=>{target={kind:'c',slot:k};pReset();PF.max=g.pp;go('catalysts')}}]})}
+ const fit=ch().inv.filter(e=>e.k==='c'&&!usedIn(e.u)&&ppOf(e)<=g.pp&&fits(catOf(e),i.type));
+ openDlg('pick',`Catalyst for slot ${ROM[k]}`,`From the inventory: up to ${g.pp} PP, and only what ${THIS[i.type]} can bind.`,{list:[...fit.map(e=>({html:invFrame(e),fn:()=>setInItem(e.u,k)})),{html:`<button style="width:100%">Find one in the Catalyst Index</button>`,fn:()=>{target={kind:'c',slot:k};pReset();PF.max=g.pp;PF.it=i.type;go('catalysts')}}]})}
 function pickGem(k){const cur=it().slots[k].c&&inv(it().slots[k].c),need=cur?ppOf(cur):0;
  const fit=ch().inv.filter(e=>(e.k==='g'||e.k==='e')&&!usedIn(e.u)&&e.pp>=need);
  openDlg('pick',`Soulgem for slot ${ROM[k]}`,need?`From the inventory, at least ${need} PP for the catalyst already there.`:'From the inventory.',{list:[...fit.map(e=>({html:invFrame(e),fn:()=>e.k==='e'?setTimeout(()=>infuse(e.u,k,true),0):setInItem(e.u,k)})),{html:`<button style="width:100%">Find one in the Creature Index</button>`,fn:()=>{target={kind:'g',slot:k};go('creatures')}}]})}
-function pickTier(lv){const i=it(),tree=TREE[i.path];
- if(!i.path){toast('Choose a path first.');return}if(!tree){toast(`The ${i.path} list is not written yet.`);return}
- openDlg('pick',`${i.path} · ${lv} PP`,'Pick one of five. The choice holds until a growth rite changes it.',{list:tree[lv].map((o,k)=>({html:`<div class="fr" style="--fc:var(--soul)"><b class="t">${esc(o[0])}</b><div class="e">${esc(o[1])}</div></div>`,fn:()=>{i.picks[lv]=k}}))})}
+function pickTier(lv){const i=it();
+ if(!i.path){toast('Choose a path first, in the box at the top.');return}
+ const t=TIERS.find(x=>x[0]===lv);if(!t)return;
+ openDlg('tier',`Soulcore Awakening ${t[1]} · ${lv} PP`,`${S2.rules.uses||''}`,{list:[]});dlg.dataset.lv=lv;tierDlg(lv)}
+function tierDlg(lv){const i=it(),t=TIERS.find(x=>x[0]===lv)[2],a=(i.aw[lv]=i.aw[lv]||{}),acts=[],P=S2.paths[i.path]||{skills:[],tools:[]};
+ const on=fn=>acts.push(fn)-1;
+ const taken=new Set();for(const [l2] of TIERS){const b=i.aw[l2]||{};for(const k of ['ma','mi']){const o=boostOf(i,k,b[k]);if(o&&o.perm)taken.add(o.name)}}
+ const otherEd=TIERS.filter(([l2,,t2])=>t2.edge&&l2!==lv).map(([l2])=>(i.aw[l2]||{}).ed).filter(Boolean);
+ const usedEd=new Set(otherEd.flatMap(e=>e.s?[e.s]:e.t||[]));
+ let h='';
+ for(const k of needOf(t)){
+  if(k==='ed'){const e=a.ed||{};
+   h+=`<h4>Edge (+2): one skill, or two different tools</h4><div class="chips">${P.skills.map(n=>`<button class="chip${e.s===n?' sel':''}" ${usedEd.has(n)?'disabled title="Already chosen at the other Edge"':`data-pick="${on(()=>{a.ed=e.s===n?{}:{s:n}})}"`}>${esc(n)}</button>`).join('')}</div>
+   <div class="chips" style="margin-top:6px">${P.tools.map(n=>{const sel=(e.t||[]).includes(n);return `<button class="chip${sel?' sel':''}" ${usedEd.has(n)?'disabled title="Already chosen at the other Edge"':`data-pick="${on(()=>{const l=(a.ed&&a.ed.t)||[];a.ed={t:sel?l.filter(x=>x!==n):[...l,n].slice(-2)}})}"`}>${esc(n)}</button>`}).join('')}</div>`;continue}
+  const pool=boostPool(i,k);
+  h+=`<h4>${RANK[k]} boost</h4><div class="opts">${pool.map(b=>{const sel=a[k]===b.name,off=!sel&&b.perm&&taken.has(b.name);
+   return `<div class="fr opt${sel?' sel bnd':''}${off?' off':''}" ${off?'title="Permanent and already active: it does not stack"':`data-pick="${on(()=>{if(sel)delete a[k];else a[k]=b.name})}" role="button" tabindex="0"`}><span class="rk">${esc(b.when||'')} · ${esc(b.src)}</span><b class="ch">${esc(b.name)}</b><span class="d">${esc(b.text)}</span></div>`}).join('')}</div>`}
+ picks=acts.map(fn=>({fn}));$('dList').innerHTML=h;$('dList').classList.add('tierl')}
 
 /* ---------- ritual ---------- */
 /* ---------- ritual ---------- */
@@ -1008,7 +1072,7 @@ $('cP').innerHTML+=Array.from({length:11},(_,k)=>`<option value="${k+1}">${k+1} 
 const nymSync=()=>{['cNym','kNym'].forEach(id=>{if($(id))$(id).checked=NYM})};nymSync();
 ['cNym','kNym'].forEach(id=>$(id)?.addEventListener('change',e=>{NYM=e.target.checked;CORE?.setNymedesEnabled(NYM);nymSync();render()}));
 $('kQ').addEventListener('input',e=>pSet('q',e.target.value.trim().toLowerCase()));
-for(const [id,k] of [['kKind','kind'],['kEl','el'],['kCond','co'],['kSkill','sk'],['kUse','use'],['kType','type'],['kSort','sort']])$(id).addEventListener('change',e=>pSet(k,e.target.value));
+for(const [id,k] of [['kKind','kind'],['kIt','it'],['kEl','el'],['kCond','co'],['kSkill','sk'],['kUse','use'],['kType','type'],['kSort','sort']])$(id).addEventListener('change',e=>pSet(k,e.target.value));
 $('kMin').addEventListener('change',e=>{PF.min=+e.target.value;if(PF.max<PF.min)PF.max=PF.min;pShown=60;renderCatalysts()});
 $('kMax').addEventListener('change',e=>{PF.max=+e.target.value;if(PF.min>PF.max)PF.min=PF.max;pShown=60;renderCatalysts()});
 $('kReset').addEventListener('click',()=>{pReset();renderCatalysts()});
@@ -1018,7 +1082,7 @@ let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{i
 
 document.addEventListener('click',e=>{
  const t=e.target;let d;
- if(t.closest('dialog')){if((d=t.closest('[data-pick]'))){const p=picks[+d.dataset.pick];dlg.close();p?.fn();save();render()}return}
+ if(t.closest('dialog')){if((d=t.closest('[data-pick]'))){const p=picks[+d.dataset.pick];if(mode==='tier'){const lv=dlg.dataset.lv,top=$('dList').scrollTop;p?.fn();save();render();tierDlg(+lv);$('dList').scrollTop=top;return}dlg.close();p?.fn();save();render()}return}
  if((d=t.closest('[data-cre]'))){curCre=d.dataset.cre;renderCreatures();return}
  if(t.closest('[data-cmore]')){cShown+=80;renderCreatures();return}
  if(t.closest('[data-pmore]')){pShown+=60;renderCatalysts();return}
@@ -1043,16 +1107,15 @@ document.addEventListener('click',e=>{
  if((d=t.closest('[data-remg]'))){const s=it().slots[+d.dataset.remg];s.g=null;s.c=null;save();render();return}
  if((d=t.closest('[data-addt]'))){pickTier(+d.dataset.addt);return}
  if(!t.closest('button')&&(d=t.closest('[data-exp]'))){const k=+d.dataset.exp;OPENC.has(k)?OPENC.delete(k):OPENC.add(k);d.classList.toggle('open');requestAnimationFrame(drawLinks);return}
- if((d=t.closest('[data-remt]'))){delete it().picks[d.dataset.remt];save();render();return}
  if(t.id==='bForge'){const F=forgeState(it());if(F.st==='green'){const i=it();if(!i.rite)i.rite=newRite();i.rite.st={phase:0};i.rite.name=i.name;save();go('ritual')}else toast(F.why[0]);return}
  if(ritClick(t))return;
 });
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-open],[data-cre]')){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-open],[data-cre],[data-addt],.opt[data-pick]')){e.preventDefault();e.target.click()}});
 document.addEventListener('change',e=>{const t=e.target,i=it();
  if(t.id==='iName'){i.name=t.value||'Unnamed item';save();return}
- if(t.id==='iType'){i.type=t.value;save();render();return}
+ if(t.id==='iType'){i.type=t.value;i.path='';i.aw={};save();render();return}
  if(t.id==='iBase'){i.base=t.value;save();render();return}
- if(t.id==='iPath'){i.path=t.value;i.picks={};save();render();return}
+ if(t.id==='iPath'){i.path=t.value;i.aw={};save();render();return}
  if(t.id==='charSel'){store.cur=t.value;target=null;save();render();return}
  ritChange(t);
 });
