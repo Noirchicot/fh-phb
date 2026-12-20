@@ -798,7 +798,7 @@ function renderItem(){
   else if(!sl.some(x=>x.g))t='Start with a soulgem: press + on Soulgem I and pick one from your inventory.';
   else if(noc>=0)t=`Soulgem ${ROM[noc]} is set. Press + on Catalyst ${ROM[noc]} to add a catalyst of up to ${inv(sl[noc].g).pp} PP.`;
   else if(X>=3&&!i.path)t='Your Soulcore has awakened: choose a path in the box at the top.';
-  else if(todo)t=`Soulcore Awakening ${todo[1]} is open: press + on its card to choose its power.`;
+  else if(todo)t=`Soulcore Awakening ${todo[1]} is open: click its card to choose its power.`;
   else if(pd.length)t=`Press Soulforge to bind ${pd.length} change${pd.length>1?'s':''}, one rite each, DC ${12+X}.`;
   else if(free>=0)t=`Everything is bound. Add a soulgem to slot ${ROM[free]} to make the Soulcore grow.`;
   else t='Everything is bound. Swap a soulgem for a stronger one to make the Soulcore grow.';
