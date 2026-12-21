@@ -463,7 +463,7 @@ const CATS=((window.SF_DATA&&SF_DATA.catalysts)||[]).map((x,i)=>{const p=x.power
 const FAMS=['weapon','armor','body','wondrous'],FAML={weapon:'Weapon',armor:'Armor',body:'Body Forging',wondrous:'Wondrous'};
 const itemsLabel=l=>l.length>=4?'Versatile':FAMS.filter(f=>l.includes(f)).map(f=>FAML[f]).join(' · ');
 const fits=(c,type)=>!c||c.it.includes(type);
-const NSLOT=i=>i.type==='body'?1:3; /* Body Forging: one spirit gem, one catalyst (Eric, correctif 06, 21/12) */
+const NSLOT=i=>3; /* One Soulcore, three gems and three catalysts, Body Forging included (REGLES-ACTUELLES, 21/12) */
 /* Weapon damage stacking (correctif 06, from sf_validated_20261221.weapon_bonus_error): one magic +X, which may go with ONE extra-damage
    catalyst; or two extra-damage catalysts of different damage types without +X; never three. */
 function weaponBonusError(cats){const dmg=[];let plus=0;
@@ -807,7 +807,6 @@ function forgeState(i){
  const X=itemPP(i),why=[];
  i.slots.forEach((s,k)=>{const g=s.g&&inv(s.g),c=s.c&&inv(s.c);if(c&&!g)why.push(`Slot ${ROM[k]}: a catalyst needs a soulgem.`);if(c&&g&&ppOf(c)>g.pp)why.push(`Slot ${ROM[k]}: ${ppOf(c)} PP catalyst in a ${g.pp} PP gem.`);if(c&&!fits(catOf(c),i.type))why.push(`Slot ${ROM[k]}: ${partName(catOf(c))} cannot go in ${THIS[i.type]} (${itemsLabel(catOf(c).it)} only).`)});
  if(X>11)why.push(`${X} PP: an item holds 11 PP at most.`);
- if(NSLOT(i)===1&&i.slots.some((x,k)=>k>0&&(x.g||x.c)))why.push('Body Forging holds one soulgem and one catalyst: empty slots II and III.');
  {const er=weaponBonusError(i.slots.filter(x=>x.c&&inv(x.c)).map(x=>catOf(inv(x.c))));if(er)why.push(`Catalysts: ${er}.`)}
  const p=pendingOf(i);
  if(why.length)return{st:'red',why};
