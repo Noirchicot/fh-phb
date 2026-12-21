@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Soulforge Workshop · Fate's Hand</title>
 <meta name="claude:search" content="A prototype soulforging workshop for a tabletop RPG, in five screens: a Creature Index and a Catalyst Index that add parts to a character's inventory or straight to an item's Soulcore, a four-column inventory of soulforged items, catalysts, soulgems and raw ingredients, a soulforged item page with a sword, its gem slots and its Soulcore tree, and a ritual screen with the circle and the drain. Dark forge colors, items framed by rarity.">
+<link rel="stylesheet" href="stylesheets/fh-sidenav.css?v=c3498d0">
 <style>
 @font-face{font-family:"FH Cinzel";src:url("fonts/Cinzel%20Decorative%20Bold.woff2") format("woff2");font-weight:700;font-display:swap}
 :root{color-scheme:dark;--bg:#080b17;--pan:transparent;--pan2:transparent;--line:rgba(233,205,132,.22);--ink:#efe4c6;--mut:#b9ae92;--soul:#e9cd84;--gold:#e9cd84;--gold-hi:#f6e3a8;--gold-lo:#9c7f3e;--ess:#8fd3ff;--yel:#f6e3a8;--ember:#ff8a3d;--red:#ff6b6b;--warn:#ff8a3d;--ok:#9be38f;--fx:#ffd6a3;
@@ -23,12 +24,6 @@ select,input,textarea{background:#121a33;border:1px solid var(--gold-lo);border-
 a{color:var(--gold)}
 h1,h2,h3{font-family:var(--deco);font-weight:700;margin:0;line-height:1.1;color:var(--gold)}
 .app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
-header{display:flex;justify-content:center;align-items:center;min-height:60px;padding:6px 16px;box-sizing:border-box;background:rgba(8,11,23,.8);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 1px 0 rgba(0,0,0,.5),0 10px 30px rgba(0,0,0,.25)}
-#nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px clamp(4px,.8vw,12px)}
-#nav a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:4px clamp(7px,.75vw,16px);border:1px solid var(--line);border-radius:7px;background:rgba(10,14,30,.55);color:var(--mut);text-decoration:none;font:700 clamp(10.5px,.72vw,12.5px) var(--deco);letter-spacing:.04em;white-space:nowrap;transition:transform .15s}
-#nav a:hover{color:var(--gold-hi);border-color:var(--gold-lo)}
-#nav .inv b{margin-left:5px;color:var(--gold);font-weight:400}
-#nav [aria-current=page]{min-height:48px;padding:6px clamp(12px,1.2vw,28px);font-size:clamp(13px,1vw,17px);color:#fff3dc;border-color:var(--gold);background:radial-gradient(100% 130% at 50% 115%,rgba(255,150,70,.7),rgba(255,138,61,.2) 55%,rgba(14,14,28,.95) 85%),#120e1a;box-shadow:0 0 22px rgba(255,138,61,.25)}
 main{min-height:0}
 .view{height:100%;min-height:0}
 .view[hidden]{display:none}
@@ -363,17 +358,22 @@ dialog .chip[disabled]{opacity:.4;cursor:not-allowed}
 .scard .lim{display:block;font-size:12px;color:var(--warn,#e8b36a);font-style:italic;margin:2px 0}
 </style>
 </head>
-<body>
-<div class="app">
-<header>
- <nav id="nav" class="tabs" aria-label="Soulforge">
-  <a class="ext" data-n="rules" href="https://noirchicot.github.io/fh-phb/chapters/soulforge-crafting/">Soulforging Rules</a>
-  <a href="#catalysts" data-v="catalysts" data-n="catalysts">Catalyst Index</a>
-  <a href="#item" data-v="item" data-n="item">Soulforge Workshop</a>
-  <a href="#inventory" data-v="inventory" data-n="inventory" class="inv">Inventory<b id="navChar"></b></a>
-  <a href="#creatures" data-v="creatures" data-n="creatures">Creature Index</a>
- </nav>
+<body class="fh-workshop">
+<header class="fh-masthead">
+ <a class="fh-brand" href="./">Fate’s Hand — Player’s Handbook</a>
+ <form role="search" action="rules/">
+  <input type="search" name="q" placeholder="Search" aria-label="Search the handbook" required>
+ </form>
 </header>
+<div id="forge-context"></div>
+<div class="app">
+ <nav id="nav" class="tabs fh-wsnav" aria-label="Soulforge">
+  <a href="chapters/soulforge-crafting/">Rules</a>
+  <a href="#creatures" data-v="creatures">Creatures</a>
+  <a href="#catalysts" data-v="catalysts">Catalysts</a>
+  <a href="#item" data-v="item">Workshop</a>
+  <a href="#inventory" data-v="inventory">Inventory<b id="navChar"></b></a>
+ </nav>
 <main>
 <!-- Creature Index -->
 <section class="view" id="v-creatures" hidden>
@@ -452,8 +452,8 @@ dialog .chip[disabled]{opacity:.4;cursor:not-allowed}
 <script src="soulforge-data.js?v=20261221e"></script>
 <script src="soulcore-boosts.js?v=20261220a"></script>
 <script src="javascripts/fh-soulforge-core.js?v=20261219a"></script>
-<script>/* the site's side navigation, only on the site itself */
-if(/github\.io$/.test(location.hostname)){const l=document.createElement('link');l.rel='stylesheet';l.href='stylesheets/fh-sidenav.css';document.head.appendChild(l);for(const s of['javascripts/fh-nav.js','javascripts/fh-sidenav.js']){const e=document.createElement('script');e.src=s;e.defer=true;document.body.appendChild(e)}}</script>
+<script defer src="javascripts/fh-nav.js"></script>
+<script defer src="javascripts/fh-sidenav.js?v=c3498d0"></script>
 <script>
 {
 /* ---------- data ---------- */
@@ -718,6 +718,36 @@ function cFiltered(){
  L.sort(so==='name'?(a,b)=>a.name.localeCompare(b.name):so==='cats'?(a,b)=>b.cats.length-a.cats.length||a.crn-b.crn:(a,b)=>a.crn-b.crn||a.name.localeCompare(b.name));
  return L;
 }
+// Context panel uses the same item, creature and ritual data as the active view.
+function context(title, ...lines){
+ const panel=$('forge-context');
+ panel.replaceChildren();
+ for(const [i,text] of [title,...lines].entries()){
+  if(!text)continue;
+  const el=document.createElement(i?'p':'strong');
+  el.textContent=text;
+  panel.append(el);
+ }
+}
+function itemContext(i){
+ const gems=i.slots.map(s=>s.g&&inv(s.g)).filter(Boolean);
+ const pp=itemPP(i);
+ context(i.name, [i.base,i.path].filter(Boolean).join(' · '),
+  pp+' PP · '+gems.length+' soulgems',
+  view==='ritual'?'Forge DC '+forgeDC():'Base DC '+(12+pp),
+  gems.length?'Gem value · '+gp(gems.reduce((sum,g)=>sum+(GEMV[g.pp-1]||0),0)):null,
+  ...i.slots.map(s=>s.c&&inv(s.c)).filter(Boolean).map(e=>partName(catOf(e))+' · '+ppOf(e)+' PP'));
+}
+function inspectCard(e){
+ const card=e.target.closest('#kList .fr, #invCols .fr');
+ if(!card||e.target.closest('button'))return;
+ const item=card.dataset.open && ch().items.find(i=>String(i.id)===card.dataset.open);
+ if(item)return itemContext(item);
+ const text=sel=>card.querySelector(sel)?.textContent;
+ context(text('.t'),text('.pp'),text('.o'),text('.itm'),text('.e'));
+}
+document.addEventListener('focusin',inspectCard);
+document.addEventListener('click',inspectCard);
 function renderCreatures(){
  const L=cFiltered(),ny=L.filter(c=>c.bk==='Nymedes'),srd=L.filter(c=>c.bk!=='Nymedes'),vis=[...ny,...srd].slice(0,cShown);
  if(!curCre||!CRE[curCre]||!inBook(CRE[curCre]))curCre=vis[0]?.name;
@@ -728,7 +758,10 @@ function renderCreatures(){
   +(vs.length?(vn.length?`<div class="folder">SRD 5.2.1 · ${srd.length}</div>`:'')+vs.map(card).join(''):'')
   +(L.length>cShown?`<button data-cmore="1">Show ${Math.min(80,L.length-cShown)} more</button>`:'')
   +(L.length?'':'<p class="empty">No creature matches. Clear a filter.</p>');
- const c=CRE[curCre];if(!c){$('cDetail').innerHTML='<p class="empty">Pick a creature to see what its body yields.</p>';return}
+ const c=CRE[curCre];
+ if(c)context(c.name,c.type+' · '+c.pp+' PP','Harvest DC '+kDC(c),c.spirit?'Soulgem':'Essence',...c.cats.map(partName));
+ else context('Creatures','Select a creature.');
+ if(!c){$('cDetail').innerHTML='<p class="empty">Pick a creature to see what its body yields.</p>';return}
  const T=TINFO[c.type]||{};
  $('cDetail').innerHTML=`<div class="ctitle"><div><h2>${esc(c.name)}</h2><span class="o">${typeLine(c)} · ${c.pp} PP · ${TIER[c.pp]}</span></div></div>
   ${target?targetNote():''}
@@ -812,10 +845,12 @@ function renderCatalysts(){
  if(PF.min>0||PF.max<PMAX)chips.push(`<button class="chip" data-clr="pp">PP ${PF.min}–${Math.min(PF.max,PMAX)} ✕</button>`);
  $('kTarget').innerHTML=target?targetNote():'';
  $("kChips").innerHTML=chips.join("");
+ context('Catalysts',L.length+' results','Select a card to inspect its power.');
  $("kCount").textContent=`${L.length} catalyst${L.length===1?"":"s"} from ${new Set(L.map(r=>r[1])).size} creatures`;
  $("kList").innerHTML=L.slice(0,pShown).map(r=>catFrame(r,`<button data-soulc="${esc(KEY(r))}">Add to Soulcore</button><button data-invc="${esc(KEY(r))}">Add to Inventory</button><button data-pcre="${esc(r[1])}">Creature</button>`,'',1)).join("")
   +(L.length>pShown?`<button data-pmore="1">Show ${Math.min(60,L.length-pShown)} more</button>`:"")
   +(L.length?"":'<p class="empty">No catalyst matches. Clear a filter.</p>');
+ $('kList').querySelectorAll('.fr').forEach(el=>el.tabIndex=0);
 }
 const pSet=(k,v)=>{PF[k]=v;pShown=60;renderCatalysts()};
 function pReset(){Object.assign(PF,{q:"",kind:"",it:"",pa:"",el:"",co:"",sk:"",fk:"",fkName:"",min:0,max:99,use:"",type:""});$("kQ").value="";pShown=60}
@@ -824,10 +859,12 @@ function targetNote(){const i=it(),s=i.slots[target.slot],g=s.g&&inv(s.g);return
 
 /* ---------- Inventory ---------- */
 function renderInventory(){
+ context(store.cur,ch().items.length+' items',ch().inv.length+' components','Select a component to inspect it.');
  const c=ch(),col=(k,l,body,btn='')=>`<div class="col"><h2>${l}${btn}</h2><div class="list">${body}</div></div>`;
  const part=k=>c.inv.filter(e=>e.k===k).map(e=>invFrame(e,`<button data-rm="${e.u}" aria-label="Remove">✕</button>`)).join('')||'<p class="empty">Nothing yet. Find some in the Creature or Catalyst Index.</p>';
  $('invCols').innerHTML=col('i','Soulforged items',c.items.map(itemFrame).join(''),'<button data-newitem="1">+ New</button>')+col('c','Catalysts',part('c'))+col('g','Soulgems & essences',(c.inv.some(e=>e.k==='g'||e.k==='e')?part('g')+part('e').replace(/<p class="empty">.*<\/p>/,''):part('g')));
  $('charSel').innerHTML=Object.keys(store.chars).map(n=>`<option ${n===store.cur?'selected':''}>${esc(n)}</option>`).join('');
+ $('invCols').querySelectorAll('.fr').forEach(el=>el.tabIndex=0);
 }
 /* ---------- Soulforged item ---------- */
 const keyOf=s=>JSON.stringify({g:s.g||null,c:s.c||null});
@@ -847,6 +884,7 @@ const OPENC=new Set();
 const isBound=(s,p)=>!!s[p]&&(s.bound||{})[p]===s[p];
 const eyeIcon=rn=>`<svg class="eye" viewBox="0 0 64 32" aria-hidden="true"><path d="M2 16 Q32 -6 62 16 Q32 38 2 16 Z" fill="rgba(18,26,51,.9)" stroke="currentColor" stroke-width="2"/><text x="32" y="21.5" text-anchor="middle" font-size="15" fill="currentColor" font-family="Georgia,serif" font-weight="700">${rn}</text></svg>`;
 function renderItem(){
+ itemContext(it());
  const i=it(),X=itemPP(i),T=TYPES[i.type];
  if(!T.bases.includes(i.base))i.base=T.bases[0];const sh=shapeOf(i);if(WAS[i.path])i.path=WAS[i.path];if(i.picks){delete i.picks;i.aw={}}if(!i.aw)i.aw={};if(i.path&&!T.paths.includes(i.path)){i.path='';i.aw={}}
  $('iHead').innerHTML=`<input id="iName" value="${esc(i.name)}" aria-label="Item name">
@@ -1012,6 +1050,7 @@ const dice=a=>`<span class="dice">${a.map(v=>`<span>${v}</span>`).join('')}</spa
 const nm=m=>esc(m.name||roleL[m.role]);
 
 function renderRitual(){
+ itemContext(it());
  const r=R(),st=r.st,X=totalPP(),b=it(),warn=ritCheck(),bi=boundIdx(),bpp=boundPP();
  const ph=st.phase||0;
  const stp=(k,title,body,btn,cond)=>{const cls=ph>k?'done':ph===k?'act':'lock';return `<div class="step ${cls}"><span class="n">${k}</span><b>${title}</b><div class="bd">${body||''}${ph===k&&btn&&cond!==false?btn:''}</div></div>`};
@@ -1100,8 +1139,6 @@ function render(){
  VIEWS.forEach(v=>$('v-'+v).hidden=v!==view);
  document.querySelectorAll('#nav [data-v]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===view||(view==='ritual'&&a.dataset.v==='item')));
  document.querySelectorAll('#nav [aria-current]').forEach(a=>a.setAttribute('aria-current','page'));
- {const N=['rules','catalysts','item','inventory','creatures'],act=view==='ritual'?'item':view,k=N.indexOf(act);
-  N.forEach((n,i)=>{const el=document.querySelector(`#nav [data-n="${n}"]`);if(el)el.style.order=((i-k+2)%5+5)%5})}
  $('navChar').textContent='· '+store.cur.replace(/ \(example\)$/,'');
  if(view==='creatures')renderCreatures();if(view==='catalysts')renderCatalysts();if(view==='inventory')renderInventory();if(view==='item')renderItem();if(view==='ritual')renderRitual();
  if(view==='creatures'||view==='catalysts')renderFast();
@@ -1144,7 +1181,7 @@ document.addEventListener('click',e=>{
  if((d=t.closest('[data-ft]'))){ch().fast=d.dataset.ft;save();renderFast();return}
  if((d=t.closest('[data-set]'))){if(setInItem(d.dataset.set,target&&inv(d.dataset.set).k===target.kind?target.slot:null))target=null;save();render();return}
  if((d=t.closest('[data-rm]'))){const u=d.dataset.rm,o=usedIn(u);if(o){const s=o.i.slots[o.s];if(s.g===u){s.g=null;s.c=null}else s.c=null}ch().inv=ch().inv.filter(x=>x.u!==u);save();render();return}
- if((d=t.closest('[data-open]'))){ch().curItem=d.dataset.open;save();go('item');return}
+ if((d=t.closest('.fr[data-open]'))){ch().curItem=d.dataset.open;save();go('item');return}
  if((d=t.closest('[data-newitem]'))){const x=blankItem();ch().items.push(x);ch().curItem=x.id;save();go('item');return}
  if((d=t.closest('[data-addc]'))){pickCat(+d.dataset.addc);return}
  if((d=t.closest('[data-addg]'))){pickGem(+d.dataset.addg);return}
@@ -1155,9 +1192,9 @@ document.addEventListener('click',e=>{
  if(t.id==='bForge'){const F=forgeState(it());if(F.st==='green'){const i=it();if(!i.rite)i.rite=newRite();i.rite.st={phase:0};i.rite.name=i.name;save();go('ritual')}else toast(F.why[0]);return}
  if(ritClick(t))return;
 });
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-open],[data-cre],[data-addt],.opt[data-pick]')){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.fr[data-open],[data-cre],[data-addt],.opt[data-pick]')){e.preventDefault();e.target.click()}});
 document.addEventListener('change',e=>{const t=e.target,i=it();
- if(t.id==='iName'){i.name=t.value||'Unnamed item';save();return}
+ if(t.id==='iName'){i.name=t.value||'Unnamed item';itemContext(i);save();return}
  if(t.id==='iType'){i.type=t.value;i.path='';i.aw={};save();render();return}
  if(t.id==='iBase'){i.base=t.value;save();render();return}
  if(t.id==='iPath'){i.path=t.value;i.aw={};save();render();return}
