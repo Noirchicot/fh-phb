@@ -201,3 +201,73 @@ html.fhsn-full .fh-home--fab{display:none!important}
   html.fhsn-full .fhsn-bar{margin-left:var(--fhsn-lw)}
   html.fhsn-full.fhsn-solo .fhsn-bar{margin-left:0}
 }
+
+/* Shared handbook masthead and Soulforge navigation. */
+.fh-brand, .md-header__title .fh-brand {
+  display:block; color:#e9cd84; text-decoration:none; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; font:700 16px/48px "FHSN Cinzel",Georgia,serif; letter-spacing:.055em;
+}
+.fh-masthead {
+  position:fixed; inset:0 0 auto; z-index:5; height:50px; display:flex;
+  align-items:center; justify-content:space-between; gap:12px; padding:0 max(16px,calc(50vw - 600px));
+  background:#0b0e1e; border-bottom:1px solid #554b39;
+}
+.fh-masthead input {
+  width:min(30vw,233px); min-height:36px; border-radius:24px; padding:4px 12px 4px 37px;
+  background:#121a33 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e9cd84' stroke-width='2.5'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l7 7'/%3E%3C/svg%3E") 12px center/19px no-repeat;
+  border:1px solid #75633f;
+}
+.fh-masthead input::placeholder {color:#b9ae92}
+body.fh-workshop {padding-top:50px;box-sizing:border-box}
+.fh-workshop .app {height:calc(100% - var(--fh-drawer-height,0px))}
+.fh-wsnav {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); position:sticky;
+  top:calc(var(--fhsn-top,50px) + var(--fh-drawer-height,0px)); z-index:2;
+  background:#0e1226; border-bottom:1px solid #403a38; height:47px;
+}
+.fh-wsnav a {
+  display:flex; align-items:center; justify-content:center; gap:4px; min-width:0;
+  color:#cbbf9f; text-decoration:none; font:700 clamp(12px,1vw,15px)/1.2 "FHSN Cinzel",Georgia,serif;
+  border-bottom:2px solid transparent;
+}
+.fh-wsnav b {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:45%;color:#e9cd84}
+.fh-wsnav a:hover,.fh-wsnav a:focus-visible {color:#fff3dc;background:#252139}
+.fh-wsnav [aria-current] {
+  color:#fff1cf; border-color:#edc875;
+  background:radial-gradient(ellipse at 50% 120%,#a7592c88,transparent 75%);
+}
+#forge-context {overflow-wrap:anywhere;line-height:1.45}
+#forge-context strong {font:700 16px/1.5 "FHSN Cinzel",Georgia,serif;color:#e9cd84}
+#forge-context p {margin:.75em 0; color:#e4d8bd}
+#forge-context p:first-of-type {border-bottom:1px solid #544937;padding-bottom:1em}
+.fh-workshop :is(#kList,#invCols) .fr:focus {outline:1px solid #edc875;outline-offset:-2px}
+@media(min-width:1000px){
+  .fh-forge .fh-wsnav {margin-left:var(--fhsn-lw)}
+}
+@media(min-width:1280px){
+  .fh-forge .fh-wsnav {margin-right:calc(var(--fhsn-rw) + var(--fhsn-dock))}
+  .fh-forge.fh-cd-docked .fh-wsnav {margin-right:var(--fhsn-dock)}
+}
+@media(max-width:999.98px){
+  .fh-workshop .app {height:auto;display:block}
+  .fh-wsnav b {display:none}
+}
+@media(max-width:600px){
+  .fh-brand,.md-header__title .fh-brand {font-size:12px;letter-spacing:0}
+  .fh-wsnav a {font-family:Georgia,serif;font-size:clamp(11px,3vw,14px)}
+}
+@media print {.fh-wsnav,.fh-masthead {display:none}}
+.fh-workshop .view {overflow:auto}
+.fh-workshop #itemp {height:auto;min-height:100%}
+@media(max-width:999.98px){
+  .fh-workshop #itemp {grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+  .fh-workshop .ibar {order:-2}
+  .fh-workshop .view {overflow:visible}
+}
+@media(max-width:600px){
+  .fh-masthead input:not(:focus):placeholder-shown {width:44px;padding:0;color:transparent}
+  .fh-masthead input:not(:focus)::placeholder {color:transparent}
+  .fh-masthead input:focus {width:50vw}
+  .fh-workshop .cpow {flex-wrap:wrap}
+  .fh-workshop .powers {grid-template-columns:minmax(0,1fr)}
+}

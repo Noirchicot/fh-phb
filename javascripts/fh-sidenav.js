@@ -155,7 +155,7 @@
     var accueil = elt("a", "fhsn-home", "Fate's Hand");
     accueil.href = BASE;
     accueil.insertAdjacentHTML("afterbegin", '<span aria-hidden="true">⌂</span> ');
-    nav.appendChild(accueil);
+    if (!document.querySelector(".md-header, .fh-masthead")) nav.appendChild(accueil);
     var ul = elt("ul", "fhsn-list fhsn-roots");
     NAV.forEach(function (r) {
       if (!r.pages.length) return;
@@ -308,11 +308,12 @@
 
   function doux() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"; }
   function decalage() {
-    var h = document.querySelector(".md-header");
+    var h = document.querySelector(".md-header, .fh-masthead");
     var bar = document.querySelector(".fhsn-bar");
     var y = (h ? h.getBoundingClientRect().height : 0);
     if (bar && getComputedStyle(bar).display !== "none") y += bar.getBoundingClientRect().height;
-    return y + 16;
+    var tabs = document.querySelector(".fh-wsnav");
+    return y + 16 + (tabs ? tabs.offsetHeight : 0);
   }
 
   /* scrollspy : le dernier titre passé sous l'en-tête est « le titre en cours ». */
@@ -444,9 +445,17 @@
     var material = !!document.querySelector(".md-header");
     html.classList.add("fhsn-on", "fhsn-" + mode, material ? "fhsn-md" : "fhsn-solo");
 
+    var brand = document.querySelector(".md-header__title .md-header__ellipsis");
+    if (brand) {
+      var home = elt("a", "fh-brand", "Fate’s Hand — Player’s Handbook");
+      home.href = BASE;
+      brand.replaceChildren(home);
+    }
+    var details = document.getElementById("forge-context");
+    var label = details ? "Details" : "On this page";
     gauche = panneau("left", "Sections", arbre());
-    TOC = mode === "full" ? construireToc() : null;
-    droite = TOC ? panneau("right", "On this page", TOC) : null;
+    TOC = details || (mode === "full" ? construireToc() : null);
+    droite = TOC ? panneau("right", label, TOC) : null;
     if (!droite) html.classList.add("fhsn-no-toc");
     voile = elt("div", "fhsn-veil");
     voile.addEventListener("click", fermer);
@@ -461,7 +470,7 @@
     if (droite) {
       var bT = elt("button", "fhsn-bar__btn fhsn-bar__btn--right");
       bT.type = "button"; bT.dataset.open = "right"; bT.setAttribute("aria-controls", "fhsn-right"); bT.setAttribute("aria-expanded", "false");
-      bT.innerHTML = '<span>On this page</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M5 8h8M5 12h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+      bT.innerHTML = '<span>' + label + '</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M5 8h8M5 12h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
       bar.appendChild(bT);
     }
     bar.addEventListener("click", function (e) { var b = e.target.closest("[data-open]"); if (b) ouvrir(b.dataset.open); });
@@ -478,7 +487,7 @@
       }
     } else {
       body.insertBefore(bar, body.firstChild);
-      if (mode === "full") {
+      if (!details && mode === "full") {
         var pg2 = voisins();
         if (pg2) { var hote = document.querySelector("main") || body; hote.appendChild(pg2); }
       }
@@ -489,11 +498,13 @@
 
     /* la hauteur de l'en-tête MkDocs, pour caler les colonnes dessous */
     function caler() {
-      var h = document.querySelector(".md-header");
+      var h = document.querySelector(".md-header, .fh-masthead");
+      html.style.setProperty("--fh-drawer-height", bar.offsetHeight + "px");
       html.style.setProperty("--fhsn-top", (h ? h.getBoundingClientRect().height : 0) + "px");
     }
     caler();
     addEventListener("resize", caler);
+    if (window.ResizeObserver) new ResizeObserver(caler).observe(bar);
 
     /* garder la position de la colonne gauche d'une page à l'autre : la
        navigation ne « saute » pas. */
@@ -513,7 +524,7 @@
     addEventListener("resize", surDefilement);
 
     /* les pages à onglets : la table suit l'onglet ouvert */
-    if (document.querySelector("nav.tabs")) {
+    if (!details && document.querySelector("nav.tabs")) {
       addEventListener("hashchange", function () { setTimeout(refaire, 60); });
       document.querySelector("nav.tabs").addEventListener("click", function () { setTimeout(refaire, 80); });
     }

@@ -304,7 +304,7 @@ body[data-md-color-scheme="slate"] {
   letter-spacing: .18em; text-transform: uppercase; color: var(--n-muted);
 }
 body.fh-forge .md-typeset h1 { margin-top: .25em; text-shadow: 0 0 18px rgba(255,138,61,.32); }
-body.fh-forge .md-typeset h1::after { display: none; }
+
 
 /* les onglets du workshop, à l'identique : deux côtés discrets, le foyer au centre */
 .fh-forge-tabs {
