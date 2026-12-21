@@ -360,6 +360,7 @@ dialog .chip[disabled]{opacity:.4;cursor:not-allowed}
 
 /* Eric 20/12: no Previous / Next links under the Workshop */
 .fhsn-pager{display:none!important}
+.scard .lim{display:block;font-size:12px;color:var(--warn,#e8b36a);font-style:italic;margin:2px 0}
 </style>
 </head>
 <body>
@@ -448,7 +449,7 @@ dialog .chip[disabled]{opacity:.4;cursor:not-allowed}
 </div>
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
-<script src="soulforge-data.js?v=20261221d"></script>
+<script src="soulforge-data.js?v=20261221e"></script>
 <script src="soulcore-boosts.js?v=20261220a"></script>
 <script src="javascripts/fh-soulforge-core.js?v=20261219a"></script>
 <script>/* the site's side navigation, only on the site itself */
@@ -480,6 +481,9 @@ function bindMsg(c,type,path){const e=bindErr(c,type,path);if(!e)return '';const
  return `${n} is not on the ${e.path} path (${e.ok.join(' · ')} only).`}
 /* Paths of each family that can bind a catalyst, for the cards' tooltip. */
 const pathsLabel=c=>FAMS.map(f=>{const a=ACC(c,f);if(!a||a.gate==='denied')return '';return `${FAML[f]}: ${a.gate==='review'?'GM review':a.paths.join(', ')}`}).filter(Boolean).join(' · ');
+/* Limits that a family puts on a catalyst (lots 08/09 constraints, Eric's rulings of 21/12), shown on the item page. */
+const CONSTR={melee_attacks_only:'melee attacks only',melee_or_touch_only:'melee or touch only',bearer_ac_only:'AC of the bearer only',apply_no_unapproved_stacking:'does not stack with other AC bonuses without the GM',bearer_only_casting:'on the bearer only',proposed_bearer_only_casting:'on the bearer only'};
+const limitsOf=(c,type)=>{const a=ACC(c,type);return a?[...new Set((a.constraints||[]).map(k=>CONSTR[k]).filter(Boolean))]:[]};
 const reviewFams=c=>FAMS.filter(f=>(ACC(c,f)||{}).gate==='review');
 const NSLOT=i=>3; /* One Soulcore, three gems and three catalysts, Body Forging included (REGLES-ACTUELLES, 21/12) */
 /* Weapon damage stacking (correctif 06, from sf_validated_20261221.weapon_bonus_error): one magic +X, which may go with ONE extra-damage
@@ -848,7 +852,7 @@ function renderItem(){
   <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>{const n=i.slots.filter(x=>x.c&&inv(x.c)&&!fits(catOf(inv(x.c)),i.type,p)).length;return `<option value="${p}" ${i.path===p?'selected':''}>${p}${n?` (${n} catalyst${n>1?'s':''} off this path)`:''}</option>`}).join('')}</select></div>`;
  const lvN=TIERS.filter(t=>X>=t[0]).length;
  $('iPow').innerHTML=`<span${X?` title="${TIER[Math.min(X,11)]}"`:''}>Soulcore power ${X} PP</span><span>Awakening level ${lvN?eyeIcon(TIERS[lvN-1][1]):'none'}</span>${i.type==='body'?(()=>{const gp=i.slots.reduce((t,x)=>t+(x.g&&inv(x.g)?inv(x.g).pp:0),0);return `<span class="hpc" title="Body Forging: the bearer's hit point maximum drops by the total PP capacity of the implanted gems while they bear them (Araags are exempt). One attunement for the whole, none with Body Forge Adept.">Max HP −${gp} · 1 attunement</span>`})():''}`;
- $('iCats').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat${isBound(s,'c')?' bnd':''}${OPENC.has(k)?' open':''}" id="cc${k}" data-exp="${k}" title="Click to see the whole card" style="--fc:${COL(ppOf(c))}"><span class="pp">${ppOf(c)} PP</span><b class="t" title="${esc(catOf(c)[0])}"><span class="kick">Catalyst</span> ${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><span class="itm${fits(catOf(c),i.type,i.path)?'':' no'}" title="${esc(fits(catOf(c),i.type,i.path)?pathsLabel(catOf(c)):bindMsg(catOf(c),i.type,i.path))}">${esc(itemsLine(catOf(c)))}${ACC(catOf(c),i.type)&&ACC(catOf(c),i.type).paths.length?` <span class="pth">· ${esc(ACC(catOf(c),i.type).paths.join(', '))}</span>`:''}</span>${catOf(c).x&&catOf(c).x.power&&catOf(c).x.power.desc?`<i class="fl">${esc(catOf(c).x.power.desc)}</i>`:''}<div class="e c" title="${esc(catOf(c)[6])}">${esc(catOf(c)[6])}</div>${slotStatus(s,'c')}</div>`:`<div class="fr scard empty" id="cc${k}"><b class="t">Catalyst ${ROM[k]}</b><span class="hint">${g?`Up to ${g.pp} PP.`:'Set a soulgem first.'}</span> ${slotStatus(s,'c')}</div>`;
+ $('iCats').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat${isBound(s,'c')?' bnd':''}${OPENC.has(k)?' open':''}" id="cc${k}" data-exp="${k}" title="Click to see the whole card" style="--fc:${COL(ppOf(c))}"><span class="pp">${ppOf(c)} PP</span><b class="t" title="${esc(catOf(c)[0])}"><span class="kick">Catalyst</span> ${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><span class="itm${fits(catOf(c),i.type,i.path)?'':' no'}" title="${esc(fits(catOf(c),i.type,i.path)?pathsLabel(catOf(c)):bindMsg(catOf(c),i.type,i.path))}">${esc(itemsLine(catOf(c)))}${ACC(catOf(c),i.type)&&ACC(catOf(c),i.type).paths.length?` <span class="pth">· ${esc(ACC(catOf(c),i.type).paths.join(', '))}</span>`:''}</span>${limitsOf(catOf(c),i.type).length?`<span class="lim">${FAML[i.type]}: ${esc(limitsOf(catOf(c),i.type).join(' · '))}</span>`:''}${catOf(c).x&&catOf(c).x.power&&catOf(c).x.power.desc?`<i class="fl">${esc(catOf(c).x.power.desc)}</i>`:''}<div class="e c" title="${esc(catOf(c)[6])}">${esc(catOf(c)[6])}</div>${slotStatus(s,'c')}</div>`:`<div class="fr scard empty" id="cc${k}"><b class="t">Catalyst ${ROM[k]}</b><span class="hint">${g?`Up to ${g.pp} PP.`:'Set a soulgem first.'}</span> ${slotStatus(s,'c')}</div>`;
   return card.replace(/<\/div>$/,`<div class="pmb"><button data-addc="${k}" class="pm" aria-label="Add a catalyst to slot ${ROM[k]}">+</button><button data-remc="${k}" class="pm" aria-label="Remove the catalyst from slot ${ROM[k]}" ${c?'':'disabled'}>−</button></div></div>`)}).join('');
  $('iGems').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const g=s.g&&inv(s.g);const card=g?gemFrame(g.pp,g.cre,{cls:'scard'+(isBound(s,'g')?' bnd':''),id:'gc'+k,sub:slotStatus(s,'g')}):`<div class="fr scard empty" id="gc${k}"><div class="grow"><span class="gi big none"><span>${ROM[k]}</span></span><div><b class="t">Soulgem ${ROM[k]}</b><span class="hint">Empty</span> ${slotStatus(s,'g')}</div></div></div>`;
   return card.replace(/<\/div>$/,`<div class="pmb"><button data-addg="${k}" class="pm" aria-label="Add a soulgem to slot ${ROM[k]}">+</button><button data-remg="${k}" class="pm" aria-label="Remove the soulgem from slot ${ROM[k]}" ${g?'':'disabled'}>−</button></div></div>`)}).join('');
