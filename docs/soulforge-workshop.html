@@ -399,6 +399,7 @@ dialog .chip[disabled]{opacity:.4;cursor:not-allowed}
     <input type="search" id="kQ" placeholder="Search a power, effect or creature" aria-label="Search a power, effect or creature">
     <label class="f">Power type<select id="kKind"></select></label>
     <label class="f">Item that can bind it<select id="kIt"></select></label>
+    <label class="f">Soulcore path<select id="kPa"></select></label>
     <label class="f">Element (dealt or resisted)<select id="kEl"></select></label>
     <label class="f">Condition (inflicted or resisted)<select id="kCond"></select></label>
     <label class="f">Skill or tool<select id="kSkill"></select></label>
@@ -447,7 +448,7 @@ dialog .chip[disabled]{opacity:.4;cursor:not-allowed}
 </div>
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
-<script src="soulforge-data.js?v=20261221a"></script>
+<script src="soulforge-data.js?v=20261221b"></script>
 <script src="soulcore-boosts.js?v=20261220a"></script>
 <script src="javascripts/fh-soulforge-core.js?v=20261219a"></script>
 <script>/* the site's side navigation, only on the site itself */
@@ -462,7 +463,24 @@ const CATS=((window.SF_DATA&&SF_DATA.catalysts)||[]).map((x,i)=>{const p=x.power
 /* Item families that can bind a catalyst (vault field "items", Eric 2026-12-20): all four = Versatile. */
 const FAMS=['weapon','armor','body','wondrous'],FAML={weapon:'Weapon',armor:'Armor',body:'Body Forging',wondrous:'Wondrous'};
 const itemsLabel=l=>l.length>=4?'Versatile':FAMS.filter(f=>l.includes(f)).map(f=>FAML[f]).join(' · ');
-const fits=(c,type)=>!c||c.it.includes(type);
+const itemsLine=c=>{const r=reviewFams(c);return [itemsLabel(c.it),...r.map(f=>FAML[f]+' (GM review)')].filter(Boolean).join(' · ')};
+/* Lots 08/09 (21/12): family gate first, then the fiche status (review = waits for the GM), then the Soulcore path.
+   A family refusal never becomes allowed through a path. Old data without "access" falls back on "items". */
+const ACC=(c,type)=>c&&c.x&&c.x.access&&c.x.access[type];
+function bindErr(c,type,path){if(!c)return null;const a=ACC(c,type);
+ if(!a)return c.it.includes(type)?null:{k:'family'};
+ if(a.gate==='denied')return {k:'family'};
+ if(a.gate==='review')return {k:'review'};
+ if(path&&!a.paths.includes(path))return a.review.includes(path)?{k:'review',path}:{k:'path',path,ok:a.paths};
+ return null}
+const fits=(c,type,path)=>!bindErr(c,type,path);
+function bindMsg(c,type,path){const e=bindErr(c,type,path);if(!e)return '';const n=partName(c);
+ if(e.k==='family')return `${n} cannot go in ${THIS[type]} (${itemsLabel(c.it)||'no item'} only).`;
+ if(e.k==='review')return `${n} waits for the GM's ruling before ${THIS[type]}${e.path?` on the ${e.path} path`:''} can bind it.`;
+ return `${n} is not on the ${e.path} path (${e.ok.join(' · ')} only).`}
+/* Paths of each family that can bind a catalyst, for the cards' tooltip. */
+const pathsLabel=c=>FAMS.map(f=>{const a=ACC(c,f);if(!a||a.gate==='denied')return '';return `${FAML[f]}: ${a.gate==='review'?'GM review':a.paths.join(', ')}`}).filter(Boolean).join(' · ');
+const reviewFams=c=>FAMS.filter(f=>(ACC(c,f)||{}).gate==='review');
 const NSLOT=i=>3; /* One Soulcore, three gems and three catalysts, Body Forging included (REGLES-ACTUELLES, 21/12) */
 /* Weapon damage stacking (correctif 06, from sf_validated_20261221.weapon_bonus_error): one magic +X, which may go with ONE extra-damage
    catalyst; or two extra-damage catalysts of different damage types without +X; never three. */
@@ -634,7 +652,7 @@ const infLine=pp=>`<span class="o" style="display:block">Infuse in a ${gp(GEMV[p
 const gemTag=pp=>`<span class="gtag">${gemIcon(pp)}</span>`;
 const gemFrame=(pp,cre,{cls='',id='',sub='',acts='',ess=0}={})=>`<div class="fr gem ${cls}"${id?` id="${id}"`:''}>${gemTag(pp)}${gemBody(pp,cre,ess?'Essence':'Soulgem')}${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>`;
 function gemBody(pp,name,kick='Soulgem'){const c=CRE[name];return `<b class="t"><span class="kick">${kick}</span></b><span class="o"><b>${esc(name||'Unknown creature')}</b>${c?` CR ${esc(c.cr)} · ${esc(c.type)}${c.spirit?' <i>Spirit</i>':''}`:''}</span>`}
-function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="pp">${c[4]} PP</span><b class="t" title="${esc(c[0])}"><span class="kick">Catalyst</span> ${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''}</span><span class="itm">${esc(itemsLabel(c.it))}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`}
+function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="pp">${c[4]} PP</span><b class="t" title="${esc(c[0])}"><span class="kick">Catalyst</span> ${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''}</span><span class="itm" title="${esc(pathsLabel(c))}">${esc(itemsLine(c))}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`}
 function invFrame(e,acts=''){
  const u=usedIn(e.u),usedTxt=u?`<span class="tag">in ${esc(u.i.name)} · ${ROM[u.s]}</span>`:'';
  if(e.k==='c')return catFrame(catOf(e),usedTxt+acts,u?'used':'');
@@ -658,7 +676,7 @@ function setInItem(u,slot){
  const e=inv(u),i=it();let s=slot;if(!e)return false;
  if(e.k==='c'){
   const pp=ppOf(e),cr=catOf(e);
-  if(!fits(cr,i.type)){toast(`${partName(cr)} cannot go in ${THIS[i.type]}: ${itemsLabel(cr.it)} only.`);return false}
+  if(!fits(cr,i.type,i.path)){toast(bindMsg(cr,i.type,i.path));return false}
   if(s==null)s=i.slots.findIndex((x,k)=>k<NSLOT(i)&&x.g&&!x.c&&inv(x.g).pp>=pp);
   {const others=i.slots.filter((x,k)=>k!==s&&x.c&&x.c!==u).map(x=>catOf(inv(x.c))).filter(Boolean),er=weaponBonusError([...others,cr]);if(er){toast(`${partName(cr)} cannot join the other catalysts: ${er}.`);return false}}
   if(s==null||s<0){toast(`${i.name} has no free soulgem of ${pp} PP or more.`);return false}
@@ -741,13 +759,14 @@ function tagPower(c){
 }
 CATS.forEach(r=>r.t=tagPower(r.x));
 const tagsOf=r=>[r.t.kind,...r.t.el,...r.t.co,r.t.sk,r.t.use].filter(Boolean);
-const PF={q:"",kind:"",it:"",el:"",co:"",sk:"",fk:"",fkName:"",min:0,max:99,use:"",type:"",sort:"pp"};
+const PF={q:"",kind:"",it:"",pa:"",el:"",co:"",sk:"",fk:"",fkName:"",min:0,max:99,use:"",type:"",sort:"pp"};
 const PMAX=Math.max(...CATS.map(c=>c[4]||0));
 function pMatch(r,skip){
  const f=PF,t=r.t,p=r.x.power;
  if(f.q&&!f.q.split(/\s+/).every(w=>t.hay.includes(w)))return false;
  if(skip!=="kind"&&f.kind&&t.kind!==f.kind)return false;
  if(skip!=="it"&&f.it&&!r.it.includes(f.it))return false;
+ if(skip!=="pa"&&f.pa&&!pathOk(r,f.pa))return false;
  if(skip!=="el"&&f.el&&!t.el.includes(f.el))return false;
  if(skip!=="co"&&f.co&&!t.co.includes(f.co))return false;
  if(skip!=="sk"&&f.sk&&t.sk!==f.sk)return false;
@@ -757,6 +776,8 @@ function pMatch(r,skip){
  if(skip!=="type"&&f.type&&r[3]!==f.type)return false;
  return true;
 }
+const PATHFAM={};for(const f of FAMS)for(const p of (TYPES[f]||{paths:[]}).paths)PATHFAM[p]=f;
+const pathOk=(r,p)=>{const f=PATHFAM[p];return f?fits(r,f,p):true};
 function pOptions(id,key,all,label,get){
  const base=CATS.filter(r=>inBook(r)&&pMatch(r,key)),n={};
  for(const r of base)for(const v of [].concat(get(r)))if(v)n[v]=(n[v]||0)+1;
@@ -768,6 +789,7 @@ function renderCatalysts(){
  const skills=[...new Set(CATS.map(r=>r.t.sk).filter(Boolean))].sort();
  pOptions("kKind","kind",KINDS,"All power types",r=>r.t.kind);
  pOptions("kIt","it",FAMS,"Any item",r=>r.it);[...$("kIt").options].forEach(o=>{if(FAML[o.value])o.textContent=o.textContent.replace(o.value,FAML[o.value])});
+ pOptions("kPa","pa",PF.it?(TYPES[PF.it]||{paths:[]}).paths:Object.keys(PATHFAM),"Any path",r=>Object.keys(PATHFAM).filter(p=>(!PF.it||PATHFAM[p]===PF.it)&&pathOk(r,p)));
  pOptions("kEl","el",ELS,"Any element",r=>r.t.el);
  pOptions("kCond","co",CONDS,"Any condition",r=>r.t.co);
  pOptions("kSkill","sk",skills,"Any skill or tool",r=>r.t.sk);
@@ -779,7 +801,7 @@ function renderCatalysts(){
  const by={pp:(a,b)=>a[4]-b[4]||a[0].localeCompare(b[0]),ppd:(a,b)=>b[4]-a[4]||a[0].localeCompare(b[0]),name:(a,b)=>partName(a).localeCompare(partName(b)),cre:(a,b)=>a[1].localeCompare(b[1])||a[4]-b[4]}[PF.sort];
  L.sort(by);
  const chips=[];
- for(const [k,lab] of [["q","Search"],["fk","Same power as"],["kind","Type"],["it","Item"],["el","Element"],["co","Condition"],["sk","Skill/tool"],["use","Uses"],["type","Creature"]])if(PF[k])chips.push(`<button class="chip" data-clr="${k}">${lab}: ${esc(k==="fk"?PF.fkName||PF.fk:k==="it"?FAML[PF[k]]:PF[k])} ✕</button>`);
+ for(const [k,lab] of [["q","Search"],["fk","Same power as"],["kind","Type"],["it","Item"],["pa","Path"],["el","Element"],["co","Condition"],["sk","Skill/tool"],["use","Uses"],["type","Creature"]])if(PF[k])chips.push(`<button class="chip" data-clr="${k}">${lab}: ${esc(k==="fk"?PF.fkName||PF.fk:k==="it"?FAML[PF[k]]:PF[k])} ✕</button>`);
  if(PF.min>0||PF.max<PMAX)chips.push(`<button class="chip" data-clr="pp">PP ${PF.min}–${Math.min(PF.max,PMAX)} ✕</button>`);
  $('kTarget').innerHTML=target?targetNote():'';
  $("kChips").innerHTML=chips.join("");
@@ -789,7 +811,7 @@ function renderCatalysts(){
   +(L.length?"":'<p class="empty">No catalyst matches. Clear a filter.</p>');
 }
 const pSet=(k,v)=>{PF[k]=v;pShown=60;renderCatalysts()};
-function pReset(){Object.assign(PF,{q:"",kind:"",it:"",el:"",co:"",sk:"",fk:"",fkName:"",min:0,max:99,use:"",type:""});$("kQ").value="";pShown=60}
+function pReset(){Object.assign(PF,{q:"",kind:"",it:"",pa:"",el:"",co:"",sk:"",fk:"",fkName:"",min:0,max:99,use:"",type:""});$("kQ").value="";pShown=60}
 
 function targetNote(){const i=it(),s=i.slots[target.slot],g=s.g&&inv(s.g);return `<div class="fr" style="--fc:var(--soul)"><b class="t">Choosing a ${target.kind==='c'?'catalyst':'soulgem'} for ${esc(i.name)}, slot ${ROM[target.slot]}</b><span class="o">${target.kind==='c'&&g?`Its gem holds ${g.pp} PP.`:'“Add to Soulcore” sets it there.'}</span><div class="acts"><button data-untarget="1">Cancel</button></div></div>`}
 
@@ -805,7 +827,7 @@ const keyOf=s=>JSON.stringify({g:s.g||null,c:s.c||null});
 const pendingOf=i=>i.slots.map((s,k)=>keyOf(s)!==keyOf(s.bound||{})?k:-1).filter(k=>k>=0);
 function forgeState(i){
  const X=itemPP(i),why=[];
- i.slots.forEach((s,k)=>{const g=s.g&&inv(s.g),c=s.c&&inv(s.c);if(c&&!g)why.push(`Slot ${ROM[k]}: a catalyst needs a soulgem.`);if(c&&g&&ppOf(c)>g.pp)why.push(`Slot ${ROM[k]}: ${ppOf(c)} PP catalyst in a ${g.pp} PP gem.`);if(c&&!fits(catOf(c),i.type))why.push(`Slot ${ROM[k]}: ${partName(catOf(c))} cannot go in ${THIS[i.type]} (${itemsLabel(catOf(c).it)} only).`)});
+ i.slots.forEach((s,k)=>{const g=s.g&&inv(s.g),c=s.c&&inv(s.c);if(c&&!g)why.push(`Slot ${ROM[k]}: a catalyst needs a soulgem.`);if(c&&g&&ppOf(c)>g.pp)why.push(`Slot ${ROM[k]}: ${ppOf(c)} PP catalyst in a ${g.pp} PP gem.`);if(c&&!fits(catOf(c),i.type,i.path))why.push(`Slot ${ROM[k]}: ${bindMsg(catOf(c),i.type,i.path)}`)});
  if(X>11)why.push(`${X} PP: an item holds 11 PP at most.`);
  {const er=weaponBonusError(i.slots.filter(x=>x.c&&inv(x.c)).map(x=>catOf(inv(x.c))));if(er)why.push(`Catalysts: ${er}.`)}
  const p=pendingOf(i);
@@ -823,10 +845,10 @@ function renderItem(){
  $('iHead').innerHTML=`<input id="iName" value="${esc(i.name)}" aria-label="Item name">
   <div class="bx"><select id="iType" aria-label="Type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${i.type===k?'selected':''}>${t.l}</option>`).join('')}</select>
   <select id="iBase" aria-label="Item">${T.bases.map(b=>`<option ${i.base===b?'selected':''}>${b}</option>`).join('')}</select>
-  <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>`<option ${i.path===p?'selected':''}>${p}</option>`).join('')}</select></div>`;
+  <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>{const n=i.slots.filter(x=>x.c&&inv(x.c)&&!fits(catOf(inv(x.c)),i.type,p)).length;return `<option value="${p}" ${i.path===p?'selected':''}>${p}${n?` (${n} catalyst${n>1?'s':''} off this path)`:''}</option>`}).join('')}</select></div>`;
  const lvN=TIERS.filter(t=>X>=t[0]).length;
- $('iPow').innerHTML=`<span${X?` title="${TIER[Math.min(X,11)]}"`:''}>Soulcore power ${X} PP</span><span>Awakening level ${lvN?eyeIcon(TIERS[lvN-1][1]):'none'}</span>`;
- $('iCats').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat${isBound(s,'c')?' bnd':''}${OPENC.has(k)?' open':''}" id="cc${k}" data-exp="${k}" title="Click to see the whole card" style="--fc:${COL(ppOf(c))}"><span class="pp">${ppOf(c)} PP</span><b class="t" title="${esc(catOf(c)[0])}"><span class="kick">Catalyst</span> ${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><span class="itm${fits(catOf(c),i.type)?'':' no'}"${fits(catOf(c),i.type)?'':` title="It cannot go in ${THIS[i.type]}"`}>${esc(itemsLabel(catOf(c).it))}</span>${catOf(c).x&&catOf(c).x.power&&catOf(c).x.power.desc?`<i class="fl">${esc(catOf(c).x.power.desc)}</i>`:''}<div class="e c" title="${esc(catOf(c)[6])}">${esc(catOf(c)[6])}</div>${slotStatus(s,'c')}</div>`:`<div class="fr scard empty" id="cc${k}"><b class="t">Catalyst ${ROM[k]}</b><span class="hint">${g?`Up to ${g.pp} PP.`:'Set a soulgem first.'}</span> ${slotStatus(s,'c')}</div>`;
+ $('iPow').innerHTML=`<span${X?` title="${TIER[Math.min(X,11)]}"`:''}>Soulcore power ${X} PP</span><span>Awakening level ${lvN?eyeIcon(TIERS[lvN-1][1]):'none'}</span>${i.type==='body'?(()=>{const gp=i.slots.reduce((t,x)=>t+(x.g&&inv(x.g)?inv(x.g).pp:0),0);return `<span class="hpc" title="Body Forging: the bearer's hit point maximum drops by the total PP capacity of the implanted gems while they bear them (Araags are exempt). One attunement for the whole, none with Body Forge Adept.">Max HP −${gp} · 1 attunement</span>`})():''}`;
+ $('iCats').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat${isBound(s,'c')?' bnd':''}${OPENC.has(k)?' open':''}" id="cc${k}" data-exp="${k}" title="Click to see the whole card" style="--fc:${COL(ppOf(c))}"><span class="pp">${ppOf(c)} PP</span><b class="t" title="${esc(catOf(c)[0])}"><span class="kick">Catalyst</span> ${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><span class="itm${fits(catOf(c),i.type,i.path)?'':' no'}" title="${esc(fits(catOf(c),i.type,i.path)?pathsLabel(catOf(c)):bindMsg(catOf(c),i.type,i.path))}">${esc(itemsLine(catOf(c)))}${ACC(catOf(c),i.type)&&ACC(catOf(c),i.type).paths.length?` <span class="pth">· ${esc(ACC(catOf(c),i.type).paths.join(', '))}</span>`:''}</span>${catOf(c).x&&catOf(c).x.power&&catOf(c).x.power.desc?`<i class="fl">${esc(catOf(c).x.power.desc)}</i>`:''}<div class="e c" title="${esc(catOf(c)[6])}">${esc(catOf(c)[6])}</div>${slotStatus(s,'c')}</div>`:`<div class="fr scard empty" id="cc${k}"><b class="t">Catalyst ${ROM[k]}</b><span class="hint">${g?`Up to ${g.pp} PP.`:'Set a soulgem first.'}</span> ${slotStatus(s,'c')}</div>`;
   return card.replace(/<\/div>$/,`<div class="pmb"><button data-addc="${k}" class="pm" aria-label="Add a catalyst to slot ${ROM[k]}">+</button><button data-remc="${k}" class="pm" aria-label="Remove the catalyst from slot ${ROM[k]}" ${c?'':'disabled'}>−</button></div></div>`)}).join('');
  $('iGems').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const g=s.g&&inv(s.g);const card=g?gemFrame(g.pp,g.cre,{cls:'scard'+(isBound(s,'g')?' bnd':''),id:'gc'+k,sub:slotStatus(s,'g')}):`<div class="fr scard empty" id="gc${k}"><div class="grow"><span class="gi big none"><span>${ROM[k]}</span></span><div><b class="t">Soulgem ${ROM[k]}</b><span class="hint">Empty</span> ${slotStatus(s,'g')}</div></div></div>`;
   return card.replace(/<\/div>$/,`<div class="pmb"><button data-addg="${k}" class="pm" aria-label="Add a soulgem to slot ${ROM[k]}">+</button><button data-remg="${k}" class="pm" aria-label="Remove the soulgem from slot ${ROM[k]}" ${g?'':'disabled'}>−</button></div></div>`)}).join('');
@@ -895,8 +917,8 @@ function openDlg(m,title,note,{input=false,text=null,list=null}={}){mode=m;$('dT
  picks=list||[];$('dList').hidden=!list;$('dList').innerHTML=(list||[]).map((p,k)=>`<div data-pick="${k}" style="cursor:pointer">${p.html}</div>`).join('');
  $('dList').classList.remove('tierl');dlg.classList.toggle('wide',m==='tier');$('dCopy').hidden=m!=='exp';$('dOk').hidden=m==='pick'||m==='tier';$('dOk').textContent=m==='exp'?'Close':m==='del'?'Delete':m==='infuse'?'Infuse':'OK';$('dCancel').textContent=m==='pick'?'Close':m==='tier'?'Done':'Cancel';$('dCancel').hidden=m==='exp';dlg.showModal()}
 function pickCat(k){const i=it(),g=i.slots[k].g&&inv(i.slots[k].g);if(!g){toast(`Set a soulgem in slot ${ROM[k]} first.`);return}
- const fit=ch().inv.filter(e=>e.k==='c'&&!usedIn(e.u)&&ppOf(e)<=g.pp&&fits(catOf(e),i.type));
- openDlg('pick',`Catalyst for slot ${ROM[k]}`,`From the inventory: up to ${g.pp} PP, and only what ${THIS[i.type]} can bind.`,{list:[...fit.map(e=>({html:invFrame(e),fn:()=>setInItem(e.u,k)})),{html:`<button style="width:100%">Find one in the Catalyst Index</button>`,fn:()=>{target={kind:'c',slot:k};pReset();PF.max=g.pp;PF.it=i.type;go('catalysts')}}]})}
+ const fit=ch().inv.filter(e=>e.k==='c'&&!usedIn(e.u)&&ppOf(e)<=g.pp&&fits(catOf(e),i.type,i.path));
+ openDlg('pick',`Catalyst for slot ${ROM[k]}`,`From the inventory: up to ${g.pp} PP, and only what ${THIS[i.type]}${i.path?` on the ${i.path} path`:''} can bind.`,{list:[...fit.map(e=>({html:invFrame(e),fn:()=>setInItem(e.u,k)})),{html:`<button style="width:100%">Find one in the Catalyst Index</button>`,fn:()=>{target={kind:'c',slot:k};pReset();PF.max=g.pp;PF.it=i.type;PF.pa=i.path||'';go('catalysts')}}]})}
 function pickGem(k){const cur=it().slots[k].c&&inv(it().slots[k].c),need=cur?ppOf(cur):0;
  const fit=ch().inv.filter(e=>(e.k==='g'||e.k==='e')&&!usedIn(e.u)&&e.pp>=need);
  openDlg('pick',`Soulgem for slot ${ROM[k]}`,need?`From the inventory, at least ${need} PP for the catalyst already there.`:'From the inventory.',{list:[...fit.map(e=>({html:invFrame(e),fn:()=>e.k==='e'?setTimeout(()=>infuse(e.u,k,true),0):setInItem(e.u,k)})),{html:`<button style="width:100%">Find one in the Creature Index</button>`,fn:()=>{target={kind:'g',slot:k};go('creatures')}}]})}
@@ -1086,6 +1108,8 @@ $('cP').innerHTML+=Array.from({length:11},(_,k)=>`<option value="${k+1}">${k+1} 
 const nymSync=()=>{['cNym','kNym'].forEach(id=>{if($(id))$(id).checked=NYM})};nymSync();
 ['cNym','kNym'].forEach(id=>$(id)?.addEventListener('change',e=>{NYM=e.target.checked;CORE?.setNymedesEnabled(NYM);nymSync();render()}));
 $('kQ').addEventListener('input',e=>pSet('q',e.target.value.trim().toLowerCase()));
+$('kPa').addEventListener('change',e=>{const v=e.target.value;if(v&&PATHFAM[v])PF.it=PATHFAM[v];pSet('pa',v)});
+$('kIt').addEventListener('change',e=>{if(PF.pa&&PATHFAM[PF.pa]!==e.target.value)PF.pa=''});
 for(const [id,k] of [['kKind','kind'],['kIt','it'],['kEl','el'],['kCond','co'],['kSkill','sk'],['kUse','use'],['kType','type'],['kSort','sort']])$(id).addEventListener('change',e=>pSet(k,e.target.value));
 $('kMin').addEventListener('change',e=>{PF.min=+e.target.value;if(PF.max<PF.min)PF.max=PF.min;pShown=60;renderCatalysts()});
 $('kMax').addEventListener('change',e=>{PF.max=+e.target.value;if(PF.min>PF.max)PF.min=PF.max;pShown=60;renderCatalysts()});
