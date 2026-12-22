@@ -436,6 +436,9 @@ svg.links{filter:drop-shadow(0 0 3px rgba(143,211,255,.9)) drop-shadow(0 0 10px 
 .scard.v5 .foot2 i{color:rgba(176,226,255,.7)}
 /* Eric 22/12: an unavailable + or − keeps its arc, blank, with nothing to tap */
 .pm2[disabled]{pointer-events:none}.pm2[disabled] i{visibility:hidden}
+/* Eric 22/12: fragile arc = gem and catalyst filled and valid, not forged yet; full arc (above) once forged */
+svg.links .arc{stroke-width:1.2}
+svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
 </style>
 </head>
 <body class="fh-workshop">
@@ -1059,13 +1062,18 @@ let arcs=[],arcT=0;
 function arcPath(x1,y1,x2,y2,amp){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,n=Math.max(4,Math.round(L/22));let d=`M${x1.toFixed(1)} ${y1.toFixed(1)}`;
  for(let k=1;k<n;k++){const t=k/n,j=(Math.random()*2-1)*amp*Math.sin(Math.PI*t);d+=` L${(x1+dx*t+nx*j).toFixed(1)} ${(y1+dy*t+ny*j).toFixed(1)}`}return d+` L${x2.toFixed(1)} ${y2.toFixed(1)}`}
 function paintArcs(){const svg=$('links');if(!svg)return;
- svg.innerHTML=`<defs><filter id="zap" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`+arcs.map(a=>`<path d="${arcPath(...a.p,a.amp)}" class="arc ${a.dim?'dim':''}" filter="url(#zap)"/>`).join('')}
+ svg.innerHTML=`<defs><filter id="zap" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`+arcs.map(a=>a.w?`<path d="${arcPath(...a.p,a.amp)}" class="arc w" style="opacity:${(.3+Math.random()*.4).toFixed(2)}" stroke-dasharray="${[9,2,5,3,12,2].map(x=>(x*(.6+Math.random()*.8)).toFixed(1)).join(' ')}"/>`:`<path d="${arcPath(...a.p,a.amp)}" class="arc ${a.dim?'dim':''}" filter="url(#zap)"/>`).join('')}
 function drawLinks(){
  const svg=$('links');if(!svg||$('v-item').hidden||getComputedStyle(svg).display==='none'){arcs=[];return}
  const box=$('itemp').getBoundingClientRect(),R=e=>{const r=e.getBoundingClientRect();return{l:r.left-box.left,r:r.right-box.left,t:r.top-box.top,b:r.bottom-box.top,cx:r.left+r.width/2-box.left,cy:r.top+r.height/2-box.top}};arcs=[];
  for(let k=0;k<3;k++){const d=$('sl'+k),cc=$('cc'+k),gc=$('gc'+k);if(!d)continue;const s=R(d),i=it().slots[k];
-  if(cc&&cc.classList.contains('bnd')){const a=R($('pp'+k)||cc);arcs.push({p:[a.r+7,a.cy,s.l,s.cy],amp:9})}
-  if(gc&&gc.classList.contains('bnd')){const a=R($('gd'+k)||gc);arcs.push({p:[s.r,s.cy,a.l-7,a.cy],amp:9})}}
+  /* Eric 22/12: lightning = the gem and catalyst association. Both filled and valid: a thin, fragile arc on both sides.
+     Forged (both bound): the full arc, with the halo on the cards. Empty or invalid: nothing. */
+  const g=i.g&&inv(i.g),c=i.c&&inv(i.c);
+  if(!cc||!gc||!g||!c||ppOf(c)>g.pp||!fits(catOf(c),it().type,it().path))continue;
+  const w=!(isBound(i,'g')&&isBound(i,'c'));
+  {const a=R($('pp'+k)||cc);arcs.push({p:[a.r+7,a.cy,s.l,s.cy],amp:w?7:9,w})}
+  {const a=R($('gd'+k)||gc);arcs.push({p:[s.r,s.cy,a.l-7,a.cy],amp:w?7:9,w})}}
  const c=$('core');if(c){const s=R(c),X=itemPP(it());for(let n=0;n<5;n++){const tv=$('tv'+n);if(!tv||!tv.classList.contains('bnd'))continue;const a=R(tv);arcs.push({p:[s.cx,s.b,a.cx,a.t-7],amp:12})}}
  paintArcs();
  if(!arcT&&!matchMedia('(prefers-reduced-motion: reduce)').matches)arcT=setInterval(()=>{if($('v-item').hidden||document.hidden)return;paintArcs()},140);
