@@ -362,8 +362,8 @@ dialog .chip[disabled]{opacity:.4;cursor:not-allowed}
 .zone.l,.zone.r{padding:10px 0;overflow:visible}
 .scard.v5{--bd:var(--line);--tabbg:#0a0e1d;background:var(--tabbg)!important;padding:8px 22px!important;min-height:0;border:1px solid var(--bd)!important;box-shadow:none!important}
 .scard.v5.bnd{--bd:rgba(170,225,255,.9);filter:drop-shadow(0 0 5px rgba(143,211,255,.75)) drop-shadow(0 0 13px rgba(143,211,255,.45))}
-.zone.l .scard.v5{width:calc(100% - 20px - 28px);margin-left:20px;align-self:flex-start}
-.zone.r .scard.v5{padding:8px 22px!important;width:calc(100% - 22px - 20px);margin-left:22px;align-self:flex-start;min-height:108px}
+.zone.l .scard.v5{width:calc(100% - 20px - 28px);margin-left:20px;align-self:flex-start;min-height:108px;display:grid;align-content:center}
+.zone.r .scard.v5{padding:8px 22px!important;width:calc(100% - 22px - 20px);margin-left:22px;align-self:flex-start;min-height:108px;display:grid;align-content:center}
 .zone.r .guide{width:calc(100% - 22px - 4px);margin-left:22px;align-self:flex-start;min-height:150px;padding:16px 18px;gap:8px;align-content:center;font-size:14.5px;line-height:1.45}
 .zone.r .guide b{font-size:15.5px}
 .scard.v5 b.t{margin:0!important;padding:0!important}
@@ -404,8 +404,8 @@ dialog .chip[disabled]{opacity:.4;cursor:not-allowed}
 .guide .sumg{font-size:12.5px;color:#b9d8b2;border-top:1px solid rgba(155,227,143,.22);padding-top:4px}
 .forge .fsum{font-size:12px;color:var(--mut);text-align:center;max-width:560px}
 /* Eric 22/12 (IMG_6907): the PP is a raised sphere in its rarity colour, like the Moonkeeper's moons */
-.scard.v5 .ptab.r .pp2.orb{width:22px;height:22px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;background:var(--fc);color:#fff;line-height:1;letter-spacing:0;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.5);box-shadow:0 3px 6px rgba(0,0,0,.6)}
-.scard.v5 .pp2.orb::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.6) 0,rgba(255,255,255,.18) 16%,transparent 40%),radial-gradient(circle at 38% 34%,transparent 44%,rgba(0,0,0,.35) 72%,rgba(0,0,0,.8) 100%);box-shadow:inset -2px -3px 5px rgba(0,0,0,.45),inset 1px 1px 3px rgba(255,255,255,.2)}
+.scard.v5 .ptab.r .pp2.orb{width:22px;height:22px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.6) 0,rgba(255,255,255,.18) 16%,transparent 40%),radial-gradient(circle at 38% 34%,transparent 44%,rgba(0,0,0,.35) 72%,rgba(0,0,0,.8) 100%),var(--fc);color:#fff;line-height:1;letter-spacing:0;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.5);box-shadow:0 3px 6px rgba(0,0,0,.6),inset -2px -3px 5px rgba(0,0,0,.45),inset 1px 1px 3px rgba(255,255,255,.2)}
+/* no ::after, overflow or isolation: Safari dropped the card halo (drop-shadow) with them, Eric 22/12 */
 /* Eric 22/12 (IMG_6908): « 4 Pp » on one line, number, a tall bold P and a small p */
 .scard.v5 .pp2.orb .v{display:block;white-space:nowrap;line-height:1;margin-top:.65px}
 .scard.v5 .pp2.orb b{font:700 11.7px/1 var(--serif);margin-right:1px;letter-spacing:-.05em}
@@ -416,8 +416,7 @@ dialog .chip[disabled]{opacity:.4;cursor:not-allowed}
 .scard.v5.cat .ttab,#iCats .scard.v5 .ttab{color:color-mix(in srgb,var(--ember) 35%,transparent)}
 #iCats,#iGems{gap:24px!important;padding-top:12px}
 /* Eric 22/12: the PP sphere everywhere (Creature Index, Catalyst Index, Inventory), same proportions as the item page */
-.orb{--d:22px;position:relative;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:none;width:var(--d);height:var(--d);border-radius:50%;overflow:hidden;isolation:isolate;background:var(--fc);color:#fff;line-height:1;letter-spacing:0;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.5);box-shadow:0 3px 6px rgba(0,0,0,.6)}
-.orb::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.6) 0,rgba(255,255,255,.18) 16%,transparent 40%),radial-gradient(circle at 38% 34%,transparent 44%,rgba(0,0,0,.35) 72%,rgba(0,0,0,.8) 100%);box-shadow:inset -2px -3px 5px rgba(0,0,0,.45),inset 1px 1px 3px rgba(255,255,255,.2)}
+.orb{--d:22px;position:relative;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:none;width:var(--d);height:var(--d);border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.6) 0,rgba(255,255,255,.18) 16%,transparent 40%),radial-gradient(circle at 38% 34%,transparent 44%,rgba(0,0,0,.35) 72%,rgba(0,0,0,.8) 100%),var(--fc);color:#fff;line-height:1;letter-spacing:0;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.5);box-shadow:0 3px 6px rgba(0,0,0,.6),inset -2px -3px 5px rgba(0,0,0,.45),inset 1px 1px 3px rgba(255,255,255,.2)}
 .orb .v{display:block;white-space:nowrap;line-height:1;margin-top:calc(var(--d)*.03)}
 .orb .v b{font:700 calc(var(--d)*.532)/1 var(--serif)!important;color:#fff!important;margin-right:calc(var(--d)*.045);letter-spacing:-.05em}
 .orb .v i{font:normal 800 calc(var(--d)*.341)/1 var(--serif)!important;color:#fff!important;position:relative;top:calc(var(--d)*-.136);margin-left:calc(var(--d)*.041)}
@@ -425,6 +424,8 @@ dialog .chip[disabled]{opacity:.4;cursor:not-allowed}
 .orb.sm{--d:20px}
 .fr .ppo{position:absolute;top:6px;right:8px;line-height:0;z-index:1}
 .pill .orb{margin:1px 0}
+.fr.tier .xcl{display:block;margin-top:4px;font:600 13px/1.3 var(--serif);color:var(--soul,#8fd3ff)}
+.fr.tier .xcl.miss{color:var(--ember)}
 </style>
 </head>
 <body class="fh-workshop">
@@ -1006,12 +1007,12 @@ function renderItem(){
   <ellipse cx="${f1((vx0+vx1)/2)}" cy="${f1(vy1-34)}" rx="${f1((vx1-vx0)*.32)}" ry="26" fill="url(#shadow)"/>
   <image class="ink" href="${IMG}${sh.img}.webp?v=20261220" x="${bx}" y="${by}" width="${bw}" height="${bh}"${sh.spin?` transform="${sh.spin}"`:''}/>
   <g class="core ${X?'lit':''}" id="core"><title>Soulcore · ${X} PP${X?' · '+TIER[Math.min(X,11)]:' · dormant'}</title><image href="${IMG}${X?'soulcore':'soulcore-dormant'}.webp" x="${f1(cx-cw/2)}" y="${f1(cy-cs/2)}" width="${f1(cw)}" height="${cs}"/><text x="${cx}" y="${f1(cy+cs*.1)}" text-anchor="middle" class="num core" font-size="${f1(cs*(String(ROMAN[Math.min(X,11)]||'').length>3?.2:.27))}">${X?ROMAN[Math.min(X,11)]:''}</text></g>${slots}</svg>`;
- const blk=(rk,b,lab)=>`<span class="bk"><span class="rk">${RANK[rk]}${b&&b.when?' · '+esc(b.when):''}</span>${lab?`<b class="ch">${esc(lab)}</b>`:'<span class="note">Choose</span>'}${b?`<span class="d">${esc(b.text)}</span>`:''}</span>`;
+ const blk=(rk,b,lab)=>`<span class="bk"><span class="rk">${RANK[rk]}${b&&b.when?' · '+esc(b.name==='Extra Charge'?'+1 use on one catalyst':b.when):''}</span>${lab?`<b class="ch">${esc(lab)}</b>`:'<span class="note">Choose</span>'}${b?`<span class="d">${esc(b.text)}</span>`:''}</span>`;
  const sum=boostSummary(i,X);
  $('iTree').innerHTML=`<div class="g">${TIERS.map(([lv,rn,t],n)=>{if(X<lv)return '';
   if(t.artifact)return `<div class="fr tier on bnd" id="tv${n}" title="${esc(S2.rules.artifact||'')}"><span class="ey" title="Soulcore Awakening ${rn}">${eyeIcon(rn)}</span><b class="ch">Artifact</b><span class="d">The GM composes this awakening freely.</span></div>`;
   const a=i.aw[lv]||{},done=tierDone(i,t);
-  return `<div class="fr tier on pick${done?' bnd':''}" id="tv${n}" data-addt="${lv}" role="button" tabindex="0" aria-label="${done?'Change':'Choose'} the boosts of Soulcore Awakening ${rn}"><span class="ey" title="Soulcore Awakening ${rn} · ${lv} PP">${eyeIcon(rn)}</span>${needOf(t).map(k=>k==='ed'?blk('ed',null,edgeText(edgeDone(a.ed)&&a.ed)):blk(k,boostOf(i,k,a[k]),a[k]&&boostOf(i,k,a[k])?a[k]+(k==='ma'&&a[k]==='Extra Charge'?(xcOK(i,a)?' · '+partName(catOf(inv(a.xc))):' · choose its catalyst'):''):'')).join('')}</div>`}).join('')}</div>`;
+  return `<div class="fr tier on pick${done?' bnd':''}" id="tv${n}" data-addt="${lv}" role="button" tabindex="0" aria-label="${done?'Change':'Choose'} the boosts of Soulcore Awakening ${rn}"><span class="ey" title="Soulcore Awakening ${rn} · ${lv} PP">${eyeIcon(rn)}</span>${needOf(t).map(k=>k==='ed'?blk('ed',null,edgeText(edgeDone(a.ed)&&a.ed)):blk(k,boostOf(i,k,a[k]),a[k]&&boostOf(i,k,a[k])?a[k]:'').replace(/(<\/span>)$/,k==='ma'&&a[k]==='Extra Charge'?(xcOK(i,a)?`<span class="xcl">+1 use → ${esc(partName(catOf(inv(a.xc))))}</span>$1`:'<span class="xcl miss">Choose the catalyst that gains the use</span>$1'):'$1')).join('')}</div>`}).join('')}</div>`;
  const F=forgeState(i);
  {const sl=i.slots,pd=pendingOf(i),free=sl.findIndex((x,k)=>k<NSLOT(i)&&!x.g),noc=sl.findIndex(x=>x.g&&!x.c);let t;
   const todo=i.path?TIERS.find(([lv,,t])=>!t.artifact&&X>=lv&&!tierDone(i,t)):null,miss=todo?tierMissing(i,todo[2]).map(k=>k==='ed'?'its Edge':k==='ma'?'a major boost':k==='xc'?'the catalyst that Extra Charge feeds':'a minor boost'):[];
