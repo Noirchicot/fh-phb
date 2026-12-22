@@ -443,6 +443,7 @@ svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
 .fr .e,.fr.cat .e{color:#f4f4f4}
 /* Eric 22/12 « Confusion ici »: the sphere is for catalysts; a soulgem or essence pill shows the small diamond */
 .pill .gi{width:24px;height:24px;margin:-3px 0 -3px 1px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}.pill .gi span{font-size:11px}
+.itm .nw{display:inline-block;max-width:100%}
 </style>
 </head>
 <body class="fh-workshop">
@@ -555,6 +556,8 @@ const itemsLabel=l=>l.length>=4?'Versatile':FAMS.filter(f=>l.includes(f)).map(f=
    (Eric 21/12: "Body Forging (Wildblood)" so the path is not read as covering every family). */
 const famPart=(c,f)=>{const a=ACC(c,f);if(!a)return c.it.includes(f)?FAML[f]:'';if(a.gate==='review')return FAML[f]+' (GM review)';if(a.gate!=='allowed')return '';const all=(TYPES[f]||{paths:[]}).paths;return a.paths.length&&a.paths.length<all.length?`${FAML[f]} (${a.paths.join(', ')})`:FAML[f]};
 const itemsLine=c=>{const parts=FAMS.map(f=>famPart(c,f)).filter(Boolean);return parts.length===4&&parts.every((x,k)=>x===FAML[FAMS[k]])?'Versatile':parts.join(' · ')};
+/* Eric 22/12: a family and its paths never split across two lines (« tout à la ligne ou pas ») */
+const itemsHtml=c=>{const l=itemsLine(c);if(l==='Versatile'||!l)return esc(l);const parts=l.split(' · ');return parts.map((x,k)=>`<span class="nw">${esc(x)}${k<parts.length-1?' ·':''}</span>`).join(' ')};
 /* Lots 08/09 (21/12): family gate first, then the fiche status (review = waits for the GM), then the Soulcore path.
    A family refusal never becomes allowed through a path. Old data without "access" falls back on "items". */
 const ACC=(c,type)=>c&&c.x&&c.x.access&&c.x.access[type];
@@ -777,7 +780,7 @@ const ppOrb=(pp,cls='')=>`<span class="orb${cls?' '+cls:''}" style="--fc:${COL(M
 const gemTag=pp=>`<span class="gtag">${gemIcon(pp)}</span>`;
 const gemFrame=(pp,cre,{cls='',id='',sub='',acts='',ess=0}={})=>`<div class="fr gem ${cls}"${id?` id="${id}"`:''}>${gemTag(pp)}${gemBody(pp,cre,ess?'Essence':'Soulgem')}${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>`;
 function gemBody(pp,name,kick='Soulgem'){const c=CRE[name];return `<b class="t"><span class="kick">${kick}</span></b><span class="o"><b>${esc(name||'Unknown creature')}</b>${c?` CR ${esc(c.cr)} · ${esc(c.type)}${c.spirit?' <i>Spirit</i>':''}`:''}</span>`}
-function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="ppo">${ppOrb(c[4])}</span><b class="t" title="${esc(c[0])}">${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''}</span><span class="itm" title="${esc(pathsLabel(c))}">${esc(itemsLine(c))}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`}
+function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="ppo">${ppOrb(c[4])}</span><b class="t" title="${esc(c[0])}">${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''}</span><span class="itm" title="${esc(pathsLabel(c))}">${itemsHtml(c)}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`}
 function invFrame(e,acts=''){
  const u=usedIn(e.u),usedTxt=u?`<span class="tag">in ${esc(u.i.name)} · ${ROM[u.s]}</span>`:'';
  if(e.k==='c')return catFrame(catOf(e),usedTxt+acts,u?'used':'');
@@ -911,7 +914,7 @@ function tagPower(c){
  const typed=!/^(Senses|Movement|Skill or tool edge)/.test(kind);
  if(typed)for(const e of ELS)if(new RegExp(`\\b${e}\\b`).test(mech)&&!(p.dice&&e!==p.element))el.add(e);
  const co=new Set();if(typed){for(const x of p.conditions||[])co.add(x.label);for(const k of CONDS)if(new RegExp(`\\b${k}\\b`).test(mech))co.add(k)}
- const lim=p.dice||p.spell||p.uses!=null||/(once|three times) per (long rest|day)/.test(mech);
+ const lim=p.dice||p.spell||p.uses>0||/(once|three times) per (long rest|day)/.test(mech);
  const use=!lim?"Always on":(p.uses===1||/\b1\/long rest|once per (long rest|day)/.test(mech))?"1 per long rest":"3 per long rest";
  return {kind,el:[...el],co:[...co],sk:p.skill||"",use,hay:(c.creature+" "+c.catalyst_name+" "+p.name+" "+(p.text||'')+" "+(p.skill||"")+" "+(p.spell||"")).toLowerCase()};
 }
@@ -1011,7 +1014,7 @@ function renderItem(){
   <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>{const n=i.slots.filter(x=>x.c&&inv(x.c)&&!fits(catOf(inv(x.c)),i.type,p)).length;return `<option value="${p}" ${i.path===p?'selected':''}>${p}${n?` (${n} catalyst${n>1?'s':''} off this path)`:''}</option>`}).join('')}</select></div>`;
  const lvN=TIERS.filter(t=>X>=t[0]).length;
  $('iPow').innerHTML=`<span${X?` title="${TIER[Math.min(X,11)]}"`:''}>Soulcore power ${X} PP</span><span>Awakening level ${lvN?eyeIcon(TIERS[lvN-1][1]):'none'}</span>${i.type==='body'?(()=>{const gp=i.slots.reduce((t,x)=>t+(x.g&&inv(x.g)?inv(x.g).pp:0),0);return `<span class="hpc" title="Body Forging: the bearer's hit point maximum drops by the total PP capacity of the implanted gems while they bear them (Araags are exempt). One attunement for the whole, none with Body Forge Adept.">Max HP −${gp} · 1 attunement</span>`})():''}`;
- $('iCats').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat v5${isBound(s,'c')?' bnd':''}${OPENC.has(k)?' open':''}" id="cc${k}" data-exp="${k}" title="Click to see the whole card" style="--fc:${COL(ppOf(c))}"><span class="ttab">Catalyst</span><span class="ptab r" id="pp${k}"><span class="pp2 orb" title="${ppOf(c)} PP"><span class="v"><b>${ppOf(c)}</b><i>P</i><small>p</small></span></span></span><b class="t" title="${esc(catOf(c)[0])}">${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><span class="itm${fits(catOf(c),i.type,i.path)?'':' no'}" title="${esc(fits(catOf(c),i.type,i.path)?pathsLabel(catOf(c)):bindMsg(catOf(c),i.type,i.path))}">${esc(itemsLine(catOf(c)))}</span>${limitsOf(catOf(c),i.type).length?`<span class="lim">${FAML[i.type]}: ${esc(limitsOf(catOf(c),i.type).join(' · '))}</span>`:''}${catOf(c).x&&catOf(c).x.power&&catOf(c).x.power.desc?`<i class="fl">${esc(catOf(c).x.power.desc)}</i>`:''}<div class="e c">${esc(catOf(c)[6])}</div>${catFoot(i,k)}</div>`:`<div class="fr scard empty v5" id="cc${k}"><span class="ttab">Catalyst</span><b class="t"><span class="emp">Empty</span></b></div>`;
+ $('iCats').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat v5${isBound(s,'c')?' bnd':''}${OPENC.has(k)?' open':''}" id="cc${k}" data-exp="${k}" title="Click to see the whole card" style="--fc:${COL(ppOf(c))}"><span class="ttab">Catalyst</span><span class="ptab r" id="pp${k}"><span class="pp2 orb" title="${ppOf(c)} PP"><span class="v"><b>${ppOf(c)}</b><i>P</i><small>p</small></span></span></span><b class="t" title="${esc(catOf(c)[0])}">${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><span class="itm${fits(catOf(c),i.type,i.path)?'':' no'}" title="${esc(fits(catOf(c),i.type,i.path)?pathsLabel(catOf(c)):bindMsg(catOf(c),i.type,i.path))}">${itemsHtml(catOf(c))}</span>${limitsOf(catOf(c),i.type).length?`<span class="lim">${FAML[i.type]}: ${esc(limitsOf(catOf(c),i.type).join(' · '))}</span>`:''}${catOf(c).x&&catOf(c).x.power&&catOf(c).x.power.desc?`<i class="fl">${esc(catOf(c).x.power.desc)}</i>`:''}<div class="e c">${esc(catOf(c)[6])}</div>${catFoot(i,k)}</div>`:`<div class="fr scard empty v5" id="cc${k}"><span class="ttab">Catalyst</span><b class="t"><span class="emp">Empty</span></b></div>`;
   return card.replace(/<\/div>$/,`${pmTabs('l','addc','remc',k,c,'a catalyst')}</div>`)}).join('');
  $('iGems').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const g=s.g&&inv(s.g);
   const card=g?`<div class="fr gem scard v5${isBound(s,'g')?' bnd':''}" id="gc${k}"><span class="ttab">Soulgem</span>${diaTab(g.pp,k)}${gemBody(g.pp,g.cre,'Soulgem').replace('<b class="t"><span class="kick">Soulgem</span></b>','')}</div>`:`<div class="fr scard empty v5" id="gc${k}"><span class="ttab">Soulgem</span>${diaTab(0,k)}<b class="t"><span class="emp">Empty</span></b></div>`;
