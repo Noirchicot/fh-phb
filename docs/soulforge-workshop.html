@@ -415,6 +415,16 @@ dialog .chip[disabled]{opacity:.4;cursor:not-allowed}
 .scard.v5 .ttab{position:absolute;top:1px;left:50%;transform:translate(-50%,-100%);z-index:2;background:var(--tabbg);border:1px solid var(--bd);border-bottom:0;border-radius:8px 8px 0 0;padding:2px 14px 1px;font:600 9.5px/13px var(--serif);letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--ess) 35%,transparent);white-space:nowrap;pointer-events:none}
 .scard.v5.cat .ttab,#iCats .scard.v5 .ttab{color:color-mix(in srgb,var(--ember) 35%,transparent)}
 #iCats,#iGems{gap:24px!important;padding-top:12px}
+/* Eric 22/12: the PP sphere everywhere (Creature Index, Catalyst Index, Inventory), same proportions as the item page */
+.orb{--d:22px;position:relative;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:none;width:var(--d);height:var(--d);border-radius:50%;overflow:hidden;isolation:isolate;background:var(--fc);color:#fff;line-height:1;letter-spacing:0;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.5);box-shadow:0 3px 6px rgba(0,0,0,.6)}
+.orb::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.6) 0,rgba(255,255,255,.18) 16%,transparent 40%),radial-gradient(circle at 38% 34%,transparent 44%,rgba(0,0,0,.35) 72%,rgba(0,0,0,.8) 100%);box-shadow:inset -2px -3px 5px rgba(0,0,0,.45),inset 1px 1px 3px rgba(255,255,255,.2)}
+.orb .v{display:block;white-space:nowrap;line-height:1;margin-top:calc(var(--d)*.03)}
+.orb .v b{font:700 calc(var(--d)*.532)/1 var(--serif)!important;color:#fff!important;margin-right:calc(var(--d)*.045);letter-spacing:-.05em}
+.orb .v i{font:normal 800 calc(var(--d)*.341)/1 var(--serif)!important;color:#fff!important;position:relative;top:calc(var(--d)*-.136);margin-left:calc(var(--d)*.041)}
+.orb .v small{font:600 calc(var(--d)*.25)/1 var(--serif)!important;color:#fff!important;position:relative;top:calc(var(--d)*-.136)}
+.orb.sm{--d:20px}
+.fr .ppo{position:absolute;top:6px;right:8px;line-height:0;z-index:1}
+.pill .orb{margin:1px 0}
 </style>
 </head>
 <body class="fh-workshop">
@@ -621,13 +631,16 @@ function boostPool(i,rk){const F=S2.families[i.type],P=S2.paths[i.path],L=[];if(
 const boostOf=(i,rk,n)=>n?boostPool(i,rk).find(b=>b.name===n)||null:null;
 const edgeDone=e=>!!e&&(!!e.s||(e.t||[]).length===2);
 const edgeText=e=>!e?'':e.s?e.s:(e.t||[]).join(' & ');
-const tierDone=(i,t)=>{const a=(i.aw||{})[t.lv]||{};return needOf(t).every(k=>k==='ed'?edgeDone(a.ed):!!boostOf(i,k,a[k]))};
-const tierMissing=(i,t)=>{const a=(i.aw||{})[t.lv]||{};return needOf(t).filter(k=>k==='ed'?!edgeDone(a.ed):!boostOf(i,k,a[k]))};
+/* Eric 22/12: Extra Charge belongs to ONE catalyst, chosen by the player (a.xc = its inventory id); it must have limited uses */
+const xcCands=i=>i.slots.filter(s=>s.c&&inv(s.c)&&(catOf(inv(s.c)).x.power||{}).uses).map(s=>s.c);
+const xcOK=(i,a)=>a.ma!=='Extra Charge'||xcCands(i).includes(a.xc);
+const tierDone=(i,t)=>{const a=(i.aw||{})[t.lv]||{};return needOf(t).every(k=>k==='ed'?edgeDone(a.ed):!!boostOf(i,k,a[k]))&&xcOK(i,a)};
+const tierMissing=(i,t)=>{const a=(i.aw||{})[t.lv]||{};return [...needOf(t).filter(k=>k==='ed'?!edgeDone(a.ed):!boostOf(i,k,a[k])),...(boostOf(i,'ma',a.ma)&&!xcOK(i,a)?['xc']:[])]};
 /* Uses per long rest: one per choice, a repeated limited boost adds a use; a permanent one stays on and never stacks. */
 /* Footer of a catalyst card on the item page: DC and uses per long rest, with what the Soulcore adds
-   (Potent Core +1 DC; each Extra Charge +1 use, given to the limited catalysts in slot order). */
+   (Potent Core +1 DC; Extra Charge +1 use on the catalyst the player chose for it, Eric 22/12). */
 function catFoot(i,k){const X=itemPP(i),picks=TIERS.filter(([lv,,t])=>X>=lv&&!t.artifact).map(([lv])=>(i.aw||{})[lv]||{}),has=n=>picks.filter(a=>a.ma===n||a.mi===n).length;
- const lim=i.slots.map((s,j)=>{const c=s.c&&inv(s.c),p=c&&catOf(c).x.power;return p&&p.uses?j:-1}).filter(j=>j>=0),ec=has('Extra Charge'),extra=lim.indexOf(k)>=0&&lim.indexOf(k)<ec?1:0;
+ const extra=picks.filter(a=>a.ma==='Extra Charge'&&a.xc&&a.xc===i.slots[k].c).length;
  const c=inv(i.slots[k].c),p=catOf(c).x.power,out=[];
  if(p.dc)out.push(`Save DC ${p.dc+(has('Potent Core')?1:0)}${has('Potent Core')?' <i>(Potent Core)</i>':''}`);
  if(p.uses)out.push(`${p.uses+extra}/${p.track==='short rest'?'short rest':'long rest'}${extra?' <i>(Extra Charge)</i>':''}`);
@@ -635,7 +648,7 @@ function catFoot(i,k){const X=itemPP(i),picks=TIERS.filter(([lv,,t])=>X>=lv&&!t.
  return out.length?`<span class="foot">${out.join(' · ')}</span>`:''}
 function boostSummary(i,X){const n=new Map(),perm=new Set(),edges=[];
  for(const [lv,,t] of TIERS){if(X<lv||t.artifact)continue;const a=(i.aw||{})[lv]||{};
-  for(const k of ['ma','mi']){const b=boostOf(i,k,a[k]);if(!b)continue;if(b.perm)perm.add(b.name);else n.set(b.name,(n.get(b.name)||0)+1)}
+  for(const k of ['ma','mi']){const b=boostOf(i,k,a[k]);if(!b)continue;if(b.perm)perm.add(b.name);else if(b.name!=='Extra Charge')n.set(b.name,(n.get(b.name)||0)+1)}
   if(edgeDone(a.ed))edges.push(...(a.ed.s?[a.ed.s]:a.ed.t))}
  return{uses:[...n].map(([k,v])=>`${k} ×${v}`),perm:[...perm],edges}}
 
@@ -728,10 +741,12 @@ const infLine=pp=>`<span class="o" style="display:block">Infuse in a ${gp(GEMV[p
 /* Eric 21/12 (drawings IMG_6903/6904): + and − in tabs on the card's edge, PP and gem in tabs too. 30 px visible, 44 px touch. */
 const pmTabs=(side,add,rem,k,has,what)=>`<div class="tabs ${side}"><button class="pm2" data-${add}="${k}" aria-label="Add ${what}"><i class="pl"></i></button><button class="pm2" data-${rem}="${k}" aria-label="Remove ${what}" ${has?'':'disabled'}><i></i></button></div>`;
 const diaTab=(pp,k)=>`<span class="ptab l" id="gd${k}">${pp?`<span class="dia relief" style="--gimg:url(${GEMF(pp)})" title="${pp} PP soulgem"><b>${pp}</b></span>`:'<span class="dia creux" title="Empty"></span>'}</span>`;
+/* Eric 22/12: PP notation everywhere = the raised sphere « 4 Pp » of the item page */
+const ppOrb=(pp,cls='')=>`<span class="orb${cls?' '+cls:''}" style="--fc:${COL(Math.max(1,Math.min(pp,11)))}" title="${pp} PP"><span class="v"><b>${pp}</b><i>P</i><small>p</small></span></span>`;
 const gemTag=pp=>`<span class="gtag">${gemIcon(pp)}</span>`;
 const gemFrame=(pp,cre,{cls='',id='',sub='',acts='',ess=0}={})=>`<div class="fr gem ${cls}"${id?` id="${id}"`:''}>${gemTag(pp)}${gemBody(pp,cre,ess?'Essence':'Soulgem')}${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>`;
 function gemBody(pp,name,kick='Soulgem'){const c=CRE[name];return `<b class="t"><span class="kick">${kick}</span></b><span class="o"><b>${esc(name||'Unknown creature')}</b>${c?` CR ${esc(c.cr)} · ${esc(c.type)}${c.spirit?' <i>Spirit</i>':''}`:''}</span>`}
-function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="pp">${c[4]} PP</span><b class="t" title="${esc(c[0])}"><span class="kick">Catalyst</span> ${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''}</span><span class="itm" title="${esc(pathsLabel(c))}">${esc(itemsLine(c))}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`}
+function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="ppo">${ppOrb(c[4])}</span><b class="t" title="${esc(c[0])}"><span class="kick">Catalyst</span> ${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''}</span><span class="itm" title="${esc(pathsLabel(c))}">${esc(itemsLine(c))}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`}
 function invFrame(e,acts=''){
  const u=usedIn(e.u),usedTxt=u?`<span class="tag">in ${esc(u.i.name)} · ${ROM[u.s]}</span>`:'';
  if(e.k==='c')return catFrame(catOf(e),usedTxt+acts,u?'used':'');
@@ -739,7 +754,7 @@ function invFrame(e,acts=''){
  if(e.k==='e')return gemFrame(e.pp,e.cre,{ess:1,sub:infLine(e.pp),acts:`<button data-infuse="${e.u}">Infuse</button>`+acts});
  return `<div class="fr"><div class="grow">${rawIcon(e.name)}<div><b class="t">${esc(e.cre)} ${esc(e.name)}</b><span class="o">${esc(CRE[e.cre]?.type||'Material')} · raw ingredient, no PP</span></div></div>${acts?`<div class="acts">${acts}</div>`:''}</div>`;
 }
-function itemFrame(i){const X=itemPP(i);return `<div class="fr click" style="--fc:${COL(Math.min(X,11))}" data-open="${i.id}" tabindex="0"><span class="pp">${X} PP</span><div class="grow"><img class="ti" src="${IMG}${shapeOf(i).img}.webp?v=20261220" alt="" loading="lazy"><div><b class="t">${esc(i.name)}</b><span class="o">${esc(i.base)} · ${TYPES[i.type].l}${i.path?' · '+esc(i.path):''}</span><div class="mini">${i.slots.map(s=>{const g=s.g&&inv(s.g);return g?gemIcon(g.pp):'<span class="gi none"><span></span></span>'}).join('')}</div></div></div><div class="e">${X?TIER[Math.min(X,11)]:'No power yet'}${pendingOf(i).length?' · <span style="color:var(--warn)">changes waiting for the forge</span>':''}</div></div>`}
+function itemFrame(i){const X=itemPP(i);return `<div class="fr click" style="--fc:${COL(Math.min(X,11))}" data-open="${i.id}" tabindex="0"><span class="ppo">${ppOrb(X)}</span><div class="grow"><img class="ti" src="${IMG}${shapeOf(i).img}.webp?v=20261220" alt="" loading="lazy"><div><b class="t">${esc(i.name)}</b><span class="o">${esc(i.base)} · ${TYPES[i.type].l}${i.path?' · '+esc(i.path):''}</span><div class="mini">${i.slots.map(s=>{const g=s.g&&inv(s.g);return g?gemIcon(g.pp):'<span class="gi none"><span></span></span>'}).join('')}</div></div></div><div class="e">${X?TIER[Math.min(X,11)]:'No power yet'}${pendingOf(i).length?' · <span style="color:var(--warn)">changes waiting for the forge</span>':''}</div></div>`}
 
 /* ---------- fast inventory ---------- */
 const FT=[['i','Soulforged items'],['c','Catalysts'],['g','Soulgems']];
@@ -816,7 +831,7 @@ function inspectCard(e){
  const item=card.dataset.open && ch().items.find(i=>String(i.id)===card.dataset.open);
  if(item)return itemContext(item);
  const text=sel=>card.querySelector(sel)?.textContent;
- context(text('.t'),text('.pp'),text('.o'),text('.itm'),text('.e'));
+ context(text('.t'),card.querySelector('.ppo .orb')?.title||text('.pp'),text('.o'),text('.itm'),text('.e'));
 }
 document.addEventListener('focusin',inspectCard);
 document.addEventListener('click',inspectCard);
@@ -824,7 +839,7 @@ function renderCreatures(){
  const L=cFiltered(),ny=L.filter(c=>c.bk==='Nymedes'),srd=L.filter(c=>c.bk!=='Nymedes'),vis=[...ny,...srd].slice(0,cShown);
  if(!curCre||!CRE[curCre]||!inBook(CRE[curCre]))curCre=vis[0]?.name;
  $('cCount').textContent=`${L.length} creature${L.length===1?'':'s'} · ${L.reduce((n,c)=>n+c.cats.length,0)} catalysts`;
- const card=c=>`<div class="fr crow ${c.name===curCre?'sel':''}" style="--fc:${COL(c.pp)}" data-cre="${esc(c.name)}" tabindex="0" role="button" aria-pressed="${c.name===curCre}"><div class="nm"><b>${esc(c.name)}</b><br><span class="o">${typeLine(c)}</span><span class="pills"><span class="pill ess">${c.spirit?'Soulgem':'Essence'} <b>${c.pp} PP</b></span><span class="pill cat"><b>${c.cats.length}</b> catalyst${c.cats.length>1?'s':''}</span></span></div></div>`;
+ const card=c=>`<div class="fr crow ${c.name===curCre?'sel':''}" style="--fc:${COL(c.pp)}" data-cre="${esc(c.name)}" tabindex="0" role="button" aria-pressed="${c.name===curCre}"><div class="nm"><b>${esc(c.name)}</b><br><span class="o">${typeLine(c)}</span><span class="pills"><span class="pill ess">${c.spirit?'Soulgem':'Essence'} ${ppOrb(c.pp,'sm')}</span><span class="pill cat"><b>${c.cats.length}</b> catalyst${c.cats.length>1?'s':''}</span></span></div></div>`;
  const vn=vis.filter(c=>c.bk==='Nymedes'),vs=vis.filter(c=>c.bk!=='Nymedes');
  $('cList').innerHTML=(vn.length?`<div class="folder">Nymedes bestiary · ${ny.length}</div>`+vn.map(card).join(''):'')
   +(vs.length?(vn.length?`<div class="folder">SRD 5.2.1 · ${srd.length}</div>`:'')+vs.map(card).join(''):'')
@@ -996,10 +1011,10 @@ function renderItem(){
  $('iTree').innerHTML=`<div class="g">${TIERS.map(([lv,rn,t],n)=>{if(X<lv)return '';
   if(t.artifact)return `<div class="fr tier on bnd" id="tv${n}" title="${esc(S2.rules.artifact||'')}"><span class="ey" title="Soulcore Awakening ${rn}">${eyeIcon(rn)}</span><b class="ch">Artifact</b><span class="d">The GM composes this awakening freely.</span></div>`;
   const a=i.aw[lv]||{},done=tierDone(i,t);
-  return `<div class="fr tier on pick${done?' bnd':''}" id="tv${n}" data-addt="${lv}" role="button" tabindex="0" aria-label="${done?'Change':'Choose'} the boosts of Soulcore Awakening ${rn}"><span class="ey" title="Soulcore Awakening ${rn} · ${lv} PP">${eyeIcon(rn)}</span>${needOf(t).map(k=>k==='ed'?blk('ed',null,edgeText(edgeDone(a.ed)&&a.ed)):blk(k,boostOf(i,k,a[k]),a[k]&&boostOf(i,k,a[k])?a[k]:'')).join('')}</div>`}).join('')}</div>`;
+  return `<div class="fr tier on pick${done?' bnd':''}" id="tv${n}" data-addt="${lv}" role="button" tabindex="0" aria-label="${done?'Change':'Choose'} the boosts of Soulcore Awakening ${rn}"><span class="ey" title="Soulcore Awakening ${rn} · ${lv} PP">${eyeIcon(rn)}</span>${needOf(t).map(k=>k==='ed'?blk('ed',null,edgeText(edgeDone(a.ed)&&a.ed)):blk(k,boostOf(i,k,a[k]),a[k]&&boostOf(i,k,a[k])?a[k]+(k==='ma'&&a[k]==='Extra Charge'?(xcOK(i,a)?' · '+partName(catOf(inv(a.xc))):' · choose its catalyst'):''):'')).join('')}</div>`}).join('')}</div>`;
  const F=forgeState(i);
  {const sl=i.slots,pd=pendingOf(i),free=sl.findIndex((x,k)=>k<NSLOT(i)&&!x.g),noc=sl.findIndex(x=>x.g&&!x.c);let t;
-  const todo=i.path?TIERS.find(([lv,,t])=>!t.artifact&&X>=lv&&!tierDone(i,t)):null,miss=todo?tierMissing(i,todo[2]).map(k=>k==='ed'?'its Edge':k==='ma'?'a major boost':'a minor boost'):[];
+  const todo=i.path?TIERS.find(([lv,,t])=>!t.artifact&&X>=lv&&!tierDone(i,t)):null,miss=todo?tierMissing(i,todo[2]).map(k=>k==='ed'?'its Edge':k==='ma'?'a major boost':k==='xc'?'the catalyst that Extra Charge feeds':'a minor boost'):[];
   if(F.st==='red')t=F.why.join(' ');
   else if(!sl.some(x=>x.g))t='Start with a soulgem: press + on Soulgem I and pick one from your inventory.';
   else if(noc>=0)t=`Soulgem ${ROM[noc]} is set. Press + on Catalyst ${ROM[noc]} to add a catalyst of up to ${inv(sl[noc].g).pp} PP.`;
@@ -1050,7 +1065,8 @@ function pickTier(lv){const i=it();
 function tierDlg(lv){const i=it(),t=TIERS.find(x=>x[0]===lv)[2],a=(i.aw[lv]=i.aw[lv]||{}),acts=[],P=S2.paths[i.path]||{skills:[],tools:[]};
  const on=fn=>acts.push(fn)-1;
  const taken=new Set();for(const [l2] of TIERS){const b=i.aw[l2]||{};for(const k of ['ma','mi']){const o=boostOf(i,k,b[k]);if(o&&o.perm)taken.add(o.name)}}
- const nCat=i.slots.filter(x=>x.c&&inv(x.c)).length,ecElse=TIERS.filter(([l2])=>l2!==lv&&(i.aw[l2]||{}).ma==='Extra Charge').length;
+ const nCat=xcCands(i).length,ecElse=TIERS.filter(([l2])=>l2!==lv&&(i.aw[l2]||{}).ma==='Extra Charge').length;
+ const usedXc=new Set(TIERS.filter(([l2])=>l2!==lv).map(([l2])=>i.aw[l2]||{}).filter(b=>b.ma==='Extra Charge'&&b.xc).map(b=>b.xc));
  const otherEd=TIERS.filter(([l2,,t2])=>t2.edge&&l2!==lv).map(([l2])=>(i.aw[l2]||{}).ed).filter(Boolean);
  const usedEd=new Set(otherEd.flatMap(e=>e.s?[e.s]:e.t||[]));
  let h='';
@@ -1060,7 +1076,9 @@ function tierDlg(lv){const i=it(),t=TIERS.find(x=>x[0]===lv)[2],a=(i.aw[lv]=i.aw
    <div class="chips" style="margin-top:6px">${P.tools.map(n=>{const sel=(e.t||[]).includes(n);return `<button class="chip${sel?' sel':''}" ${usedEd.has(n)?'disabled title="Already chosen at the other Edge"':`data-pick="${on(()=>{const l=(a.ed&&a.ed.t)||[];a.ed={t:sel?l.filter(x=>x!==n):[...l,n].slice(-2)}})}"`}>${esc(n)}</button>`}).join('')}</div>`;continue}
   const pool=boostPool(i,k);
   h+=`<h4>${RANK[k]} boost</h4><div class="opts">${pool.map(b=>{const sel=a[k]===b.name,ec=!sel&&b.name==='Extra Charge'&&ecElse>=Math.max(nCat,1),off=!sel&&(b.perm&&taken.has(b.name)||ec);
-   return `<div class="fr opt${sel?' sel bnd':''}${off?' off':''}" ${off?`title="${ec?'Extra Charge adds one use to a given catalyst, once per catalyst':'Permanent and already active: it does not stack'}"`:`data-pick="${on(()=>{if(sel)delete a[k];else a[k]=b.name})}" role="button" tabindex="0"`}><span class="rk">${esc(b.when||'')} · ${esc(b.src)}</span><b class="ch">${esc(b.name)}</b><span class="d">${esc(b.text)}</span></div>`}).join('')}</div>`}
+   return `<div class="fr opt${sel?' sel bnd':''}${off?' off':''}" ${off?`title="${ec?'Extra Charge adds one use to a given catalyst, once per catalyst':'Permanent and already active: it does not stack'}"`:`data-pick="${on(()=>{if(sel)delete a[k];else a[k]=b.name;if(k==='ma'){if(a.ma!=='Extra Charge')delete a.xc;else{const free=xcCands(i).filter(u=>!usedXc.has(u));if(free.length===1)a.xc=free[0]}}})}" role="button" tabindex="0"`}><span class="rk">${esc(b.when||'')} · ${esc(b.src)}</span><b class="ch">${esc(b.name)}</b><span class="d">${esc(b.text)}</span></div>`}).join('')}</div>`;
+  if(k==='ma'&&a.ma==='Extra Charge'){const cands=xcCands(i);
+   h+=`<h4>Extra Charge: the catalyst that gains one use</h4>${cands.length?`<div class="chips">${cands.map(u=>{const c=inv(u),p=catOf(c).x.power,sel=a.xc===u,r=p.track==='short rest'?'short rest':'long rest';return `<button class="chip${sel?' sel':''}" ${usedXc.has(u)?'disabled title="This catalyst already has an Extra Charge"':`data-pick="${on(()=>{if(sel)delete a.xc;else a.xc=u})}"`}>${esc(partName(catOf(c)))} · ${p.uses} → ${p.uses+1}/${r}</button>`}).join('')}</div>`:'<p class="note">No catalyst with limited uses in this item yet: add one, then choose it here.</p>'}`}}
  picks=acts.map(fn=>({fn}));$('dList').innerHTML=h;$('dList').classList.add('tierl')}
 
 /* ---------- ritual ---------- */
