@@ -356,6 +356,65 @@ dialog .chip[disabled]{opacity:.4;cursor:not-allowed}
 /* Eric 20/12: no Previous / Next links under the Workshop */
 .fhsn-pager{display:none!important}
 .scard .lim{display:block;font-size:12px;color:var(--warn,#e8b36a);font-style:italic;margin:2px 0}
+
+/* ===== Eric 21/12 (drawings IMG_6903 / 6904 / 6905): cards whose outline carries arcs on its edge ===== */
+.itemp{grid-template-columns:minmax(0,1fr) minmax(240px,.85fr) minmax(0,1fr)}
+.zone.l,.zone.r{padding:10px 0;overflow:visible}
+.scard.v5{--bd:var(--line);--tabbg:#0a0e1d;background:var(--tabbg)!important;padding:8px 22px!important;min-height:0;border:1px solid var(--bd)!important;box-shadow:none!important}
+.scard.v5.bnd{--bd:rgba(170,225,255,.9);filter:drop-shadow(0 0 5px rgba(143,211,255,.75)) drop-shadow(0 0 13px rgba(143,211,255,.45))}
+.zone.l .scard.v5{width:calc(100% - 20px - 28px);margin-left:20px;align-self:flex-start}
+.zone.r .scard.v5{padding:8px 22px!important;width:calc(100% - 22px - 20px);margin-left:22px;align-self:flex-start;min-height:108px}
+.zone.r .guide{width:calc(100% - 22px - 4px);margin-left:22px;align-self:flex-start;min-height:150px;padding:16px 18px;gap:8px;align-content:center;font-size:14.5px;line-height:1.45}
+.zone.r .guide b{font-size:15.5px}
+.scard.v5 b.t{margin:0!important;padding:0!important}
+.scard.v5 .e,.scard.v5 .e.c{display:block;-webkit-line-clamp:unset;overflow:visible;line-height:1.38}
+.scard.v5.empty{min-height:64px;justify-content:center}
+.zone.r .scard.v5.empty{min-height:108px}
+.scard.v5.empty b.t{color:var(--mut);font-weight:400}
+.scard.v5 .emp{text-transform:none;font:italic 400 13.5px var(--serif);color:var(--mut);letter-spacing:0}
+.scard.v5 .foot{display:block;margin-top:5px;padding-top:4px;border-top:1px solid rgba(233,205,132,.14);font-size:12.5px;color:var(--gold-hi);letter-spacing:.02em}
+.scard.v5 .foot i{color:var(--mut);font-size:11.5px}
+/* the arcs: the flat side sits on the card's edge and hides it, the round side is part of the outline */
+.scard.v5 .tabs{position:absolute;top:50%;display:flex;flex-direction:column;gap:8px;z-index:2}
+.scard.v5 .tabs.l{left:-.5px;transform:translate(-100%,-50%)}
+.scard.v5 .tabs.r{right:-.5px;transform:translate(100%,-50%)}
+.pm2{position:relative;overflow:visible;width:16px;height:32px;min-height:0;min-width:0;padding:0;margin:0;display:block;background:var(--tabbg);border:1px solid var(--bd);cursor:pointer;color:var(--gold);box-shadow:none}
+.tabs.l .pm2{box-shadow:2px 0 0 var(--tabbg);border-right:0;border-radius:16px 0 0 16px}
+.tabs.r .pm2{box-shadow:-2px 0 0 var(--tabbg);border-left:0;border-radius:0 16px 16px 0}
+.pm2::before{content:"";position:absolute;top:-6px;bottom:-6px;left:-14px;right:-14px}/* 44 px touch zone */
+.pm2 i{position:absolute;top:50%;width:13px;height:13px;margin-top:-6.5px;display:block}
+.tabs.l .pm2 i{right:-6.5px}.tabs.r .pm2 i{left:-6.5px}/* Eric 22/12: the symbol's axis is the edge's axis */
+.pm2 i::before,.pm2 i.pl::after{content:"";position:absolute;left:0;top:5.5px;width:13px;height:2px;border-radius:1px;background:currentColor;transition:background .15s,box-shadow .15s}
+.pm2 i.pl::after{transform:rotate(90deg)}
+.pm2:hover,.pm2:focus-visible{color:#fff3dc;outline:none}
+.pm2:hover i::before,.pm2:hover i.pl::after,.pm2:focus-visible i::before,.pm2:focus-visible i.pl::after{box-shadow:0 0 6px rgba(255,170,90,.8)}
+.pm2[disabled]{cursor:default;color:rgba(185,174,146,.35)}
+.scard.v5 .ptab{position:absolute;top:50%;z-index:2;background:var(--tabbg);border:1px solid var(--bd)}
+.scard.v5 .ptab.r{right:-.5px;box-shadow:-2px 0 0 var(--tabbg)!important;transform:translate(100%,-50%);border-left:0;border-radius:0 18px 18px 0;width:18px;height:36px}
+.scard.v5 .ptab.r .pp2{position:absolute;top:50%;left:0;transform:translate(-50%,-50%)}
+.scard.v5 .ptab.l{left:-.5px;box-shadow:2px 0 0 var(--tabbg)!important;transform:translate(-100%,-50%);border-right:0;border-radius:18px 0 0 18px;width:18px;height:36px}
+.scard.v5 .ptab.l .dia{position:absolute;top:50%;right:-8.5px;margin-top:-8.5px;width:17px;height:17px}
+.scard.v5 .pp2{display:inline-block;width:auto;font-weight:700;font-size:11.5px;color:#0b0f1e;background:var(--fc);border-radius:9px;padding:0 6px;line-height:18px;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+/* gems: hollow when empty, raised when filled (the builder's collector rule: the relief replaces the hollow) */
+.dia{width:19px;height:19px;transform:rotate(45deg);border-radius:2px;display:grid;place-items:center}
+.dia b{transform:rotate(-45deg);font:700 11px var(--serif);color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000}
+.dia.creux{background:#04060d;border:1px solid transparent;box-shadow:inset 2px 2px 4px rgba(0,0,0,.95),inset -1px -1px 2px rgba(233,205,132,.28)}
+.dia.relief{background:var(--gimg) center/170% no-repeat;box-shadow:0 2px 4px rgba(0,0,0,.75),inset 1px 1px 1px rgba(255,255,255,.45),inset -1px -1px 2px rgba(0,0,0,.4)}
+.guide .deny{color:#ffc2b3}
+.guide .sumg{font-size:12.5px;color:#b9d8b2;border-top:1px solid rgba(155,227,143,.22);padding-top:4px}
+.forge .fsum{font-size:12px;color:var(--mut);text-align:center;max-width:560px}
+/* Eric 22/12 (IMG_6907): the PP is a raised sphere in its rarity colour, like the Moonkeeper's moons */
+.scard.v5 .ptab.r .pp2.orb{width:22px;height:22px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;background:var(--fc);color:#fff;line-height:1;letter-spacing:0;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.5);box-shadow:0 3px 6px rgba(0,0,0,.6)}
+.scard.v5 .pp2.orb::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.6) 0,rgba(255,255,255,.18) 16%,transparent 40%),radial-gradient(circle at 38% 34%,transparent 44%,rgba(0,0,0,.35) 72%,rgba(0,0,0,.8) 100%);box-shadow:inset -2px -3px 5px rgba(0,0,0,.45),inset 1px 1px 3px rgba(255,255,255,.2)}
+/* Eric 22/12 (IMG_6908): « 4 Pp » on one line, number, a tall bold P and a small p */
+.scard.v5 .pp2.orb .v{display:block;white-space:nowrap;line-height:1;margin-top:.65px}
+.scard.v5 .pp2.orb b{font:700 11.7px/1 var(--serif);margin-right:1px;letter-spacing:-.05em}
+.scard.v5 .pp2.orb i{font:normal 800 7.5px/1 var(--serif);position:relative;top:-3px;margin-left:.91px}
+.scard.v5 .pp2.orb small{font:600 5.5px/1 var(--serif);position:relative;top:-3px}
+/* Eric 22/12 (IMG_6906): the card's kind sits in a small tab on the top edge, part of the outline */
+.scard.v5 .ttab{position:absolute;top:1px;left:50%;transform:translate(-50%,-100%);z-index:2;background:var(--tabbg);border:1px solid var(--bd);border-bottom:0;border-radius:8px 8px 0 0;padding:2px 14px 1px;font:600 9.5px/13px var(--serif);letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--ess) 35%,transparent);white-space:nowrap;pointer-events:none}
+.scard.v5.cat .ttab,#iCats .scard.v5 .ttab{color:color-mix(in srgb,var(--ember) 35%,transparent)}
+#iCats,#iGems{gap:24px!important;padding-top:12px}
 </style>
 </head>
 <body class="fh-workshop">
@@ -565,6 +624,15 @@ const edgeText=e=>!e?'':e.s?e.s:(e.t||[]).join(' & ');
 const tierDone=(i,t)=>{const a=(i.aw||{})[t.lv]||{};return needOf(t).every(k=>k==='ed'?edgeDone(a.ed):!!boostOf(i,k,a[k]))};
 const tierMissing=(i,t)=>{const a=(i.aw||{})[t.lv]||{};return needOf(t).filter(k=>k==='ed'?!edgeDone(a.ed):!boostOf(i,k,a[k]))};
 /* Uses per long rest: one per choice, a repeated limited boost adds a use; a permanent one stays on and never stacks. */
+/* Footer of a catalyst card on the item page: DC and uses per long rest, with what the Soulcore adds
+   (Potent Core +1 DC; each Extra Charge +1 use, given to the limited catalysts in slot order). */
+function catFoot(i,k){const X=itemPP(i),picks=TIERS.filter(([lv,,t])=>X>=lv&&!t.artifact).map(([lv])=>(i.aw||{})[lv]||{}),has=n=>picks.filter(a=>a.ma===n||a.mi===n).length;
+ const lim=i.slots.map((s,j)=>{const c=s.c&&inv(s.c),p=c&&catOf(c).x.power;return p&&p.uses?j:-1}).filter(j=>j>=0),ec=has('Extra Charge'),extra=lim.indexOf(k)>=0&&lim.indexOf(k)<ec?1:0;
+ const c=inv(i.slots[k].c),p=catOf(c).x.power,out=[];
+ if(p.dc)out.push(`Save DC ${p.dc+(has('Potent Core')?1:0)}${has('Potent Core')?' <i>(Potent Core)</i>':''}`);
+ if(p.uses)out.push(`${p.uses+extra}/${p.track==='short rest'?'short rest':'long rest'}${extra?' <i>(Extra Charge)</i>':''}`);
+ else if(!p.dice&&!p.spell)out.push('Always on');
+ return out.length?`<span class="foot">${out.join(' · ')}</span>`:''}
 function boostSummary(i,X){const n=new Map(),perm=new Set(),edges=[];
  for(const [lv,,t] of TIERS){if(X<lv||t.artifact)continue;const a=(i.aw||{})[lv]||{};
   for(const k of ['ma','mi']){const b=boostOf(i,k,a[k]);if(!b)continue;if(b.perm)perm.add(b.name);else n.set(b.name,(n.get(b.name)||0)+1)}
@@ -649,13 +717,17 @@ const ppOf=e=>!e?0:e.k==='c'?catOf(e)[4]:e.k==='g'?e.pp:0;
 const usedIn=u=>{for(const i of ch().items)for(let s=0;s<3;s++){const sl=i.slots[s];if(sl.g===u||sl.c===u)return{i,s}}return null};
 const itemPP=i=>i.slots.reduce((t,s)=>t+(s.c&&inv(s.c)?ppOf(inv(s.c)):0),0);
 const $=id=>document.getElementById(id);
-let tt;const toast=(m,ok)=>{const t=$('toast');t.textContent=m;t.className='toast'+(ok?' ok':'');t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2800)};
+/* Eric 21/12: an illegal action on the item page gets a very short popup; the explanation goes in the Next step box. */
+let tt,DENY='',SUMLINE='';const toast=(m,ok)=>{const t=$('toast');if(!ok&&typeof view!=='undefined'&&view==='item'){DENY=m;m='Not possible: see Next step.';if($('iGuide'))$('iGuide').innerHTML=`<b>Next step</b><span class="deny">${esc(DENY)}</span>`}t.textContent=m;t.className='toast'+(ok?' ok':'');t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,ok?2800:1800)};
 let target=null; // {kind:'c'|'g', slot}
 
 /* ---------- framed entries ---------- */
 function creLine(name){const c=CRE[name];return c?`${esc(c.name)} (${esc(c.type)}${c.spirit?' Spirit':''}) · CR ${esc(c.cr)}`:esc(name||'')}
 const typeLine=c=>c?`${esc(c.type)}${c.spirit?' <i>Spirit</i>':''} · CR ${esc(c.cr)}`:'';
 const infLine=pp=>`<span class="o" style="display:block">Infuse in a ${gp(GEMV[pp-1])} gem to produce a ${pp} PP Soulgem</span>`;
+/* Eric 21/12 (drawings IMG_6903/6904): + and − in tabs on the card's edge, PP and gem in tabs too. 30 px visible, 44 px touch. */
+const pmTabs=(side,add,rem,k,has,what)=>`<div class="tabs ${side}"><button class="pm2" data-${add}="${k}" aria-label="Add ${what}"><i class="pl"></i></button><button class="pm2" data-${rem}="${k}" aria-label="Remove ${what}" ${has?'':'disabled'}><i></i></button></div>`;
+const diaTab=(pp,k)=>`<span class="ptab l" id="gd${k}">${pp?`<span class="dia relief" style="--gimg:url(${GEMF(pp)})" title="${pp} PP soulgem"><b>${pp}</b></span>`:'<span class="dia creux" title="Empty"></span>'}</span>`;
 const gemTag=pp=>`<span class="gtag">${gemIcon(pp)}</span>`;
 const gemFrame=(pp,cre,{cls='',id='',sub='',acts='',ess=0}={})=>`<div class="fr gem ${cls}"${id?` id="${id}"`:''}>${gemTag(pp)}${gemBody(pp,cre,ess?'Essence':'Soulgem')}${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>`;
 function gemBody(pp,name,kick='Soulgem'){const c=CRE[name];return `<b class="t"><span class="kick">${kick}</span></b><span class="o"><b>${esc(name||'Unknown creature')}</b>${c?` CR ${esc(c.cr)} · ${esc(c.type)}${c.spirit?' <i>Spirit</i>':''}`:''}</span>`}
@@ -893,10 +965,11 @@ function renderItem(){
   <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>{const n=i.slots.filter(x=>x.c&&inv(x.c)&&!fits(catOf(inv(x.c)),i.type,p)).length;return `<option value="${p}" ${i.path===p?'selected':''}>${p}${n?` (${n} catalyst${n>1?'s':''} off this path)`:''}</option>`}).join('')}</select></div>`;
  const lvN=TIERS.filter(t=>X>=t[0]).length;
  $('iPow').innerHTML=`<span${X?` title="${TIER[Math.min(X,11)]}"`:''}>Soulcore power ${X} PP</span><span>Awakening level ${lvN?eyeIcon(TIERS[lvN-1][1]):'none'}</span>${i.type==='body'?(()=>{const gp=i.slots.reduce((t,x)=>t+(x.g&&inv(x.g)?inv(x.g).pp:0),0);return `<span class="hpc" title="Body Forging: the bearer's hit point maximum drops by the total PP capacity of the implanted gems while they bear them (Araags are exempt). One attunement for the whole, none with Body Forge Adept.">Max HP −${gp} · 1 attunement</span>`})():''}`;
- $('iCats').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat${isBound(s,'c')?' bnd':''}${OPENC.has(k)?' open':''}" id="cc${k}" data-exp="${k}" title="Click to see the whole card" style="--fc:${COL(ppOf(c))}"><span class="pp">${ppOf(c)} PP</span><b class="t" title="${esc(catOf(c)[0])}"><span class="kick">Catalyst</span> ${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><span class="itm${fits(catOf(c),i.type,i.path)?'':' no'}" title="${esc(fits(catOf(c),i.type,i.path)?pathsLabel(catOf(c)):bindMsg(catOf(c),i.type,i.path))}">${esc(itemsLine(catOf(c)))}</span>${limitsOf(catOf(c),i.type).length?`<span class="lim">${FAML[i.type]}: ${esc(limitsOf(catOf(c),i.type).join(' · '))}</span>`:''}${catOf(c).x&&catOf(c).x.power&&catOf(c).x.power.desc?`<i class="fl">${esc(catOf(c).x.power.desc)}</i>`:''}<div class="e c" title="${esc(catOf(c)[6])}">${esc(catOf(c)[6])}</div>${slotStatus(s,'c')}</div>`:`<div class="fr scard empty" id="cc${k}"><b class="t">Catalyst ${ROM[k]}</b><span class="hint">${g?`Up to ${g.pp} PP.`:'Set a soulgem first.'}</span> ${slotStatus(s,'c')}</div>`;
-  return card.replace(/<\/div>$/,`<div class="pmb"><button data-addc="${k}" class="pm" aria-label="Add a catalyst to slot ${ROM[k]}">+</button><button data-remc="${k}" class="pm" aria-label="Remove the catalyst from slot ${ROM[k]}" ${c?'':'disabled'}>−</button></div></div>`)}).join('');
- $('iGems').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const g=s.g&&inv(s.g);const card=g?gemFrame(g.pp,g.cre,{cls:'scard'+(isBound(s,'g')?' bnd':''),id:'gc'+k,sub:slotStatus(s,'g')}):`<div class="fr scard empty" id="gc${k}"><div class="grow"><span class="gi big none"><span>${ROM[k]}</span></span><div><b class="t">Soulgem ${ROM[k]}</b><span class="hint">Empty</span> ${slotStatus(s,'g')}</div></div></div>`;
-  return card.replace(/<\/div>$/,`<div class="pmb"><button data-addg="${k}" class="pm" aria-label="Add a soulgem to slot ${ROM[k]}">+</button><button data-remg="${k}" class="pm" aria-label="Remove the soulgem from slot ${ROM[k]}" ${g?'':'disabled'}>−</button></div></div>`)}).join('');
+ $('iCats').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat v5${isBound(s,'c')?' bnd':''}${OPENC.has(k)?' open':''}" id="cc${k}" data-exp="${k}" title="Click to see the whole card" style="--fc:${COL(ppOf(c))}"><span class="ttab">Catalyst</span><span class="ptab r" id="pp${k}"><span class="pp2 orb" title="${ppOf(c)} PP"><span class="v"><b>${ppOf(c)}</b><i>P</i><small>p</small></span></span></span><b class="t" title="${esc(catOf(c)[0])}">${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span><span class="itm${fits(catOf(c),i.type,i.path)?'':' no'}" title="${esc(fits(catOf(c),i.type,i.path)?pathsLabel(catOf(c)):bindMsg(catOf(c),i.type,i.path))}">${esc(itemsLine(catOf(c)))}</span>${limitsOf(catOf(c),i.type).length?`<span class="lim">${FAML[i.type]}: ${esc(limitsOf(catOf(c),i.type).join(' · '))}</span>`:''}${catOf(c).x&&catOf(c).x.power&&catOf(c).x.power.desc?`<i class="fl">${esc(catOf(c).x.power.desc)}</i>`:''}<div class="e c">${esc(catOf(c)[6])}</div>${catFoot(i,k)}</div>`:`<div class="fr scard empty v5" id="cc${k}"><span class="ttab">Catalyst</span><b class="t"><span class="emp">Empty</span></b></div>`;
+  return card.replace(/<\/div>$/,`${pmTabs('l','addc','remc',k,c,'a catalyst')}</div>`)}).join('');
+ $('iGems').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const g=s.g&&inv(s.g);
+  const card=g?`<div class="fr gem scard v5${isBound(s,'g')?' bnd':''}" id="gc${k}"><span class="ttab">Soulgem</span>${diaTab(g.pp,k)}${gemBody(g.pp,g.cre,'Soulgem').replace('<b class="t"><span class="kick">Soulgem</span></b>','')}</div>`:`<div class="fr scard empty v5" id="gc${k}"><span class="ttab">Soulgem</span>${diaTab(0,k)}<b class="t"><span class="emp">Empty</span></b></div>`;
+  return card.replace(/<\/div>$/,`${pmTabs('r','addg','remg',k,g,'a soulgem')}</div>`)}).join('');
  const pend=pendingOf(i),f1=n=>+n.toFixed(1);
  {const st=$('stage').getBoundingClientRect(),asp=st.width&&st.height?st.width/st.height:.75;
   if(sh.rot&&Math.abs(sh.rot)>20&&sh.hull){const tgt=Math.atan(asp)*180/Math.PI*(sh.rot<0?-1:1),dl=tgt-sh.rot,r=dl*Math.PI/180,[bx0,by0,bw0,bh0]=sh.crop,ox=bx0+bw0/2,oy=by0+bh0/2,
@@ -906,24 +979,24 @@ function renderItem(){
   const tip=g?`${g.pp} PP soulgem · ${g.cre}${c?' · catalyst '+partName(catOf(c))+' ('+ppOf(c)+' PP)':''}`:`Slot ${ROM[k]}: empty`;
   return `<g class="slot${p?' pend':''}" data-addg="${k}" style="cursor:pointer"><title>${esc(tip)}${p?' · not forged yet':''}</title>
    <g transform="rotate(${sh.rot||0} ${x} ${y})">${c?`<ellipse cx="${x}" cy="${y}" rx="${f1(w*.95)}" ry="${f1(h*.8)}" fill="url(#halo${k})"/>`:''}
-   ${g?`<image href="${GEMF(g.pp)}" x="${f1(x-w*.52)}" y="${f1(y-h*.52)}" width="${f1(w*1.04)}" height="${f1(h*1.04)}" preserveAspectRatio="none"/>`:sh.empty?`<image href="${IMG}gem-socket-empty.webp" x="${f1(x-w*.52)}" y="${f1(y-h*.52)}" width="${f1(w*1.04)}" height="${f1(h*1.04)}" preserveAspectRatio="none" opacity=".9"/>`:''}
+   ${g?`<clipPath id="skc${k}"><path d="${dd}"/></clipPath><g filter="url(#relief)"><path d="${dd}" fill="#0a0e1d"/><image href="${GEMF(g.pp)}" x="${f1(x-w*.85)}" y="${f1(y-h*.85)}" width="${f1(w*1.7)}" height="${f1(h*1.7)}" preserveAspectRatio="none" clip-path="url(#skc${k})"/><path d="${dd}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="${f1(Math.max(w*.025,1))}"/></g>`:`<path d="${dd}" fill="#05070f" stroke="rgba(233,205,132,.55)" stroke-width="${f1(Math.max(w*.03,1.5))}" filter="url(#creux)"/>`}
    <path class="ring" id="sl${k}" d="${dd}" fill="transparent" stroke="${p?'var(--ember)':'none'}" stroke-width="${f1(Math.max(w*.06,8))}" stroke-dasharray="${f1(w*.16)} ${f1(w*.1)}"/></g>
-   <text x="${x}" y="${f1(y+fs*.36)}" text-anchor="middle" class="num ${g?'gem':'emp'}" font-size="${fs}">${g?g.pp:ROM[k]}</text>
+   <text x="${x}" y="${f1(y+fs*.36)}" text-anchor="middle" class="num ${g?'gem':'emp'}" font-size="${fs}">${g?g.pp:''}</text>
    </g>`}).join('');
  const[cx,cy]=sh.core,cs=sh.cs,cw=cs*.883,[bx,by,bw,bh]=sh.crop;
  const ext=[sh.spin?[Math.min(...sh.hull.map(p=>p[0])),Math.min(...sh.hull.map(p=>p[1])),Math.max(...sh.hull.map(p=>p[0])),Math.max(...sh.hull.map(p=>p[1]))]:[bx,by,bx+bw,by+bh],[cx-cw/2,cy-cs/2,cx+cw/2,cy+cs/2],...sh.slots.map(([x,y])=>[x-sh.gw*.6,y-sh.gh*.6,x+sh.gw*.9,y+sh.gh*.8])];
  const vx0=Math.min(...ext.map(e=>e[0]))-12,vy0=Math.min(...ext.map(e=>e[1]))-12,vx1=Math.max(...ext.map(e=>e[2]))+12,vy1=Math.max(...ext.map(e=>e[3]))+30;
  const halos=i.slots.map((s,k)=>{const c=s.c&&inv(s.c);return c?`<radialGradient id="halo${k}"><stop offset="0" style="stop-color:${COL(ppOf(c))};stop-opacity:.85"/><stop offset=".55" style="stop-color:${COL(ppOf(c))};stop-opacity:.35"/><stop offset="1" style="stop-color:${COL(ppOf(c))};stop-opacity:0"/></radialGradient>`:''}).join('');
- $('stage').innerHTML=`<svg viewBox="${f1(vx0)} ${f1(vy0)} ${f1(vx1-vx0)} ${f1(vy1-vy0)}" role="img" aria-label="${esc(i.base)}"><defs>${halos}<radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+ $('stage').innerHTML=`<svg viewBox="${f1(vx0)} ${f1(vy0)} ${f1(vx1-vx0)} ${f1(vy1-vy0)}" role="img" aria-label="${esc(i.base)}"><defs>${halos}<filter id="creux" x="-30%" y="-30%" width="160%" height="160%"><feOffset dx="1.5" dy="2" in="SourceAlpha" result="o"/><feGaussianBlur in="o" stdDeviation="2" result="b"/><feComposite in="SourceAlpha" in2="b" operator="out" result="in"/><feFlood flood-color="#000" flood-opacity=".95"/><feComposite in2="in" operator="in" result="sh"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/></feMerge></filter><filter id="relief" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#000" flood-opacity=".7"/></filter><radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
   <ellipse cx="${f1((vx0+vx1)/2)}" cy="${f1(vy1-34)}" rx="${f1((vx1-vx0)*.32)}" ry="26" fill="url(#shadow)"/>
   <image class="ink" href="${IMG}${sh.img}.webp?v=20261220" x="${bx}" y="${by}" width="${bw}" height="${bh}"${sh.spin?` transform="${sh.spin}"`:''}/>
   <g class="core ${X?'lit':''}" id="core"><title>Soulcore · ${X} PP${X?' · '+TIER[Math.min(X,11)]:' · dormant'}</title><image href="${IMG}${X?'soulcore':'soulcore-dormant'}.webp" x="${f1(cx-cw/2)}" y="${f1(cy-cs/2)}" width="${f1(cw)}" height="${cs}"/><text x="${cx}" y="${f1(cy+cs*.1)}" text-anchor="middle" class="num core" font-size="${f1(cs*(String(ROMAN[Math.min(X,11)]||'').length>3?.2:.27))}">${X?ROMAN[Math.min(X,11)]:''}</text></g>${slots}</svg>`;
  const blk=(rk,b,lab)=>`<span class="bk"><span class="rk">${RANK[rk]}${b&&b.when?' · '+esc(b.when):''}</span>${lab?`<b class="ch">${esc(lab)}</b>`:'<span class="note">Choose</span>'}${b?`<span class="d">${esc(b.text)}</span>`:''}</span>`;
  const sum=boostSummary(i,X);
- $('iTree').innerHTML=`<div class="g">${X<3?'<p class="note" style="text-align:center">No power awakened yet: the first one wakes at 3 PP.</p>':''}${TIERS.map(([lv,rn,t],n)=>{if(X<lv)return '';
+ $('iTree').innerHTML=`<div class="g">${TIERS.map(([lv,rn,t],n)=>{if(X<lv)return '';
   if(t.artifact)return `<div class="fr tier on bnd" id="tv${n}" title="${esc(S2.rules.artifact||'')}"><span class="ey" title="Soulcore Awakening ${rn}">${eyeIcon(rn)}</span><b class="ch">Artifact</b><span class="d">The GM composes this awakening freely.</span></div>`;
   const a=i.aw[lv]||{},done=tierDone(i,t);
-  return `<div class="fr tier on pick${done?' bnd':''}" id="tv${n}" data-addt="${lv}" role="button" tabindex="0" aria-label="${done?'Change':'Choose'} the boosts of Soulcore Awakening ${rn}"><span class="ey" title="Soulcore Awakening ${rn} · ${lv} PP">${eyeIcon(rn)}</span>${needOf(t).map(k=>k==='ed'?blk('ed',null,edgeText(edgeDone(a.ed)&&a.ed)):blk(k,boostOf(i,k,a[k]),a[k]&&boostOf(i,k,a[k])?a[k]:'')).join('')}</div>`}).join('')}</div>${X>=3&&(sum.uses.length||sum.perm.length||sum.edges.length)?`<p class="sum">${[sum.uses.length?'Per long rest: '+sum.uses.map(esc).join(', '):'',sum.perm.length?'Always on: '+sum.perm.map(esc).join(', '):'',sum.edges.length?'Edge (+2): '+sum.edges.map(esc).join(', '):'',`Boost save DC ${10+Math.min(X,11)}`].filter(Boolean).join(' · ')}</p>`:''}`;
+  return `<div class="fr tier on pick${done?' bnd':''}" id="tv${n}" data-addt="${lv}" role="button" tabindex="0" aria-label="${done?'Change':'Choose'} the boosts of Soulcore Awakening ${rn}"><span class="ey" title="Soulcore Awakening ${rn} · ${lv} PP">${eyeIcon(rn)}</span>${needOf(t).map(k=>k==='ed'?blk('ed',null,edgeText(edgeDone(a.ed)&&a.ed)):blk(k,boostOf(i,k,a[k]),a[k]&&boostOf(i,k,a[k])?a[k]:'')).join('')}</div>`}).join('')}</div>`;
  const F=forgeState(i);
  {const sl=i.slots,pd=pendingOf(i),free=sl.findIndex((x,k)=>k<NSLOT(i)&&!x.g),noc=sl.findIndex(x=>x.g&&!x.c);let t;
   const todo=i.path?TIERS.find(([lv,,t])=>!t.artifact&&X>=lv&&!tierDone(i,t)):null,miss=todo?tierMissing(i,todo[2]).map(k=>k==='ed'?'its Edge':k==='ma'?'a major boost':'a minor boost'):[];
@@ -935,8 +1008,11 @@ function renderItem(){
   else if(pd.length)t=`Press Soulforge to bind ${pd.length} change${pd.length>1?'s':''}, one rite each, DC ${12+X}.`;
   else if(free>=0)t=`Everything is bound. Add a soulgem to slot ${ROM[free]} to make the Soulcore grow.`;
   else t='Everything is bound. Swap a soulgem for a stronger one to make the Soulcore grow.';
-  $('iGuide').innerHTML=`<b>Next step</b><span>${esc(t)}</span>`;}
- $('iForge').innerHTML=`<button id="bForge" class="${F.st}" title="${esc(F.why.join(' '))}" ${F.st==='grey'?'aria-disabled="true"':''}>Soulforge</button>`;
+  if(X<3&&sl.some(x=>x.g)&&noc<0)t+=' No power is awake yet: the first one wakes at 3 PP.';
+  const short=X>=3?[sum.uses.length?'Per long rest: '+sum.uses.map(esc).join(', '):'',sum.edges.length?'Edge '+sum.edges.map(esc).join(', '):'',].filter(Boolean).join(' · '):'';
+  SUMLINE=short;
+  $('iGuide').innerHTML=`<b>Next step</b>${DENY?`<span class="deny">${esc(DENY)}</span>`:`<span>${esc(t)}</span>`}${short?`<span class="sumg">${short}</span>`:''}`;}
+ $('iForge').innerHTML=`<button id="bForge" class="${F.st}" title="${esc(F.why.join(' ')||SUMLINE.replace(/<[^>]+>/g,''))}" ${F.st==='grey'?'aria-disabled="true"':''}>Soulforge</button>${SUMLINE&&F.st!=='red'?`<span class="fsum">${SUMLINE}</span>`:''}`;
  requestAnimationFrame(drawLinks);
 }
 /* Thin electric arcs: card -> socket -> gem card, and Soulcore -> each power of the row below. */
@@ -949,9 +1025,9 @@ function drawLinks(){
  const svg=$('links');if(!svg||$('v-item').hidden||getComputedStyle(svg).display==='none'){arcs=[];return}
  const box=$('itemp').getBoundingClientRect(),R=e=>{const r=e.getBoundingClientRect();return{l:r.left-box.left,r:r.right-box.left,t:r.top-box.top,b:r.bottom-box.top,cx:r.left+r.width/2-box.left,cy:r.top+r.height/2-box.top}};arcs=[];
  for(let k=0;k<3;k++){const d=$('sl'+k),cc=$('cc'+k),gc=$('gc'+k);if(!d)continue;const s=R(d),i=it().slots[k];
-  if(cc){const a=R(cc);arcs.push({p:[a.r,a.cy,s.l,s.cy],amp:9,dim:!i.c})}
-  if(gc){const a=R(gc);arcs.push({p:[s.r,s.cy,a.l,a.cy],amp:9,dim:!i.g})}}
- const c=$('core');if(c){const s=R(c),X=itemPP(it());for(let n=0;n<5;n++){const tv=$('tv'+n);if(!tv)continue;const a=R(tv);arcs.push({p:[s.cx,s.b,a.cx,a.t],amp:12,dim:!tv.classList.contains('on')})}}
+  if(cc&&cc.classList.contains('bnd')){const a=R($('pp'+k)||cc);arcs.push({p:[a.r+7,a.cy,s.l,s.cy],amp:9})}
+  if(gc&&gc.classList.contains('bnd')){const a=R($('gd'+k)||gc);arcs.push({p:[s.r,s.cy,a.l-7,a.cy],amp:9})}}
+ const c=$('core');if(c){const s=R(c),X=itemPP(it());for(let n=0;n<5;n++){const tv=$('tv'+n);if(!tv||!tv.classList.contains('bnd'))continue;const a=R(tv);arcs.push({p:[s.cx,s.b,a.cx,a.t-7],amp:12})}}
  paintArcs();
  if(!arcT&&!matchMedia('(prefers-reduced-motion: reduce)').matches)arcT=setInterval(()=>{if($('v-item').hidden||document.hidden)return;paintArcs()},140);
 }
@@ -1162,7 +1238,7 @@ document.querySelectorAll('#nav [data-v]').forEach(a=>a.addEventListener('click'
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(!$('v-item').hidden)renderItem();else requestAnimationFrame(drawLinks)},150)});
 
-document.addEventListener('click',e=>{
+document.addEventListener('click',e=>{if(!e.target.closest('#toast'))DENY='';
  const t=e.target;let d;
  if(t.closest('dialog')){if((d=t.closest('[data-pick]'))){const p=picks[+d.dataset.pick];if(mode==='tier'){const lv=dlg.dataset.lv,top=$('dList').scrollTop;p?.fn();save();render();tierDlg(+lv);$('dList').scrollTop=top;return}dlg.close();p?.fn();save();render()}return}
  if((d=t.closest('[data-cre]'))){curCre=d.dataset.cre;renderCreatures();return}
