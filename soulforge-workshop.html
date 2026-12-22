@@ -530,7 +530,7 @@ svg.links{filter:drop-shadow(0 0 3px rgba(143,211,255,.9)) drop-shadow(0 0 10px 
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
 <script src="soulforge-data.js?v=20261221e"></script>
-<script src="soulcore-boosts.js?v=20261222a"></script>
+<script src="soulcore-boosts.js?v=20261222b"></script>
 <script src="javascripts/fh-soulforge-core.js?v=20261219a"></script>
 <script defer src="javascripts/fh-nav.js"></script>
 <script defer src="javascripts/fh-sidenav.js?v=c3498d0"></script>
@@ -1049,9 +1049,9 @@ function renderItem(){
   else t='Everything is bound. Swap a soulgem for a stronger one to make the Soulcore grow.';
   if(X<3&&sl.some(x=>x.g)&&noc<0)t+=' No power is awake yet: the first one wakes at 3 PP.';
   const short=X>=3?[sum.uses.length?'Per long rest: '+sum.uses.map(esc).join(', '):'',sum.edges.length?'Edge '+sum.edges.map(esc).join(', '):'',].filter(Boolean).join(' · '):'';
-  SUMLINE=short;
-  $('iGuide').innerHTML=`<b>Next step</b>${DENY?`<span class="deny">${esc(DENY)}</span>`:`<span>${esc(t)}</span>`}${short?`<span class="sumg">${short}</span>`:''}`;}
- $('iForge').innerHTML=`<button id="bForge" class="${F.st}" title="${esc(F.why.join(' ')||SUMLINE.replace(/<[^>]+>/g,''))}" ${F.st==='grey'?'aria-disabled="true"':''}>Soulforge</button>${SUMLINE&&F.st!=='red'?`<span class="fsum">${SUMLINE}</span>`:''}`;
+  SUMLINE=short; /* Eric 22/12: the summary line is no longer shown (Next step box, under Soulforge); kept as the button tooltip */
+  $('iGuide').innerHTML=`<b>Next step</b>${DENY?`<span class="deny">${esc(DENY)}</span>`:`<span>${esc(t)}</span>`}`;}
+ $('iForge').innerHTML=`<button id="bForge" class="${F.st}" title="${esc(F.why.join(' ')||SUMLINE.replace(/<[^>]+>/g,''))}" ${F.st==='grey'?'aria-disabled="true"':''}>Soulforge</button>`;
  requestAnimationFrame(drawLinks);
 }
 /* Thin electric arcs: card -> socket -> gem card, and Soulcore -> each power of the row below. */
