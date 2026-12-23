@@ -226,10 +226,16 @@ Every soulforged item has a **Soulcore**: the heart that holds its gems, wakes a
 | 9 | IV | a major boost, a minor boost and an Edge |
 | 11 | V | an Artifact awakening, composed by the GM |
 
-- **Boosts** come from the sheet of your item's family or of its path. From 5 PP you can also take one of the three common majors. A boost has one use per long rest, unless it is permanent or says otherwise; taking a limited boost again adds one use.
+- **Boosts** come from the sheet of your item's family or of its path. From 5 PP you can also take one of the six common majors. A boost has one use per long rest, unless it is permanent or says otherwise; taking a limited boost again adds one use.
 - **An Edge** is +2 to one skill, or to two different tools, of your path.
 - **One at a time.** You can trigger only one boost per roll, attack or activation. Edges and permanent boosts always apply.
 - **Rejection.** A Soulcore does not accept just any bearer, least of all the one who killed its last. Once a day, if it judges itself in bad hands, it can discharge: 1d10 necrotic damage per PP, half on a save against DC 10 + its PP.
+
+Three of the common majors give the item a life of its own:
+
+- **Waking Mind.** The Soulcore wakes: it has a mind of its own and speaks to you by telepathy. Choose one skill or two tools of its path: it gives you an Edge on their checks. Once per long rest, it can concentrate in your place on one effect of the Soulcore (a catalyst or a boost of this item, never your own spells). The normal rules of Concentration apply, and your own Concentration stays free. Whenever you or the item takes damage, you make one Constitution save (DC 10 or half the damage, whichever is higher, up to 30) for your effect and the item's; a failure ends both. The item's effect also ends if you have the Incapacitated condition, die, or no longer hold or wear the item.
+- **Soul Familiar.** The soul of the item projects a form; the item itself doesn't change, and keeps all its powers. As a Magic action, you make the projection appear within 30 ft of you or fade. It is a familiar, as with *Find Familiar*, with no components, and it has the AC and Hit Points of the form you choose. While it is within 100 ft of you, it can take a Reaction to deliver a Touch of the Soulcore, as it does for a spell with a range of touch. It can be hurt, but its damage never reaches the item. At 0 HP, it fades and can't appear again until you finish a Long Rest.
+- **Greater Familiar** (requires Soul Familiar). The projection can also take the form of an Imp, Pseudodragon, Quasit, Skeleton, Sphinx of Wonder, Sprite or Venomous Snake. When you take the Attack action, you can forgo one of your attacks to let it make one attack with its Reaction. If it forces a save, the DC is 10 + the Soulcore's PP. While it is within 100 ft of you, it can take a Reaction when you activate a ranged or area effect of the Soulcore: the effect starts from its space.
 
 All the boosts are in the [Soulforge Workshop](https://noirchicot.github.io/fh-phb/soulforge-workshop.html), on the page of your item.
 
@@ -366,7 +372,7 @@ How a weapon or a Body Forging delivers an offensive catalyst. It always costs a
 Those who take part in the rite: the Soulforger, the performers and one helper. Together, at most the item's total PP.
 
 #### Common majors
-The three major boosts open to every path from 5 PP. **Potent Core:** +1 to the save DC of your catalysts. **True Focus:** +1 to their attack rolls, weapon attacks excluded. **Extra Charge:** +1 use for one catalyst you choose.
+The six major boosts open to every path from 5 PP. **Potent Core:** +1 to the save DC of your catalysts. **True Focus:** +1 to their attack rolls, weapon attacks excluded. **Extra Charge:** +1 use for one catalyst you choose. **Waking Mind**, **Soul Familiar** and **Greater Familiar** wake the item's own soul (section 6).
 
 #### Conditions
 As a rule, what a catalyst inflicts lasts until the end of your next turn, unless its card says 1 minute: the target then repeats the save at the end of each of its turns. Paralyzed, Stunned and Incapacitated always allow a save first, last until the end of the target's next turn, and leave the catalyst only 1 use.
