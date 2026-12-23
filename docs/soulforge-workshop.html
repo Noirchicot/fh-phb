@@ -544,7 +544,7 @@ svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
 <script src="soulforge-data.js?v=20261223c"></script>
-<script src="soulcore-boosts.js?v=20261222b"></script>
+<script src="soulcore-boosts.js?v=20261223a"></script>
 <script src="javascripts/fh-soulforge-core.js?v=20261219a"></script>
 <script defer src="javascripts/fh-nav.js"></script>
 <script defer src="javascripts/fh-sidenav.js?v=c3498d0"></script>
@@ -668,7 +668,7 @@ const TYPES={weapon:{l:'Weapon',paths:['Guardian','Explorer','Offensive'],bases:
  body:{l:'Body Forging',paths:['Druid','Monk','Barbarian'],bases:['Hands','Eyes','Heart','Skin','Spine']}};
 const PROFILE={Guardian:'Protect the bearer and their allies',Explorer:'Travel, survive, discover',Offensive:'Hit hard',Light:'Mobility and stealth',Medium:'Versatility',Heavy:'Take the blow and hold the line',Savant:'Knowledge, detection, utility',Cannon:'Offensive spells, melee or ranged',Support:'Healing and bolstering allies',Druid:'Nature, senses, animal forms',Monk:'Unarmed strikes, mobility, discipline',Barbarian:'Rage and endurance'};
 /* Soulcore awakenings (Eric, 2026-12-20, « Soulcores 02 · Catalyseurs et Boosts »): soulcore-boosts.js (window.SF_SOULCORE2).
-   I 3 PP: a minor boost + an Edge choice · II 5 PP: a major · III 7 PP: a major + a minor · IV 9 PP: a major + a minor + an Edge choice · V 11 PP: Artifact.
+   I 3 PP: a minor boost (no Edge since 23/12) · II 5 PP: a major · III 7 PP: a major + a minor · IV 9 PP: a major + a minor + an Edge choice · V 11 PP: Artifact.
    Boosts come from the item family, its path and, for majors, the three common majors. Picks: i.aw = {lv: {ma, mi, ed:{s}|{t:[a,b]}}}. */
 const S2=window.SF_SOULCORE2||{tiers:[],families:{},paths:{},common:[],rules:{}};
 for(const k in TYPES)if(S2.families[k])TYPES[k].paths=S2.families[k].paths;
@@ -717,7 +717,7 @@ function catFoot(i,k){const X=itemPP(i),picks=TIERS.filter(([lv,,t])=>X>=lv&&!t.
 function boostSummary(i,X){const n=new Map(),perm=new Set(),edges=[];
  for(const [lv,,t] of TIERS){if(X<lv||t.artifact)continue;const a=(i.aw||{})[lv]||{};
   for(const k of ['ma','mi']){const b=boostOf(i,k,a[k]);if(!b)continue;if(b.perm)perm.add(b.name);else if(b.name!=='Extra Charge')n.set(b.name,(n.get(b.name)||0)+1)}
-  if(edgeDone(a.ed))edges.push(...(a.ed.s?[a.ed.s]:a.ed.t))}
+  if(t.edge&&edgeDone(a.ed))edges.push(...(a.ed.s?[a.ed.s]:a.ed.t))}
  return{uses:[...n].map(([k,v])=>`${k} ×${v}`),perm:[...perm],edges}}
 
 /* Shapes: drawn from the generated pictures (assets/img/soulforge/item-*.webp).

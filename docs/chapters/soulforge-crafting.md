@@ -220,7 +220,7 @@ Every soulforged item has a **Soulcore**: the heart that holds its gems, wakes a
 
 | Item's total PP | Awakening | What it gives |
 | --- | --- | --- |
-| 3 | I | a minor boost and an Edge |
+| 3 | I | a minor boost |
 | 5 | II | a major boost |
 | 7 | III | a major boost and a minor boost |
 | 9 | IV | a major boost, a minor boost and an Edge |
@@ -378,7 +378,7 @@ A catalyst's dice are not doubled on a Critical Hit, except those of an On-Hit.
 What a rite takes from the circle once the power is bound: 1d10 necrotic damage and 1 level of Exhaustion per PP of the item's new total.
 
 #### Edge
-+2 to a roll; two [edges](skills-synergies.md#what-an-edge-is) make Advantage. The Soulcore gives one at 3 PP and another at 9 PP: one skill, or two tools, of its path. Some catalysts give one too.
++2 to a roll; two [edges](skills-synergies.md#what-an-edge-is) make Advantage. The Soulcore gives one at 9 PP: one skill, or two tools, of its path. Some catalysts give one too.
 
 #### Essence
 The power a creature's body held, drawn from its signature organ into a gem by *Transfer Essence*. Not its soul.
