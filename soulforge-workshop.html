@@ -569,11 +569,25 @@ const itemsHtml=c=>{const l=itemsLine(c);if(l==='Versatile'||!l)return esc(l);co
 const NBR=/([+]?\d+d\d+(?: [A-Z][a-z]+)?(?: damage)?|\d+\/long rest(?: <i>\(Extra Charge\)<\/i>)?|kept on a miss|used even on a miss|expended (?:only |even )?on a (?:hit|miss)|(?:spell attack|Touch|Attack|attack) \+\d+|DC \d+|\d+-(?:foot|ft) [A-Z][a-z]+|\d+ (?:feet|ft)|1 minute|Huge or smaller)/g;
 const nb=h=>h.replace(NBR,'<span class="nb">$1</span>');
 const segs=t=>t.split(' · ').map((p,k,a)=>`<span class="sg">${nb(esc(p))}${k<a.length-1?' ·':''}</span>`).join(' ');
-const readingsOf=c=>((c.x||{}).power||{}).readings||null;
-function rdBlock(r,ws,dual,extra=0){const [l1,l2]=ws?r.workshop_lines:r.index_lines;let u=r.uses_text||'',t2=l2;
+/* Eric 23/12 « 1 oui »: the catalysts that were not rebaked get the same two-line card, built here for display only
+   (power, PP and uses unchanged). Line 1 = how it is used (or « Always on »), line 2 = effect · uses. */
+const SYNTH_FIX={  /* 3 hand-written Nymedes catalysts have their mood text and rules in one string */
+ "Whispering Lobe":['Spell · Magic action','Cast Detect Thoughts (level 2). · 3/long rest','3/long rest'],
+ "Alpha’s Crest Feathers":['3 rounds','You have Advantage on attack rolls against a creature within 5 feet of one of your allies. · 3/long rest','3/long rest'],
+ "Blue Crystal Horn Splinter":['Always on','You gain an edge on Hunting checks.',null]};
+function synthReadings(p,name,eff){const F=SYNTH_FIX[name];if(F)return [{label:'',show_label:false,families:[],index_lines:[F[0],F[1]],workshop_lines:[F[0],F[1]],uses_text:F[2],synth:1}];
+ const e=(eff!=null?eff:p.effect!=null?p.effect:p.text||'').trim();if(!e)return null;
+ const m=e.match(/(?:^|·\s*)(\d+\/(?:long|short) rest)\.\s*/);let l1,l2,u=null;
+ if(m){u=m[1];l1=e.slice(0,m.index).replace(/\s*·\s*$/,'').trim();l2=e.slice(m.index+m[0].length).trim();if(!l1)l1='No action'}
+ else{l1='Always on';l2=e}
+ const d=l2.match(/^For (\d+ (?:minutes?|rounds?|hours?)),\s*/);if(d){l1+=' · '+d[1];l2=l2.slice(d[0].length);l2=l2[0].toUpperCase()+l2.slice(1)}
+ if(/^Cast /.test(l2))l1='Spell · '+l1;
+ const r={label:'',show_label:false,families:[],index_lines:[l1,l2+(u?' · '+u:'')],workshop_lines:[l1,l2+(u?' · '+u:'')],uses_text:u,synth:1};return [r]}
+const readingsOf=c=>{const p=(c.x||{}).power;if(!p)return null;if(p.readings)return p.readings;if(p._rd===undefined)p._rd=synthReadings(p,c[0],c[6]);return p._rd};
+function rdBlock(r,ws,dual,extra=0,lbl=false){const [l1,l2]=ws?r.workshop_lines:r.index_lines;let u=r.uses_text||'',t2=l2;
  if(u&&t2.endsWith(' · '+u))t2=t2.slice(0,-u.length-3);
  if(u&&extra){const m=u.match(/^(\d+)\/(.*)$/);if(m)u=`${+m[1]+extra}/${m[2]}`}
- const fam=dual&&!ws&&r.show_label?`<span class="fm">${esc(r.label)}</span> <span class="dash">—</span> `:'';
+ const fam=dual&&(!ws||lbl)&&r.show_label?`<span class="fm">${esc(r.label)}</span> <span class="dash">—</span> `:'';
  return `<div class="rd${fam?'':' one'}"><div class="l1">${fam}${segs(l1)}</div><div class="e l2">${nb(esc(t2))}${u?` <span class="us nb">· ${esc(u)}${extra?' <i>(Extra Charge)</i>':''}</span>`:''}</div></div>`}
 const rdFor=(c,type)=>{const R=readingsOf(c);return R&&(R.find(r=>(r.families||[]).includes(type))||R[0])};
 /* Lots 08/09 (21/12): family gate first, then the fiche status (review = waits for the GM), then the Soulcore path.
@@ -695,7 +709,7 @@ const xcExtra=(i,k)=>{const X=itemPP(i);return TIERS.filter(([lv,,t])=>X>=lv&&!t
 function catFoot(i,k){const X=itemPP(i),picks=TIERS.filter(([lv,,t])=>X>=lv&&!t.artifact).map(([lv])=>(i.aw||{})[lv]||{}),has=n=>picks.filter(a=>a.ma===n||a.mi===n).length;
  const extra=picks.filter(a=>a.ma==='Extra Charge'&&a.xc&&a.xc===i.slots[k].c).length;
  const c=inv(i.slots[k].c),p=catOf(c).x.power,out=[];
- if(p.readings){if(p.dc&&has('Potent Core'))out.push('+1 DC <i>(Potent Core)</i>');return (out.length?`<span class="foot">${out.join(' · ')}</span>`:'')+catNotes(i,k)}
+ if(readingsOf(catOf(c))){if(p.dc&&has('Potent Core'))out.push('+1 DC <i>(Potent Core)</i>');return (out.length?`<span class="foot">${out.join(' · ')}</span>`:'')+catNotes(i,k)}
  if(p.dc)out.push(`Save DC ${p.dc+(has('Potent Core')?1:0)}${has('Potent Core')?' <i>(Potent Core)</i>':''}`);
  if(p.uses)out.push(`${p.uses+extra}/${p.track==='short rest'?'short rest':'long rest'}${extra?' <i>(Extra Charge)</i>':''}`);
  else if(!p.dice&&!p.spell)out.push('Always on');
@@ -800,7 +814,7 @@ const ppOrb=(pp,cls='')=>`<span class="orb${cls?' '+cls:''}" style="--fc:${COL(M
 const gemTag=pp=>`<span class="gtag">${gemIcon(pp)}</span>`;
 const gemFrame=(pp,cre,{cls='',id='',sub='',acts='',ess=0}={})=>`<div class="fr gem ${cls}"${id?` id="${id}"`:''}>${gemTag(pp)}${gemBody(pp,cre,ess?'Essence':'Soulgem')}${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>`;
 function gemBody(pp,name,kick='Soulgem'){const c=CRE[name];return `<b class="t"><span class="kick">${kick}</span></b><span class="o"><b>${esc(name||'Unknown creature')}</b>${c?` CR ${esc(c.cr)} · ${esc(c.type)}${c.spirit?' <i>Spirit</i>':''}`:''}</span>`}
-function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="ppo">${ppOrb(c[4])}</span><b class="t" title="${esc(c[0])}">${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''}</span><span class="itm" title="${esc(pathsLabel(c))}">${itemsHtml(c)}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}${readingsOf(c)?(full&&c.x.power.desc?`<i class="dsc">${esc(c.x.power.desc)}</i>`:'')+readingsOf(c).map(r=>rdBlock(r,!full,readingsOf(c).length>1)).join(''):`<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>`}${acts?`<div class="acts">${acts}</div>`:''}</div>`}
+function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="ppo">${ppOrb(c[4])}</span><b class="t" title="${esc(c[0])}">${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''}</span><span class="itm" title="${esc(pathsLabel(c))}">${itemsHtml(c)}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}${readingsOf(c)?(full&&c.x.power.desc?`<i class="dsc">${esc(c.x.power.desc)}</i>`:'')+readingsOf(c).map(r=>rdBlock(r,!full,readingsOf(c).length>1,0,true)).join(''):`<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>`}${acts?`<div class="acts">${acts}</div>`:''}</div>`}
 function invFrame(e,acts=''){
  const u=usedIn(e.u),usedTxt=u?`<span class="tag">in ${esc(u.i.name)} · ${ROM[u.s]}</span>`:'';
  if(e.k==='c')return catFrame(catOf(e),usedTxt+acts,u?'used':'');
