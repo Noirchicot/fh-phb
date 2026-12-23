@@ -544,7 +544,7 @@ svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
 <script src="soulforge-data.js?v=20261223c"></script>
-<script src="soulcore-boosts.js?v=20261223c"></script>
+<script src="soulcore-boosts.js?v=20261223d"></script>
 <script src="javascripts/fh-soulforge-core.js?v=20261219a"></script>
 <script defer src="javascripts/fh-nav.js"></script>
 <script defer src="javascripts/fh-sidenav.js?v=c3498d0"></script>
@@ -681,6 +681,8 @@ function boostPool(i,rk){const F=S2.families[i.type],P=S2.paths[i.path],L=[];if(
  const add=(arr,src)=>(arr||[]).forEach(b=>L.push({...b,src}));
  if(rk==='mi'){add(F.minor,F.name);add(P&&P.minor,i.path)}else{add(F.major,F.name);add(P&&P.major,i.path);add(S2.common,'Common')}
  return L}
+/* Activation, uses and duration of a boost on one line (Eric 23/12); uses and dur are filled in family by family. */
+const boostLine=b=>[b.when==='Permanent'&&b.uses?'':b.when,b.uses,b.dur==='Permanent'?'':b.dur].filter(Boolean).join(' · ');
 const boostOf=(i,rk,n)=>n?boostPool(i,rk).find(b=>b.name===n)||null:null;
 const edgeDone=e=>!!e&&(!!e.s||(e.t||[]).length===2);
 /* 23/12 (Eric): a major can carry its own Edge choice (b.edge, picked in a.me) or need another major (b.needs) */
@@ -788,7 +790,7 @@ function demo(){
  const g4=add({k:'g',pp:4,cre:'Tyrannosaurus Rex'}),g2=add({k:'g',pp:2,cre:'Nightmare'}),g1=add({k:'g',pp:1,cre:'Animated Armor'}),g3=add({k:'g',pp:3,cre:'Troll'});add({k:'g',pp:5,cre:'Guardian Naga'});
  const c4=add({k:'c',key:'Serrated Rex Fang|Tyrannosaurus Rex'}),c2=add({k:'c',key:'Charred Iron Horseshoe|Nightmare'}),c1=add({k:'c',key:'Visor of the Hollow Sentinel|Animated Armor'}),c3=add({k:'c',key:'Ever-Knitting Heart of the Troll|Troll'});
  ['Blessed Coil of the Naga Sentinel|Guardian Naga','Crackling Gullet Shard|Young Blue Dragon','Mane of Smoldering Dusk|Nightmare'].forEach(key=>add({k:'c',key}));
- const a={...blankItem(),name:'Wardbrand',path:'Warden',aw:{3:{mi:'Sure Grip',ed:{s:'Vigilance'}}}};
+ const a={...blankItem(),name:'Wardbrand',path:'Warden',aw:{3:{mi:'Hold Back',ed:{s:'Vigilance'}}}};
  a.slots=[{g:g4,c:c4},{g:g2,c:c2},{g:g1,c:c1}].map((s,i)=>({...s,bound:i<2?{g:s.g,c:s.c}:null}));
  const b={...blankItem(),name:'Mantle of Embers',type:'wondrous',base:'Cloak'};b.slots[0]={g:g3,c:c3,bound:{g:g3,c:c3}};
  return{inv,items:[a,b],curItem:a.id,fast:'c'};
@@ -1049,7 +1051,7 @@ const eyeIcon=rn=>`<svg class="eye" viewBox="0 0 64 32" aria-hidden="true"><path
 function renderItem(){
  itemContext(it());
  const i=it(),X=itemPP(i),T=TYPES[i.type];
- if(!T.bases.includes(i.base))i.base=T.bases[0];const sh=shapeOf(i);if(WAS[i.path])i.path=WAS[i.path];if(i.picks){delete i.picks;i.aw={}}if(!i.aw)i.aw={};for(const a of Object.values(i.aw))if(a&&a.ma==='Smite')a.ma='Power Lash';if(i.path&&!T.paths.includes(i.path)){i.path='';i.aw={}}
+ if(!T.bases.includes(i.base))i.base=T.bases[0];const sh=shapeOf(i);if(WAS[i.path])i.path=WAS[i.path];if(i.picks){delete i.picks;i.aw={}}if(!i.aw)i.aw={};for(const a of Object.values(i.aw))if(a){if(a.ma==='Smite')a.ma='Power Lash';if(a.ma==='Short Passage')a.ma='Ambush';if(a.mi==='Weather Eye')a.mi="Forager's Eye";if(a.mi==='Ford Sense')a.mi='Safe Crossing'}if(i.path&&!T.paths.includes(i.path)){i.path='';i.aw={}}
  $('iHead').innerHTML=`<input id="iName" value="${esc(i.name)}" aria-label="Item name">
   <div class="bx"><select id="iType" aria-label="Type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${i.type===k?'selected':''}>${t.l}</option>`).join('')}</select>
   <select id="iBase" aria-label="Item">${T.bases.map(b=>`<option ${i.base===b?'selected':''}>${b}</option>`).join('')}</select>
@@ -1082,7 +1084,7 @@ function renderItem(){
   <ellipse cx="${f1((vx0+vx1)/2)}" cy="${f1(vy1-34)}" rx="${f1((vx1-vx0)*.32)}" ry="26" fill="url(#shadow)"/>
   <image class="ink" href="${IMG}${sh.img}.webp?v=20261220" x="${bx}" y="${by}" width="${bw}" height="${bh}"${sh.spin?` transform="${sh.spin}"`:''}/>
   <g class="core ${X?'lit':''}" id="core"><title>Soulcore · ${X} PP${X?' · '+TIER[Math.min(X,11)]:' · dormant'}</title><image href="${IMG}${X?'soulcore':'soulcore-dormant'}.webp" x="${f1(cx-cw/2)}" y="${f1(cy-cs/2)}" width="${f1(cw)}" height="${cs}"/><text x="${cx}" y="${f1(cy+cs*.1)}" text-anchor="middle" class="num core" font-size="${f1(cs*(String(ROMAN[Math.min(X,11)]||'').length>3?.2:.27))}">${X?ROMAN[Math.min(X,11)]:''}</text></g>${slots}</svg>`;
- const blk=(rk,b,lab)=>`<span class="bk bk-${rk}"><span class="rk">${RANK[rk]}${b&&b.when?' · '+esc(b.name==='Extra Charge'?'+1 use on one catalyst':b.when):''}</span>${lab?`<b class="ch">${esc(lab)}</b>`:'<span class="note">Choose</span>'}${b?`<span class="d">${esc(b.text)}</span>`:''}</span>`;
+ const blk=(rk,b,lab)=>`<span class="bk bk-${rk}"><span class="rk">${RANK[rk]}${b&&b.when?' · '+esc(b.name==='Extra Charge'?'+1 use on one catalyst':boostLine(b)):''}</span>${lab?`<b class="ch">${esc(lab)}</b>`:'<span class="note">Choose</span>'}${b?`<span class="d">${esc(b.text)}</span>`:''}</span>`;
  const sum=boostSummary(i,X);
  $('iTree').innerHTML=`<div class="g">${TIERS.map(([lv,rn,t],n)=>{if(X<lv)return '';
   if(t.artifact)return `<div class="fr tier on bnd" id="tv${n}" title="${esc(S2.rules.artifact||'')}"><span class="ey" title="Soulcore Awakening ${rn}">${eyeIcon(rn)}</span><b class="ch">Artifact</b><span class="d">The GM composes this awakening freely.</span></div>`;
@@ -1157,7 +1159,7 @@ function tierDlg(lv){const i=it(),t=TIERS.find(x=>x[0]===lv)[2],a=(i.aw[lv]=i.aw
   if(k==='ed'){h+=edgeChips('ed','Edge (+2)');continue}
   const pool=boostPool(i,k);
   h+=`<h4>${RANK[k]} boost</h4><div class="opts">${pool.map(b=>{const sel=a[k]===b.name,ec=!sel&&b.name==='Extra Charge'&&ecElse>=Math.max(nCat,1),rq=!sel&&b.needs&&!hasMajor(i,b.needs,lv),off=!sel&&(b.perm&&taken.has(b.name)||ec||rq);
-   return `<div class="fr opt${sel?' sel bnd':''}${off?' off':''}" ${off?`title="${rq?'Requires '+b.needs+', taken at another awakening':ec?'Extra Charge adds one use to a given catalyst, once per catalyst':'Permanent and already active: it does not stack'}"`:`data-pick="${on(()=>{if(sel)delete a[k];else a[k]=b.name;if(k==='ma'){if(a.ma!=='Extra Charge')delete a.xc;else{const free=xcCands(i).filter(u=>!usedXc.has(u));if(free.length===1)a.xc=free[0]}if(!(majOf(i,a)||{}).edge)delete a.me}})}" role="button" tabindex="0"`}><span class="rk">${esc(b.when||'')} · ${esc(b.src)}</span><b class="ch">${esc(b.name)}</b><span class="d">${esc(b.text)}</span></div>`}).join('')}</div>`;
+   return `<div class="fr opt${sel?' sel bnd':''}${off?' off':''}" ${off?`title="${rq?'Requires '+b.needs+', taken at another awakening':ec?'Extra Charge adds one use to a given catalyst, once per catalyst':'Permanent and already active: it does not stack'}"`:`data-pick="${on(()=>{if(sel)delete a[k];else a[k]=b.name;if(k==='ma'){if(a.ma!=='Extra Charge')delete a.xc;else{const free=xcCands(i).filter(u=>!usedXc.has(u));if(free.length===1)a.xc=free[0]}if(!(majOf(i,a)||{}).edge)delete a.me}})}" role="button" tabindex="0"`}><span class="rk">${esc(boostLine(b))} · ${esc(b.src)}</span><b class="ch">${esc(b.name)}</b><span class="d">${esc(b.text)}</span></div>`}).join('')}</div>`;
   if(k==='ma'&&(majOf(i,a)||{}).edge)h+=edgeChips('me',`${esc(a.ma)}: its Edge (+2)`);
   if(k==='ma'&&a.ma==='Extra Charge'){const cands=xcCands(i);
    h+=`<h4>Extra Charge: the catalyst that gains one use</h4>${cands.length?`<div class="chips">${cands.map(u=>{const c=inv(u),p=catOf(c).x.power,sel=a.xc===u,r=p.track==='short rest'?'short rest':'long rest';return `<button class="chip${sel?' sel':''}" ${usedXc.has(u)?'disabled title="This catalyst already has an Extra Charge"':`data-pick="${on(()=>{if(sel)delete a.xc;else a.xc=u})}"`}>${esc(partName(catOf(c)))} · ${p.uses} → ${p.uses+1}/${r}</button>`}).join('')}</div>`:'<p class="note">No catalyst with limited uses in this item yet: add one, then choose it here.</p>'}`}}
