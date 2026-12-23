@@ -474,7 +474,7 @@ A gem filled with Essence. It carries one catalyst, of at most its PP. Three at 
 The owner of a Soulforge.
 
 #### Spell catalyst
-A catalyst that casts a spell as written, at the level on its card, with its own save DC (10 + PP) or attack bonus (PP + 2). 3 uses per long rest, or 1 for the strongest.
+A catalyst that casts a spell as written, at the level on its card, with its own save DC (10 + PP) or attack bonus (PP + 2). Its uses per long rest follow the level it is cast at: 3 up to level 2, 2 at levels 3 and 4, 1 from level 5. That level is set when the catalyst is found, never by the bearer, so a spell found upcast has fewer uses. *Fly* always has 1.
 
 #### Spirit creature
 A spiritual creature native to a region, such as the Demon Forest or Tordenfjell. Its Essence lies in the gems on its body: take one and it is ready. Only these gems can be body-forged.
@@ -495,7 +495,7 @@ How a Wondrous item delivers an offensive catalyst. It always costs a Magic acti
 The 1st-level spell that draws a creature's Essence into a gem, within the hour of its death. No check.
 
 #### Uses
-How many times a limited power works between two long rests: 2 for an offensive catalyst, 1 if it Paralyzes, Stuns or Incapacitates, 1 or 3 for the others. The card always says.
+How many times a limited power works between two long rests: 2 for an offensive catalyst, 1 if it Paralyzes, Stuns or Incapacitates, 3 to 1 for a spell depending on its level, 1 or 3 for the others. The card always says.
 
 #### Versatile
 A catalyst that all four families can bind.

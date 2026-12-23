@@ -543,7 +543,7 @@ svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
 </div>
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
-<script src="soulforge-data.js?v=20261223b"></script>
+<script src="soulforge-data.js?v=20261223c"></script>
 <script src="soulcore-boosts.js?v=20261222b"></script>
 <script src="javascripts/fh-soulforge-core.js?v=20261219a"></script>
 <script defer src="javascripts/fh-nav.js"></script>
@@ -950,7 +950,7 @@ function tagPower(c){
  const co=new Set();if(typed){for(const x of p.conditions||[])co.add(x.label);for(const k of CONDS)if(new RegExp(`\\b${k}\\b`).test(mech))co.add(k)}
  const lim=p.dice||p.spell||p.uses>0||/(once|three times) per (long rest|day)/.test(mech);
  const ru=p.readings&&p.readings.map(r=>r.uses_text).find(Boolean);
- const use=p.readings?(ru?ru.replace(/^(\d+)\/long rest$/,"$1 per long rest"):"Always on"):!lim?"Always on":(p.uses===1||/\b1\/long rest|once per (long rest|day)/.test(mech))?"1 per long rest":"3 per long rest";
+ const use=p.readings?(ru?ru.replace(/^(\d+)\/long rest$/,"$1 per long rest"):"Always on"):!lim?"Always on":(p.uses===1||/\b1\/long rest|once per (long rest|day)/.test(mech))?"1 per long rest":p.uses===2?"2 per long rest":"3 per long rest";
  return {kind,el:[...el],co:[...co],sk:p.skill||"",use,hay:(c.creature+" "+c.catalyst_name+" "+p.name+" "+(p.text||'')+" "+(p.skill||"")+" "+(p.spell||"")).toLowerCase()};
 }
 CATS.forEach(r=>r.t=tagPower(r.x));
