@@ -366,7 +366,7 @@ A power of the Soulcore itself, minor or major, chosen at an awakening. One use 
 The magic of an item, taken from a creature. A Soulgem carries one, of at most its PP. Its card says how it is used, what it does and how many uses it has.
 
 #### Catalyst Power
-**CP.** The power of one catalyst, as its PP. It sets the catalyst's save DC (10 + CP) and its attack bonus (CP + 2).
+**CP.** The power of one catalyst, as its PP. It sets the catalyst's save DC (10 + CP), its attack bonus (CP + 2) and the modifier its healing spells add (CP).
 
 #### Catalyst Strike
 How a weapon or a Body Forging delivers an offensive catalyst. It always costs a Magic action: make one normal attack with the weapon or your Unarmed Strike and, on a hit, add the catalyst's effect to its damage. 2 uses per long rest, expended on a miss.
@@ -486,7 +486,7 @@ A gem filled with Essence. It carries one catalyst, of at most its PP. Three at 
 The owner of a Soulforge.
 
 #### Spell catalyst
-A catalyst that casts a spell as written, at the level on its card, with its own save DC (10 + PP) or attack bonus (PP + 2). Its uses per long rest follow the level it is cast at: 3 up to level 2, 2 at levels 3 and 4, 1 from level 5. That level is set when the catalyst is found, never by the bearer, so a spell found upcast has fewer uses. *Fly* always has 1.
+A catalyst that casts a spell as written, at the level on its card, with its own save DC, attack bonus and healing modifier, all set by its Catalyst Power. It needs no material component, except the diamond of *Raise Dead* and *Resurrection*, still consumed. Its uses per long rest follow the level it is cast at: 3 up to level 2, 2 at levels 3 and 4, 1 from level 5. That level is set when the catalyst is found, never by the bearer, so a spell found upcast has fewer uses. *Fly* always has 1.
 
 #### Spirit creature
 A spiritual creature native to a region, such as the Demon Forest or Tordenfjell. Its Essence lies in the gems on its body: take one and it is ready. Only these gems can be body-forged.
