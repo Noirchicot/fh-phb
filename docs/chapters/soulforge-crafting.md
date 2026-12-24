@@ -211,22 +211,22 @@ A gem can grow and take its new catalyst in the same rite. **The DC** is 12 + th
 
 ## 6. The Soulcore
 
-Every soulforged item is a **Soulcore**: an awakened object that holds Soulgems and their catalysts, grows through its **Soulcore awakenings** and learns to know its bearer. The PP of a catalyst are its **Catalyst Power (CP)**, and the CP of an item is the total of its catalysts, 11 at most. That total is also its **Soulcore Power (SP)**.
+Every soulforged item is a **Soulcore**: an awakened object that holds Soulgems and their catalysts, grows through its **Soulcore awakenings** and learns to know its bearer. The power of a catalyst is its **Catalyst Power (CP)**. The power of the Soulcore is its **Soulcore Power (SP)**: the CP of its catalysts added together, 11 at most.
 
 - **Birth.** Bring to the first rite an object of excellent make, set with a small gem worth 10 gp. A fraction of the attunee's life passes into it. It does not hurt.
 - **Growth.** The drain of each rite feeds it: life, and a little of the bearer's nature.
 - **One Soulcore per character,** Body Forging included.
 - **One path.** The item follows one of the three paths of its family, and draws its boosts and its Edges from it.
 
-| Catalyst Power | Awakening | What it gives |
+| Soulcore Power | Awakening | What it gives |
 | --- | --- | --- |
-| 3 CP | I | a minor boost |
-| 5 CP | II | a major boost |
-| 7 CP | III | a major boost and a minor boost |
-| 9 CP | IV | a major boost, a minor boost and an Edge |
-| 11 CP | V | an Artifact awakening, composed by the GM |
+| 3 SP | I | a minor boost |
+| 5 SP | II | a major boost |
+| 7 SP | III | a major boost and a minor boost |
+| 9 SP | IV | a major boost, a minor boost and an Edge |
+| 11 SP | V | an Artifact awakening, composed by the GM |
 
-- **Boosts** come from the sheet of your item's family or of its path. From 5 CP you can also take one of the three common majors. A boost has one use per long rest, unless it is permanent or says otherwise; taking a limited boost again adds one use.
+- **Boosts** come from the sheet of your item's family or of its path. From 5 SP you can also take one of the three common majors. A boost has one use per long rest, unless it is permanent or says otherwise; taking a limited boost again adds one use.
 - **An Edge** is +2 to one skill, or to two different tools, of your path.
 - **One at a time.** You can trigger only one boost per roll, attack or activation. Edges and permanent boosts always apply.
 - **Rejection.** A Soulcore does not accept just any bearer, least of all the one who killed its last. Once a day, if it judges itself in bad hands, it can discharge: 1d10 necrotic damage per SP, half on a save against DC 10 + SP.
@@ -351,7 +351,7 @@ The one the item binds to. Present for the whole rite, and always takes a share 
 A soulforged item leaves the forge already attuned to its attunee. Body Forging takes one slot in all.
 
 #### Awakening
-A step of the Soulcore, or Soulcore awakening, reached when the item's total Catalyst Power (CP) is 3, 5, 7, 9 and 11. Each one gives boosts, an Edge, or both.
+A step of the Soulcore, or Soulcore awakening, reached when the Soulcore Power (SP) is 3, 5, 7, 9 and 11. Each one gives boosts, an Edge, or both.
 
 #### Body Forging
 Setting spirit gems in your own flesh instead of an object: three gems and three catalysts at most, one attunement slot in all, and −1 to your hit point maximum per PP of the gems.
@@ -366,7 +366,7 @@ A power of the Soulcore itself, minor or major, chosen at an awakening. One use 
 The magic of an item, taken from a creature. A Soulgem carries one, of at most its PP. Its card says how it is used, what it does and how many uses it has.
 
 #### Catalyst Power
-**CP.** The PP of one catalyst. It sets the catalyst's save DC (10 + CP) and its attack bonus (CP + 2). The CP of an item is the total of its catalysts, 11 at most: it opens the Soulcore awakenings.
+**CP.** The power of one catalyst, as its PP. It sets the catalyst's save DC (10 + CP) and its attack bonus (CP + 2).
 
 #### Catalyst Strike
 How a weapon or a Body Forging delivers an offensive catalyst. It always costs a Magic action: make one normal attack with the weapon or your Unarmed Strike and, on a hit, add the catalyst's effect to its damage. 2 uses per long rest, expended on a miss.
@@ -375,7 +375,7 @@ How a weapon or a Body Forging delivers an offensive catalyst. It always costs a
 Those who take part in the rite: the Soulforger, the performers and one helper. Together, at most the item's total PP.
 
 #### Common majors
-The three major boosts open to every path from 5 CP. **Potent Core:** +1 to the save DC of your catalysts. **True Focus:** +1 to their attack rolls, weapon attacks excluded. **Extra Charge:** +1 use for one catalyst you choose.
+The three major boosts open to every path from 5 SP. **Potent Core:** +1 to the save DC of your catalysts. **True Focus:** +1 to their attack rolls, weapon attacks excluded. **Extra Charge:** +1 use for one catalyst you choose.
 
 #### Conditions
 As a rule, what a catalyst inflicts lasts until the end of your next turn, unless its card says 1 minute: the target then repeats the save at the end of each of its turns. Paralyzed, Stunned and Incapacitated always allow a save first, last until the end of the target's next turn, and leave the catalyst only 1 use.
@@ -387,7 +387,7 @@ A catalyst's dice are not doubled on a Critical Hit, except those of an On-Hit.
 What a rite takes from the circle once the power is bound: 1d10 necrotic damage and 1 level of Exhaustion per PP of the item's new total.
 
 #### Edge
-+2 to a roll; two [edges](skills-synergies.md#what-an-edge-is) make Advantage. The Soulcore gives one at 9 CP: one skill, or two tools, of its path. Some catalysts give one too.
++2 to a roll; two [edges](skills-synergies.md#what-an-edge-is) make Advantage. The Soulcore gives one at 9 SP: one skill, or two tools, of its path. Some catalysts give one too.
 
 #### Essence
 The power a creature's body held, drawn from its signature organ into a gem by *Transfer Essence*. Not its soul.
@@ -465,7 +465,7 @@ The item that holds the gems: a sword, a cloak, a ring, made under the core rule
 An awakened object: a soul-bound object that can hold Soulgems and the catalysts they carry, three of each at most. It is born at its first rite from a fraction of the attunee's life, grows through its Soulcore awakenings and learns to know its bearer. One per character.
 
 #### Soulcore Power
-**SP.** The power the Soulcore draws from its catalysts, equal to their total CP. It sets the save DC of its boosts (10 + SP) and the strength of several of them.
+**SP.** The power of the Soulcore: the CP of its catalysts added together, 11 at most. It opens the Soulcore awakenings, and sets the save DC of the boosts (10 + SP) and the strength of several of them.
 
 #### Soulforge
 The forge, and the rite that binds a gem and its catalyst into an object, in one roll.
