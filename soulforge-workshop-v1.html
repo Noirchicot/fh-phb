@@ -352,7 +352,7 @@ function renderDetail(){
   <p class="muted small" style="margin:0 0 10px">${esc(c.type)} · CR ${esc(c.cr)} · ${esc(c.tier)}</p>
   <dl class="facts">
    <dt>Knowledge</dt><dd>${esc(T.skill)} check, DC ${kDC(c)}</dd>
-   <dt>Harvest</dt><dd>Hunting, DC ${kDC(c)} − 1 per HP below 0 · within 1d4 min</dd>
+   <dt>Harvest</dt><dd>Hunting, DC ${kDC(c)} + 1 per HP below 0 · one attempt</dd>
    <dt>Essence</dt><dd>${esc(T.ess)} → Soulgem of <b>${pp} PP</b> · gem ≥ ${pp<=11?gp(GEM[pp-1]):"unique gem"}</dd>
    <dt>Materials</dt><dd>${esc(T.str)} — plain stock for the object, no PP</dd>
    <dt>Catalyst parts</dt><dd>${esc(T.cat)}</dd>
