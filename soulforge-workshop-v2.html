@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Soulforge Workshop · Fate's Hand</title>
-<meta name="claude:search" content="A prototype soulforging workshop for a tabletop RPG, in five screens: a Creature Index and a Catalyst Index that add parts to a character's inventory or straight to an item's Soulcore, a four-column inventory of soulforged items, catalysts, soulgems and raw ingredients, a soulforged item page with a sword, its gem slots and its Soulcore tree, and a step-by-step ritual screen with role tokens around a painted circle and 3D dice, or fields for your own dice. Dark forge colors, items framed by rarity.">
+<meta name="claude:search" content="A prototype soulforging workshop for a tabletop RPG, in five screens: a Creature Index and a Catalyst Index that add parts to a character's inventory or straight to an item's Soulcore, a four-column inventory of soulforged items, catalysts, soulgems and raw ingredients, a soulforged item page with a sword, its gem slots and its Soulcore tree, and a step-by-step ritual screen with role tokens around a painted circle and 3D dice, or fields for your own dice. The Catalyst Index filters by power (attack, defense, healing, utility, reaction), item, PP and creature, and every item opens as a D&amp;D magic item sheet. Dark forge colors, items framed by rarity.">
 <link rel="stylesheet" href="stylesheets/fh-sidenav.css?v=c3498d0">
 <style>
 @font-face{font-family:"FH Cinzel";src:url("fonts/Cinzel%20Decorative%20Bold.woff2") format("woff2");font-weight:700;font-display:swap}
@@ -416,6 +416,15 @@ svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
 .fr .l2{margin-top:2px}.fr .us{color:var(--gold)}.fr .us i{color:var(--mut)}
 .fr .sg{display:inline-block;max-width:100%}.fr .nb{white-space:nowrap}
 .scard.v5 .l1{font-size:12.5px}.fr .dsc{display:block;font:italic 13px/1.35 var(--serif);color:var(--mut);margin:5px 0 2px}
+/* Catalyst Index search (24/12): Power, Item and PP as chips */
+.kg{display:grid;gap:5px}.kl{font-size:13.5px;color:var(--mut)}
+.kc{display:flex;flex-wrap:wrap;gap:5px}
+.kc .chip{min-height:30px;padding:2px 9px;color:var(--ink)}
+.kc .chip small{opacity:.6;font-size:11.5px;margin-left:3px}
+.kc .chip.sel{border-color:rgba(160,220,255,.9);box-shadow:0 0 10px rgba(143,211,255,.45);color:#fff;background:rgba(143,211,255,.12)}
+.kc.pp .chip{min-width:36px;padding:2px 7px;justify-content:center}
+.kc.pp .chip small{display:none}
+details.kmore summary{cursor:pointer;color:var(--mut);font-size:13.5px;padding:4px 0}
 /* ritual v2 (Eric 24/12): one step at a time, tokens around the circle, 3D dice */
 #v-ritual{overflow:auto}
 .rite{max-width:1240px;margin:0 auto;padding:12px 20px 40px;container-type:inline-size}
@@ -554,6 +563,31 @@ svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
 .fh-cd-static-die-fallback{display:grid;place-items:center;width:100%;height:100%;color:#58180d;background:#f3ead6;border:2px solid #8a6a2a;border-radius:10px;font:700 18px Georgia,serif}
 .fh-cd-static-die.is-webgl .fh-cd-static-die-fallback{display:none}
 @media(prefers-reduced-motion:reduce){.rv{animation:none}.nar.typing::after{display:none}}
+/* Magic item sheet, D&D format (24/12) */
+#sheetDlg{max-width:min(780px,95vw);padding:14px 16px 12px;max-height:92vh}
+#sheetDlg .shtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+#sheetDlg .shnote{font-size:12.5px;color:var(--mut)}
+#sheetDlg .shbody{max-height:min(68vh,760px);overflow:auto;padding:2px}
+.dnd{background:linear-gradient(180deg,#f6ecd4,#efe1c1);color:#201a10;font:15.5px/1.48 var(--serif);padding:18px 24px 12px;border-radius:3px;border-top:5px solid #8f2a17;border-bottom:5px solid #8f2a17;box-shadow:inset 0 0 0 1px rgba(143,42,23,.25),0 8px 26px rgba(0,0,0,.5);text-align:left}
+.dnd h2{font:700 25px/1.15 var(--deco);font-variant:small-caps;color:#7a1f0e;margin:0 0 2px;letter-spacing:.02em;text-align:left}
+.dnd .dty{font-style:italic;margin:0 0 6px;color:#2c2416}
+.dnd hr{border:0;height:2px;background:linear-gradient(90deg,#8f2a17,rgba(143,42,23,0));margin:6px 0 11px}
+.dnd p{margin:0 0 9px}
+.dnd b{color:#1b150c}
+.dnd .dm{font-weight:600}
+.dnd .dfl{font-style:italic;color:#4b3d27}
+.dnd .dn{color:#6a5230}
+@media print{
+ body.shprint *{visibility:hidden!important}
+ body.shprint #sheetDlg,body.shprint #sheetDlg *{visibility:visible!important}
+ body.shprint #sheetDlg{position:absolute;left:0;top:0;margin:0;border:0;background:#fff;max-height:none;max-width:none;width:100%;box-shadow:none}
+ body.shprint #sheetDlg .shtop,body.shprint #sheetDlg .btns{display:none!important}
+ body.shprint #sheetDlg .shbody{max-height:none;overflow:visible}
+ body.shprint .dnd{box-shadow:none}
+}
+.forge .sheetb{min-width:0;min-height:30px;padding:3px 14px;font:600 13.5px var(--serif);border-width:1px;background:transparent;color:var(--mut)}
+.forge .sheetb:hover{color:var(--ink)}
+#sheetDlg .btns button{white-space:nowrap}
 </style>
 </head>
 <body class="fh-workshop">
@@ -596,15 +630,19 @@ svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
    <div class="list side">
     <div id="kTarget"></div>
     <input type="search" id="kQ" placeholder="Search a power, effect or creature" aria-label="Search a power, effect or creature">
-    <label class="f">Power type<select id="kKind"></select></label>
-    <label class="f">Item that can bind it<select id="kIt"></select></label>
-    <label class="f">Soulcore path<select id="kPa"></select></label>
-    <label class="f">Element (dealt or resisted)<select id="kEl"></select></label>
-    <label class="f">Condition (inflicted or resisted)<select id="kCond"></select></label>
-    <label class="f">Skill or tool<select id="kSkill"></select></label>
-    <div class="pp2"><label class="f">PP from<select id="kMin"></select></label><label class="f">PP to<select id="kMax"></select></label></div>
-    <label class="f">Uses<select id="kUse"></select></label>
+    <div class="kg"><span class="kl">Power</span><div class="kc" id="kRole" role="group" aria-label="Power"></div></div>
+    <div class="kg"><span class="kl">Item that can bind it</span><div class="kc" id="kItem" role="group" aria-label="Item that can bind it"></div></div>
+    <div class="kg"><span class="kl">PP</span><div class="kc pp" id="kPP" role="group" aria-label="Catalyst PP"></div></div>
+    <label class="f">Creature<input type="search" id="kCre" list="kCreL" placeholder="Any creature" autocomplete="off" aria-label="Creature"></label><datalist id="kCreL"></datalist>
     <label class="f">Creature type<select id="kType"></select></label>
+    <details class="more kmore" id="kMore"><summary>More filters</summary><div class="filters">
+     <label class="f">Detailed power type<select id="kKind"></select></label>
+     <label class="f">Soulcore path<select id="kPa"></select></label>
+     <label class="f">Element (dealt or resisted)<select id="kEl"></select></label>
+     <label class="f">Condition (inflicted or resisted)<select id="kCond"></select></label>
+     <label class="f">Skill or tool<select id="kSkill"></select></label>
+     <label class="f">Uses<select id="kUse"></select></label>
+    </div></details>
     <label class="f">Sort<select id="kSort"><option value="pp">Cheapest first</option><option value="ppd">Strongest first</option><option value="name">By power name</option><option value="cre">By creature</option></select></label>
     <label class="f chk"><input type="checkbox" id="kNym"> Include the Nymedes bestiary</label>
     <button id="kReset" type="button">Clear all filters</button>
@@ -641,6 +679,7 @@ svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
 </section>
 </main>
 </div>
+<dialog id="sheetDlg" aria-label="Magic item sheet"></dialog>
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
 <script src="soulforge-data.js?v=20261224d"></script>
@@ -1074,12 +1113,33 @@ function tagPower(c){
  return {kind,el:[...el],co:[...co],sk:p.skill||"",use,hay:(c.creature+" "+c.catalyst_name+" "+p.name+" "+(p.text||'')+" "+(p.skill||"")+" "+(p.spell||"")).toLowerCase()};
 }
 CATS.forEach(r=>r.t=tagPower(r.x));
+/* 24/12, simple search (Eric): every card gets one or more Powers among Attack, Defense, Healing, Utility, Reaction.
+   Reactions: power.reaction (17 cards). Spells by name; the rest by the old power type, then by the effect text. */
+const ROLES=['Attack','Defense','Healing','Utility','Reaction'];
+const SP_HEAL=new Set(["aid","cure wounds","false life","goodberry","greater restoration","heal","healing word","heroes' feast","lesser restoration","mass healing word","prayer of healing","raise dead","resurrection","revivify","spare the dying","remove curse"]);
+const SP_ATK=new Set(["blade barrier","flame strike","scorching ray","thunderwave","vampiric touch","hellish rebuke","sleep","hold monster","confusion"]);
+const SP_DEF=new Set(["shield","mirror image","death ward","protection from poison","counterspell","blur"]);
+function roleOf(r){const p=r.x.power,k=r.t.kind,e=String(p.effect!=null?p.effect:p.text||''),s=[];
+ if(p.reaction)s.push('Reaction');
+ const sp=String(p.spell||'').toLowerCase();
+ if(sp)s.push(SP_HEAL.has(sp)?'Healing':SP_ATK.has(sp)?'Attack':SP_DEF.has(sp)?'Defense':'Utility');
+ else if(k==='Healing'||/regains? [^.]*hit points/i.test(e))s.push('Healing');
+ else if(/attack$|^Weapon bonus$|^Pack Tactics$/.test(k))s.push('Attack');
+ else if(k==='Defense'||k==='Armor bonus')s.push('Defense');
+ else if(/^(Senses|Movement|Skill or tool edge)$/.test(k))s.push('Utility');
+ else if(/\bAC\b|reduce the damage|resistance|immun|Heavily Obscured|swap places/i.test(e))s.push('Defense');
+ else if(/gains? an edge/i.test(e))s.push('Utility');
+ else if(/saving throw|save DC|\battack\b|damage/i.test(e))s.push('Attack');
+ else s.push('Utility');
+ return s}
+CATS.forEach(r=>{r.t.role=roleOf(r);r.t.hay+=' '+r.t.role.join(' ').toLowerCase()+' '+r.t.kind.toLowerCase()});
 const tagsOf=r=>[r.t.kind,...r.t.el,...r.t.co,r.t.sk,r.t.use].filter(Boolean);
-const PF={q:"",kind:"",it:"",pa:"",el:"",co:"",sk:"",fk:"",fkName:"",min:0,max:99,use:"",type:"",sort:"pp"};
+const PF={q:"",role:"",kind:"",it:"",pa:"",el:"",co:"",sk:"",fk:"",fkName:"",pps:[],cre:"",use:"",type:"",sort:"pp"};
 const PMAX=Math.max(...CATS.map(c=>c[4]||0));
 function pMatch(r,skip){
  const f=PF,t=r.t,p=r.x.power;
  if(f.q&&!f.q.split(/\s+/).every(w=>t.hay.includes(w)))return false;
+ if(skip!=="role"&&f.role&&!t.role.includes(f.role))return false;
  if(skip!=="kind"&&f.kind&&t.kind!==f.kind)return false;
  if(skip!=="it"&&f.it&&!r.it.includes(f.it))return false;
  if(skip!=="pa"&&f.pa&&!pathOk(r,f.pa))return false;
@@ -1087,7 +1147,8 @@ function pMatch(r,skip){
  if(skip!=="co"&&f.co&&!t.co.includes(f.co))return false;
  if(skip!=="sk"&&f.sk&&t.sk!==f.sk)return false;
  if(f.fk&&p.flat_key!==f.fk)return false;
- if(r[4]<f.min||r[4]>f.max)return false;
+ if(skip!=="pps"&&f.pps.length&&!f.pps.includes(r[4]))return false;
+ if(f.cre&&!r[1].toLowerCase().includes(f.cre))return false;
  if(skip!=="use"&&f.use&&t.use!==f.use)return false;
  if(skip!=="type"&&f.type&&r[3]!==f.type)return false;
  return true;
@@ -1100,25 +1161,34 @@ function pOptions(id,key,all,label,get){
  const cur=PF[key];
  $(id).innerHTML=`<option value="">${label} (${base.length})</option>`+all.filter(v=>n[v]||v===cur).map(v=>`<option value="${esc(v)}"${v===cur?" selected":""}>${esc(v)} (${n[v]||0})</option>`).join("");
 }
+/* chips with counts, like pOptions: the count leaves this row's own filter aside */
+function pChips(id,key,vals,lab,get,multi){
+ const base=CATS.filter(r=>inBook(r)&&pMatch(r,key)),n={};
+ for(const r of base)for(const v of [].concat(get(r)))if(v!=null&&v!=='')n[v]=(n[v]||0)+1;
+ const on=v=>multi?PF[key].includes(v):PF[key]===v,none=multi?!PF[key].length:!PF[key];
+ $(id).innerHTML=`<button type="button" class="chip${none?' sel':''}" data-kf="${key}|" aria-pressed="${none}">${multi?'Any':'All'} <small>${base.length}</small></button>`
+  +vals.filter(v=>n[v]||on(v)).map(v=>`<button type="button" class="chip${on(v)?' sel':''}" data-kf="${key}|${esc(String(v))}" aria-pressed="${on(v)}" title="${n[v]||0} catalyst${n[v]===1?'':'s'}">${esc(lab(v))} <small>${n[v]||0}</small></button>`).join('')}
 let pShown=60;
 function renderCatalysts(){
  const skills=[...new Set(CATS.map(r=>r.t.sk).filter(Boolean))].sort();
  pOptions("kKind","kind",KINDS,"All power types",r=>r.t.kind);
- pOptions("kIt","it",FAMS,"Any item",r=>r.it);[...$("kIt").options].forEach(o=>{if(FAML[o.value])o.textContent=o.textContent.replace(o.value,FAML[o.value])});
+ pChips("kRole","role",ROLES,v=>v,r=>r.t.role);
+ pChips("kItem","it",FAMS,v=>FAML[v],r=>r.it);
+ pChips("kPP","pps",Array.from({length:PMAX},(_,k)=>k+1),v=>v,r=>r[4],1);
+ const creL=[...new Set(CATS.filter(inBook).map(r=>r[1]))].sort();if($("kCreL").dataset.n!==String(creL.length)){$("kCreL").innerHTML=creL.map(n=>`<option value="${esc(n)}">`).join("");$("kCreL").dataset.n=creL.length}
+ if(PF.kind||PF.pa||PF.el||PF.co||PF.sk||PF.use)$("kMore").open=true;
  pOptions("kPa","pa",PF.it?(TYPES[PF.it]||{paths:[]}).paths:Object.keys(PATHFAM),"Any path",r=>Object.keys(PATHFAM).filter(p=>(!PF.it||PATHFAM[p]===PF.it)&&pathOk(r,p)));
  pOptions("kEl","el",ELS,"Any element",r=>r.t.el);
  pOptions("kCond","co",CONDS,"Any condition",r=>r.t.co);
  pOptions("kSkill","sk",skills,"Any skill or tool",r=>r.t.sk);
  pOptions("kUse","use",["Always on","3 per long rest","2 per long rest","1 per long rest","at will"],"Any uses",r=>r.t.use);
  pOptions("kType","type",Object.keys(TINFO),"Any creature type",r=>r[3]);
- const ppo=v=>Array.from({length:PMAX+1},(_,i)=>`<option value="${i}"${i===v?" selected":""}>${i} PP</option>`).join("");
- $("kMin").innerHTML=ppo(PF.min);$("kMax").innerHTML=ppo(Math.min(PF.max,PMAX));
  const L=CATS.filter(r=>inBook(r)&&pMatch(r));
  const by={pp:(a,b)=>a[4]-b[4]||a[0].localeCompare(b[0]),ppd:(a,b)=>b[4]-a[4]||a[0].localeCompare(b[0]),name:(a,b)=>partName(a).localeCompare(partName(b)),cre:(a,b)=>a[1].localeCompare(b[1])||a[4]-b[4]}[PF.sort];
  L.sort(by);
  const chips=[];
- for(const [k,lab] of [["q","Search"],["fk","Same power as"],["kind","Type"],["it","Item"],["pa","Path"],["el","Element"],["co","Condition"],["sk","Skill/tool"],["use","Uses"],["type","Creature"]])if(PF[k])chips.push(`<button class="chip" data-clr="${k}">${lab}: ${esc(k==="fk"?PF.fkName||PF.fk:k==="it"?FAML[PF[k]]:PF[k])} ✕</button>`);
- if(PF.min>0||PF.max<PMAX)chips.push(`<button class="chip" data-clr="pp">PP ${PF.min}–${Math.min(PF.max,PMAX)} ✕</button>`);
+ for(const [k,lab] of [["q","Search"],["role","Power"],["cre","Creature"],["fk","Same power as"],["kind","Type"],["it","Item"],["pa","Path"],["el","Element"],["co","Condition"],["sk","Skill/tool"],["use","Uses"],["type","Creature type"]])if(PF[k])chips.push(`<button class="chip" data-clr="${k}">${lab}: ${esc(k==="fk"?PF.fkName||PF.fk:k==="it"?FAML[PF[k]]:PF[k])} ✕</button>`);
+ if(PF.pps.length)chips.push(`<button class="chip" data-clr="pp">PP ${[...PF.pps].sort((a,b)=>a-b).join(", ")} ✕</button>`);
  $('kTarget').innerHTML=target?targetNote():'';
  $("kChips").innerHTML=chips.join("");
  context('Catalysts',L.length+' results','Select a card to inspect its power.');
@@ -1129,7 +1199,7 @@ function renderCatalysts(){
  $('kList').querySelectorAll('.fr').forEach(el=>el.tabIndex=0);
 }
 const pSet=(k,v)=>{PF[k]=v;pShown=60;renderCatalysts()};
-function pReset(){Object.assign(PF,{q:"",kind:"",it:"",pa:"",el:"",co:"",sk:"",fk:"",fkName:"",min:0,max:99,use:"",type:""});$("kQ").value="";pShown=60}
+function pReset(){Object.assign(PF,{q:"",role:"",kind:"",it:"",pa:"",el:"",co:"",sk:"",fk:"",fkName:"",pps:[],cre:"",use:"",type:""});$("kQ").value="";if($("kCre"))$("kCre").value="";pShown=60}
 
 function targetNote(){const i=it(),s=i.slots[target.slot],g=s.g&&inv(s.g);return `<div class="fr" style="--fc:var(--soul)"><b class="t">Choosing a ${target.kind==='c'?'catalyst':'soulgem'} for ${esc(i.name)}, slot ${ROM[target.slot]}</b><span class="o">${target.kind==='c'&&g?`Its gem holds ${g.pp} PP.`:'“Add to Soulcore” sets it there.'}</span><div class="acts"><button data-untarget="1">Cancel</button></div></div>`}
 
@@ -1217,7 +1287,7 @@ function renderItem(){
   const short=X>=3?[sum.uses.length?'Per long rest: '+sum.uses.map(esc).join(', '):'',sum.edges.length?'Edge '+sum.edges.map(esc).join(', '):'',].filter(Boolean).join(' · '):'';
   SUMLINE=short; /* Eric 22/12: the summary line is no longer shown (Next step box, under Soulforge); kept as the button tooltip */
   $('iGuide').innerHTML=`<b>Next step</b>${DENY?`<span class="deny">${esc(DENY)}</span>`:`<span>${esc(t)}</span>`}`;}
- $('iForge').innerHTML=`<button id="bForge" class="${F.st}" title="${esc(F.why.join(' ')||SUMLINE.replace(/<[^>]+>/g,''))}" ${F.st==='grey'?'aria-disabled="true"':''}>Soulforge</button>`;
+ $('iForge').innerHTML=`<button id="bForge" class="${F.st}" title="${esc(F.why.join(' ')||SUMLINE.replace(/<[^>]+>/g,''))}" ${F.st==='grey'?'aria-disabled="true"':''}>Soulforge</button><button class="sheetb" type="button" data-sheet="1" title="The item in the D&amp;D magic item format, to copy or print">Magic item sheet</button>`;
  requestAnimationFrame(drawLinks);
 }
 /* Thin electric arcs: card -> socket -> gem card, and Soulcore -> each power of the row below. */
@@ -1466,7 +1536,7 @@ function rtCard(){
   return head('The awakening',`${esc(i.name)} awakens`,`The Soulcore of ${i.name} burns at ${ROMAN[Math.min(X,11)]||X}. ${A?rtWho(A,1)+' feels it answer, a heartbeat inside the '+(i.base||'item').toLowerCase()+'.':''}`)
    +`<ul class="rsum"><li>Bound: <b>${esc(p.label)}</b></li><li>Forge cost: <b>${gp(cost)}</b>${retry?' (+25%, second attempt)':''}</li><li>Maturation: <b>${p.mat}</b>${bn===1?', halved by the boon':''}${retry?', +25%':''}</li>${bn?`<li>Boon: ${esc(RT_BOON[bn])}</li>`:''}
     ${T.map(m=>`<li>${rtNm(m)}: <b>${D[m.id].d} necrotic</b> and <b>${D[m.id].f} Exhaustion</b></li>`).join('')}</ul>
-   <div class="ract"><button class="go" data-v2="item">Back to ${esc(i.name)}</button>${more.length?`<button data-rt="again">Next rite: ${esc(rtPlan(more[0]).label)}</button>`:''}</div>`}
+   <div class="ract"><button class="go" data-v2="item">Back to ${esc(i.name)}</button><button data-sheet="1">Magic item sheet</button>${more.length?`<button data-rt="again">Next rite: ${esc(rtPlan(more[0]).label)}</button>`:''}</div>`}
  if(ph===6){const v=st.mishap&&st.mishap.v,B=st.bind||{};
   return head('The rite fails','The forge turns on you',`The soul tears free of the Soulcore. ${i.name} stays as it was.`)
    +`<div class="tray"><div class="trow">${rtDie(10,v||1,'fumble',{fresh:rtFresh('mis'),size:56})}<p class="${rtRv('mis')}"><b>Mishap ${v}.</b> ${esc(RT_MISHAP[v]||'')}</p></div></div><ul class="rsum">${(B.margin||0)<=-5?'<li>The parts moved in this rite are destroyed.</li>':''}<li>Nothing is bound, and no drain is taken.</li></ul>
@@ -1554,6 +1624,74 @@ function ritChange(t){const r=R();
  else if(t.matches('[data-own]'))t.classList.remove('bad');
 }
 
+/* ---------- Magic item sheet, in the D&D format (Eric 24/12: « Il faut un output d'objet magique format dnd ») ----------
+   Forged = what the rites have bound (slot.bound); Planned = what stands on the item page now.
+   Every power of the item shares one base (Eric 24/12): save DC 10 + SP (11 + SP with Potent Core), attack SP + 2. */
+let SHEET_MODE=null;
+const shForged=i=>({...i,slots:i.slots.map(s=>{const b=s.bound||{};return{g:b.g||null,c:b.c||null,bound:s.bound}})});
+const shStrip=h=>String(h).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+const shCap=s=>s.replace(/(\d+) per long rest/gi,'$1/long rest').replace(/(\d+)\/long rest/gi,'$1/Long Rest').replace(/(\d+)\/short rest/gi,'$1/Short Rest');
+const SH_TYPE={weapon:'Weapon',armor:'Armor',wondrous:'Wondrous Item',body:'Body Forging'};
+function sheetData(i0,mode){
+ const v=mode==='forged'?shForged(i0):i0,X=Math.min(itemPP(v),11),pot=potentOn(v),dc=(pot?11:10)+X,atk=X+2;
+ const lvN=TIERS.filter(([lv])=>X>=lv).length,tier=lvN?TIERS[lvN-1]:null;
+ const souls=[...new Set(v.slots.flatMap(s=>[s.g&&inv(s.g)&&inv(s.g).cre,s.c&&inv(s.c)&&catOf(inv(s.c))&&catOf(inv(s.c))[1]]).filter(Boolean))];
+ const base=(v.base||'').trim(),type=`${SH_TYPE[v.type]||'Wondrous Item'}${base?` (${base})`:''}`;
+ const rar=X?TIER[X]:'Common';
+ const P=[];/* paragraphs: {n:name, m:meta, t:text, note} */
+ const flav=`A soulforged ${(base||'item').toLowerCase()}${souls.length?`, set with the souls of ${souls.map(n=>'the '+n).join(', ').replace(/, ([^,]*)$/,' and $1')}`:''}. Its Soulcore burns at ${X?ROMAN[X]:'0'}${v.path?`, on the ${v.path} path`:''}.`;
+ P.push({n:'Soulcore',t:`Soulcore Power (SP) ${X}${tier?`, Soulcore Awakening ${tier[1]}`:''}. Every power of this item uses save DC ${dc} and attack bonus +${atk}${pot?' (Potent Core)':''}.`});
+ v.slots.forEach((s,k)=>{const c=s.c&&inv(s.c),row=c&&catOf(c);if(!row)return;
+  const rd=rdFor(row,v.type),extra=xcExtra(v,k);let meta='',text='';
+  if(rd){const [l1,l2]=rd.workshop_lines.map(t=>spText(t,X,pot));let u=rd.uses_text||'',t2=l2;
+   if(u&&t2.endsWith(' · '+u))t2=t2.slice(0,-u.length-3);
+   if(u&&extra){const m=u.match(/^(\d+)\/(.*)$/);if(m)u=`${+m[1]+extra}/${m[2]}`}
+   meta=[l1,u].filter(Boolean).join(' · ');text=t2}
+  else text=spText(String(row[6]||''),X,pot);
+  const notes=[shStrip(catNotes(v,k)),...limitsOf(row,v.type).map(x=>x)].filter(Boolean).join(' · ');
+  P.push({n:partName(row),m:shCap(meta),t:text.replace(/\s*·\s*$/,''),note:notes,src:`${row[1]}, ${row[4]} PP`})});
+ for(const [lv,rn,t] of TIERS){if(X<lv)break;const a=(v.aw||{})[lv]||{};
+  if(t.artifact){P.push({n:`Awakening ${rn}`,t:'Artifact awakening: the GM composes it.'});continue}
+  const mb=needOf(t).filter(x=>x!=='ed'&&!boostOf(v,x,a[x])).map(x=>RANK[x].toLowerCase()),me=t.edge&&!edgeDone(a.ed);
+  if(mb.length||me)P.push({n:`Awakening ${rn}`,t:`No ${[mb.length?mb.join(' or ')+' boost':'',me?'Edge':''].filter(Boolean).join(' or ')} chosen yet.`,dim:1});
+  for(const rk of ['ma','mi']){const b=boostOf(v,rk,a[rk]);if(!b)continue;
+   let tx=spText(String(b.text||''),X,pot).replace(/\bthe Soulcore Power \(SP\)/g,`the Soulcore Power (${X})`);
+   if(b.name==='Extra Charge'&&a.xc&&inv(a.xc)&&catOf(inv(a.xc)))tx+=` It is set on ${partName(catOf(inv(a.xc)))}.`;
+   P.push({n:b.name,m:shCap([`Awakening ${rn}, ${RANK[rk].toLowerCase()}`,boostLine(b)].filter(Boolean).join(' · ')),t:tx});
+   if(rk==='ma'&&b.edge&&edgeDone(a.me))P.push({n:'Edge',m:`Awakening ${rn}, ${b.name}`,t:`+2 to ${edgeText(a.me)} checks.`})}
+  if(t.edge&&edgeDone(a.ed))P.push({n:'Edge',m:`Awakening ${rn}`,t:`+2 to ${edgeText(a.ed)} checks.`})}
+ if(v.type==='body'){const hp=v.slots.reduce((t,x)=>t+(x.g&&inv(x.g)?inv(x.g).pp:0),0);if(hp)P.push({n:'Body Forging',t:`The implanted gems lower the bearer's hit point maximum by ${hp}. The item takes one attunement.`})}
+ if(X)P.push({n:'Rejection',t:`Once a day, if the Soulcore judges itself in bad hands, it can discharge: ${X}d10 necrotic damage to the bearer, half on a successful save against DC ${10+X}.`});
+ const pend=pendingOf(i0).length;
+ return{name:v.name||'Soulforged item',type,rar,flav,P,X,mode,pend,bound:i0.slots.some(s=>s.bound&&(s.bound.c||s.bound.g))}}
+function sheetMd(d){const L=[`#### ${d.name}`,`*${d.type}, ${d.rar} (Requires Attunement)*`,'',`*${d.flav}*`,''];
+ for(const p of d.P)L.push(`***${p.n}${p.m?` (${p.m})`:''}.*** ${p.t}${p.note?` *${p.note}*`:''}`,'');
+ return L.join('\n').trim()+'\n'}
+function sheetTxt(d){const L=[d.name.toUpperCase(),`${d.type}, ${d.rar} (Requires Attunement)`,'',d.flav,''];
+ for(const p of d.P)L.push(`${p.n}${p.m?` (${p.m})`:''}. ${p.t}${p.note?` ${p.note}`:''}`,'');
+ return L.join('\n').trim()+'\n'}
+function sheetHtml(d){
+ return `<article class="dnd" aria-label="${esc(d.name)}"><h2>${esc(d.name)}</h2><p class="dty">${esc(d.type)}, ${esc(d.rar)} (Requires Attunement)</p><hr>
+  <p class="dfl">${esc(d.flav)}</p>
+  ${d.P.map(p=>`<p${p.dim?' class="dn"':''}><b><i>${esc(p.n)}${p.m?` <span class="dm">(${esc(p.m)})</span>`:''}.</i></b> ${esc(p.t)}${p.note?` <i class="dn">${esc(p.note)}</i>`:''}</p>`).join('')}
+  ${d.P.length<=2&&!d.X?'<p class="dn">Nothing is bound to this item yet.</p>':''}</article>`}
+function openSheet(){const i=it(),dl=$('sheetDlg');if(!dl)return;
+ if(!SHEET_MODE||SHEET_MODE.id!==i.id)SHEET_MODE={id:i.id,m:i.slots.some(s=>s.bound&&(s.bound.c||s.bound.g))?'forged':'planned'};
+ const d=sheetData(i,SHEET_MODE.m);
+ dl.innerHTML=`<div class="shtop"><span class="dmode" role="group" aria-label="Which state of the item"><button data-shm="forged" aria-pressed="${d.mode==='forged'}" title="What the rites have bound">As forged</button><button data-shm="planned" aria-pressed="${d.mode==='planned'}" title="What stands on the item page now">As planned</button></span>
+  ${d.mode==='forged'&&d.pend?`<span class="shnote">${d.pend} change${d.pend>1?'s':''} on the item page still wait${d.pend>1?'':'s'} for a rite.</span>`:d.mode==='planned'&&d.pend?'<span class="shnote">Planned: not all of it is forged yet.</span>':''}</div>
+  <div class="shbody">${sheetHtml(d)}</div>
+  <div class="btns"><button data-shc="md" title="Markdown, for Obsidian or D&amp;D Beyond">Copy as Markdown</button><button data-shc="txt">Copy as text</button><button data-shc="print">Print</button><button data-shc="close">Close</button></div>`;
+ dl.querySelectorAll('[data-shm]').forEach(b=>b.addEventListener('click',()=>{SHEET_MODE.m=b.dataset.shm;openSheet()}));
+ dl.querySelectorAll('[data-shc]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.shc;
+  if(k==='close'){dl.close();return}
+  if(k==='print'){document.body.classList.add('shprint');const done=()=>{document.body.classList.remove('shprint');removeEventListener('afterprint',done)};addEventListener('afterprint',done);window.print();setTimeout(done,1500);return}
+  const txt=k==='md'?sheetMd(d):sheetTxt(d);
+  const ok=()=>toast(k==='md'?'Sheet copied as Markdown.':'Sheet copied as text.',1);
+  const fall=()=>{const ta=document.createElement('textarea');ta.value=txt;dl.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){toast('Copy failed: select the sheet and copy it.')}ta.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,fall);else fall()}));
+ if(!dl.open)dl.showModal()}
+
 
 /* ---------- routing & render ---------- */
 const VIEWS=['creatures','catalysts','inventory','item','ritual'];
@@ -1577,10 +1715,8 @@ const nymSync=()=>{['cNym','kNym'].forEach(id=>{if($(id))$(id).checked=NYM})};ny
 ['cNym','kNym'].forEach(id=>$(id)?.addEventListener('change',e=>{NYM=e.target.checked;CORE?.setNymedesEnabled(NYM);nymSync();render()}));
 $('kQ').addEventListener('input',e=>pSet('q',e.target.value.trim().toLowerCase()));
 $('kPa').addEventListener('change',e=>{const v=e.target.value;if(v&&PATHFAM[v])PF.it=PATHFAM[v];pSet('pa',v)});
-$('kIt').addEventListener('change',e=>{if(PF.pa&&PATHFAM[PF.pa]!==e.target.value)PF.pa=''});
-for(const [id,k] of [['kKind','kind'],['kIt','it'],['kEl','el'],['kCond','co'],['kSkill','sk'],['kUse','use'],['kType','type'],['kSort','sort']])$(id).addEventListener('change',e=>pSet(k,e.target.value));
-$('kMin').addEventListener('change',e=>{PF.min=+e.target.value;if(PF.max<PF.min)PF.max=PF.min;pShown=60;renderCatalysts()});
-$('kMax').addEventListener('change',e=>{PF.max=+e.target.value;if(PF.min>PF.max)PF.min=PF.max;pShown=60;renderCatalysts()});
+$('kCre').addEventListener('input',e=>pSet('cre',e.target.value.trim().toLowerCase()));
+for(const [id,k] of [['kKind','kind'],['kEl','el'],['kCond','co'],['kSkill','sk'],['kUse','use'],['kType','type'],['kSort','sort']])$(id).addEventListener('change',e=>pSet(k,e.target.value));
 $('kReset').addEventListener('click',()=>{pReset();renderCatalysts()});
 document.querySelectorAll('#nav [data-v]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.v)}));
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
@@ -1589,10 +1725,12 @@ let rzT=0;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{i
 document.addEventListener('click',e=>{if(!e.target.closest('#toast'))DENY='';
  const t=e.target;let d;
  if(t.closest('dialog')){if((d=t.closest('[data-pick]'))){const p=picks[+d.dataset.pick];if(mode==='tier'){const lv=dlg.dataset.lv,top=$('dList').scrollTop;p?.fn();save();render();tierDlg(+lv);$('dList').scrollTop=top;return}dlg.close();p?.fn();save();render()}return}
+ if(t.closest('[data-sheet]')){openSheet();return}
  if((d=t.closest('[data-cre]'))){curCre=d.dataset.cre;renderCreatures();return}
  if(t.closest('[data-cmore]')){cShown+=80;renderCreatures();return}
  if(t.closest('[data-pmore]')){pShown+=60;renderCatalysts();return}
- if((d=t.closest('[data-clr]'))){const k=d.dataset.clr;if(k==='pp'){PF.min=0;PF.max=99}else PF[k]='';if(k==='q')$('kQ').value='';pShown=60;renderCatalysts();return}
+ if((d=t.closest('[data-kf]'))){const [k,v]=d.dataset.kf.split('|');if(k==='pps'){const n=+v;PF.pps=!v?[]:PF.pps.includes(n)?PF.pps.filter(x=>x!==n):[...PF.pps,n]}else{PF[k]=v&&PF[k]!==v?v:'';if(k==='it'&&PF.pa&&PATHFAM[PF.pa]!==PF.it)PF.pa=''}pShown=60;renderCatalysts();return}
+ if((d=t.closest('[data-clr]'))){const k=d.dataset.clr;if(k==='pp')PF.pps=[];else PF[k]='';if(k==='q')$('kQ').value='';if(k==='cre')$('kCre').value='';pShown=60;renderCatalysts();return}
  if((d=t.closest('[data-peq]'))){const r=CATS[+d.dataset.peq],tg=r.t,fk=r.x.power.flat_key||'';pReset();PF.kind=tg.kind;if(tg.sk)PF.sk=tg.sk;else if(fk){PF.fk=fk;PF.fkName=sameAsLabel(r.x.power)}else if(tg.el.length)PF.el=tg.el[0];else if(tg.co.length)PF.co=tg.co[0];renderCatalysts();$('kList').scrollTop=0;toast('Every source of this power, cheapest first',1);return}
  if((d=t.closest('[data-pcre]'))){curCre=d.dataset.pcre;$('cQ').value='';go('creatures');return}
  if((d=t.closest('[data-soulc]'))){addCat(d.dataset.soulc,1);return}
