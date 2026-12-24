@@ -544,7 +544,7 @@ svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
 <script src="soulforge-data.js?v=20261223c"></script>
-<script src="soulcore-boosts.js?v=20261224c"></script>
+<script src="soulcore-boosts.js?v=20261224d"></script>
 <script src="javascripts/fh-soulforge-core.js?v=20261219a"></script>
 <script defer src="javascripts/fh-nav.js"></script>
 <script defer src="javascripts/fh-sidenav.js?v=c3498d0"></script>
@@ -681,6 +681,9 @@ function boostPool(i,rk){const F=S2.families[i.type],P=S2.paths[i.path],L=[];if(
  const add=(arr,src)=>(arr||[]).forEach(b=>L.push({...b,src}));
  if(rk==='mi'){add(F.minor,F.name);add(P&&P.minor,i.path)}else{add(F.major,F.name);add(P&&P.major,i.path);add(S2.common,'Common')}
  return L}
+/* Eric 24/12: a path can be limited to some armor weights (S2.paths[p].armor). */
+const ARMW={Padded:'light',Leather:'light','Studded Leather':'light',Hide:'medium','Chain Shirt':'medium','Scale Mail':'medium',Breastplate:'medium','Half Plate':'medium','Ring Mail':'heavy','Chain Mail':'heavy',Splint:'heavy',Plate:'heavy',Shield:'shield'};
+const armorErr=(i,p)=>{const w=i.type==='armor'&&p&&(S2.paths[p]||{}).armor;return w&&!w.includes(ARMW[i.base])?`${p} needs ${w.filter(x=>x!=='shield').join(' or ')} armor${w.includes('shield')?' or a shield':''}`:''};
 /* Activation, uses and duration of a boost on one line (Eric 23/12); uses and dur are filled in family by family. */
 const boostLine=b=>[b.when==='Permanent'&&b.uses?'':b.when,b.uses,b.dur==='Permanent'?'':b.dur].filter(Boolean).join(' · ');
 const boostOf=(i,rk,n)=>n?boostPool(i,rk).find(b=>b.name===n)||null:null;
@@ -704,7 +707,7 @@ const tierMissing=(i,t)=>{const a=(i.aw||{})[t.lv]||{};return [...needOf(t).filt
    (texts of the revised PDF 02 and REGLES-ACTUELLES, 21/12). */
 const PW=p=>{const t=(p.text||'')+' '+(p.effect||''),dmg=!!p.dice&&/damage/i.test(t),heal=!!p.dice&&/regain|heal/i.test(t),atk=!!p.attack||/spell attack/i.test(t),area=['A','B','C','D'].includes(p.area);return{t,dmg,heal,dice:dmg||heal,atk,area,single:p.area==='single',spell:!!p.spell,conc:!!p.concentration,save:!!p.dc,elem:p.type==='elemental',magic:/magic action/i.test(p.activation||t),ranged:/ranged/i.test(t)}};
 const BOOSTNOTE={'Heavy Dice':w=>w.dice&&'1s and 2s count as 3','True Focus':w=>w.atk&&'+1 to hit','Fine Tuning':w=>w.dice&&'reroll 1 die',
- 'Element Shift':w=>w.elem&&'swap its element','Distant Spell':w=>w.spell&&'double range','Extended Spell':w=>w.spell&&(w.conc||/minute|hour/i.test(w.t))&&'double duration',
+ 'Element Shift':w=>w.elem&&'swap its element','Distant Spell':w=>w.spell&&'double range','Extended Catalyst':w=>(w.conc||/minute|hour/i.test(w.t))&&'double duration','Extended Spell':w=>w.spell&&(w.conc||/minute|hour/i.test(w.t))&&'double duration',
  'Silent Spell':w=>w.spell&&'no Verbal component','Quick Trigger':w=>w.magic&&'as a Bonus Action','Delayed Spark':w=>w.dice&&!w.conc&&'delay to your next turn',
  'Selective Field':w=>w.area&&'spare 2 creatures','Twin Target':w=>w.single&&'second target','Overtone':w=>w.save&&'Disadvantage on the 1st save',
  'Spark Jump':w=>w.atk&&'1d4 to an enemy near the target','Wind Shear':w=>w.atk&&w.ranged&&'ignore Half Cover','Seeking':w=>w.atk&&'reroll a miss',
@@ -1038,6 +1041,7 @@ function forgeState(i){
  const X=itemPP(i),why=[];
  i.slots.forEach((s,k)=>{const g=s.g&&inv(s.g),c=s.c&&inv(s.c);if(c&&!g)why.push(`Slot ${ROM[k]}: a catalyst needs a soulgem.`);if(c&&g&&ppOf(c)>g.pp)why.push(`Slot ${ROM[k]}: ${ppOf(c)} PP catalyst in a ${g.pp} PP gem.`);if(c&&!fits(catOf(c),i.type,i.path))why.push(`Slot ${ROM[k]}: ${bindMsg(catOf(c),i.type,i.path)}`)});
  if(X>11)why.push(`${X} PP: an item holds 11 PP at most.`);
+ {const er=armorErr(i,i.path);if(er)why.push(`${er}, and ${i.base} is ${ARMW[i.base]==='shield'?'a shield':ARMW[i.base]}.`)}
  {const er=weaponBonusError(i.slots.filter(x=>x.c&&inv(x.c)).map(x=>catOf(inv(x.c))));if(er)why.push(`Catalysts: ${er}.`)}
  const p=pendingOf(i);
  if(why.length)return{st:'red',why};
@@ -1051,11 +1055,11 @@ const eyeIcon=rn=>`<svg class="eye" viewBox="0 0 64 32" aria-hidden="true"><path
 function renderItem(){
  itemContext(it());
  const i=it(),X=itemPP(i),T=TYPES[i.type];
- if(!T.bases.includes(i.base))i.base=T.bases[0];const sh=shapeOf(i);if(WAS[i.path])i.path=WAS[i.path];if(i.picks){delete i.picks;i.aw={}}if(!i.aw)i.aw={};for(const a of Object.values(i.aw))if(a){if(a.ma==='Smite')a.ma='Power Lash';if(a.ma==='Short Passage')a.ma='Ambush';if(a.mi==='Weather Eye')a.mi="Forager's Eye";if(a.mi==='Ford Sense')a.mi='Safe Crossing';if(a.mi==='Pinning Cut')a.mi='Pinning Attack'}if(i.path&&!T.paths.includes(i.path)){i.path='';i.aw={}}
+ if(!T.bases.includes(i.base))i.base=T.bases[0];const sh=shapeOf(i);if(WAS[i.path])i.path=WAS[i.path];if(i.picks){delete i.picks;i.aw={}}if(!i.aw)i.aw={};for(const a of Object.values(i.aw))if(a){if(a.ma==='Smite')a.ma='Power Lash';if(a.ma==='Short Passage')a.ma='Ambush';if(a.mi==='Weather Eye')a.mi="Forager's Eye";if(a.mi==='Ford Sense')a.mi='Safe Crossing';if(a.mi==='Pinning Cut')a.mi='Pinning Attack';if(i.type==='armor'&&a.mi==='Extended Spell')a.mi='Extended Catalyst';if(a.mi==='Unmovable')a.mi='Grounding'}if(i.path&&!T.paths.includes(i.path)){i.path='';i.aw={}}
  $('iHead').innerHTML=`<input id="iName" value="${esc(i.name)}" aria-label="Item name">
   <div class="bx"><select id="iType" aria-label="Type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${i.type===k?'selected':''}>${t.l}</option>`).join('')}</select>
   <select id="iBase" aria-label="Item">${T.bases.map(b=>`<option ${i.base===b?'selected':''}>${b}</option>`).join('')}</select>
-  <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>{const n=i.slots.filter(x=>x.c&&inv(x.c)&&!fits(catOf(inv(x.c)),i.type,p)).length;return `<option value="${p}" ${i.path===p?'selected':''}>${p}${n?` (${n} catalyst${n>1?'s':''} off this path)`:''}</option>`}).join('')}</select></div>`;
+  <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>{const n=i.slots.filter(x=>x.c&&inv(x.c)&&!fits(catOf(inv(x.c)),i.type,p)).length;return `<option value="${p}" ${i.path===p?'selected':''} ${i.path!==p&&armorErr(i,p)?'disabled':''}>${p}${armorErr(i,p)?` (${S2.paths[p].armor.join(', ')})`:''}${n?` (${n} catalyst${n>1?'s':''} off this path)`:''}</option>`}).join('')}</select></div>`;
  const lvN=TIERS.filter(t=>X>=t[0]).length;
  $('iPow').innerHTML=`<span${X?` title="${TIER[Math.min(X,11)]}"`:''}>Soulcore Power (SP) ${X}</span><span>Awakening level ${lvN?eyeIcon(TIERS[lvN-1][1]):'none'}</span>${i.type==='body'?(()=>{const gp=i.slots.reduce((t,x)=>t+(x.g&&inv(x.g)?inv(x.g).pp:0),0);return `<span class="hpc" title="Body Forging: the bearer's hit point maximum drops by the total PP capacity of the implanted gems while they bear them (Araags are exempt). One attunement for the whole, none with Body Forge Adept.">Max HP −${gp} · 1 attunement</span>`})():''}`;
  $('iCats').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat v5${isBound(s,'c')?' bnd':''}${OPENC.has(k)?' open':''}" id="cc${k}" data-exp="${k}" title="Click to see the whole card" style="--fc:${COL(ppOf(c))}"><span class="ttab">Catalyst</span><span class="ptab r" id="pp${k}"><span class="pp2 orb" title="${ppOf(c)} PP"><span class="v"><b>${ppOf(c)}</b><i>P</i><small>p</small></span></span></span><b class="t" title="${esc(catOf(c)[0])}">${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span>${fits(catOf(c),i.type,i.path)&&readingsOf(catOf(c))?'':`<span class="itm${fits(catOf(c),i.type,i.path)?'':' no'}" title="${esc(fits(catOf(c),i.type,i.path)?pathsLabel(catOf(c)):bindMsg(catOf(c),i.type,i.path))}">${itemsHtml(catOf(c))}</span>`}${limitsOf(catOf(c),i.type).length?`<span class="lim">${FAML[i.type]}: ${esc(limitsOf(catOf(c),i.type).join(' · '))}</span>`:''}${catOf(c).x&&catOf(c).x.power&&catOf(c).x.power.desc?`<i class="fl">${esc(catOf(c).x.power.desc)}</i>`:''}${rdFor(catOf(c),i.type)?rdBlock(rdFor(catOf(c),i.type),true,false,xcExtra(i,k)):`<div class="e c">${esc(catOf(c)[6])}</div>`}${catFoot(i,k)}</div>`:`<div class="fr scard empty v5" id="cc${k}"><span class="ttab">Catalyst</span><b class="t"><span class="emp">Empty</span></b></div>`;
@@ -1101,7 +1105,7 @@ function renderItem(){
   else if(pd.length)t=`Press Soulforge to bind ${pd.length} change${pd.length>1?'s':''}, one rite each, DC ${12+X}.`;
   else if(free>=0)t=`Everything is bound. Add a soulgem to slot ${ROM[free]} to make the Soulcore grow.`;
   else t='Everything is bound. Swap a soulgem for a stronger one to make the Soulcore grow.';
-  if(X<3&&sl.some(x=>x.g)&&noc<0)t+=' No power is awake yet: the first one wakes at 3 PP.';
+  if(X<3&&sl.some(x=>x.g)&&noc<0)t+=' No power is awake yet: the first one wakes at 3 SP.';
   const short=X>=3?[sum.uses.length?'Per long rest: '+sum.uses.map(esc).join(', '):'',sum.edges.length?'Edge '+sum.edges.map(esc).join(', '):'',].filter(Boolean).join(' · '):'';
   SUMLINE=short; /* Eric 22/12: the summary line is no longer shown (Next step box, under Soulforge); kept as the button tooltip */
   $('iGuide').innerHTML=`<b>Next step</b>${DENY?`<span class="deny">${esc(DENY)}</span>`:`<span>${esc(t)}</span>`}`;}
