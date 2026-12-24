@@ -211,31 +211,31 @@ A gem can grow and take its new catalyst in the same rite. **The DC** is 12 + th
 
 ## 6. The Soulcore
 
-Every soulforged item is a **Soulcore**: an awakened object that holds Soulgems and their catalysts, grows through its **Soulcore awakenings** and learns to know its bearer. Its **Soulcore Power** is the total PP it holds; a catalyst's own PP are its **Catalyst Power**.
+Every soulforged item is a **Soulcore**: an awakened object that holds Soulgems and their catalysts, grows through its **Soulcore awakenings** and learns to know its bearer. The PP of a catalyst are its **Catalyst Power (CP)**, and the CP of an item is the total of its catalysts, 11 at most. That total is also its **Soulcore Power (SP)**.
 
 - **Birth.** Bring to the first rite an object of excellent make, set with a small gem worth 10 gp. A fraction of the attunee's life passes into it. It does not hurt.
 - **Growth.** The drain of each rite feeds it: life, and a little of the bearer's nature.
 - **One Soulcore per character,** Body Forging included.
 - **One path.** The item follows one of the three paths of its family, and draws its boosts and its Edges from it.
 
-| Soulcore Power | Awakening | What it gives |
+| Catalyst Power | Awakening | What it gives |
 | --- | --- | --- |
-| 3 | I | a minor boost |
-| 5 | II | a major boost |
-| 7 | III | a major boost and a minor boost |
-| 9 | IV | a major boost, a minor boost and an Edge |
-| 11 | V | an Artifact awakening, composed by the GM |
+| 3 CP | I | a minor boost |
+| 5 CP | II | a major boost |
+| 7 CP | III | a major boost and a minor boost |
+| 9 CP | IV | a major boost, a minor boost and an Edge |
+| 11 CP | V | an Artifact awakening, composed by the GM |
 
-- **Boosts** come from the sheet of your item's family or of its path. From 5 PP you can also take one of the three common majors. A boost has one use per long rest, unless it is permanent or says otherwise; taking a limited boost again adds one use.
+- **Boosts** come from the sheet of your item's family or of its path. From 5 CP you can also take one of the three common majors. A boost has one use per long rest, unless it is permanent or says otherwise; taking a limited boost again adds one use.
 - **An Edge** is +2 to one skill, or to two different tools, of your path.
 - **One at a time.** You can trigger only one boost per roll, attack or activation. Edges and permanent boosts always apply.
-- **Rejection.** A Soulcore does not accept just any bearer, least of all the one who killed its last. Once a day, if it judges itself in bad hands, it can discharge: 1d10 necrotic damage per point of Soulcore Power, half on a save against DC 10 + the Soulcore Power.
+- **Rejection.** A Soulcore does not accept just any bearer, least of all the one who killed its last. Once a day, if it judges itself in bad hands, it can discharge: 1d10 necrotic damage per SP, half on a save against DC 10 + SP.
 
 Some paths can give the item a life of its own, with one of their majors:
 
 - **Waking Mind** (Warden, Aegis, Stillwater, Oracle). The Soulcore wakes: it has a mind of its own and speaks to you by telepathy. Choose one skill or two tools of its path: it gives you an Edge on their checks. Once per long rest, it can concentrate in your place on one effect of the Soulcore (a catalyst or a boost of this item, never your own spells). The normal rules of Concentration apply, and your own Concentration stays free. Whenever you or the item takes damage, you make one Constitution save (DC 10 or half the damage, whichever is higher, up to 30) for your effect and the item's; a failure ends both. The item's effect also ends if you have the Incapacitated condition, die, or no longer hold or wear the item.
 - **Soul Familiar** (Wayfarer, Shade, Wildblood, Hearth). The soul of the item projects a form; the item itself doesn't change, and keeps all its powers. As a Magic action, you make the projection appear within 30 ft of you or fade. It is a familiar, as with *Find Familiar*, with no components, and it has the AC and Hit Points of the form you choose. While it is within 100 ft of you, it can take a Reaction to deliver a Touch of the Soulcore, as it does for a spell with a range of touch. It can be hurt, but its damage never reaches the item. At 0 HP, it fades and can't appear again until you finish a Long Rest.
-- **Greater Familiar** (same paths, requires Soul Familiar). The projection can also take the form of an Imp, Pseudodragon, Quasit, Skeleton, Sphinx of Wonder, Sprite or Venomous Snake. When you take the Attack action, you can forgo one of your attacks to let it make one attack with its Reaction. If it forces a save, the DC is 10 + the Soulcore Power. While it is within 100 ft of you, it can take a Reaction when you activate a ranged or area effect of the Soulcore: the effect starts from its space.
+- **Greater Familiar** (same paths, requires Soul Familiar). The projection can also take the form of an Imp, Pseudodragon, Quasit, Skeleton, Sphinx of Wonder, Sprite or Venomous Snake. When you take the Attack action, you can forgo one of your attacks to let it make one attack with its Reaction. If it forces a save, the DC is 10 + SP. While it is within 100 ft of you, it can take a Reaction when you activate a ranged or area effect of the Soulcore: the effect starts from its space.
 
 All the boosts are in the [Soulforge Workshop](https://noirchicot.github.io/fh-phb/soulforge-workshop.html), on the page of your item.
 
@@ -351,7 +351,7 @@ The one the item binds to. Present for the whole rite, and always takes a share 
 A soulforged item leaves the forge already attuned to its attunee. Body Forging takes one slot in all.
 
 #### Awakening
-A step of the Soulcore, or Soulcore awakening, reached at a Soulcore Power of 3, 5, 7, 9 and 11. Each one gives boosts, an Edge, or both.
+A step of the Soulcore, or Soulcore awakening, reached when the item's total Catalyst Power (CP) is 3, 5, 7, 9 and 11. Each one gives boosts, an Edge, or both.
 
 #### Body Forging
 Setting spirit gems in your own flesh instead of an object: three gems and three catalysts at most, one attunement slot in all, and −1 to your hit point maximum per PP of the gems.
@@ -360,13 +360,13 @@ Setting spirit gems in your own flesh instead of an object: three gems and three
 A gift of the forge, rolled when the Soulforger beats the DC by 5 or rolls a Natural 20.
 
 #### Boost
-A power of the Soulcore itself, minor or major, chosen at an awakening. One use per long rest, unless it is permanent or says otherwise. Its save DC is 10 + the Soulcore Power.
+A power of the Soulcore itself, minor or major, chosen at an awakening. One use per long rest, unless it is permanent or says otherwise. Its save DC is 10 + the Soulcore Power (SP).
 
 #### Catalyst
 The magic of an item, taken from a creature. A Soulgem carries one, of at most its PP. Its card says how it is used, what it does and how many uses it has.
 
 #### Catalyst Power
-The PP of one catalyst. It sets the catalyst's save DC (10 + Catalyst Power) and its attack bonus (Catalyst Power + 2).
+**CP.** The PP of one catalyst. It sets the catalyst's save DC (10 + CP) and its attack bonus (CP + 2). The CP of an item is the total of its catalysts, 11 at most: it opens the Soulcore awakenings.
 
 #### Catalyst Strike
 How a weapon or a Body Forging delivers an offensive catalyst. It always costs a Magic action: make one normal attack with the weapon or your Unarmed Strike and, on a hit, add the catalyst's effect to its damage. 2 uses per long rest, expended on a miss.
@@ -375,7 +375,7 @@ How a weapon or a Body Forging delivers an offensive catalyst. It always costs a
 Those who take part in the rite: the Soulforger, the performers and one helper. Together, at most the item's total PP.
 
 #### Common majors
-The three major boosts open to every path from 5 PP. **Potent Core:** +1 to the save DC of your catalysts. **True Focus:** +1 to their attack rolls, weapon attacks excluded. **Extra Charge:** +1 use for one catalyst you choose.
+The three major boosts open to every path from 5 CP. **Potent Core:** +1 to the save DC of your catalysts. **True Focus:** +1 to their attack rolls, weapon attacks excluded. **Extra Charge:** +1 use for one catalyst you choose.
 
 #### Conditions
 As a rule, what a catalyst inflicts lasts until the end of your next turn, unless its card says 1 minute: the target then repeats the save at the end of each of its turns. Paralyzed, Stunned and Incapacitated always allow a save first, last until the end of the target's next turn, and leave the catalyst only 1 use.
@@ -387,7 +387,7 @@ A catalyst's dice are not doubled on a Critical Hit, except those of an On-Hit.
 What a rite takes from the circle once the power is bound: 1d10 necrotic damage and 1 level of Exhaustion per PP of the item's new total.
 
 #### Edge
-+2 to a roll; two [edges](skills-synergies.md#what-an-edge-is) make Advantage. The Soulcore gives one at 9 PP: one skill, or two tools, of its path. Some catalysts give one too.
++2 to a roll; two [edges](skills-synergies.md#what-an-edge-is) make Advantage. The Soulcore gives one at 9 CP: one skill, or two tools, of its path. Some catalysts give one too.
 
 #### Essence
 The power a creature's body held, drawn from its signature organ into a gem by *Transfer Essence*. Not its soul.
@@ -450,13 +450,13 @@ One who performs in the circle: Performance (Charisma), DC 8 + the catalyst's PP
 What a Touch becomes when the creature struck from afar: same bonus, same action, same uses, kept on a miss. On a weapon, that catalyst is a Catalyst Strike.
 
 #### Rejection
-The discharge of a Soulcore that judges itself in bad hands, once a day: 1d10 necrotic damage per point of Soulcore Power, half on a save.
+The discharge of a Soulcore that judges itself in bad hands, once a day: 1d10 necrotic damage per point of Soulcore Power (SP), half on a save.
 
 #### Resistance
 A catalyst that protects you from one damage type, always on. As a Bonus Action, you can turn it outward: the next attack you make or spell you cast this turn deals that type instead, and you lose the Resistance until the start of your next turn.
 
 #### Save DC
-10 + the Catalyst Power, whoever bears the item. An offensive catalyst that asks for a save instead of an attack roll, as areas do, costs a Magic action and has 2 uses per long rest.
+10 + the Catalyst Power (CP), whoever bears the item. An offensive catalyst that asks for a save instead of an attack roll, as areas do, costs a Magic action and has 2 uses per long rest.
 
 #### Soul-bound object
 The item that holds the gems: a sword, a cloak, a ring, made under the core rules in any material. It has no PP.
@@ -465,7 +465,7 @@ The item that holds the gems: a sword, a cloak, a ring, made under the core rule
 An awakened object: a soul-bound object that can hold Soulgems and the catalysts they carry, three of each at most. It is born at its first rite from a fraction of the attunee's life, grows through its Soulcore awakenings and learns to know its bearer. One per character.
 
 #### Soulcore Power
-The total PP the Soulcore holds, 11 at most. It sets its awakenings, the save DC of its boosts (10 + Soulcore Power) and the strength of several of them.
+**SP.** The power the Soulcore draws from its catalysts, equal to their total CP. It sets the save DC of its boosts (10 + SP) and the strength of several of them.
 
 #### Soulforge
 The forge, and the rite that binds a gem and its catalyst into an object, in one roll.
@@ -501,7 +501,7 @@ A weapon holds one +X bonus, and one catalyst of extra damage beside it. Without
 The rarity that goes with the PP, from Common at 1 PP to Epic+ at 11.
 
 #### Touch
-How a Wondrous item delivers an offensive catalyst. It always costs a Magic action: a melee spell attack with a bonus of the Catalyst Power + 2, fixed by the item and not by you. 2 uses per long rest, kept on a miss. Armor never makes one.
+How a Wondrous item delivers an offensive catalyst. It always costs a Magic action: a melee spell attack with a bonus of the Catalyst Power (CP) + 2, fixed by the item and not by you. 2 uses per long rest, kept on a miss. Armor never makes one.
 
 #### Transfer Essence
 The 1st-level spell that draws a creature's Essence into a gem, within the hour of its death. No check.
