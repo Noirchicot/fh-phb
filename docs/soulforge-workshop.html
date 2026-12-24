@@ -544,7 +544,7 @@ svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
 <script src="soulforge-data.js?v=20261224b"></script>
-<script src="soulcore-boosts.js?v=20261224g"></script>
+<script src="soulcore-boosts.js?v=20261224h"></script>
 <script src="javascripts/fh-soulforge-core.js?v=20261219a"></script>
 <script defer src="javascripts/fh-nav.js"></script>
 <script defer src="javascripts/fh-sidenav.js?v=c3498d0"></script>
@@ -702,11 +702,11 @@ const tierDone=(i,t)=>{const a=(i.aw||{})[t.lv]||{};return needOf(t).every(k=>k=
 const tierMissing=(i,t)=>{const a=(i.aw||{})[t.lv]||{};return [...needOf(t).filter(k=>k==='ed'?!edgeDone(a.ed):!boostOf(i,k,a[k])),...(boostOf(i,'ma',a.ma)&&!xcOK(i,a)?['xc']:[]),...(!meOK(i,a)?['me']:[]),...(!needOK(i,a,t.lv)?['rq']:[])]};
 /* Uses per long rest: one per choice, a repeated limited boost adds a use; a permanent one stays on and never stacks. */
 /* Footer of a catalyst card on the item page: DC and uses per long rest, with what the Soulcore adds
-   (Potent Core +1 DC; Extra Charge +1 use on the catalyst the player chose for it, Eric 22/12). */
+   (Potent Core: DC 11 + SP, Eric 24/12; Extra Charge +1 use on the catalyst the player chose for it, Eric 22/12). */
 /* Eric 22/12: a short reminder, at the foot of a catalyst card, of each chosen boost that changes what it does
    (texts of the revised PDF 02 and REGLES-ACTUELLES, 21/12). */
-const PW=p=>{const t=(p.text||'')+' '+(p.effect||''),dmg=!!p.dice&&/damage/i.test(t),heal=!!p.dice&&/regain|heal/i.test(t),atk=!!p.attack||/spell attack/i.test(t),area=['A','B','C','D'].includes(p.area);return{t,dmg,heal,dice:dmg||heal,atk,area,single:p.area==='single',spell:!!p.spell,conc:!!p.concentration,save:!!p.dc,elem:p.type==='elemental',magic:/magic action/i.test(p.activation||t),ranged:/ranged/i.test(t)}};
-const BOOSTNOTE={'Heavy Dice':w=>w.dice&&'1s and 2s count as 3','True Focus':w=>w.atk&&'+1 to hit','Fine Tuning':w=>w.dice&&'reroll 1 die',
+const PW=p=>{const t=(p.text||'')+' '+(p.effect||''),dmg=!!p.dice&&/damage/i.test(t),heal=!!p.dice&&/regain|heal/i.test(t),atk=!!p.attack||/spell attack/i.test(t),area=['A','B','C','D'].includes(p.area);return{t,dmg,heal,dice:dmg||heal,atk,hit:atk||(p.readings||[]).some(r=>['Catalyst Strike','Touch','On-Hit','Ranged attack'].includes(r.delivery)),area,single:p.area==='single',spell:!!p.spell,conc:!!p.concentration,save:!!p.dc,elem:p.type==='elemental',magic:/magic action/i.test(p.activation||t),ranged:/ranged/i.test(t)}};
+const BOOSTNOTE={'Heavy Dice':w=>w.dice&&'1s and 2s count as 3','True Focus':w=>w.hit&&'+1 to hit','Fine Tuning':w=>w.dice&&'reroll 1 die',
  'Element Shift':w=>w.elem&&'swap its element','Distant Spell':w=>w.spell&&'double range','Extended Catalyst':w=>(w.conc||/minute|hour/i.test(w.t))&&'double duration',
  'Silent Spell':w=>w.spell&&'no Verbal component','Quick Trigger':w=>w.magic&&'as a Bonus Action','Delayed Spark':w=>w.dice&&!w.conc&&'delay to your next turn',
  'Selective Field':w=>w.area&&'spare 2 creatures','Twin Target':w=>w.single&&'second target','Overtone':w=>w.save&&'Disadvantage on the 1st save',
@@ -720,8 +720,8 @@ const xcExtra=(i,k)=>{const X=itemPP(i);return TIERS.filter(([lv,,t])=>X>=lv&&!t
 function catFoot(i,k){const X=itemPP(i),picks=TIERS.filter(([lv,,t])=>X>=lv&&!t.artifact).map(([lv])=>(i.aw||{})[lv]||{}),has=n=>picks.filter(a=>a.ma===n||a.mi===n).length;
  const extra=picks.filter(a=>a.ma==='Extra Charge'&&a.xc&&a.xc===i.slots[k].c).length;
  const c=inv(i.slots[k].c),p=catOf(c).x.power,out=[];
- if(readingsOf(catOf(c))){if(p.dc&&has('Potent Core'))out.push('+1 DC <i>(Potent Core)</i>');return (out.length?`<span class="foot">${out.join(' · ')}</span>`:'')+catNotes(i,k)}
- if(p.dc)out.push(`Save DC ${p.dc+(has('Potent Core')?1:0)}${has('Potent Core')?' <i>(Potent Core)</i>':''}`);
+ if(readingsOf(catOf(c))){if(p.dc&&has('Potent Core'))out.push(`Save DC ${11+X} <i>(Potent Core)</i>`);return (out.length?`<span class="foot">${out.join(' · ')}</span>`:'')+catNotes(i,k)}
+ if(p.dc)out.push(`Save DC ${has('Potent Core')?11+X:p.dc}${has('Potent Core')?' <i>(Potent Core)</i>':''}`);
  if(p.uses)out.push(`${p.uses+extra}/${p.track==='short rest'?'short rest':'long rest'}${extra?' <i>(Extra Charge)</i>':''}`);
  else if(!p.dice&&!p.spell)out.push('Always on');
  return (out.length?`<span class="foot">${out.join(' · ')}</span>`:'')+catNotes(i,k)}

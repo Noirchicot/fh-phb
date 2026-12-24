@@ -226,7 +226,7 @@ Every soulforged item is a **Soulcore**: an awakened object that holds Soulgems 
 | 9 SP | IV | a major boost, a minor boost and an Edge |
 | 11 SP | V | an Artifact awakening, composed by the GM |
 
-- **Boosts** come from the sheet of your item's family or of its path. From 5 SP you can also take one of the three common majors. A boost has one use per long rest, unless it is permanent or says otherwise; taking a limited boost again adds one use.
+- **Boosts** come from the sheet of your item's family or of its path. Potent Core, True Focus and Extra Charge are on the sheet of every family. A boost has one use per long rest, unless it is permanent or says otherwise; taking a limited boost again adds one use.
 - **An Edge** is +2 to one skill, or to two different tools, of your path.
 - **One at a time.** You can trigger only one boost per roll, attack or activation. Edges and permanent boosts always apply.
 - **Rejection.** A Soulcore does not accept just any bearer, least of all the one who killed its last. Once a day, if it judges itself in bad hands, it can discharge: 1d10 necrotic damage per SP, half on a save against DC 10 + SP.
@@ -375,7 +375,7 @@ How a weapon or a Body Forging delivers an offensive catalyst. It always costs a
 Those who take part in the rite: the Soulforger, the performers and one helper. Together, at most the item's total PP.
 
 #### Common majors
-The three major boosts open to every path from 5 SP. **Potent Core:** +1 to the save DC of your catalysts. **True Focus:** +1 to their attack rolls, weapon attacks excluded. **Extra Charge:** +1 use for one catalyst you choose.
+The three major boosts on the sheet of every family. **Potent Core:** the save DC of your catalysts becomes 11 + Soulcore Power (SP). **True Focus:** +1 to every attack roll tied to a catalyst's power, Catalyst Strike and On-Hit included. **Extra Charge:** +1 use for one catalyst you choose, once per catalyst.
 
 #### Conditions
 As a rule, what a catalyst inflicts lasts until the end of your next turn, unless its card says 1 minute: the target then repeats the save at the end of each of its turns. Paralyzed, Stunned and Incapacitated always allow a save first, last until the end of the target's next turn, and leave the catalyst only 1 use.
@@ -456,7 +456,7 @@ The discharge of a Soulcore that judges itself in bad hands, once a day: 1d10 ne
 A catalyst that protects you from one damage type, always on. As a Bonus Action, you can turn it outward: the next attack you make or spell you cast this turn deals that type instead, and you lose the Resistance until the start of your next turn.
 
 #### Save DC
-10 + the Catalyst Power (CP), whoever bears the item. An offensive catalyst that asks for a save instead of an attack roll, as areas do, costs a Magic action and has 2 uses per long rest.
+10 + the Catalyst Power (CP), whoever bears the item. With Potent Core, it is 11 + the Soulcore Power (SP) instead. An offensive catalyst that asks for a save instead of an attack roll, as areas do, costs a Magic action and has 2 uses per long rest.
 
 #### Soul-bound object
 The item that holds the gems: a sword, a cloak, a ring, made under the core rules in any material. It has no PP.
