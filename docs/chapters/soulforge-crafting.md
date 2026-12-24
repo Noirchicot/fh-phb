@@ -216,7 +216,7 @@ Every soulforged item is a **Soulcore**: an awakened object that holds Soulgems 
 - **Birth.** Bring to the first rite an object of excellent make, set with a small gem worth 10 gp. A fraction of the attunee's life passes into it. It does not hurt.
 - **Growth.** The drain of each rite feeds it: life, and a little of the bearer's nature.
 - **One Soulcore per character,** Body Forging included.
-- **One path.** The item follows one of the three paths of its family, and draws its boosts and its Edges from it.
+- **One path.** The item follows one of the three paths of its family, and draws its boosts and its Edges from it. Shade fits only light or medium armor, and Bastion medium or heavy armor or a shield.
 
 | Soulcore Power | Awakening | What it gives |
 | --- | --- | --- |
@@ -435,7 +435,7 @@ What goes wrong when the forge fails by 5 or more, or fails twice.
 A catalyst that adds dice to your hits. It starts when you hit, with no action: for 1 minute, each hit with the weapon or your Unarmed Strike deals the extra damage, that first hit included. 2 uses per long rest. On a Wondrous item, the same catalyst is a Touch.
 
 #### Path
-The way an item follows, one of three per family. Weapon: Warden, Wayfarer, Reaver. Armor: Shade, Aegis, Bastion. Body Forging: Wildblood, Stillwater, Bloodfire. Wondrous: Oracle, Tempest, Hearth. It opens its own boosts and Edges, and some catalysts fit only some paths.
+The way an item follows, one of three per family. Weapon: Warden, Wayfarer, Reaver. Armor: Shade, Aegis, Bastion. Body Forging: Wildblood, Stillwater, Bloodfire. Wondrous: Oracle, Tempest, Hearth. It opens its own boosts and Edges, and some catalysts fit only some paths. Shade needs light or medium armor; Bastion, medium or heavy armor or a shield.
 
 #### Performer
 One who performs in the circle: Performance (Charisma), DC 8 + the catalyst's PP. Each success gives the Soulforger +2.
