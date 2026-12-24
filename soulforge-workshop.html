@@ -543,7 +543,7 @@ svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
 </div>
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
-<script src="soulforge-data.js?v=20261224b"></script>
+<script src="soulforge-data.js?v=20261224c"></script>
 <script src="soulcore-boosts.js?v=20261224i"></script>
 <script src="javascripts/fh-soulforge-core.js?v=20261219a"></script>
 <script defer src="javascripts/fh-nav.js"></script>
@@ -586,7 +586,7 @@ function synthReadings(p,name,eff){const F=SYNTH_FIX[name];if(F)return [{label:'
 const readingsOf=c=>{const p=(c.x||{}).power;if(!p)return null;if(p.readings)return p.readings;if(p._rd===undefined)p._rd=synthReadings(p,c[0],c[6]);return p._rd};
 /* Eric 24/12: every catalyst has DC 10 + SP and attack SP + 2 (SP = the item's Soulcore Power; Potent Core: DC 11 + SP).
    The catalogue still prints numbers made from the catalyst's own PP: they are replaced here, for display. Without an item, the formula shows. */
-const spText=(t,sp,pot)=>t.replace(/\bDC (?:\d+|10 \+ SP)/g,sp?`DC ${(pot?11:10)+sp}`:'DC 10 + SP').replace(/\b(Touch|[Aa]ttack) (?:\+\d+|SP \+ 2)/g,(m,a)=>`${a} ${sp?'+'+(sp+2):'SP + 2'}`);
+const spText=(t,sp,pot)=>t.replace(/\bDC (?:10 \+ SP|\d+)/g,sp?`DC ${(pot?11:10)+sp}`:'DC 10 + SP').replace(/\b(Touch|[Aa]ttack) (?:\+\d+|SP \+ 2)/g,(m,a)=>`${a} ${sp?'+'+(sp+2):'SP + 2'}`);
 function rdBlock(r,ws,dual,extra=0,lbl=false,sp=0,pot=false){const [l1,l2]=(ws?r.workshop_lines:r.index_lines).map(t=>spText(t,sp,pot));let u=r.uses_text||'',t2=l2;
  if(u&&t2.endsWith(' · '+u))t2=t2.slice(0,-u.length-3);
  if(u&&extra){const m=u.match(/^(\d+)\/(.*)$/);if(m)u=`${+m[1]+extra}/${m[2]}`}
