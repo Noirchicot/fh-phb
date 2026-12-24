@@ -53,7 +53,7 @@ One table holds the numbers of the Soulforge. A creature's CR gives the PP of it
 How to read it:
 
 - **A part's PP** comes from the creature it was taken from. A CR 9 dragon gives a 5-PP Essence, and its breath sac a catalyst of up to 5 PP.
-- **Forge DC** is **12 + the item's total PP**, the power you bind included.
+- **Forge DC** is **12 + the item's Soulcore Power (SP)**, the total PP of its catalysts, the power you bind included. Each performer who succeeds lowers it by 2.
 - **An item holds 11 PP at most**, the last row: its hardest roll is DC 23.
 - **Maturation** follows **the catalyst you bind**.
 - **Forge cost** follows the **total PP of the item's catalysts**: each roll pays the difference (section 3.4).
@@ -115,13 +115,13 @@ Each attempt takes 1 minute: a **Hunting** check, DC 12 + CR. The skill of the c
 
 You come to the Soulforge with everything ready: the object made, the Soulgems filled, the catalysts identified. Each power is bound by its own rite: one Soulgem, the catalyst it carries, one roll. Check the three laws, then the rite begins.
 
-**The roll.** The **Soulforger** leads the rite and rolls **Soulforging Tools (Charisma)** against the forge DC: **12 + the item's total PP**, this power included. Anyone at least Novice with Soulforging Tools can lead: every Soulforge keeps its grimoire.
+**The roll.** The **Soulforger** leads the rite and rolls **Soulforging Tools (Charisma)** against the forge DC: **12 + the item's Soulcore Power (SP)**, this power included. Anyone at least Novice with Soulforging Tools can lead: every Soulforge keeps its grimoire.
 
 **The circle.** Others can join the rite:
 
-- **Performers.** Anyone can perform. Each rolls Performance (Charisma) once, DC 8 + the PP of the catalyst. Each success gives **+2** to the Soulforger.
+- **Performers.** Anyone can perform. Each rolls Performance (Charisma) once, DC 8 + SP. Each success lowers the forge DC by **2**: one success at most per performer.
 - **A helper.** One member who does not perform and is at least Novice with Soulforging Tools can Help: the Soulforger rolls with **Advantage**.
-- **Size.** Soulforger, performers and helper together are at most the item's total PP, this power included. A 1-PP item is forged alone.
+- **Size.** Soulforger, performers and helper together are at most the item's SP, this power included. An item of 1 SP is forged alone.
 - **The attunee**, the one the item will bind to, must be present for the whole rite. They can lead, perform, help or watch.
 - **The Soulsmith** who owns the forge can lead, perform, or stay out of it, as agreed.
 
@@ -133,7 +133,7 @@ You come to the Soulforge with everything ready: the object made, the Soulgems f
 
 **The price.** You pay the forge cost of the item's new total, minus what its earlier powers already paid.
 
-**The drain.** Once the power is bound, the rite takes its due in life: **1d10 necrotic damage and 1 level of [Exhaustion](fates-hand-mechanic.md#exhaustion) per PP of the item's new total**. The Soulforger shares both among the circle as they like, themselves included, but the attunee takes at least 1 of each. Everyone in the circle then makes a Charisma save, DC 12 + that total: a success halves their share (round down, minimum 1). For a 1-PP item, forged alone, the attunee stands outside the circle and takes their share with no save. The [Scepter of Bozetius](magic-items.md#scepter-of-bozetius) halves the necrotic damage.
+**The drain.** Once the power is bound, the rite takes its due in life: **1d10 necrotic damage and 1 level of [Exhaustion](fates-hand-mechanic.md#exhaustion) per point of the item's new SP**. The Soulforger shares both among the circle as they like, themselves included, but the attunee takes at least 1 of each. Everyone in the circle then makes a Charisma save, DC 12 + SP: a success halves their share (round down, minimum 1). For an item of 1 SP, forged alone, the attunee stands outside the circle and takes their share with no save. The [Scepter of Bozetius](magic-items.md#scepter-of-bozetius) halves the necrotic damage.
 
 **Time.** One day of work at the forge per rite, then the item matures for the time on the catalyst's row, watched over by whoever keeps the Soulforge. Several rites in one visit: the days of work add up, and the item matures once, for the longest time.
 
@@ -161,7 +161,7 @@ A soulforged item is never replaced: it is forged again to grow. Each change is 
 | **Remove a power** | pull a gem and its catalyst, to free a place |
 | **Grow a Soulgem** | one gem gains +1 PP, once per gem ever; pay the next gem value |
 
-A gem can grow and take its new catalyst in the same rite. **The DC** is 12 + the item's total PP once the change is made; **maturation** follows the catalyst bound, or one day for a rite that binds none.
+A gem can grow and take its new catalyst in the same rite. **The DC** is 12 + the item's SP once the change is made; **maturation** follows the catalyst bound, or one day for a rite that binds none.
 
 **Gold.** Pay the forge cost of the new total minus that of the old one, so growing step by step costs the same as forging it all at once. Never less than half the item's forge cost: a swap or a removal moves little or no PP, but it is still a rite.
 
@@ -372,7 +372,7 @@ The magic of an item, taken from a creature. A Soulgem carries one, of at most i
 How a weapon or a Body Forging delivers an offensive catalyst. It always costs a Magic action: make one normal attack with the weapon or your Unarmed Strike and, on a hit, add the catalyst's effect to its damage. 2 uses per long rest, expended on a miss.
 
 #### Circle
-Those who take part in the rite: the Soulforger, the performers and one helper. Together, at most the item's total PP.
+Those who take part in the rite: the Soulforger, the performers and one helper. Together, at most the item's SP.
 
 #### Common majors
 The three major boosts on the sheet of every family. An item can take only one of them. **Potent Core:** the save DC of your catalysts becomes 11 + Soulcore Power (SP). **True Focus:** +1 to every attack roll tied to a catalyst's power, Catalyst Strike and On-Hit included. **Extra Charge:** +1 use for one catalyst you choose.
@@ -408,7 +408,7 @@ Another name for [Exhaustion](fates-hand-mechanic.md#exhaustion): −1 to every 
 The gold the forge asks, read on the PP ladder at the total PP of the item's catalysts, 11 at most. Each rite pays the difference.
 
 #### Forge DC
-The DC of the Soulforger's roll: 12 + the item's total PP, the power being bound included.
+The DC of the Soulforger's roll: 12 + the item's Soulcore Power (SP), the power being bound included. Each performer who succeeds lowers it by 2.
 
 #### Harvest
 Taking the parts of a slain creature, within 1d4 minutes: Hunting, DC 12 + its CR.
@@ -438,7 +438,7 @@ A catalyst that adds dice to your hits. It starts when you hit, with no action: 
 The way an item follows, one of three per family. Weapon: Warden, Wayfarer, Reaver. Armor: Shade, Aegis, Bastion. Body Forging: Wildblood, Stillwater, Bloodfire. Wondrous: Oracle, Tempest, Hearth. It opens its own boosts and Edges, and some catalysts fit only some paths. Shade needs light or medium armor; Bastion, medium or heavy armor or a shield.
 
 #### Performer
-One who performs in the circle: Performance (Charisma), DC 8 + the catalyst's PP. Each success gives the Soulforger +2.
+One who performs in the circle: Performance (Charisma), DC 8 + SP. Each success lowers the forge DC by 2, one success at most per performer.
 
 #### Power Points
 **PP.** The single scale of the Soulforge, from 1 to 11. A creature's parts have PP set by its CR: 1 PP for CR 1–2, and one more for every two CR. An item holds 11 PP at most.
