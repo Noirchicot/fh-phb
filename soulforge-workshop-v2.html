@@ -544,7 +544,7 @@ svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
 <script src="soulforge-data.js?v=20261223c"></script>
-<script src="soulcore-boosts.js?v=20261224a"></script>
+<script src="soulcore-boosts.js?v=20261224b"></script>
 <script src="javascripts/fh-soulforge-core.js?v=20261219a"></script>
 <script defer src="javascripts/fh-nav.js"></script>
 <script defer src="javascripts/fh-sidenav.js?v=c3498d0"></script>
@@ -790,7 +790,7 @@ function demo(){
  const g4=add({k:'g',pp:4,cre:'Tyrannosaurus Rex'}),g2=add({k:'g',pp:2,cre:'Nightmare'}),g1=add({k:'g',pp:1,cre:'Animated Armor'}),g3=add({k:'g',pp:3,cre:'Troll'});add({k:'g',pp:5,cre:'Guardian Naga'});
  const c4=add({k:'c',key:'Serrated Rex Fang|Tyrannosaurus Rex'}),c2=add({k:'c',key:'Charred Iron Horseshoe|Nightmare'}),c1=add({k:'c',key:'Visor of the Hollow Sentinel|Animated Armor'}),c3=add({k:'c',key:'Ever-Knitting Heart of the Troll|Troll'});
  ['Blessed Coil of the Naga Sentinel|Guardian Naga','Crackling Gullet Shard|Young Blue Dragon','Mane of Smoldering Dusk|Nightmare'].forEach(key=>add({k:'c',key}));
- const a={...blankItem(),name:'Wardbrand',path:'Warden',aw:{3:{mi:'Hold Back',ed:{s:'Vigilance'}}}};
+ const a={...blankItem(),name:'Wardbrand',path:'Warden',aw:{3:{mi:'Watch Call',ed:{s:'Vigilance'}}}};
  a.slots=[{g:g4,c:c4},{g:g2,c:c2},{g:g1,c:c1}].map((s,i)=>({...s,bound:i<2?{g:s.g,c:s.c}:null}));
  const b={...blankItem(),name:'Mantle of Embers',type:'wondrous',base:'Cloak'};b.slots[0]={g:g3,c:c3,bound:{g:g3,c:c3}};
  return{inv,items:[a,b],curItem:a.id,fast:'c'};
@@ -1057,7 +1057,7 @@ function renderItem(){
   <select id="iBase" aria-label="Item">${T.bases.map(b=>`<option ${i.base===b?'selected':''}>${b}</option>`).join('')}</select>
   <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>{const n=i.slots.filter(x=>x.c&&inv(x.c)&&!fits(catOf(inv(x.c)),i.type,p)).length;return `<option value="${p}" ${i.path===p?'selected':''}>${p}${n?` (${n} catalyst${n>1?'s':''} off this path)`:''}</option>`}).join('')}</select></div>`;
  const lvN=TIERS.filter(t=>X>=t[0]).length;
- $('iPow').innerHTML=`<span${X?` title="${TIER[Math.min(X,11)]}"`:''}>Soulcore power ${X} PP</span><span>Awakening level ${lvN?eyeIcon(TIERS[lvN-1][1]):'none'}</span>${i.type==='body'?(()=>{const gp=i.slots.reduce((t,x)=>t+(x.g&&inv(x.g)?inv(x.g).pp:0),0);return `<span class="hpc" title="Body Forging: the bearer's hit point maximum drops by the total PP capacity of the implanted gems while they bear them (Araags are exempt). One attunement for the whole, none with Body Forge Adept.">Max HP −${gp} · 1 attunement</span>`})():''}`;
+ $('iPow').innerHTML=`<span${X?` title="${TIER[Math.min(X,11)]}"`:''}>Soulcore Power (SP) ${X}</span><span>Awakening level ${lvN?eyeIcon(TIERS[lvN-1][1]):'none'}</span>${i.type==='body'?(()=>{const gp=i.slots.reduce((t,x)=>t+(x.g&&inv(x.g)?inv(x.g).pp:0),0);return `<span class="hpc" title="Body Forging: the bearer's hit point maximum drops by the total PP capacity of the implanted gems while they bear them (Araags are exempt). One attunement for the whole, none with Body Forge Adept.">Max HP −${gp} · 1 attunement</span>`})():''}`;
  $('iCats').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat v5${isBound(s,'c')?' bnd':''}${OPENC.has(k)?' open':''}" id="cc${k}" data-exp="${k}" title="Click to see the whole card" style="--fc:${COL(ppOf(c))}"><span class="ttab">Catalyst</span><span class="ptab r" id="pp${k}"><span class="pp2 orb" title="${ppOf(c)} PP"><span class="v"><b>${ppOf(c)}</b><i>P</i><small>p</small></span></span></span><b class="t" title="${esc(catOf(c)[0])}">${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span>${fits(catOf(c),i.type,i.path)&&readingsOf(catOf(c))?'':`<span class="itm${fits(catOf(c),i.type,i.path)?'':' no'}" title="${esc(fits(catOf(c),i.type,i.path)?pathsLabel(catOf(c)):bindMsg(catOf(c),i.type,i.path))}">${itemsHtml(catOf(c))}</span>`}${limitsOf(catOf(c),i.type).length?`<span class="lim">${FAML[i.type]}: ${esc(limitsOf(catOf(c),i.type).join(' · '))}</span>`:''}${catOf(c).x&&catOf(c).x.power&&catOf(c).x.power.desc?`<i class="fl">${esc(catOf(c).x.power.desc)}</i>`:''}${rdFor(catOf(c),i.type)?rdBlock(rdFor(catOf(c),i.type),true,false,xcExtra(i,k)):`<div class="e c">${esc(catOf(c)[6])}</div>`}${catFoot(i,k)}</div>`:`<div class="fr scard empty v5" id="cc${k}"><span class="ttab">Catalyst</span><b class="t"><span class="emp">Empty</span></b></div>`;
   return card.replace(/<\/div>$/,`${pmTabs('l','addc','remc',k,c,'a catalyst')}</div>`)}).join('');
  $('iGems').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const g=s.g&&inv(s.g);
@@ -1089,7 +1089,7 @@ function renderItem(){
  $('iTree').innerHTML=`<div class="g">${TIERS.map(([lv,rn,t],n)=>{if(X<lv)return '';
   if(t.artifact)return `<div class="fr tier on bnd" id="tv${n}" title="${esc(S2.rules.artifact||'')}"><span class="ey" title="Soulcore Awakening ${rn}">${eyeIcon(rn)}</span><b class="ch">Artifact</b><span class="d">The GM composes this awakening freely.</span></div>`;
   const a=i.aw[lv]||{},done=tierDone(i,t);
-  return `<div class="fr tier on pick${done?' bnd':''}" id="tv${n}" data-addt="${lv}" role="button" tabindex="0" aria-label="${done?'Change':'Choose'} the boosts of Soulcore Awakening ${rn}"><span class="ey" title="Soulcore Awakening ${rn} · ${lv} PP">${eyeIcon(rn)}</span>${needOf(t).map(k=>k==='ed'?blk('ed',null,edgeText(edgeDone(a.ed)&&a.ed)):blk(k,boostOf(i,k,a[k]),a[k]&&boostOf(i,k,a[k])?a[k]:'').replace(/(<\/span>)$/,k==='ma'&&a[k]==='Extra Charge'?(xcOK(i,a)?`<span class="xcl">+1 use → ${esc(partName(catOf(inv(a.xc))))}</span>$1`:'<span class="xcl miss">Choose the catalyst that gains the use</span>$1'):k==='ma'&&(majOf(i,a)||{}).edge?(edgeDone(a.me)?`<span class="xcl">Edge → ${esc(edgeText(a.me))}</span>$1`:'<span class="xcl miss">Choose its Edge</span>$1'):k==='ma'&&!needOK(i,a,lv)?`<span class="xcl miss">Requires ${esc(majOf(i,a).needs)}</span>$1`:'$1')).join('')}</div>`}).join('')}</div>`;
+  return `<div class="fr tier on pick${done?' bnd':''}" id="tv${n}" data-addt="${lv}" role="button" tabindex="0" aria-label="${done?'Change':'Choose'} the boosts of Soulcore Awakening ${rn}"><span class="ey" title="Soulcore Awakening ${rn} · ${lv} CP">${eyeIcon(rn)}</span>${needOf(t).map(k=>k==='ed'?blk('ed',null,edgeText(edgeDone(a.ed)&&a.ed)):blk(k,boostOf(i,k,a[k]),a[k]&&boostOf(i,k,a[k])?a[k]:'').replace(/(<\/span>)$/,k==='ma'&&a[k]==='Extra Charge'?(xcOK(i,a)?`<span class="xcl">+1 use → ${esc(partName(catOf(inv(a.xc))))}</span>$1`:'<span class="xcl miss">Choose the catalyst that gains the use</span>$1'):k==='ma'&&(majOf(i,a)||{}).edge?(edgeDone(a.me)?`<span class="xcl">Edge → ${esc(edgeText(a.me))}</span>$1`:'<span class="xcl miss">Choose its Edge</span>$1'):k==='ma'&&!needOK(i,a,lv)?`<span class="xcl miss">Requires ${esc(majOf(i,a).needs)}</span>$1`:'$1')).join('')}</div>`}).join('')}</div>`;
  const F=forgeState(i);
  {const sl=i.slots,pd=pendingOf(i),free=sl.findIndex((x,k)=>k<NSLOT(i)&&!x.g),noc=sl.findIndex(x=>x.g&&!x.c);let t;
   const todo=i.path?TIERS.find(([lv,,t])=>!t.artifact&&X>=lv&&!tierDone(i,t)):null,miss=todo?tierMissing(i,todo[2]).map(k=>k==='ed'?'its Edge':k==='ma'?'a major boost':k==='xc'?'the catalyst that Extra Charge feeds':k==='me'?'the Edge of '+a0(i,todo):k==='rq'?majOf(i,(i.aw||{})[todo[0]]).needs+', which '+a0(i,todo)+' requires':'a minor boost'):[];
@@ -1144,7 +1144,7 @@ function pickGem(k){const cur=it().slots[k].c&&inv(it().slots[k].c),need=cur?ppO
 function pickTier(lv){const i=it();
  if(!i.path){toast('Choose a path first, in the box at the top.');return}
  const t=TIERS.find(x=>x[0]===lv);if(!t)return;
- openDlg('tier',`Soulcore Awakening ${t[1]} · ${lv} PP`,`${S2.rules.uses||''}`,{list:[]});dlg.dataset.lv=lv;tierDlg(lv)}
+ openDlg('tier',`Soulcore Awakening ${t[1]} · ${lv} CP`,`${S2.rules.uses||''}`,{list:[]});dlg.dataset.lv=lv;tierDlg(lv)}
 function tierDlg(lv){const i=it(),t=TIERS.find(x=>x[0]===lv)[2],a=(i.aw[lv]=i.aw[lv]||{}),acts=[],P=S2.paths[i.path]||{skills:[],tools:[]};
  const on=fn=>acts.push(fn)-1;
  const taken=new Set();for(const [l2] of TIERS){const b=i.aw[l2]||{};for(const k of ['ma','mi']){const o=boostOf(i,k,b[k]);if(o&&o.perm)taken.add(o.name)}}
