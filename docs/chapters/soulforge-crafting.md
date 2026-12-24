@@ -449,6 +449,9 @@ One who performs in the circle: Performance (Charisma), DC 8 + the catalyst's PP
 #### Ranged spell attack
 What a Touch becomes when the creature struck from afar: same bonus, same action, same uses, kept on a miss. On a weapon, that catalyst is a Catalyst Strike.
 
+#### Reaction catalyst
+A catalyst you use with your Reaction, when the trigger written on its card happens. You still have one Reaction per round, however many of these catalysts you bear. A parry that doesn't stop the blow doesn't expend its use.
+
 #### Rejection
 The discharge of a Soulcore that judges itself in bad hands, once a day: 1d10 necrotic damage per point of Soulcore Power (SP), half on a save.
 
