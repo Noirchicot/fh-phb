@@ -796,13 +796,12 @@ let uidN=Date.now();const uid=()=>'u'+(uidN++).toString(36);
 const blankItem=()=>({id:uid(),name:'New item',type:'weapon',base:'Longsword',path:'',slots:[0,1,2].map(()=>({g:null,c:null,bound:null})),aw:{},rite:null});
 function demo(){
  const inv=[],add=o=>{const u=uid();inv.push({u,...o});return u};
- const g4=add({k:'g',pp:4,cre:'Tyrannosaurus Rex'}),g2=add({k:'g',pp:2,cre:'Nightmare'}),g1=add({k:'g',pp:1,cre:'Animated Armor'}),g3=add({k:'g',pp:3,cre:'Troll'});add({k:'g',pp:5,cre:'Guardian Naga'});
- const c4=add({k:'c',key:'Serrated Rex Fang|Tyrannosaurus Rex'}),c2=add({k:'c',key:'Charred Iron Horseshoe|Nightmare'}),c1=add({k:'c',key:'Visor of the Hollow Sentinel|Animated Armor'}),c3=add({k:'c',key:'Ever-Knitting Heart of the Troll|Troll'});
- ['Blessed Coil of the Naga Sentinel|Guardian Naga','Crackling Gullet Shard|Young Blue Dragon','Mane of Smoldering Dusk|Nightmare'].forEach(key=>add({k:'c',key}));
+ const g4=add({k:'g',pp:4,cre:'Tyrannosaurus Rex'}),g2=add({k:'g',pp:2,cre:'Nightmare'}),g1=add({k:'g',pp:1,cre:'Animated Armor'});add({k:'g',pp:3,cre:'Troll'});add({k:'g',pp:5,cre:'Guardian Naga'});
+ const c4=add({k:'c',key:'Serrated Rex Fang|Tyrannosaurus Rex'}),c2=add({k:'c',key:'Charred Iron Horseshoe|Nightmare'}),c1=add({k:'c',key:'Visor of the Hollow Sentinel|Animated Armor'});
+ ['Ever-Knitting Heart of the Troll|Troll','Blessed Coil of the Naga Sentinel|Guardian Naga','Crackling Gullet Shard|Young Blue Dragon','Mane of Smoldering Dusk|Nightmare'].forEach(key=>add({k:'c',key}));
  const a={...blankItem(),name:'Wardbrand',path:'Warden',aw:{3:{mi:'Watch Call',ed:{s:'Vigilance'}}}};
  a.slots=[{g:g4,c:c4},{g:g2,c:c2},{g:g1,c:c1}].map((s,i)=>({...s,bound:i<2?{g:s.g,c:s.c}:null}));
- const b={...blankItem(),name:'Mantle of Embers',type:'wondrous',base:'Cloak'};b.slots[0]={g:g3,c:c3,bound:{g:g3,c:c3}};
- return{inv,items:[a,b],curItem:a.id,fast:'c'};
+ return{inv,items:[a],curItem:a.id,fast:'c'};
 }
 let store=null;try{store=JSON.parse(localStorage.getItem(LS))}catch(e){}
 if(!store||!store.chars||!Object.keys(store.chars).length)store={cur:'Bob (example)',chars:{'Bob (example)':demo()}};
@@ -840,14 +839,16 @@ function invFrame(e,acts=''){
  if(e.k==='e')return gemFrame(e.pp,e.cre,{ess:1,sub:infLine(e.pp),acts:`<button data-infuse="${e.u}">Infuse</button>`+acts});
  return `<div class="fr"><div class="grow">${rawIcon(e.name)}<div><b class="t">${esc(e.cre)} ${esc(e.name)}</b><span class="o">${esc(CRE[e.cre]?.type||'Material')} · raw ingredient, no PP</span></div></div>${acts?`<div class="acts">${acts}</div>`:''}</div>`;
 }
-function itemFrame(i){const X=itemPP(i);return `<div class="fr click" style="--fc:${COL(Math.min(X,11))}" data-open="${i.id}" tabindex="0"><span class="ppo">${ppOrb(X)}</span><div class="grow"><img class="ti" src="${IMG}${shapeOf(i).img}.webp?v=20261220" alt="" loading="lazy"><div><b class="t">${esc(i.name)}</b><span class="o">${esc(i.base)} · ${TYPES[i.type].l}${i.path?' · '+esc(i.path):''}</span><div class="mini">${i.slots.map(s=>{const g=s.g&&inv(s.g);return g?gemIcon(g.pp):'<span class="gi none"><span></span></span>'}).join('')}</div></div></div><div class="e">${X?TIER[Math.min(X,11)]:'No power yet'}${pendingOf(i).length?' · <span style="color:var(--warn)">changes waiting for the forge</span>':''}</div></div>`}
+/* Eric 24/12: one Soulcore per character. Older saves keep their extra items until the player removes them. */
+const oneNote=()=>ch().items.length>1?`<p class="note" style="color:var(--warn)">One Soulcore per character. Remove the extra ones: their gems and catalysts stay in the inventory.</p>`:'<p class="note">One Soulcore per character, Body Forging included.</p>';
+function itemFrame(i){const X=itemPP(i);return `<div class="fr click" style="--fc:${COL(Math.min(X,11))}" data-open="${i.id}" tabindex="0"><span class="ppo">${ppOrb(X)}</span><div class="grow"><img class="ti" src="${IMG}${shapeOf(i).img}.webp?v=20261220" alt="" loading="lazy"><div><b class="t">${esc(i.name)}</b><span class="o">${esc(i.base)} · ${TYPES[i.type].l}${i.path?' · '+esc(i.path):''}</span><div class="mini">${i.slots.map(s=>{const g=s.g&&inv(s.g);return g?gemIcon(g.pp):'<span class="gi none"><span></span></span>'}).join('')}</div></div></div><div class="e">${X?TIER[Math.min(X,11)]:'No power yet'}${pendingOf(i).length?' · <span style="color:var(--warn)">changes waiting for the forge</span>':''}</div>${ch().items.length>1?`<div class="acts"><button data-delitem="${i.id}">Remove</button></div>`:''}</div>`}
 
 /* ---------- fast inventory ---------- */
-const FT=[['i','Soulforged items'],['c','Catalysts'],['g','Soulgems']];
+const FT=[['i','Soulcore'],['c','Catalysts'],['g','Soulgems']];
 function fastActs(e){if(e.k==='r'||usedIn(e.u))return `<button data-rm="${e.u}" aria-label="Remove">✕</button>`;return `<button data-set="${e.u}">Set in ${esc(it().name)}</button><button data-rm="${e.u}" aria-label="Remove">✕</button>`}
 function renderFast(){
  const c=ch(),f=(c.fast&&c.fast!=='r')?c.fast:'c';
- const body=f==='i'?(c.items.map(itemFrame).join('')+'<button data-newitem="1">+ New soulforged item</button>'):(c.inv.filter(e=>e.k===f).map(e=>invFrame(e,fastActs(e))).join('')||`<p class="empty">Nothing here yet.</p>`);
+ const body=f==='i'?(c.items.map(itemFrame).join('')+oneNote()):(c.inv.filter(e=>e.k===f).map(e=>invFrame(e,fastActs(e))).join('')||`<p class="empty">Nothing here yet.</p>`);
  document.querySelectorAll('.fast').forEach(el=>{el.innerHTML=`<h2>Fast inventory · ${esc(store.cur)}</h2><div class="ftabs" role="tablist">${FT.map(([k,l])=>`<button role="tab" data-ft="${k}" aria-selected="${k===f}">${l}</button>`).join('')}</div><div class="list">${body}</div>`});
 }
 
@@ -1033,10 +1034,10 @@ function targetNote(){const i=it(),s=i.slots[target.slot],g=s.g&&inv(s.g);return
 
 /* ---------- Inventory ---------- */
 function renderInventory(){
- context(store.cur,ch().items.length+' items',ch().inv.length+' components','Select a component to inspect it.');
+ context(store.cur,ch().items.length+(ch().items.length>1?' Soulcores':' Soulcore'),ch().inv.length+' components','Select a component to inspect it.');
  const c=ch(),col=(k,l,body,btn='')=>`<div class="col"><h2>${l}${btn}</h2><div class="list">${body}</div></div>`;
  const part=k=>c.inv.filter(e=>e.k===k).map(e=>invFrame(e,`<button data-rm="${e.u}" aria-label="Remove">✕</button>`)).join('')||'<p class="empty">Nothing yet. Find some in the Creature or Catalyst Index.</p>';
- $('invCols').innerHTML=col('i','Soulforged items',c.items.map(itemFrame).join(''),'<button data-newitem="1">+ New</button>')+col('c','Catalysts',part('c'))+col('g','Soulgems & essences',(c.inv.some(e=>e.k==='g'||e.k==='e')?part('g')+part('e').replace(/<p class="empty">.*<\/p>/,''):part('g')));
+ $('invCols').innerHTML=col('i','Soulcore',c.items.map(itemFrame).join('')+oneNote(),'')+col('c','Catalysts',part('c'))+col('g','Soulgems & essences',(c.inv.some(e=>e.k==='g'||e.k==='e')?part('g')+part('e').replace(/<p class="empty">.*<\/p>/,''):part('g')));
  $('charSel').innerHTML=Object.keys(store.chars).map(n=>`<option ${n===store.cur?'selected':''}>${esc(n)}</option>`).join('');
  $('invCols').querySelectorAll('.fr').forEach(el=>el.tabIndex=0);
 }
@@ -1142,9 +1143,10 @@ function drawLinks(){
 
 /* ---------- picker dialog ---------- */
 let mode='',picks=[];const dlg=$('dlg');
+let delI=null;
 function openDlg(m,title,note,{input=false,text=null,list=null}={}){mode=m;$('dT').textContent=title;$('dN').textContent=note;$('dIn').hidden=!input;$('dIn').value='';$('dTa').hidden=text===null;$('dTa').value=text||'';
  picks=list||[];$('dList').hidden=!list;$('dList').innerHTML=(list||[]).map((p,k)=>`<div data-pick="${k}" style="cursor:pointer">${p.html}</div>`).join('');
- $('dList').classList.remove('tierl');dlg.classList.toggle('wide',m==='tier');$('dCopy').hidden=m!=='exp';$('dOk').hidden=m==='pick'||m==='tier';$('dOk').textContent=m==='exp'?'Close':m==='del'?'Delete':m==='infuse'?'Infuse':'OK';$('dCancel').textContent=m==='pick'?'Close':m==='tier'?'Done':'Cancel';$('dCancel').hidden=m==='exp';dlg.showModal()}
+ $('dList').classList.remove('tierl');dlg.classList.toggle('wide',m==='tier');$('dCopy').hidden=m!=='exp';$('dOk').hidden=m==='pick'||m==='tier';$('dOk').textContent=m==='exp'?'Close':m==='del'?'Delete':m==='delitem'?'Remove':m==='infuse'?'Infuse':'OK';$('dCancel').textContent=m==='pick'?'Close':m==='tier'?'Done':'Cancel';$('dCancel').hidden=m==='exp';dlg.showModal()}
 function pickCat(k){const i=it(),g=i.slots[k].g&&inv(i.slots[k].g);if(!g){toast(`Set a soulgem in slot ${ROM[k]} first.`);return}
  const fit=ch().inv.filter(e=>e.k==='c'&&!usedIn(e.u)&&ppOf(e)<=g.pp&&fits(catOf(e),i.type,i.path));
  openDlg('pick',`Catalyst for slot ${ROM[k]}`,`From the inventory: up to ${g.pp} PP, and only what ${THIS[i.type]}${i.path?` on the ${i.path} path`:''} can bind.`,{list:[...fit.map(e=>({html:invFrame(e),fn:()=>setInItem(e.u,k)})),{html:`<button style="width:100%">Find one in the Catalyst Index</button>`,fn:()=>{target={kind:'c',slot:k};pReset();PF.max=g.pp;PF.it=i.type;PF.pa=i.path||'';go('catalysts')}}]})}
@@ -1370,8 +1372,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('#toast'))DENY='';
  if((d=t.closest('[data-ft]'))){ch().fast=d.dataset.ft;save();renderFast();return}
  if((d=t.closest('[data-set]'))){if(setInItem(d.dataset.set,target&&inv(d.dataset.set).k===target.kind?target.slot:null))target=null;save();render();return}
  if((d=t.closest('[data-rm]'))){const u=d.dataset.rm,o=usedIn(u);if(o){const s=o.i.slots[o.s];if(s.g===u){s.g=null;s.c=null}else s.c=null}ch().inv=ch().inv.filter(x=>x.u!==u);save();render();return}
+ if((d=t.closest('[data-delitem]'))){const x=ch().items.find(i=>String(i.id)===d.dataset.delitem);if(x&&ch().items.length>1){delI=x.id;openDlg('delitem',`Remove “${x.name}”?`,'Its gems and catalysts stay in the inventory. Its boosts are lost.')}return}
  if((d=t.closest('.fr[data-open]'))){ch().curItem=d.dataset.open;save();go('item');return}
- if((d=t.closest('[data-newitem]'))){const x=blankItem();ch().items.push(x);ch().curItem=x.id;save();go('item');return}
  if((d=t.closest('[data-addc]'))){pickCat(+d.dataset.addc);return}
  if((d=t.closest('[data-addg]'))){pickGem(+d.dataset.addg);return}
  if((d=t.closest('[data-remc]'))){it().slots[+d.dataset.remc].c=null;save();render();return}
@@ -1399,6 +1401,7 @@ $('dCancel').onclick=()=>dlg.close();
 $('dCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('dTa').value);toast('Copied.',1)}catch(e){$('dTa').select();toast('Select all and copy by hand.')}};
 $('dOk').onclick=()=>{
  if(mode==='new'){const n=$('dIn').value.trim();if(!n){toast('Give a name.');return}if(store.chars[n]){toast('That name exists.');return}const x=blankItem();store.chars[n]={inv:[],items:[x],curItem:x.id,fast:'c'};store.cur=n}
+ else if(mode==='delitem'){const c=ch();if(c.items.length>1)c.items=c.items.filter(i=>i.id!==delI);if(!c.items.some(i=>i.id===c.curItem))c.curItem=c.items[0].id}
  else if(mode==='del'){delete store.chars[store.cur];if(!Object.keys(store.chars).length)store.chars['Bob (example)']=demo();store.cur=Object.keys(store.chars)[0]}
  else if(mode==='imp'){try{const o=JSON.parse($('dTa').value);if(!o.name||!Array.isArray(o.inv)||!Array.isArray(o.items))throw 0;const{name,...rest}=o;store.chars[name]=rest;store.cur=name}catch(e){toast('That text is not an exported character.');return}}
  else if(mode==='infuse'){const e=inv(infU);dlg.close();if(e){e.k='g';toast(`${e.pp} PP Soulgem of ${e.cre} infused.`,1);if(infForge&&setInItem(e.u,infSlot)){target=null;save();go('item');return}}target=null;save();render();return}
