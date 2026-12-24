@@ -544,7 +544,7 @@ svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
 <script src="soulforge-data.js?v=20261224b"></script>
-<script src="soulcore-boosts.js?v=20261224h"></script>
+<script src="soulcore-boosts.js?v=20261224i"></script>
 <script src="javascripts/fh-soulforge-core.js?v=20261219a"></script>
 <script defer src="javascripts/fh-nav.js"></script>
 <script defer src="javascripts/fh-sidenav.js?v=c3498d0"></script>
@@ -566,7 +566,7 @@ const itemsLine=c=>{const parts=FAMS.map(f=>famPart(c,f)).filter(Boolean);return
 const itemsHtml=c=>{const l=itemsLine(c);if(l==='Versatile'||!l)return esc(l);const parts=l.split(' · ');return parts.map((x,k)=>`<span class="nw">${esc(x)}${k<parts.length-1?' ·':''}</span>`).join(' ')};
 /* Eric 23/12: catalyst card with one or two readings (rebake offensif). Line 1 = mode · detail, line 2 = effect · uses.
    A block such as « kept on a miss », « +1d6 Necrotic damage » or « 2/long rest » never splits across two lines. */
-const NBR=/([+]?\d+d\d+(?: [A-Z][a-z]+)?(?: damage)?|\d+\/long rest(?: <i>\(Extra Charge\)<\/i>)?|kept on a miss|used even on a miss|expended (?:only |even )?on a (?:hit|miss)|(?:spell attack|Touch|Attack|attack) \+\d+|DC \d+|\d+-(?:foot|ft) [A-Z][a-z]+|\d+ (?:feet|ft)|1 minute|Huge or smaller)/g;
+const NBR=/([+]?\d+d\d+(?: [A-Z][a-z]+)?(?: damage)?|\d+\/long rest(?: <i>\(Extra Charge\)<\/i>)?|kept on a miss|used even on a miss|expended (?:only |even )?on a (?:hit|miss)|(?:spell attack|Touch|Attack|attack) (?:\+\d+|SP \+ 2)|DC (?:10 \+ SP|\d+)|\d+-(?:foot|ft) [A-Z][a-z]+|\d+ (?:feet|ft)|1 minute|Huge or smaller)/g;
 const nb=h=>h.replace(NBR,'<span class="nb">$1</span>');
 const segs=t=>t.split(' · ').map((p,k,a)=>`<span class="sg">${nb(esc(p))}${k<a.length-1?' ·':''}</span>`).join(' ');
 /* Eric 23/12 « 1 oui »: the catalysts that were not rebaked get the same two-line card, built here for display only
@@ -584,7 +584,10 @@ function synthReadings(p,name,eff){const F=SYNTH_FIX[name];if(F)return [{label:'
  if(/^Cast /.test(l2))l1='Spell · '+l1;
  const r={label:'',show_label:false,families:[],index_lines:[l1,l2+(u?' · '+u:'')],workshop_lines:[l1,l2+(u?' · '+u:'')],uses_text:u,synth:1};return [r]}
 const readingsOf=c=>{const p=(c.x||{}).power;if(!p)return null;if(p.readings)return p.readings;if(p._rd===undefined)p._rd=synthReadings(p,c[0],c[6]);return p._rd};
-function rdBlock(r,ws,dual,extra=0,lbl=false){const [l1,l2]=ws?r.workshop_lines:r.index_lines;let u=r.uses_text||'',t2=l2;
+/* Eric 24/12: every catalyst has DC 10 + SP and attack SP + 2 (SP = the item's Soulcore Power; Potent Core: DC 11 + SP).
+   The catalogue still prints numbers made from the catalyst's own PP: they are replaced here, for display. Without an item, the formula shows. */
+const spText=(t,sp,pot)=>t.replace(/\bDC (?:\d+|10 \+ SP)/g,sp?`DC ${(pot?11:10)+sp}`:'DC 10 + SP').replace(/\b(Touch|[Aa]ttack) (?:\+\d+|SP \+ 2)/g,(m,a)=>`${a} ${sp?'+'+(sp+2):'SP + 2'}`);
+function rdBlock(r,ws,dual,extra=0,lbl=false,sp=0,pot=false){const [l1,l2]=(ws?r.workshop_lines:r.index_lines).map(t=>spText(t,sp,pot));let u=r.uses_text||'',t2=l2;
  if(u&&t2.endsWith(' · '+u))t2=t2.slice(0,-u.length-3);
  if(u&&extra){const m=u.match(/^(\d+)\/(.*)$/);if(m)u=`${+m[1]+extra}/${m[2]}`}
  const fam=dual&&(!ws||lbl)&&r.show_label?`<span class="fm">${esc(r.label)}</span> <span class="dash">—</span> `:'';
@@ -717,11 +720,12 @@ function catNotes(i,k){const X=itemPP(i),n=new Map();for(const [lv,,t] of TIERS)
  const p=catOf(inv(i.slots[k].c)).x.power||{},w=PW(p),out=[];for(const [name,c] of n){const s=BOOSTNOTE[name](w);if(s)out.push(`${esc(s)} <i>(${esc(name)}${c>1&&!boostOf(i,'ma',name)?.perm?' ×'+c:''})</i>`)}
  return out.length?`<span class="foot2">${out.join(' · ')}</span>`:''}
 const xcExtra=(i,k)=>{const X=itemPP(i);return TIERS.filter(([lv,,t])=>X>=lv&&!t.artifact).map(([lv])=>(i.aw||{})[lv]||{}).filter(a=>a.ma==='Extra Charge'&&a.xc&&a.xc===i.slots[k].c).length};
+const potentOn=i=>TIERS.some(([lv,,t])=>itemPP(i)>=lv&&!t.artifact&&((i.aw||{})[lv]||{}).ma==='Potent Core');
 function catFoot(i,k){const X=itemPP(i),picks=TIERS.filter(([lv,,t])=>X>=lv&&!t.artifact).map(([lv])=>(i.aw||{})[lv]||{}),has=n=>picks.filter(a=>a.ma===n||a.mi===n).length;
  const extra=picks.filter(a=>a.ma==='Extra Charge'&&a.xc&&a.xc===i.slots[k].c).length;
  const c=inv(i.slots[k].c),p=catOf(c).x.power,out=[];
- if(readingsOf(catOf(c))){if(p.dc&&has('Potent Core'))out.push(`Save DC ${11+X} <i>(Potent Core)</i>`);return (out.length?`<span class="foot">${out.join(' · ')}</span>`:'')+catNotes(i,k)}
- if(p.dc)out.push(`Save DC ${has('Potent Core')?11+X:p.dc}${has('Potent Core')?' <i>(Potent Core)</i>':''}`);
+ if(readingsOf(catOf(c))){if(p.dc&&has('Potent Core'))out.push('DC 11 + SP <i>(Potent Core)</i>');return (out.length?`<span class="foot">${out.join(' · ')}</span>`:'')+catNotes(i,k)}
+ if(p.dc)out.push(`Save DC ${(has('Potent Core')?11:10)+X}${has('Potent Core')?' <i>(Potent Core)</i>':''}`);
  if(p.uses)out.push(`${p.uses+extra}/${p.track==='short rest'?'short rest':'long rest'}${extra?' <i>(Extra Charge)</i>':''}`);
  else if(!p.dice&&!p.spell)out.push('Always on');
  return (out.length?`<span class="foot">${out.join(' · ')}</span>`:'')+catNotes(i,k)}
@@ -1062,7 +1066,7 @@ function renderItem(){
   <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>{const n=i.slots.filter(x=>x.c&&inv(x.c)&&!fits(catOf(inv(x.c)),i.type,p)).length;return `<option value="${p}" ${i.path===p?'selected':''} ${i.path!==p&&armorErr(i,p)?'disabled':''}>${p}${armorErr(i,p)?` (${S2.paths[p].armor.join(', ')})`:''}${n?` (${n} catalyst${n>1?'s':''} off this path)`:''}</option>`}).join('')}</select></div>`;
  const lvN=TIERS.filter(t=>X>=t[0]).length;
  $('iPow').innerHTML=`<span${X?` title="${TIER[Math.min(X,11)]}"`:''}>Soulcore Power (SP) ${X}</span><span>Awakening level ${lvN?eyeIcon(TIERS[lvN-1][1]):'none'}</span>${i.type==='body'?(()=>{const gp=i.slots.reduce((t,x)=>t+(x.g&&inv(x.g)?inv(x.g).pp:0),0);return `<span class="hpc" title="Body Forging: the bearer's hit point maximum drops by the total PP capacity of the implanted gems while they bear them (Araags are exempt). One attunement for the whole, none with Body Forge Adept.">Max HP −${gp} · 1 attunement</span>`})():''}`;
- $('iCats').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat v5${isBound(s,'c')?' bnd':''}${OPENC.has(k)?' open':''}" id="cc${k}" data-exp="${k}" title="Click to see the whole card" style="--fc:${COL(ppOf(c))}"><span class="ttab">Catalyst</span><span class="ptab r" id="pp${k}"><span class="pp2 orb" title="${ppOf(c)} PP"><span class="v"><b>${ppOf(c)}</b><i>P</i><small>p</small></span></span></span><b class="t" title="${esc(catOf(c)[0])}">${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span>${fits(catOf(c),i.type,i.path)&&readingsOf(catOf(c))?'':`<span class="itm${fits(catOf(c),i.type,i.path)?'':' no'}" title="${esc(fits(catOf(c),i.type,i.path)?pathsLabel(catOf(c)):bindMsg(catOf(c),i.type,i.path))}">${itemsHtml(catOf(c))}</span>`}${limitsOf(catOf(c),i.type).length?`<span class="lim">${FAML[i.type]}: ${esc(limitsOf(catOf(c),i.type).join(' · '))}</span>`:''}${catOf(c).x&&catOf(c).x.power&&catOf(c).x.power.desc?`<i class="fl">${esc(catOf(c).x.power.desc)}</i>`:''}${rdFor(catOf(c),i.type)?rdBlock(rdFor(catOf(c),i.type),true,false,xcExtra(i,k)):`<div class="e c">${esc(catOf(c)[6])}</div>`}${catFoot(i,k)}</div>`:`<div class="fr scard empty v5" id="cc${k}"><span class="ttab">Catalyst</span><b class="t"><span class="emp">Empty</span></b></div>`;
+ $('iCats').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat v5${isBound(s,'c')?' bnd':''}${OPENC.has(k)?' open':''}" id="cc${k}" data-exp="${k}" title="Click to see the whole card" style="--fc:${COL(ppOf(c))}"><span class="ttab">Catalyst</span><span class="ptab r" id="pp${k}"><span class="pp2 orb" title="${ppOf(c)} PP"><span class="v"><b>${ppOf(c)}</b><i>P</i><small>p</small></span></span></span><b class="t" title="${esc(catOf(c)[0])}">${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span>${fits(catOf(c),i.type,i.path)&&readingsOf(catOf(c))?'':`<span class="itm${fits(catOf(c),i.type,i.path)?'':' no'}" title="${esc(fits(catOf(c),i.type,i.path)?pathsLabel(catOf(c)):bindMsg(catOf(c),i.type,i.path))}">${itemsHtml(catOf(c))}</span>`}${limitsOf(catOf(c),i.type).length?`<span class="lim">${FAML[i.type]}: ${esc(limitsOf(catOf(c),i.type).join(' · '))}</span>`:''}${catOf(c).x&&catOf(c).x.power&&catOf(c).x.power.desc?`<i class="fl">${esc(catOf(c).x.power.desc)}</i>`:''}${rdFor(catOf(c),i.type)?rdBlock(rdFor(catOf(c),i.type),true,false,xcExtra(i,k),false,X,potentOn(i)):`<div class="e c">${esc(catOf(c)[6])}</div>`}${catFoot(i,k)}</div>`:`<div class="fr scard empty v5" id="cc${k}"><span class="ttab">Catalyst</span><b class="t"><span class="emp">Empty</span></b></div>`;
   return card.replace(/<\/div>$/,`${pmTabs('l','addc','remc',k,c,'a catalyst')}</div>`)}).join('');
  $('iGems').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const g=s.g&&inv(s.g);
   const card=g?`<div class="fr gem scard v5${isBound(s,'g')?' bnd':''}" id="gc${k}"><span class="ttab">Soulgem</span>${diaTab(g.pp,k)}${gemBody(g.pp,g.cre,'Soulgem').replace('<b class="t"><span class="kick">Soulgem</span></b>','')}</div>`:`<div class="fr scard empty v5" id="gc${k}"><span class="ttab">Soulgem</span>${diaTab(0,k)}<b class="t"><span class="emp">Empty</span></b></div>`;

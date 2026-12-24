@@ -366,7 +366,7 @@ A power of the Soulcore itself, minor or major, chosen at an awakening. One use 
 The magic of an item, taken from a creature. A Soulgem carries one, of at most its PP. Its card says how it is used, what it does and how many uses it has.
 
 #### Catalyst Power
-**CP.** The power of one catalyst, as its PP. It sets the catalyst's save DC (10 + CP), its attack bonus (CP + 2) and the modifier its healing spells add (CP).
+**CP.** The power of one catalyst, as its PP. It sets the strength of its effect and the modifier its healing spells add (CP). Its save DC, and the attack bonus of its Touch, ranged or spell attack, come from the Soulcore Power.
 
 #### Catalyst Strike
 How a weapon or a Body Forging delivers an offensive catalyst. It always costs a Magic action: make one normal attack with the weapon or your Unarmed Strike and, on a hit, add the catalyst's effect to its damage. 2 uses per long rest, expended on a miss.
@@ -396,7 +396,7 @@ The power a creature's body held, drawn from its signature organ into a gem by *
 The signature organ that holds the Essence, set by the creature's type: a dragon's heart, an aberration's main eye.
 
 #### Expended on a miss
-The use is spent when you attack, hit or miss. This is the rule of the Catalyst Strike.
+The use is spent when you attack, hit or miss. This is the rule of the Catalyst Strike, which uses your own weapon attack bonus, never SP + 2.
 
 #### Family
 The kind of item: Weapon, Armor, Wondrous (rings, cloaks, wands, staves, tomes and the like) or Body Forging. It decides which catalysts the item can bind, and how it delivers them.
@@ -456,7 +456,7 @@ The discharge of a Soulcore that judges itself in bad hands, once a day: 1d10 ne
 A catalyst that protects you from one damage type, always on. As a Bonus Action, you can turn it outward: the next attack you make or spell you cast this turn deals that type instead, and you lose the Resistance until the start of your next turn.
 
 #### Save DC
-10 + the Catalyst Power (CP), whoever bears the item. With Potent Core, it is 11 + the Soulcore Power (SP) instead. An offensive catalyst that asks for a save instead of an attack roll, as areas do, costs a Magic action and has 2 uses per long rest.
+10 + the Soulcore Power (SP), whoever bears the item: all the catalysts of an item share it. With Potent Core, it is 11 + SP. An offensive catalyst that asks for a save instead of an attack roll, as areas do, costs a Magic action and has 2 uses per long rest.
 
 #### Soul-bound object
 The item that holds the gems: a sword, a cloak, a ring, made under the core rules in any material. It has no PP.
@@ -465,7 +465,7 @@ The item that holds the gems: a sword, a cloak, a ring, made under the core rule
 An awakened object: a soul-bound object that can hold Soulgems and the catalysts they carry, three of each at most. It is born at its first rite from a fraction of the attunee's life, grows through its Soulcore awakenings and learns to know its bearer. One per character.
 
 #### Soulcore Power
-**SP.** The power of the Soulcore: the CP of its catalysts added together, 11 at most. It opens the Soulcore awakenings, and sets the save DC of the boosts (10 + SP) and the strength of several of them.
+**SP.** The power of the Soulcore: the CP of its catalysts added together, 11 at most. It opens the Soulcore awakenings, sets the save DC of the catalysts and the boosts (10 + SP) and the attack bonus of Touch, ranged and spell attacks made by the item (SP + 2), and gives several boosts their strength.
 
 #### Soulforge
 The forge, and the rite that binds a gem and its catalyst into an object, in one roll.
@@ -486,7 +486,7 @@ A gem filled with Essence. It carries one catalyst, of at most its PP. Three at 
 The owner of a Soulforge.
 
 #### Spell catalyst
-A catalyst that casts a spell as written, at the level on its card, with its own save DC, attack bonus and healing modifier, all set by its Catalyst Power. It needs no material component, except the diamond of *Raise Dead* and *Resurrection*, still consumed. Its uses per long rest follow the level it is cast at: 3 up to level 2, 2 at levels 3 and 4, 1 from level 5. That level is set when the catalyst is found, never by the bearer, so a spell found upcast has fewer uses. *Fly* always has 1.
+A catalyst that casts a spell as written, at the level on its card, with the save DC (10 + SP) and attack bonus (SP + 2) of its Soulcore, and a healing modifier equal to its Catalyst Power (CP). It needs no material component, except the diamond of *Raise Dead* and *Resurrection*, still consumed. Its uses per long rest follow the level it is cast at: 3 up to level 2, 2 at levels 3 and 4, 1 from level 5. That level is set when the catalyst is found, never by the bearer, so a spell found upcast has fewer uses. *Fly* always has 1.
 
 #### Spirit creature
 A spiritual creature native to a region, such as the Demon Forest or Tordenfjell. Its Essence lies in the gems on its body: take one and it is ready. Only these gems can be body-forged.
@@ -501,7 +501,7 @@ A weapon holds one +X bonus, and one catalyst of extra damage beside it. Without
 The rarity that goes with the PP, from Common at 1 PP to Epic+ at 11.
 
 #### Touch
-How a Wondrous item delivers an offensive catalyst. It always costs a Magic action: a melee spell attack with a bonus of the Catalyst Power (CP) + 2, fixed by the item and not by you. 2 uses per long rest, kept on a miss. Armor never makes one.
+How a Wondrous item delivers an offensive catalyst. It always costs a Magic action: a melee spell attack with a bonus of the Soulcore Power (SP) + 2, fixed by the item and not by you. 2 uses per long rest, kept on a miss. Armor never makes one.
 
 #### Transfer Essence
 The 1st-level spell that draws a creature's Essence into a gem, within the hour of its death. No check.
