@@ -544,7 +544,7 @@ svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
 <script src="soulforge-data.js?v=20261223c"></script>
-<script src="soulcore-boosts.js?v=20261223d"></script>
+<script src="soulcore-boosts.js?v=20261224a"></script>
 <script src="javascripts/fh-soulforge-core.js?v=20261219a"></script>
 <script defer src="javascripts/fh-nav.js"></script>
 <script defer src="javascripts/fh-sidenav.js?v=c3498d0"></script>
@@ -1051,7 +1051,7 @@ const eyeIcon=rn=>`<svg class="eye" viewBox="0 0 64 32" aria-hidden="true"><path
 function renderItem(){
  itemContext(it());
  const i=it(),X=itemPP(i),T=TYPES[i.type];
- if(!T.bases.includes(i.base))i.base=T.bases[0];const sh=shapeOf(i);if(WAS[i.path])i.path=WAS[i.path];if(i.picks){delete i.picks;i.aw={}}if(!i.aw)i.aw={};for(const a of Object.values(i.aw))if(a){if(a.ma==='Smite')a.ma='Power Lash';if(a.ma==='Short Passage')a.ma='Ambush';if(a.mi==='Weather Eye')a.mi="Forager's Eye";if(a.mi==='Ford Sense')a.mi='Safe Crossing'}if(i.path&&!T.paths.includes(i.path)){i.path='';i.aw={}}
+ if(!T.bases.includes(i.base))i.base=T.bases[0];const sh=shapeOf(i);if(WAS[i.path])i.path=WAS[i.path];if(i.picks){delete i.picks;i.aw={}}if(!i.aw)i.aw={};for(const a of Object.values(i.aw))if(a){if(a.ma==='Smite')a.ma='Power Lash';if(a.ma==='Short Passage')a.ma='Ambush';if(a.mi==='Weather Eye')a.mi="Forager's Eye";if(a.mi==='Ford Sense')a.mi='Safe Crossing';if(a.mi==='Pinning Cut')a.mi='Pinning Attack'}if(i.path&&!T.paths.includes(i.path)){i.path='';i.aw={}}
  $('iHead').innerHTML=`<input id="iName" value="${esc(i.name)}" aria-label="Item name">
   <div class="bx"><select id="iType" aria-label="Type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${i.type===k?'selected':''}>${t.l}</option>`).join('')}</select>
   <select id="iBase" aria-label="Item">${T.bases.map(b=>`<option ${i.base===b?'selected':''}>${b}</option>`).join('')}</select>
