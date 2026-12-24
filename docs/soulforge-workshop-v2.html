@@ -544,7 +544,7 @@ svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
 <script src="soulforge-data.js?v=20261224c"></script>
-<script src="soulcore-boosts.js?v=20261224k"></script>
+<script src="soulcore-boosts.js?v=20261224l"></script>
 <script src="javascripts/fh-soulforge-core.js?v=20261219a"></script>
 <script defer src="javascripts/fh-nav.js"></script>
 <script defer src="javascripts/fh-sidenav.js?v=c3498d0"></script>
@@ -701,23 +701,25 @@ const edgeText=e=>!e?'':e.s?e.s:(e.t||[]).join(' & ');
 /* Eric 22/12: Extra Charge belongs to ONE catalyst, chosen by the player (a.xc = its inventory id); it must have limited uses */
 const xcCands=i=>i.slots.filter(s=>s.c&&inv(s.c)&&(catOf(inv(s.c)).x.power||{}).uses).map(s=>s.c);
 const xcOK=(i,a)=>a.ma!=='Extra Charge'||xcCands(i).includes(a.xc);
-const tierDone=(i,t)=>{const a=(i.aw||{})[t.lv]||{};return needOf(t).every(k=>k==='ed'?edgeDone(a.ed):!!boostOf(i,k,a[k]))&&xcOK(i,a)&&meOK(i,a)&&needOK(i,a,t.lv)};
-const tierMissing=(i,t)=>{const a=(i.aw||{})[t.lv]||{};return [...needOf(t).filter(k=>k==='ed'?!edgeDone(a.ed):!boostOf(i,k,a[k])),...(boostOf(i,'ma',a.ma)&&!xcOK(i,a)?['xc']:[]),...(!meOK(i,a)?['me']:[]),...(!needOK(i,a,t.lv)?['rq']:[])]};
+/* Eric 24/12: an item takes only one of the common majors (b.common); the first awakening that has one keeps it. */
+const comOK=(i,a,lv)=>!(majOf(i,a)||{}).common||!TIERS.some(([l2])=>l2<lv&&itemPP(i)>=l2&&(majOf(i,(i.aw||{})[l2])||{}).common);
+const tierDone=(i,t)=>{const a=(i.aw||{})[t.lv]||{};return needOf(t).every(k=>k==='ed'?edgeDone(a.ed):!!boostOf(i,k,a[k]))&&xcOK(i,a)&&meOK(i,a)&&needOK(i,a,t.lv)&&comOK(i,a,t.lv)};
+const tierMissing=(i,t)=>{const a=(i.aw||{})[t.lv]||{};return [...needOf(t).filter(k=>k==='ed'?!edgeDone(a.ed):!boostOf(i,k,a[k])),...(boostOf(i,'ma',a.ma)&&!xcOK(i,a)?['xc']:[]),...(!meOK(i,a)?['me']:[]),...(!needOK(i,a,t.lv)?['rq']:[]),...(!comOK(i,a,t.lv)?['cm']:[])]};
 /* Uses per long rest: one per choice, a repeated limited boost adds a use; a permanent one stays on and never stacks. */
 /* Footer of a catalyst card on the item page: DC and uses per long rest, with what the Soulcore adds
    (Potent Core: DC 11 + SP, Eric 24/12; Extra Charge +1 use on the catalyst the player chose for it, Eric 22/12). */
 /* Eric 22/12: a short reminder, at the foot of a catalyst card, of each chosen boost that changes what it does
    (texts of the revised PDF 02 and REGLES-ACTUELLES, 21/12). */
 const PW=p=>{const t=(p.text||'')+' '+(p.effect||''),dmg=!!p.dice&&/damage/i.test(t),heal=!!p.dice&&/regain|heal/i.test(t),atk=!!p.attack||/spell attack/i.test(t),area=['A','B','C','D'].includes(p.area);return{t,dmg,heal,dice:dmg||heal,atk,hit:atk||(p.readings||[]).some(r=>['Catalyst Strike','Touch','On-Hit','Ranged attack'].includes(r.delivery)),area,single:p.area==='single',spell:!!p.spell,conc:!!p.concentration,save:!!p.dc,elem:p.type==='elemental',magic:/magic action/i.test(p.activation||t),ranged:/ranged/i.test(t)}};
-const BOOSTNOTE={'Heavy Dice':w=>w.dice&&'1s and 2s count as 3','True Focus':w=>w.hit&&'+1 to hit','Fine Tuning':w=>w.dice&&'reroll 1 die',
+const BOOSTNOTE={'Heavy Dice':w=>w.dice&&'1s and 2s count as 3','True Focus':w=>w.hit&&'+1 to hit','Fine Tuning':w=>w.dice&&'reroll all the dice',
  'Element Shift':w=>w.elem&&'swap its element','Distant Spell':w=>w.spell&&'double range','Extended Catalyst':w=>(w.conc||/minute|hour/i.test(w.t))&&'double duration',
  'Silent Spell':w=>w.spell&&'no Verbal component','Quick Trigger':w=>w.magic&&'as a Bonus Action',
  'Selective Field':w=>w.area&&'spare 2 creatures','Twin Target':w=>w.single&&'second target','Overtone':w=>w.save&&'Disadvantage on the 1st save',
- 'Spark Jump':w=>w.atk&&'1d4 to an enemy near the target','Wind Shear':w=>w.atk&&w.ranged&&'ignore Half Cover','Seeking':w=>w.atk&&'reroll a miss',
+ 'Spark Jump':w=>w.atk&&'SP damage to an enemy near the target','Wind Shear':w=>w.atk&&w.ranged&&'ignore Half and Three-Quarters Cover','Seeking':w=>w.atk&&'reroll a miss',
  'Aftershock':w=>w.atk&&w.single&&'half damage on a miss','Thunderhead':w=>w.area&&w.dmg&&'Deafened, no Reaction','Arc Trace':w=>w.dmg&&'learn resistances',
  'Steady Thread':w=>w.conc&&'Edge to keep Concentration','Safe Release':w=>w.conc&&'lasts a turn after Concentration drops'};
 function catNotes(i,k){const X=itemPP(i),n=new Map();for(const [lv,,t] of TIERS){if(X<lv||t.artifact)continue;const a=(i.aw||{})[lv]||{};for(const r of ['ma','mi']){const b=boostOf(i,r,a[r]);if(b&&BOOSTNOTE[b.name])n.set(b.name,(n.get(b.name)||0)+1)}}
- const p=catOf(inv(i.slots[k].c)).x.power||{},w=PW(p),out=[];for(const [name,c] of n){const s=BOOSTNOTE[name](w);if(s)out.push(`${esc(s)} <i>(${esc(name)}${c>1&&!boostOf(i,'ma',name)?.perm?' ×'+c:''})</i>`)}
+ const p=catOf(inv(i.slots[k].c)).x.power||{},w=PW(p),out=[];for(const [name,c] of n){const s=BOOSTNOTE[name](w);if(s)out.push(`${esc(s)} <i>(${esc(name)}${c>1&&!(boostOf(i,'ma',name)||boostOf(i,'mi',name))?.perm?' ×'+c:''})</i>`)}
  return out.length?`<span class="foot2">${out.join(' · ')}</span>`:''}
 const xcExtra=(i,k)=>{const X=itemPP(i);return TIERS.filter(([lv,,t])=>X>=lv&&!t.artifact).map(([lv])=>(i.aw||{})[lv]||{}).filter(a=>a.ma==='Extra Charge'&&a.xc&&a.xc===i.slots[k].c).length};
 const potentOn=i=>TIERS.some(([lv,,t])=>itemPP(i)>=lv&&!t.artifact&&((i.aw||{})[lv]||{}).ma==='Potent Core');
@@ -1059,7 +1061,7 @@ const eyeIcon=rn=>`<svg class="eye" viewBox="0 0 64 32" aria-hidden="true"><path
 function renderItem(){
  itemContext(it());
  const i=it(),X=itemPP(i),T=TYPES[i.type];
- if(!T.bases.includes(i.base))i.base=T.bases[0];const sh=shapeOf(i);if(WAS[i.path])i.path=WAS[i.path];if(i.picks){delete i.picks;i.aw={}}if(!i.aw)i.aw={};for(const a of Object.values(i.aw))if(a){if(a.ma==='Smite')a.ma='Power Lash';if(a.mi==='Hollow Note')a.mi='Attention to Detail';if(a.ma==='Short Passage')a.ma='Ambush';if(a.ma==='Turn the Spell')a.ma='The Will';if(a.mi==='Weather Eye')a.mi="Forager's Eye";if(a.mi==='Ford Sense')a.mi='Safe Crossing';if(a.mi==='Pinning Cut')a.mi='Pinning Attack';if(a.mi==='Extended Spell')a.mi='Extended Catalyst';if(a.mi==='Unmovable')a.mi='Grounding'}if(i.path&&!T.paths.includes(i.path)){i.path='';i.aw={}}
+ if(!T.bases.includes(i.base))i.base=T.bases[0];const sh=shapeOf(i);if(WAS[i.path])i.path=WAS[i.path];if(i.picks){delete i.picks;i.aw={}}if(!i.aw)i.aw={};for(const a of Object.values(i.aw))if(a){if(a.ma==='Smite')a.ma='Power Lash';if(a.mi==='Hollow Note')a.mi='Attention to Detail';if(a.ma==='Short Passage')a.ma='Ambush';if(a.ma==='Turn the Spell')a.ma='The Will';if(a.mi==='Weather Eye')a.mi="Forager's Eye";if(a.mi==='Ford Sense')a.mi='Safe Crossing';if(a.mi==='Melee Shift'||a.mi==='Ranged Shift')a.mi='Shift';if(a.mi==='Pitons')a.mi='Ropeway';if(a.mi==='Water Step')a.mi='Poise';if(a.mi==='Adrenaline')a.mi='Last Sprint';if(a.mi==='Iron Lungs')a.mi='Load Bearer';if(a.mi==='Extended Spell')a.mi='Extended Catalyst';if(a.mi==='Unmovable')a.mi='Grounding'}if(i.path&&!T.paths.includes(i.path)){i.path='';i.aw={}}
  $('iHead').innerHTML=`<input id="iName" value="${esc(i.name)}" aria-label="Item name">
   <div class="bx"><select id="iType" aria-label="Type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${i.type===k?'selected':''}>${t.l}</option>`).join('')}</select>
   <select id="iBase" aria-label="Item">${T.bases.map(b=>`<option ${i.base===b?'selected':''}>${b}</option>`).join('')}</select>
@@ -1097,10 +1099,10 @@ function renderItem(){
  $('iTree').innerHTML=`<div class="g">${TIERS.map(([lv,rn,t],n)=>{if(X<lv)return '';
   if(t.artifact)return `<div class="fr tier on bnd" id="tv${n}" title="${esc(S2.rules.artifact||'')}"><span class="ey" title="Soulcore Awakening ${rn}">${eyeIcon(rn)}</span><b class="ch">Artifact</b><span class="d">The GM composes this awakening freely.</span></div>`;
   const a=i.aw[lv]||{},done=tierDone(i,t);
-  return `<div class="fr tier on pick${done?' bnd':''}" id="tv${n}" data-addt="${lv}" role="button" tabindex="0" aria-label="${done?'Change':'Choose'} the boosts of Soulcore Awakening ${rn}"><span class="ey" title="Soulcore Awakening ${rn} · ${lv} SP">${eyeIcon(rn)}</span>${needOf(t).map(k=>k==='ed'?blk('ed',null,edgeText(edgeDone(a.ed)&&a.ed)):blk(k,boostOf(i,k,a[k]),a[k]&&boostOf(i,k,a[k])?a[k]:'').replace(/(<\/span>)$/,k==='ma'&&a[k]==='Extra Charge'?(xcOK(i,a)?`<span class="xcl">+1 use → ${esc(partName(catOf(inv(a.xc))))}</span>$1`:'<span class="xcl miss">Choose the catalyst that gains the use</span>$1'):k==='ma'&&(majOf(i,a)||{}).edge?(edgeDone(a.me)?`<span class="xcl">Edge → ${esc(edgeText(a.me))}</span>$1`:'<span class="xcl miss">Choose its Edge</span>$1'):k==='ma'&&!needOK(i,a,lv)?`<span class="xcl miss">Requires ${esc(majOf(i,a).needs)}</span>$1`:'$1')).join('')}</div>`}).join('')}</div>`;
+  return `<div class="fr tier on pick${done?' bnd':''}" id="tv${n}" data-addt="${lv}" role="button" tabindex="0" aria-label="${done?'Change':'Choose'} the boosts of Soulcore Awakening ${rn}"><span class="ey" title="Soulcore Awakening ${rn} · ${lv} SP">${eyeIcon(rn)}</span>${needOf(t).map(k=>k==='ed'?blk('ed',null,edgeText(edgeDone(a.ed)&&a.ed)):blk(k,boostOf(i,k,a[k]),a[k]&&boostOf(i,k,a[k])?a[k]:'').replace(/(<\/span>)$/,k==='ma'&&!comOK(i,a,lv)?'<span class="xcl miss">Only one common major per item</span>$1':k==='ma'&&a[k]==='Extra Charge'?(xcOK(i,a)?`<span class="xcl">+1 use → ${esc(partName(catOf(inv(a.xc))))}</span>$1`:'<span class="xcl miss">Choose the catalyst that gains the use</span>$1'):k==='ma'&&(majOf(i,a)||{}).edge?(edgeDone(a.me)?`<span class="xcl">Edge → ${esc(edgeText(a.me))}</span>$1`:'<span class="xcl miss">Choose its Edge</span>$1'):k==='ma'&&!needOK(i,a,lv)?`<span class="xcl miss">Requires ${esc(majOf(i,a).needs)}</span>$1`:'$1')).join('')}</div>`}).join('')}</div>`;
  const F=forgeState(i);
  {const sl=i.slots,pd=pendingOf(i),free=sl.findIndex((x,k)=>k<NSLOT(i)&&!x.g),noc=sl.findIndex(x=>x.g&&!x.c);let t;
-  const todo=i.path?TIERS.find(([lv,,t])=>!t.artifact&&X>=lv&&!tierDone(i,t)):null,miss=todo?tierMissing(i,todo[2]).map(k=>k==='ed'?'its Edge':k==='ma'?'a major boost':k==='xc'?'the catalyst that Extra Charge feeds':k==='me'?'the Edge of '+a0(i,todo):k==='rq'?majOf(i,(i.aw||{})[todo[0]]).needs+', which '+a0(i,todo)+' requires':'a minor boost'):[];
+  const todo=i.path?TIERS.find(([lv,,t])=>!t.artifact&&X>=lv&&!tierDone(i,t)):null,miss=todo?tierMissing(i,todo[2]).map(k=>k==='ed'?'its Edge':k==='ma'?'a major boost':k==='xc'?'the catalyst that Extra Charge feeds':k==='me'?'the Edge of '+a0(i,todo):k==='rq'?majOf(i,(i.aw||{})[todo[0]]).needs+', which '+a0(i,todo)+' requires':k==='cm'?'another major than '+a0(i,todo)+' (one common major per item)':'a minor boost'):[];
   if(F.st==='red')t=F.why.join(' ');
   else if(!sl.some(x=>x.g))t='Start with a soulgem: press + on Soulgem I and pick one from your inventory.';
   else if(noc>=0)t=`Soulgem ${ROM[noc]} is set. Press + on Catalyst ${ROM[noc]} to add a catalyst of up to ${inv(sl[noc].g).pp} PP.`;
@@ -1157,6 +1159,7 @@ function tierDlg(lv){const i=it(),t=TIERS.find(x=>x[0]===lv)[2],a=(i.aw[lv]=i.aw
  const on=fn=>acts.push(fn)-1;
  const taken=new Set();for(const [l2] of TIERS){const b=i.aw[l2]||{};for(const k of ['ma','mi']){const o=boostOf(i,k,b[k]);if(o&&o.perm)taken.add(o.name)}}
  const nCat=xcCands(i).length,ecElse=TIERS.filter(([l2])=>l2!==lv&&(i.aw[l2]||{}).ma==='Extra Charge').length;
+ const comElse=TIERS.some(([l2])=>l2!==lv&&(majOf(i,i.aw[l2])||{}).common);
  const usedXc=new Set(TIERS.filter(([l2])=>l2!==lv).map(([l2])=>i.aw[l2]||{}).filter(b=>b.ma==='Extra Charge'&&b.xc).map(b=>b.xc));
  const usedBy=key=>new Set(TIERS.flatMap(([l2,,t2])=>{const b=i.aw[l2]||{};return [t2.edge&&!(l2===lv&&key==='ed')&&b.ed,(majOf(i,b)||{}).edge&&!(l2===lv&&key==='me')&&b.me]}).filter(Boolean).flatMap(e=>e.s?[e.s]:e.t||[]));
  const edgeChips=(key,title)=>{const e=a[key]||{},used=usedBy(key);
@@ -1166,8 +1169,8 @@ function tierDlg(lv){const i=it(),t=TIERS.find(x=>x[0]===lv)[2],a=(i.aw[lv]=i.aw
  for(const k of needOf(t)){
   if(k==='ed'){h+=edgeChips('ed','Edge (+2)');continue}
   const pool=boostPool(i,k);
-  h+=`<h4>${RANK[k]} boost</h4><div class="opts">${pool.map(b=>{const sel=a[k]===b.name,ec=!sel&&b.name==='Extra Charge'&&ecElse>=Math.max(nCat,1),rq=!sel&&b.needs&&!hasMajor(i,b.needs,lv),off=!sel&&(b.perm&&taken.has(b.name)||ec||rq);
-   return `<div class="fr opt${sel?' sel bnd':''}${off?' off':''}" ${off?`title="${rq?'Requires '+b.needs+', taken at another awakening':ec?'Extra Charge adds one use to a given catalyst, once per catalyst':'Permanent and already active: it does not stack'}"`:`data-pick="${on(()=>{if(sel)delete a[k];else a[k]=b.name;if(k==='ma'){if(a.ma!=='Extra Charge')delete a.xc;else{const free=xcCands(i).filter(u=>!usedXc.has(u));if(free.length===1)a.xc=free[0]}if(!(majOf(i,a)||{}).edge)delete a.me}})}" role="button" tabindex="0"`}><span class="rk">${esc(boostLine(b))} · ${esc(b.src)}</span><b class="ch">${esc(b.name)}</b><span class="d">${esc(b.text)}</span></div>`}).join('')}</div>`;
+  h+=`<h4>${RANK[k]} boost</h4><div class="opts">${pool.map(b=>{const sel=a[k]===b.name,ec=!sel&&b.name==='Extra Charge'&&ecElse>=Math.max(nCat,1),rq=!sel&&b.needs&&!hasMajor(i,b.needs,lv),cm=!sel&&b.common&&comElse,off=!sel&&(b.perm&&taken.has(b.name)||ec||rq||cm);
+   return `<div class="fr opt${sel?' sel bnd':''}${off?' off':''}" ${off?`title="${cm?'An item takes only one of Potent Core, True Focus and Extra Charge':rq?'Requires '+b.needs+', taken at another awakening':ec?'Extra Charge adds one use to a given catalyst, once per catalyst':'Permanent and already active: it does not stack'}"`:`data-pick="${on(()=>{if(sel)delete a[k];else a[k]=b.name;if(k==='ma'){if(a.ma!=='Extra Charge')delete a.xc;else{const free=xcCands(i).filter(u=>!usedXc.has(u));if(free.length===1)a.xc=free[0]}if(!(majOf(i,a)||{}).edge)delete a.me}})}" role="button" tabindex="0"`}><span class="rk">${esc(boostLine(b))} · ${esc(b.src)}</span><b class="ch">${esc(b.name)}</b><span class="d">${esc(b.text)}</span></div>`}).join('')}</div>`;
   if(k==='ma'&&(majOf(i,a)||{}).edge)h+=edgeChips('me',`${esc(a.ma)}: its Edge (+2)`);
   if(k==='ma'&&a.ma==='Extra Charge'){const cands=xcCands(i);
    h+=`<h4>Extra Charge: the catalyst that gains one use</h4>${cands.length?`<div class="chips">${cands.map(u=>{const c=inv(u),p=catOf(c).x.power,sel=a.xc===u,r=p.track==='short rest'?'short rest':'long rest';return `<button class="chip${sel?' sel':''}" ${usedXc.has(u)?'disabled title="This catalyst already has an Extra Charge"':`data-pick="${on(()=>{if(sel)delete a.xc;else a.xc=u})}"`}>${esc(partName(catOf(c)))} · ${p.uses} → ${p.uses+1}/${r}</button>`}).join('')}</div>`:'<p class="note">No catalyst with limited uses in this item yet: add one, then choose it here.</p>'}`}}
