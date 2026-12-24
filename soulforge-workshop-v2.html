@@ -1008,8 +1008,8 @@ function itemContext(i){
  const gems=i.slots.map(s=>s.g&&inv(s.g)).filter(Boolean);
  const pp=itemPP(i);
  context(i.name, [i.base,i.path].filter(Boolean).join(' · '),
-  pp+' PP · '+gems.length+' soulgems',
-  view==='ritual'?'Forge DC '+forgeDC():'Base DC '+(12+pp),
+  'SP '+pp+' · '+gems.length+' soulgems',
+  view==='ritual'?'Forge DC '+forgeDC():'Forge DC '+(12+pp),
   gems.length?'Gem value · '+gp(gems.reduce((sum,g)=>sum+(GEMV[g.pp-1]||0),0)):null,
   ...i.slots.map(s=>s.c&&inv(s.c)).filter(Boolean).map(e=>partName(catOf(e))+' · '+ppOf(e)+' PP'));
 }
@@ -1334,11 +1334,13 @@ function rtPlan(k=rtSlot()){
  const label=kind==='bind'?`${ROM[k]} · ${cat} (${cpp} PP)`:kind==='gem'?`${ROM[k]} · a new Soulgem${g?` (${g.pp} PP)`:''}`:`${ROM[k]} · removal`;
  return{k,X,old,cpp,kind,cost,mat:kind==='bind'?RT_MAT[cpp]:'1 day',purity,cat,cre,label}}
 const rtP=()=>R().st.plan||rtPlan();
-const forgeDC=()=>{const p=rtP();return 12+(p?p.X:itemPP(it()))};
+/* Eric 24/12: forge DC 12 + SP; Performance DC 8 + SP; each performer who succeeds (one success each) lowers the forge DC by 2 */
+const rtSucc=()=>{const st=R().st;return rtPerf().filter(m=>st.comm?.[m.id]?.ok).length};
+const forgeDC=()=>{const p=rtP();return 12+(p?p.X:itemPP(it()))-2*rtSucc()};
 function rtWarn(p){const w=[];if(!p)return['Nothing new to bind on this item.'];
  const n=rtIn().length;
- if(p.X<=1&&n>1)w.push({t:'A 1-PP item is forged alone: only the Soulforger stands in the circle.',fix:'alone',fl:'Only the Soulforger'});
- else if(n>p.X)w.push({t:`The circle holds ${n}: at most ${p.X}, one for each PP the item will hold.`});
+ if(p.X<=1&&n>1)w.push({t:'An item of 1 SP is forged alone: only the Soulforger stands in the circle.',fix:'alone',fl:'Only the Soulforger'});
+ else if(n>p.X)w.push({t:`The circle holds ${n}: at most ${p.X}, one for each point of Soulcore Power (SP) the item will hold.`});
  if(!rtA())w.push({t:'Who will the item bind to? Tap a token, then “Attunee”.'});
  return w.map(x=>typeof x==='string'?{t:x}:x)}
 
@@ -1351,9 +1353,9 @@ function rtEven(X){const T=rtTakers(),C=rtIn(),A=rtA(),o={};T.forEach(m=>o[m.id]
 function rtAllLeader(X){const o={},A=rtA(),L=rtL();rtTakers().forEach(m=>o[m.id]={d:0,f:0});if(A&&A!==L){o[A.id]={d:1,f:1};o[L.id]={d:X-1,f:X-1}}else o[L.id]={d:X,f:X};return o}
 const rtLeft=(sh,X,k)=>X-Object.values(sh).reduce((t,v)=>t+(v[k]||0),0);
 
-/* binding: Soulforging Tools (Charisma), +2 per performer success; helper and Edges climb +2 → Advantage → Advantage + 2 */
+/* binding: Soulforging Tools (Charisma), the forge DC drops by 2 per performer success; helper and Edges climb +2 → Advantage → Advantage + 2 */
 function rtMods(){const st=R().st,L=rtL(),succ=rtPerf().filter(m=>st.comm?.[m.id]?.ok).length,hp=rtHelp(),e=(st.bonus||{}).edge||0,steps=e+(hp?2:0);
- return{tool:+L.tool||0,succ,perf:2*succ,hp,edge:e,adv:steps>=2,lad:steps===1||steps>=3?2:0,purity:st.plan?st.plan.purity:0,dice:(st.bonus||{}).dice||[]}}
+ return{tool:+L.tool||0,succ,dcl:2*succ,hp,edge:e,adv:steps>=2,lad:steps===1||steps>=3?2:0,purity:st.plan?st.plan.purity:0,dice:(st.bonus||{}).dice||[]}}
 const rtHalf=v=>v>0?Math.max(1,Math.floor(v/2)):0;
 
 /* ---- dice ---- */
@@ -1408,35 +1410,35 @@ function rtCard(){
  if(ph===0){
   if(!p)return head('The circle','Nothing to bind',`${i.name} holds nothing new for the forge. Set a Soulgem and a catalyst on the item first.`)+`<div class="ract"><button class="go" data-v2="item">Back to ${esc(i.name)}</button></div>`;
   const w=rtWarn(p),pend=pendingOf(i),cre=p.cre?`the ${p.cre}`:'the soul';
-  return head('The circle','Who stands around the forge?',`The forge is lit. ${X} place${X>1?'s are':' is'} drawn around it, one for each PP ${i.name} will hold. The soul of ${cre} waits in its gem.`,
-   `Soulforger, performers and one helper: ${X} at most. The attunee is there for the whole rite, in the circle or watching.`)
+  return head('The circle','Who stands around the forge?',`The forge is lit. ${X} place${X>1?'s are':' is'} drawn around it, one for each point of Soulcore Power ${i.name} will hold. The soul of ${cre} waits in its gem.`,
+   `Soulforger, performers and one helper: ${X} at most, the item’s Soulcore Power (SP). The attunee is there for the whole rite, in the circle or watching.`)
   +(pend.length>1?`<label class="rpick"><span class="lb">This rite binds</span><select data-rtslot aria-label="The change this rite binds">${pend.map(k=>`<option value="${k}" ${k===p.k?'selected':''}>${esc(rtPlan(k).label)}</option>`).join('')}</select></label>`:`<p class="rbind">This rite binds <b>${esc(p.label)}</b></p>`)
   +`<div class="rtms">${r.members.map(rtMemLine).join('')}</div>
    <div class="radd"><button class="sm" data-rt="add" data-a="performer">+ Performer</button>${rtHelp()?'':'<button class="sm" data-rt="add" data-a="helper">+ Helper</button>'}<button class="sm" data-rt="add" data-a="watch">+ Watching</button></div>
    ${w.map(x=>`<p class="warn">${esc(x.t)}${x.fix?` <button class="sm" data-rt="${x.fix}">${x.fl}</button>`:''}</p>`).join('')}
-   <div class="rfacts"><span>Forge DC <b>${12+X}</b></span><span>Cost <b>${gp(p.cost)}</b></span><span>Maturation <b>${p.mat}</b></span></div>
+   <div class="rfacts"><span title="12 + SP">Forge DC <b>${12+X}</b></span><span title="8 + SP">Performance DC <b>${8+X}</b></span><span>Cost <b>${gp(p.cost)}</b></span><span>Maturation <b>${p.mat}</b></span></div>
    <div class="ract">${go1('begin','Begin the rite',w.length)}</div>`}
- if(ph===1){const P=rtPerf(),dc=8+p.cpp,all=P.every(m=>st.comm?.[m.id]);
-  if(!P.length)return head('Step 1 · The communion','A silent forge',`No voice rises tonight. ${rtWho(L,1)} will work in silence.`,'Performers give +2 each to the Soulforger. There are none in this circle.')+`<div class="ract">${go1('next','Continue')}</div>`;
+ if(ph===1){const P=rtPerf(),dc=8+X,all=P.every(m=>st.comm?.[m.id]);
+  if(!P.length)return head('Step 1 · The communion','A silent forge',`No voice rises tonight. ${rtWho(L,1)} will work in silence.`,'Each performer who succeeds lowers the forge DC by 2. There are none in this circle.')+`<div class="ract">${go1('next','Continue')}</div>`;
   const rows=P.map((m,k)=>{const c=st.comm?.[m.id],fr=rtFresh('c'+m.id);
    const die=c?rtDie(20,c.v,'azure',{fresh:fr,wave:c.wave,idx:k}):own?rtOwnIn('c'+m.id,1,20,'d20'):`<button class="sm" data-rt="comm1" data-a="${m.id}">Roll</button>`;
-   const res=c?`<span class="rres${rtRv('c'+m.id,c.dl)}"><b>${c.v} ${rtSg(+m.perf||0)} = ${c.t}</b> <span class="${c.ok?'ok':'ko'}">${c.ok?'+2 to the Soulforger':'the voice falters'}</span></span>`:`<span class="rres mut">Performance ${rtSg(+m.perf||0)}</span>`;
+   const res=c?`<span class="rres${rtRv('c'+m.id,c.dl)}"><b>${c.v} ${rtSg(+m.perf||0)} = ${c.t}</b> <span class="${c.ok?'ok':'ko'}">${c.ok?'forge DC −2':'the voice falters'}</span></span>`:`<span class="rres mut">Performance ${rtSg(+m.perf||0)}</span>`;
    return `<div class="trow">${rtTok(m,' mini')}<span class="who"><b>${rtNm(m)}</b></span><span class="tdice">${die}</span>${res}</div>`}).join('');
   const succ=P.filter(m=>st.comm?.[m.id]?.ok).length;
-  return head('Step 1 · The communion','The performers raise their voices',`The song begins low. In the gem, the soul of ${p.cre?'the '+p.cre:'the creature'} begins to listen.`,`Performance (Charisma) against DC <b>${dc}</b> (8 + the catalyst’s ${p.cpp} PP). Each success gives the Soulforger <b>+2</b>.`)
+  return head('Step 1 · The communion','The performers raise their voices',`The song begins low. In the gem, the soul of ${p.cre?'the '+p.cre:'the creature'} begins to listen.`,`Performance (Charisma) against DC <b>${dc}</b> (8 + SP). Each success lowers the forge DC by <b>2</b>: one success at most per performer.`)
    +`<div class="tray">${rows}</div>
-   <div class="ract">${all?`<p class="sum${rtRv('csum',st.cdl)}">${succ?`${succ} voice${succ>1?'s':''} hold${succ>1?'':'s'} the song: <b>+${2*succ}</b> to ${rtWho(L)}.`:'No voice holds the song.'}</p>${go1('next','Continue: the price')}`:own?go1('commown','These are my dice'):go1('comm','Roll the communion')}</div>`}
+   <div class="ract">${all?`<p class="sum${rtRv('csum',st.cdl)}">${succ?`${succ} voice${succ>1?'s':''} hold${succ>1?'':'s'} the song: the forge DC falls from ${12+X} to <b>${12+X-2*succ}</b>.`:`No voice holds the song: the forge DC stays at ${12+X}.`}</p>${go1('next','Continue: the price')}`:own?go1('commown','These are my dice'):go1('comm','Roll the communion')}</div>`}
  if(ph===2){const sh=st.share,ld=rtLeft(sh,X,'d'),lf=rtLeft(sh,X,'f'),dc=12+X;
   const rows=rtTakers().map(m=>{const s=sh[m.id]||{d:0,f:0},minD=m.att?1:0;
    const stp=(k,lab)=>`<span class="stp"><button data-rt="sh" data-a="${m.id}|${k}|-1" ${s[k]<=minD?'disabled':''} aria-label="${lab} minus">−</button><b>${s[k]}${k==='d'?'d10':''}</b><button data-rt="sh" data-a="${m.id}|${k}|1" ${(k==='d'?ld:lf)<=0?'disabled':''} aria-label="${lab} plus">+</button></span>`;
    const out=m.role==='watch',risk=s.f>=6?`<small class="ko">${out?'6 levels of Exhaustion kill: no save outside the circle':'6 levels of Exhaustion kill if the save fails'}</small>`:out?'<small class="mut">outside the circle: no save</small>':'';
    return `<div class="trow sh">${rtTok(m,' mini')}<span class="who"><b>${rtNm(m)}</b>${m.att?'<small>attunee, at least 1 of each</small>':''}${risk}</span><span class="shc"><span class="lb">Necrotic</span>${stp('d','Necrotic dice')}</span><span class="shc"><span class="lb">Exhaustion</span>${stp('f','Exhaustion')}</span></div>`}).join('');
-  return head('Step 2 · The price','Who will pay the price?',`Every rite takes its due in life. Once the soul is bound, the forge will drink ${X}d10 necrotic and ${X} level${X>1?'s':''} of Exhaustion.`,`${rtWho(L,1)} shares them as they like. A Charisma save, DC <b>${dc}</b>, will halve a share.`)
+  return head('Step 2 · The price','Who will pay the price?',`Every rite takes its due in life. Once the soul is bound, the forge will drink ${X}d10 necrotic and ${X} level${X>1?'s':''} of Exhaustion.`,`${rtWho(L,1)} shares them as they like. A Charisma save, DC <b>${dc}</b> (12 + SP), will halve a share.`)
    +`<div class="tray">${rows}</div>
    <div class="radd"><button class="sm" data-rt="even">Share evenly</button><button class="sm" data-rt="lead">${rtWho(L,1)} takes it all</button><label class="chk"><input type="checkbox" data-rtscep ${st.scepter?'checked':''}> Scepter of Bozetius (halves the necrotic)</label></div>
    <div class="ract">${ld||lf?`<p class="sum">Still to share: ${ld?`${ld}d10`:''}${ld&&lf?' and ':''}${lf?`${lf} Exhaustion`:''}.</p>`:''}${go1('next','Seal the sharing',ld||lf)}</div>`}
- if(ph===3){const M=rtMods(),dc=12+X,B=st.bind,bon=st.bonus||{},pre=st.bind1;
-  const chips=[`<span class="mc">Soulforging Tools <b>${rtSg(M.tool)}</b></span>`,M.succ?`<span class="mc">Performers <b>+${M.perf}</b></span>`:'',M.adv?`<span class="mc">${M.hp?rtWho(M.hp,1)+' helps':'Edges'}: <b>Advantage</b></span>`:'',M.lad?`<span class="mc">Edge <b>+2</b></span>`:'',M.purity?`<span class="mc">Purity <b>+${M.purity}</b></span>`:'',...M.dice.map((s,k)=>`<span class="mc">d${s} <button class="x" data-rt="xdel" data-a="${k}" aria-label="Remove the d${s}">✕</button></span>`)].filter(Boolean).join('');
+ if(ph===3){const M=rtMods(),dc=12+X-M.dcl,B=st.bind,bon=st.bonus||{},pre=st.bind1;
+  const chips=[`<span class="mc">Soulforging Tools <b>${rtSg(M.tool)}</b></span>`,M.succ?`<span class="mc">Performers <b>DC −${M.dcl}</b></span>`:'',M.adv?`<span class="mc">${M.hp?rtWho(M.hp,1)+' helps':'Edges'}: <b>Advantage</b></span>`:'',M.lad?`<span class="mc">Edge <b>+2</b></span>`:'',M.purity?`<span class="mc">Purity <b>+${M.purity}</b></span>`:'',...M.dice.map((s,k)=>`<span class="mc">d${s} <button class="x" data-rt="xdel" data-a="${k}" aria-label="Remove the d${s}">✕</button></span>`)].filter(Boolean).join('');
   const opts=B?'':`<div class="radd"><span class="lb" title="Leadership, or anything else the GM rules is an Edge. Edges and the helper climb one ladder: +2, Advantage, then Advantage + 2.">Edges</span><span class="stp"><button data-rt="edge" data-a="-1" ${!bon.edge?'disabled':''} aria-label="One Edge less">−</button><b>${bon.edge||0}</b><button data-rt="edge" data-a="1" ${(bon.edge||0)>=3?'disabled':''} aria-label="One Edge more">+</button></span>${M.dice.length<2?`<span class="lb">Bardic or Destiny die</span>${[4,6,8,10,12].map(s=>`<button class="sm" data-rt="xdie" data-a="${s}">d${s}</button>`).join('')}`:''}</div>`;
   let tray='',out='';
   if(B){const fr=rtFresh('b');tray=`<div class="tray big"><div class="tdice">${B.r.map((v,k)=>rtDie(20,v,B.r.length>1&&v!==B.nat?'slate':'gold',{fresh:fr,idx:k,size:72})).join('')}${B.extra.map((x,k)=>rtDie(x.s,x.v,'green',{fresh:fr,idx:k+2,size:56})).join('')}</div>
@@ -1448,7 +1450,7 @@ function rtCard(){
    else if(B.res==='retry')out+=`<div class="ract">${go1('retry','Start again (+25% cost and time)')}</div>`;
    else out+=`<div class="ract">${own?rtOwnIn('mis',1,10,'d10')+go1('misown','This is my d10'):go1('mishap','Roll the mishap (d10)')}</div>`}
   const ownRow=own&&!B?`<div class="tray"><div class="trow"><span class="who"><b>${M.adv?'The higher of your two d20':'Your d20'}</b></span>${rtOwnIn('b20',1,20,'d20')}${M.dice.map((s,k)=>rtOwnIn('bx'+k,1,s,'d'+s)).join('')}</div></div>`:'';
-  return head(`Step 3 · The binding${pre?' · second attempt':''}`,`${rtWho(L,1)} binds the soul`,`${rtWho(L,1)} lays both hands on ${i.name}. The words of the grimoire rise, and the soul of ${p.cre?'the '+p.cre:'the creature'} is called into the Soulcore.`,`Soulforging Tools (Charisma) against DC <b>${dc}</b> (12 + the item’s ${X} PP).`)
+  return head(`Step 3 · The binding${pre?' · second attempt':''}`,`${rtWho(L,1)} binds the soul`,`${rtWho(L,1)} lays both hands on ${i.name}. The words of the grimoire rise, and the soul of ${p.cre?'the '+p.cre:'the creature'} is called into the Soulcore.`,`Soulforging Tools (Charisma) against DC <b>${dc}</b> (12 + SP${M.succ?`, −${M.dcl} for the performers`:''}).`)
    +`<div class="mods">${chips}</div>${opts}${pre?`<p class="note">First attempt: ${pre.t} against DC ${pre.dc}.</p>`:''}${tray}${ownRow}${out}${B?'':`<div class="ract">${own?go1('bindown','This is my roll'):go1('bind',M.adv?'Roll the binding (2d20, the higher)':'Roll the binding (d20)')}</div>`}`}
  if(ph===4){const dc=12+X,D=st.drain,T=rtTakers().filter(m=>{const s=st.share[m.id];return s&&(s.d||s.f)});
   const rows=T.map((m,k)=>{const s=st.share[m.id],x=D&&D[m.id],fr=rtFresh('dr'+m.id),inC=m.role!=='watch';
@@ -1457,7 +1459,7 @@ function rtCard(){
     res=`<span class="rres${rtRv('dr'+m.id,x.dl)}"><small>${s.d?`${s.d}d10: ${x.sum} · `:''}${inC&&x.sv!=null?`save ${x.sv} ${rtSg(+m.save||0)} = ${x.st} <span class="${x.ok?'ok':'ko'}">${x.ok?'halved':'full'}</span>`:'no save'}</small><b>${x.d} necrotic · ${x.f} Exhaustion</b></span>`}
    else{dice=own?`${s.d?rtOwnIn('dd'+m.id,s.d,10*s.d,s.d+'d10 total'):''}${inC?rtOwnIn('ds'+m.id,1,20,'save d20'):''}`:`<span class="mut">${s.d}d10${inC?' + save':''}</span>`;res=`<span class="rres mut">${s.d}d10 · ${s.f} Exhaustion</span>`}
    return `<div class="trow">${rtTok(m,' mini')}<span class="who"><b>${rtNm(m)}</b></span><span class="tdice">${dice}</span>${res}</div>`}).join('');
-  return head('Step 4 · The drain','The forge drinks',`The soul is bound, and the forge takes its due. Each in the circle steels their soul against it.`,`Charisma save, DC <b>${dc}</b>: a success halves the share (round down, at least 1). Outside the circle: no save.${st.scepter?' The Scepter of Bozetius halves the necrotic.':''}`)
+  return head('Step 4 · The drain','The forge drinks',`The soul is bound, and the forge takes its due. Each in the circle steels their soul against it.`,`Charisma save, DC <b>${dc}</b> (12 + SP): a success halves the share (round down, at least 1). Outside the circle: no save.${st.scepter?' The Scepter of Bozetius halves the necrotic.':''}`)
    +`<div class="tray">${rows}</div><div class="ract">${D?`<p class="sum${rtRv('dsum',st.ddl)}">${T.some(m=>D[m.id].f>=6)?'<span class="ko">Exhaustion 6 kills.</span> ':''}Exhaustion adds to what each already has.</p>${go1('finish','Complete the rite')}`:own?go1('drainown','These are my dice'):go1('drain',`Roll the drain (${X}d10 and the saves)`)}</div>`}
  if(ph===5){const D=st.drain||{},T=rtTakers().filter(m=>D[m.id]),retry=!!st.bind1,more=pendingOf(i);
   const cost=Math.round(p.cost*(retry?1.25:1)),bn=st.boon&&st.boon.v;
@@ -1475,7 +1477,7 @@ function renderRitual(){
  itemContext(it());
  const r=R(),st=r.st,ph=st.phase||0,i=it(),p=rtP(),host=$('rite');if(!host)return;
  const rail=RT_STEPS.map((s,k)=>`<li class="${ph===6?(k<3?'done':k===3?'fail':''):ph>k||ph===5?'done':ph===k?'act':''}"><span>${k+1}</span>${s}</li>`).join('');
- host.innerHTML=`<div class="rhead"><div><h1>${esc(i.name)}</h1><div class="rsub">${p?`Rite of binding · ${esc(p.label)} · Forge DC ${12+p.X}`:'No change to bind'}</div></div>
+ host.innerHTML=`<div class="rhead"><div><h1>${esc(i.name)}</h1><div class="rsub">${p?`Rite of binding · ${esc(p.label)} · SP ${p.X} · Forge DC ${forgeDC()}`:'No change to bind'}</div></div>
    <div class="rtools"><span class="dmode" role="group" aria-label="Dice"><button data-rt="mode" data-a="3d" aria-pressed="${!RT_OWN}">3D dice</button><button data-rt="mode" data-a="own" aria-pressed="${RT_OWN}">My own dice</button></span>${ph>0&&ph<5?'<button class="ghost sm" data-rt="restart">Start over</button>':''}</div></div>
   <ol class="rrail">${rail}</ol>
   <div class="rstage"><div class="rleft">${rtCircle()}</div><div class="rcard">${rtCard()}</div></div>`;
@@ -1489,13 +1491,13 @@ function renderRitual(){
 
 /* ---- actions ---- */
 function rtRoll(keys,ms){RT_FRESH=new Set(keys);RT_BUSY=Date.now()+(ms||RT_MS()+250)}
-function rtCommAll(vals){const st=R().st,P=rtPerf(),dc=8+st.plan.cpp,todo=P.filter(m=>!st.comm?.[m.id]),keys=[];st.comm=st.comm||{};
+function rtCommAll(vals){const st=R().st,P=rtPerf(),dc=8+st.plan.X,todo=P.filter(m=>!st.comm?.[m.id]),keys=[];st.comm=st.comm||{};
  todo.forEach((m,k)=>{const v=vals?vals[m.id]:rtRand(20),t=v+(+m.perf||0),span=RT_MS()+42;st.comm[m.id]={v,t,ok:t>=dc,wave:k,dl:vals?0:((k+1)*span+k*140+150)/1000};keys.push('c'+m.id)});
  const tot=vals?0:todo.length*(RT_MS()+182)+200;st.cdl=vals?0:tot/1000;keys.push('csum');rtRoll(keys,tot)}
-function rtBind(own){const st=R().st,M=rtMods(),X=st.plan.X,dc=12+X;let r,nat,extra;
+function rtBind(own){const st=R().st,M=rtMods(),X=st.plan.X,dc=12+X-M.dcl;let r,nat,extra;
  if(own){nat=rtOwnVal('b20',1,20);if(nat==null)return false;extra=[];for(let k=0;k<M.dice.length;k++){const v=rtOwnVal('bx'+k,1,M.dice[k]);if(v==null)return false;extra.push({s:M.dice[k],v})}r=[nat]}
  else{r=M.adv?[rtRand(20),rtRand(20)]:[rtRand(20)];nat=Math.max(...r);extra=M.dice.map(s=>({s,v:rtRand(s)}))}
- const mod=M.tool+M.perf+M.lad+M.purity,t=nat+mod+extra.reduce((a,x)=>a+x.v,0),margin=t-dc,att=st.bind1?2:1;
+ const mod=M.tool+M.lad+M.purity,t=nat+mod+extra.reduce((a,x)=>a+x.v,0),margin=t-dc,att=st.bind1?2:1;
  const res=nat===20||margin>=5?'boon':margin>=0?'ok':att===1&&margin>-5?'retry':'mishap';
  st.bind={r,nat,extra,mod,t,dc,margin,res,att};if(!own)rtRoll(['b']);return true}
 function rtDrain(own){const st=R().st,X=st.plan.X,dc=12+X,T=rtTakers().filter(m=>{const s=st.share[m.id];return s&&(s.d||s.f)}),D={},keys=[];let at=0;
@@ -1527,7 +1529,7 @@ function ritClick(t){let d;
  if(a==='restart'||a==='again'){const keep=st.phase===5||st.phase===6;r.slot=keep?null:r.slot;r.st={phase:0};RT_TYPED='';return done()}
  if(a==='next'){st.phase=Math.min(4,st.phase+1);return done()}
  if(a==='comm'){rtCommAll(null);return done()}
- if(a==='comm1'){const m=mem(v);if(!m)return true;const dc=8+st.plan.cpp,x=rtRand(20),tt=x+(+m.perf||0);st.comm=st.comm||{};st.comm[m.id]={v:x,t:tt,ok:tt>=dc,wave:null};const keys=['c'+m.id];if(rtPerf().every(p=>st.comm[p.id])){keys.push('csum');st.cdl=(RT_MS()+150)/1000}rtRoll(keys);return done()}
+ if(a==='comm1'){const m=mem(v);if(!m)return true;const dc=8+st.plan.X,x=rtRand(20),tt=x+(+m.perf||0);st.comm=st.comm||{};st.comm[m.id]={v:x,t:tt,ok:tt>=dc,wave:null};const keys=['c'+m.id];if(rtPerf().every(p=>st.comm[p.id])){keys.push('csum');st.cdl=(RT_MS()+150)/1000}rtRoll(keys);return done()}
  if(a==='commown'){const vals={};for(const m of rtPerf().filter(m=>!st.comm?.[m.id])){const x=rtOwnVal('c'+m.id,1,20);if(x==null){toast('Type what your d20 shows, from 1 to 20.');return true}vals[m.id]=x}rtCommAll(vals);return done()}
  if(a==='sh'){const[id,k,n]=v.split('|'),m=mem(id),s=st.share[id];if(!m||!s)return true;const left=rtLeft(st.share,st.plan.X,k),min=m.att?1:0;if(+n>0&&left<=0||+n<0&&s[k]<=min)return true;s[k]+= +n;return done()}
  if(a==='even'){st.share=rtEven(st.plan.X);return done()}
