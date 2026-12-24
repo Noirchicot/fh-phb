@@ -92,16 +92,20 @@ You can spot a catalyst part, but only an *Identify* spell tells you what power 
 
 ### 3.2 Harvest — *take the parts*
 
-You have **1d4 minutes** after the death. Then the magic fades.
+You have **one attempt per creature**: a **Hunting** check, DC 12 + CR, which takes 1 minute. The skill of the creature's type gives you an [edge](skills-synergies.md#what-an-edge-is). If you fail, the body yields nothing, and nobody can try it again. There is no time limit to harvest a body, only to save its Essence (section 3.3).
 
-Each attempt takes 1 minute: a **Hunting** check, DC 12 + CR. The skill of the creature's type gives you an [edge](skills-synergies.md#what-an-edge-is). A success recovers one part, plus one more for every 5 points above the DC. Your first failure ends the harvest: the body yields nothing more.
+A success recovers **one part**. Every 2 points above the DC give you a **step**, and each step buys one of these:
 
-- **Gentle Repose** buys one more attempt after the window closes.
+- **One more part** of this creature, three in all at most.
+- **The next creature:** you go on to another body, with a new check. If you keep no step for it, your harvest ends here.
+
+Around the check:
+
+- **A helper** at least Novice in Hunting gives you [Advantage](skills-synergies.md#the-help-action-advantage). The two of you count as one harvester: one check, one set of steps. Others can work on other bodies.
 - **A deep kill spoils the body:** +1 to the DC for every hit point below 0.
-- **Strike to not kill.** Declare a non-lethal blow when the creature drops to 0 HP: it makes no Constitution save ([Battlefield Rules](battlefield.md)). Unarmed always works; with a weapon, the blow is made at disadvantage. The creature stays unconscious for an hour, and the 1d4 minutes start only when you begin the harvest.
-- Several kills at once mean hard choices: a minute each, and every window runs at the same time.
+- **Strike to not kill.** Declare a non-lethal blow when the creature drops to 0 HP: it makes no Constitution save ([Battlefield Rules](battlefield.md)). Unarmed always works; with a weapon, the blow is made at disadvantage. The creature stays unconscious for an hour.
 
-> *Example — An Aberration of CR 5 at −1 HP: DC 18. Karnos rolls 16, plus 5 in Hunting and 2 for his edge in Arcana: 23. He beats the DC by 5 and takes two parts: the Essence organ and a tentacle for a catalyst.*
+> *Example — An Aberration of CR 5 at −1 HP: DC 18. Karnos rolls 16, plus 5 in Hunting and 2 for his edge in Arcana: 23, which gives him two steps. He can take three parts and stop, or take two, the Essence organ and a tentacle for a catalyst, and go on to the next body.*
 
 ### 3.3 Prepare — *build, infuse, identify*
 
@@ -411,7 +415,7 @@ The gold the forge asks, read on the PP ladder at the total PP of the item's cat
 The DC of the Soulforger's roll: 12 + the item's Soulcore Power (SP), the power being bound included. Each performer who succeeds lowers it by 2.
 
 #### Harvest
-Taking the parts of a slain creature, within 1d4 minutes: Hunting, DC 12 + its CR.
+Taking the parts of a slain creature: one Hunting check per creature, DC 12 + its CR, with no second try. A success gives one part. Every 2 points above the DC give one more, three in all at most, or let you go on to the next creature.
 
 #### Helper
 One member of the circle who does not perform and is at least Novice with Soulforging Tools. The Soulforger rolls with Advantage.

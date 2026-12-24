@@ -93,9 +93,8 @@ The agate is not consumed unless a Destiny Point is spent.
 Cast on a harvested **catalyst** part, **identify** reveals the exact power that part will grant once forged. The Knowledge check only tells you *that* a part is a catalyst; only *identify* tells you *what* it does.
 
 ## Gentle Repose
-*Works as printed — with three uses in the [Soulforge Crafting](soulforge-crafting.md) that stay decay in body and soul.*
+*Works as printed — with two uses in the [Soulforge Crafting](soulforge-crafting.md) that stay decay in body and soul.*
 
-- **+1 salvage attempt** — on a slain creature, grants one extra ingredient-retrieval attempt beyond the 1d4-minute harvest window.
 - **Essence storage** — extends the window to store an Essence into a gem from 1 hour to 10 hours.
 - **Ingredient viability** — recast every 10 days, keeps well-harvested **Structure & Catalyst** parts viable indefinitely (instead of the normal one month).
 
