@@ -3847,12 +3847,19 @@
 <li><strong>Helper.</strong> One at most, at least Novice with Soulforging Tools, who does not perform.</li>
 <li><strong>Attunee.</strong> The one the item binds to. Must be present for the whole rite, in the circle or watching.</li>
 </ul>
+<p><strong>The circle is closed.</strong> Once the rite begins:</p>
+<ul>
+<li><strong>Nothing goes in or out.</strong> Any outside interference interrupts the rite.</li>
+<li><strong>Hold the circle.</strong> Everyone in it uses their action each turn to stay in the rite.</li>
+<li><strong>Healing comes from inside,</strong> as a Bonus Action: a potion, a spell or a power.</li>
+<li><strong>Interrupted,</strong> the rite ends. Nothing is bound and nothing is destroyed, but everyone takes the drain, and you cannot go on.</li>
+</ul>
 <p><strong>The rite.</strong> It takes one day of work, in this order:</p>
 <ol>
 <li><strong>Perform.</strong> Each performer rolls once. Each success lowers the forge DC by 2.</li>
 <li><strong>Share the drain.</strong> The rite will deal <strong>1d10 necrotic damage and 1 level of <a class="fh-lien" href="../fates-hand-mechanic/#exhaustion" title="In Fate's Hand, each level is −1 to every d20 test, and level 6 is death. A long rest removes a level, and a short rest removes one more once per long rest.">Exhaustion</a> per SP</strong>. The Soulforger shares the dice and the levels among the circle and the attunee, who takes at least one of each.</li>
 <li><strong>Bind.</strong> The Soulforger rolls against the forge DC.</li>
-<li><strong>Drain.</strong> If the rite succeeds, everyone takes their share. Those in the circle make the Charisma save: a success halves their share (round down, minimum 1). An attunee outside the circle makes no save.</li>
+<li><strong>Drain.</strong> On a success, or a failure by less than 5, everyone takes their share. Those in the circle make the Charisma save: a success halves their share (round down, minimum 1). An attunee outside the circle makes no save.</li>
 <li><strong>Mature.</strong> The item rests at the Soulforge for its maturation. After several rites in one visit, it matures once, for the longest time.</li>
 </ol>
 <p><strong>Bonuses to the forge roll:</strong></p>
@@ -3880,7 +3887,7 @@
 </tr>
 <tr>
 <td>Fail by less than 5</td>
-<td>try again once, for +25% cost and time; a second failure is a <strong>mishap</strong></td>
+<td>nothing is bound or destroyed, but everyone takes the <strong>drain</strong>; stop there, or go on at once</td>
 </tr>
 <tr>
 <td>Fail by 5 or more</td>
@@ -3888,6 +3895,7 @@
 </tr>
 </tbody>
 </table>
+<p><strong>Going on.</strong> Roll against the forge DC again, with no pause. The performers' successes still count. Each new try costs 25% more of the rite's forge cost, and brings its own drain, shared in the same way.</p>
 <p><strong>Cost.</strong> Pay the forge cost of the item's new SP, minus that of its old SP. The <a href="../magic-items/#scepter-of-bozetius">Scepter of Bozetius</a> halves the necrotic damage of the drain.</p>
 <blockquote>
 <p><em>Example — Mara forges the +1 and the fire into Lirien's sword: 4 SP, DC 16. Lirien performs and beats DC 12, so the forge DC falls to 14. Mara rolls 9, +5 with her tools: 14, and both are bound. The drain is 4d10 and 4 levels of Exhaustion: two of each for Lirien, two of each for Mara, before their saves. Cost: 1,000 gp. After 1 day of maturation, the sword is ready.</em></p>
@@ -3895,7 +3903,7 @@
 <p>The rite is also described in <a href="../dark-rituals/#soulforge-an-item">Dark Rituals</a>.</p>
 <hr />
 <h2 id="4-growing-an-item">4. Growing an item<a class="headerlink" href="#4-growing-an-item" title="Permanent link">&para;</a></h2>
-<p>Make all your changes in one rite, with one roll, one drain, and one boon or mishap at most.</p>
+<p>Make all your changes in one rite: one roll for everything, and one boon or mishap at most.</p>
 <table>
 <thead>
 <tr>
@@ -3910,11 +3918,11 @@
 </tr>
 <tr>
 <td><strong>Replace a power</strong></td>
-<td>bind another catalyst to a gem, of at most its PP</td>
+<td>bind another catalyst to a gem, of at most its PP; you get the old catalyst back</td>
 </tr>
 <tr>
 <td><strong>Remove a power</strong></td>
-<td>pull a gem and its catalyst</td>
+<td>pull a catalyst; you get it back, but its Soulgem is destroyed</td>
 </tr>
 <tr>
 <td><strong>Grow a Soulgem</strong></td>
@@ -3929,13 +3937,41 @@
 <li><strong>Maturation.</strong> That of the strongest catalyst bound, or 1 day if the rite binds none.</li>
 <li><strong>Failure.</strong> A mishap decides what is destroyed (section 5).</li>
 </ul>
+<p><strong>Removing a power</strong> uses the same roll, but not the tables:</p>
+<table>
+<thead>
+<tr>
+<th>Forge roll</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Beat the DC by 5, or Natural 20</td>
+<td>you get the catalyst <strong>and</strong> its Soulgem back, instead of a boon</td>
+</tr>
+<tr>
+<td>Success</td>
+<td>you get the catalyst back; the Soulgem is destroyed</td>
+</tr>
+<tr>
+<td>Fail by less than 5</td>
+<td>nothing changes, but everyone takes the drain; stop, or go on</td>
+</tr>
+<tr>
+<td>Fail by 5 or more</td>
+<td>the catalyst is destroyed, and the circle takes the damage of a mishap with one thing destroyed</td>
+</tr>
+</tbody>
+</table>
+<p>If the same rite also binds something, a great success gives you the choice between the Soulgem and a boon, and a failure by 5 or more is a normal mishap.</p>
 <blockquote>
 <p><em>Example — Karnos has a 4-SP flame blade and adds a 3-PP fire ward. The blade goes to 7 SP: DC 19, 2 days of maturation, 21,500 gp (22,500 minus 1,000).</em></p>
 </blockquote>
 <hr />
 <h2 id="5-mishaps-and-boons">5. Mishaps and boons<a class="headerlink" href="#5-mishaps-and-boons" title="Permanent link">&para;</a></h2>
 <p>On both tables, 1 is the worst and 10 the best. A boon never adds a power, and a mishap never leaves a lasting flaw.</p>
-<p><strong>Mishaps.</strong> Roll a d10 when the forge fails by 5 or more, or fails twice. Whatever the result, <strong>nothing is bound and there is no drain</strong>. A mishap can destroy three things: the <strong>catalyst</strong>, the <strong>Soulgem</strong> and the <strong>Soulcore</strong>. What the table does not name survives, and the item always keeps the powers it already had.</p>
+<p><strong>Mishaps.</strong> Roll a d10 when the forge fails by 5 or more. Whatever the result, <strong>nothing is bound and there is no drain</strong>. A mishap can destroy three things: the <strong>catalyst</strong>, the <strong>Soulgem</strong> and the <strong>Soulcore</strong>. What the table does not name survives, and the item always keeps the powers it already had.</p>
 <table>
 <thead>
 <tr>
@@ -4438,7 +4474,7 @@
 <h4 id="body-forging_1">Body Forging<a class="headerlink" href="#body-forging_1" title="Permanent link">&para;</a></h4>
 <p>Setting spirit gems in your own flesh instead of an object. −1 to your hit point maximum per PP of the gems.</p>
 <h4 id="boon">Boon<a class="headerlink" href="#boon" title="Permanent link">&para;</a></h4>
-<p>A gift of the forge, when you beat the DC by 5 or roll a Natural 20: time, gold, a lighter drain or a fuller gem, never a new power.</p>
+<p>A gift of the forge, when you beat the DC by 5 or roll a Natural 20: time, gold, a lighter drain or a fuller gem, never a new power. When you remove a power, you save its Soulgem instead.</p>
 <h4 id="boost">Boost<a class="headerlink" href="#boost" title="Permanent link">&para;</a></h4>
 <p>A power of the Soulcore itself, minor or major, chosen at an awakening. One use per Long Rest, unless it says otherwise.</p>
 <h4 id="catalyst">Catalyst<a class="headerlink" href="#catalyst" title="Permanent link">&para;</a></h4>
@@ -4448,7 +4484,7 @@
 <h4 id="catalyst-strike">Catalyst Strike<a class="headerlink" href="#catalyst-strike" title="Permanent link">&para;</a></h4>
 <p>How a weapon or a Body Forging delivers an offensive catalyst: a Magic action, one normal attack with your own bonus, plus the effect on a hit. 2 uses, spent even on a miss.</p>
 <h4 id="circle">Circle<a class="headerlink" href="#circle" title="Permanent link">&para;</a></h4>
-<p>The Soulforger, the performers and the helper. At most the item's SP.</p>
+<p>The Soulforger, the performers and the helper. At most the item's SP. It is closed during the rite, and each of them uses their action every turn to stay in it.</p>
 <h4 id="common-majors">Common majors<a class="headerlink" href="#common-majors" title="Permanent link">&para;</a></h4>
 <p>Potent Core, True Focus and Extra Charge, open to every family. An item can take only one.</p>
 <h4 id="conditions">Conditions<a class="headerlink" href="#conditions" title="Permanent link">&para;</a></h4>
@@ -4456,7 +4492,7 @@
 <h4 id="critical-hit">Critical Hit<a class="headerlink" href="#critical-hit" title="Permanent link">&para;</a></h4>
 <p>It does not double the dice of a catalyst, except those of an On-Hit.</p>
 <h4 id="drain">Drain<a class="headerlink" href="#drain" title="Permanent link">&para;</a></h4>
-<p>What a rite takes in life once it succeeds: 1d10 necrotic damage and 1 level of Exhaustion per SP, shared.</p>
+<p>What a rite takes in life when it succeeds, fails by less than 5 or is interrupted: 1d10 necrotic damage and 1 level of Exhaustion per SP, shared.</p>
 <h4 id="edge">Edge<a class="headerlink" href="#edge" title="Permanent link">&para;</a></h4>
 <p>+2 to a roll; two <a href="../skills-synergies/#what-an-edge-is">edges</a> make Advantage. The Soulcore gives one at 9 SP, and some catalysts give one.</p>
 <h4 id="essence">Essence<a class="headerlink" href="#essence" title="Permanent link">&para;</a></h4>
@@ -4486,7 +4522,7 @@
 <h4 id="maturation">Maturation<a class="headerlink" href="#maturation" title="Permanent link">&para;</a></h4>
 <p>The time the item rests after the rite, read at the strongest catalyst bound.</p>
 <h4 id="mishap">Mishap<a class="headerlink" href="#mishap" title="Permanent link">&para;</a></h4>
-<p>What goes wrong when the forge fails by 5 or more, or fails twice: damage, or one catalyst, its Soulgem or the Soulcore destroyed. Nothing is bound, and no flaw remains.</p>
+<p>What goes wrong when the forge fails by 5 or more: damage, or one catalyst, its Soulgem or the Soulcore destroyed. Nothing is bound, and no flaw remains.</p>
 <h4 id="mystery-crit">Mystery crit<a class="headerlink" href="#mystery-crit" title="Permanent link">&para;</a></h4>
 <p>The 1 of the mishaps and the 10 of the boons. The GM decides what happens, and tells it.</p>
 <h4 id="on-hit">On-Hit<a class="headerlink" href="#on-hit" title="Permanent link">&para;</a></h4>
