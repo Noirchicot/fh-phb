@@ -1101,13 +1101,21 @@ function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" 
    to sort and search in a column on the right, in the muted ink, with no extra colour. Tab on top, PP in a notch of the
    right edge, buttons hanging from the bottom edge as tabs (his sketch). noCre: on a creature's page the creature line goes. */
 const CAP=s=>s?s[0].toUpperCase()+s.slice(1):s;
+/* Eric 25/12 (23h42), « Binds to »: a family open to all its paths = « Weapons: all »; to some of them = « Weapons: » with the
+   paths on the next line; every family and every path = « All ». A family's limit (melee only…) stays, so it is never « All ». */
+const BINDL={...FAML,weapon:'Weapons'};
+function bindLines(c){let open=0;const L=FAMS.map(f=>{const a=ACC(c,f);if(a?a.gate==='denied':!(c.it||[]).includes(f))return '';
+  const lim=limitsOf(c,f),end=lim.length?` <i>(${esc(lim.join(', '))})</i>`:'',h=esc(BINDL[f])+':';
+  if(a&&a.gate==='review')return `${h} GM review${end}`;
+  if(!a||a.paths.length>=TYPES[f].paths.length){if(!lim.length)open++;return `${h} all${end}`}
+  return `${h}<br>${esc(a.paths.join(', '))}${end}`}).filter(Boolean);
+ return open===FAMS.length?['All']:L}
 function idxCols(c){const t=c.t||{},o=[],R=t.role||[];
  const kind=t.kind&&t.kind!=='Other'&&!R.includes(t.kind)?t.kind:'';
  if(R.length||kind)o.push(['Power',[R.join(' · '),kind].filter(Boolean).map(esc).join('<br>')]);
  const fx=[...(t.el||[]),...(t.co||[])].map(CAP);if(fx.length)o.push(['Effects',esc(fx.join(' · '))]);
  if(t.sk)o.push(['Skill',esc(CAP(t.sk))]);
- const b=FAMS.map(f=>{const a=ACC(c,f);if(!a)return (c.it||[]).includes(f)?esc(FAML[f]):'';if(a.gate==='denied')return '';const L=limitsOf(c,f);
-  return `${esc(FAML[f])}: ${a.gate==='review'?'GM review':esc(a.paths.join(', '))}${L.length?` <i>(${esc(L.join(', '))})</i>`:''}`}).filter(Boolean);
+ const b=bindLines(c);
  if(b.length)o.push(['Binds to',b.map(x=>`<span class="bl">${x}</span>`).join('')]);
  return o.map(([h,v])=>`<div class="xh">${h}</div><div class="xv">${v}</div>`).join('')}
 /* Eric 25/12: the Essence (or Soulgem) of a creature's page in the catalyst frame: two columns, the infusion on the left,
