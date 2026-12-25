@@ -425,6 +425,110 @@ svg.links .arc.w{stroke:rgba(200,236,255,.9);stroke-width:.55}
 .kc.pp .chip{min-width:36px;padding:2px 7px;justify-content:center}
 .kc.pp .chip small{display:none}
 details.kmore summary{cursor:pointer;color:var(--mut);font-size:13.5px;padding:4px 0}
+/* Eric 25/12, card C: one frame for the index cards (catalysts and creatures), no extra colour. */
+#kList,#cList{gap:42px;padding-top:24px;padding-bottom:34px}#cDetail{padding-bottom:34px}#cDetail .fr.xk{margin-top:48px}#cDetail .fr.xk.xess{margin-top:16px}#cDetail .ctitle{margin-bottom:0}
+/* Eric 25/12 (18h40): one axis on a creature's page, the title, the facts and the cards' right column; narrower cards' left column, cards widened to the left. */
+#cDetail .fr.xk{--xc:190px;width:calc(100% - 26px);max-width:none;align-self:flex-start}
+#cDetail .ctitle{padding-left:146px}#cDetail dl.facts,#cDetail>.note{position:relative;left:73px}
+/* Left column of the Creature Index: narrower, centred. */
+#v-creatures .cols>.col:first-child>.filters{width:82%;max-width:320px;margin-left:auto;margin-right:auto}#v-creatures #cCount{text-align:center}
+#cList .fr.xk.xcre{width:82%;max-width:320px;align-self:center;padding:14px 26px 16px}
+.fr.xk{container-type:inline-size;--bd:rgba(233,205,132,.3);--bg:#0a0e1d;background:var(--bg);border:1px solid var(--bd);border-radius:10px;box-shadow:none;width:calc(100% - 44px);max-width:760px;align-self:center;padding:14px 24px 30px 0;display:grid;--xc:224px;grid-template-columns:var(--xc) minmax(0,1fr);text-align:left;flex:none;font-size:14.5px}
+.fr.xk .xm{text-align:center;padding-left:6px;min-width:0}
+.fr.xk .xc{order:-1;border-right:1px solid rgba(233,205,132,.16);margin-right:16px;padding:2px 14px 0 20px;min-width:0}
+.fr.xk .xh{font:11px/1.2 var(--serif);letter-spacing:.14em;text-transform:uppercase;color:#7f775f;margin:9px 0 1px}.fr.xk .xh:first-child{margin-top:2px}
+.fr.xk .xv{display:block;font:13.5px/1.45 var(--serif);color:#a89f86}.fr.xk .xv .bl{display:block}.fr.xk .xv i{font-style:italic}
+.fr.xk .xt{position:absolute;top:1px;left:calc(50% + (var(--xc) - 18px) / 2);transform:translate(-50%,-100%);background:var(--bg);border:1px solid var(--bd);border-bottom:0;border-radius:8px 8px 0 0;padding:2px 14px 1px;font:600 9.5px/13px var(--serif);letter-spacing:.16em;text-transform:uppercase;color:color-mix(in srgb,var(--ember) 35%,transparent);white-space:nowrap;pointer-events:none;z-index:2}
+.fr.xk .xn{position:absolute;top:50%;right:0;transform:translate(100%,-50%);width:18px;height:38px;background:var(--bg);border:1px solid var(--bd);border-left:0;border-radius:0 19px 19px 0;z-index:2}
+.fr.xk .xn .ppo{position:absolute;top:50%;left:0;right:auto;transform:translate(-50%,-50%);line-height:0}
+.fr.xk .xn .orb{--d:24px}
+.fr.xk b.t{display:block;font:700 18px/1.25 var(--serif);color:var(--gold-hi);padding:0}
+.fr.xk .o{display:block;font-size:14px;color:#efe4c6;margin-top:2px}
+.fr.xk .dsc{font-size:13.5px;margin:6px 0 0}
+.fr.xk .rd,.fr.xk .rd.one{border-top:0;padding-top:0;margin-top:10px}
+.fr.xk .l1{font:700 14.5px/1.35 var(--serif);color:#fff}
+.fr.xk .l1 .fm{display:block;font:400 12px/1.4 var(--serif);letter-spacing:.12em;text-transform:uppercase;color:#efe4c6;margin-bottom:2px}.fr.xk .l1 .dash{display:none}
+.fr.xk .e{font-size:14.5px;line-height:1.42;color:#f4f4f4}.fr.xk .e b,.fr.xk .us{color:inherit}
+.fr.xk .xb{position:absolute;left:calc(50% + (var(--xc) - 18px) / 2);bottom:0;transform:translate(-50%,100%);display:flex;gap:12px;z-index:2}
+.fr.xk .xb button{position:relative;display:block;height:21px;min-height:0;background:var(--bg);border:1px solid var(--bd);border-top:0;border-radius:0 0 14px 14px;padding:0 18px;filter:none}
+.fr.xk .xb button::before{content:"";position:absolute;left:-1px;right:-1px;top:-12px;height:12px}
+.fr.xk .xb button span{display:block;position:relative;top:-10px;font-size:14px;line-height:20px;color:#efe4c6;white-space:nowrap}
+.fr.xk .xb button:hover{border-color:var(--gold)}.fr.xk .xb button:hover span{color:#fff}
+.fr.xk.sel{box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(233,205,132,.15)}
+.fr.xk.xcre{display:block;padding:14px 30px 16px;max-width:none;width:calc(100% - 26px);align-self:flex-start;cursor:pointer;text-align:center}
+.fr.xk.xcre .xt{color:color-mix(in srgb,var(--ess) 35%,transparent)}
+.fr.xk.xcre .xv{margin-top:6px}
+.fr.xk.xcre .xt,.fr.xk.xcre .xb{left:50%}
+.fr.xk.xess{padding:12px 24px 30px 0;align-items:center}.fr.xk.xess .xc{align-self:stretch;display:flex;align-items:center;padding-top:0}
+.fr.xk.xess .xt{font:700 14px/18px var(--serif);letter-spacing:0;text-transform:none;color:var(--ess);padding:2px 16px 0}
+.fr.xk.xess .o{margin-top:2px}
+.fr.xk .xn.g .gi{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:30px;height:30px}.fr.xk .xn.g .gi span{font-size:12px}
+.fr.xk .xn.l{right:auto;left:0;transform:translate(-100%,-50%);width:20px;height:42px;border-left:1px solid var(--bd);border-right:0;border-radius:21px 0 0 21px}
+.fr.xk .xn.l .gi{position:absolute;top:50%;right:0;transform:translate(50%,-50%);width:30px;height:30px}.fr.xk .xn.l .gi span{font-size:12px}
+@media(max-width:700px){#cDetail .ctitle{padding-left:0}#cDetail dl.facts,#cDetail>.note{left:0}#cDetail .fr.xk{width:calc(100% - 44px);align-self:center}.fr.xk.xess{padding-left:24px}.fr.xk.xess .xc{justify-content:center}.fr.xk .xb{gap:6px;left:50%!important;right:auto!important;transform:translate(-50%,100%)!important}.fr.xk .xb button{padding:0 10px}.fr.xk .xb button span{font-size:13px}.fr.xk{grid-template-columns:minmax(0,1fr);padding-left:24px}.fr.xk .xc{order:0;border-right:0;border-top:1px solid rgba(233,205,132,.16);margin:12px 0 0;padding:6px 0 0;text-align:center}.fr.xk .xm{padding-left:0}.fr.xk .xt,.fr.xk .xb{left:50%}}
+/* Eric 25/12 (19h05, his sketch): ONE drawing rule for every tab and notch, in the Workshop and in the indexes.
+   Top and bottom tabs: the frame line breaks and leaves in a quarter circle of radius --tr; the label is centred on the line.
+   Side notches: a half circle of radius --nr; the orb, gem or symbol is centred on the line. The notch covers the frame's
+   own border (no offsets, no shadows): one stroke, one width, one colour. */
+:root{--tr:14px;--nr:16px;--od:24px}
+.fr.xk .xt,.scard.v5 .ttab{top:0;height:calc(var(--tr) + 1px);box-sizing:border-box;padding:0 calc(var(--tr) + 7px);border:1px solid var(--bd);border-bottom:0;border-radius:var(--tr) var(--tr) 0 0;line-height:calc(var(--tr) * 2);font-size:10px;letter-spacing:.18em;overflow:visible}
+.fr.xk.xess .xt{font-size:14px;letter-spacing:0}
+.fr.xk{padding-top:20px}.fr.xk.xcre{padding-top:20px}.fr.xk.xess{padding-top:18px}
+.fr.xk .xb{bottom:0;gap:10px}
+.fr.xk .xb button{height:calc(var(--tr) + 1px);box-sizing:border-box;padding:0 calc(var(--tr) + 7px);border:1px solid var(--bd);border-top:0;border-radius:0 0 var(--tr) var(--tr)}
+.fr.xk .xb button span{top:calc(var(--tr) * -1);line-height:calc(var(--tr) * 2)}
+.fr.xk .xb button::before{top:calc(var(--tr) * -1);height:var(--tr)}
+.fr.xk .xn,.scard.v5 .ptab,.pm2{width:var(--nr);height:calc(var(--nr) * 2);box-sizing:border-box;border:1px solid var(--bd);box-shadow:none!important}
+.fr.xk .xn,.scard.v5 .ptab.r{right:0;left:auto;transform:translate(100%,-50%);border-left:0;border-radius:0 var(--nr) var(--nr) 0}
+.scard.v5 .ptab.l{left:0;right:auto;transform:translate(-100%,-50%);border-right:0;border-radius:var(--nr) 0 0 var(--nr)}
+.scard.v5 .tabs.l{left:0}.scard.v5 .tabs.r{right:0}
+.tabs.l .pm2{border-right:0;border-radius:var(--nr) 0 0 var(--nr)}.tabs.r .pm2{border-left:0;border-radius:0 var(--nr) var(--nr) 0}
+.fr.xk .xn .orb,.scard.v5 .ptab.r .pp2.orb{--d:var(--od);width:var(--od)!important;height:var(--od)!important}
+.fr.xk .xn .ppo,.scard.v5 .ptab.r .pp2{left:0;transform:translate(-50%,-50%)}
+.fr.xk .xn.g .dia,.scard.v5 .ptab.l .dia{position:absolute;top:50%;width:17px;height:17px;margin-top:-8.5px}
+.fr.xk .xn.g .dia{left:-8.5px}.scard.v5 .ptab.l .dia{right:-8.5px}
+.scard.v5{padding-top:14px!important}
+/* Eric 25/12 (19h08): spacing of the tabs and notches. Between two of them, at least --gap of straight line;
+   from a corner, at least --gap after the corner's curve (--cr). A Workshop card is never shorter than its + and −
+   notches with those margins: 2 notches (4 --nr) + 1 --gap + 2 × (--cr + --gap) = 120 px. */
+:root{--gap:var(--tr);--cr:var(--tr)} /* Eric 25/12 19h15 : écart minimal = rayon des quarts de cercle */
+.scard.v5 .tabs{gap:var(--gap)}
+.zone.l .scard.v5,.zone.r .scard.v5,.zone.r .scard.v5.empty{min-height:calc(var(--nr) * 4 + var(--gap) + (var(--cr) + var(--gap)) * 2)}
+.scard.v5,.fr.xk{border-radius:var(--cr)}
+.fr.xk .xb{gap:var(--gap)}
+.fr.xk.xr .xb{left:auto;right:calc(var(--cr) + var(--gap));transform:translateY(100%)}
+@media(max-width:700px){.fr.xk .xb{gap:6px}.fr.xk .xb button{padding:0 calc(var(--tr) - 2px)}}
+
+/* Eric 25/12 19h20 : one radius R (--tr) drives every tab. Text body (x-height, ascenders and descenders ignored) = R, so it sits
+   R/2 from the tab's edge with its middle on the line; framed items (PP orb, Soulgem, + and −) keep R/3 from the notch outline;
+   one text size for every tab label (Eric 19h21). */
+:root{--tr:18px;--nr:var(--tr);--it:calc(var(--tr) * 4 / 3);--gap:var(--tr)} /* Eric 19h33: ONE radius; notch = half circle of R, item = R - R/3 each side */
+.fr.xk .xt,.scard.v5 .ttab{display:flex;align-items:center;justify-content:center;line-height:normal;padding:0 var(--tr);letter-spacing:0;text-transform:none}
+.fr.xk .xb button{display:flex;align-items:center;justify-content:center;padding:0 var(--tr)}
+.fr.xk .lb,.scard.v5 .ttab .lb,.fr.xk .xb button span{display:block;position:relative;font-family:var(--serif);font-weight:600;font-size:var(--tr);font-size-adjust:ex-height .5;line-height:1;text-box:trim-both ex alphabetic;letter-spacing:0;text-transform:none;white-space:nowrap}
+.fr.xk .lb,.scard.v5 .ttab .lb{top:calc(var(--tr) / 2 - .5px)}
+.fr.xk .xb button span{top:calc(.5px - var(--tr) / 2)}
+.fr.xk.xess .xt{font-size:inherit;padding:0 var(--tr)}
+.fr.xk .xn .orb,.scard.v5 .ptab.r .pp2.orb{--d:var(--it);width:var(--it)!important;height:var(--it)!important}
+.fr.xk .xn.g .dia,.scard.v5 .ptab.l .dia{width:calc(var(--it) / 1.4142);height:calc(var(--it) / 1.4142);margin-top:calc(var(--it) / -2.8284)}
+.fr.xk .xn.g .dia{left:calc(var(--it) / -2.8284)}.scard.v5 .ptab.l .dia{right:calc(var(--it) / -2.8284)}
+/* + and − are symbols: they follow the text rule (as wide as the text body is tall, x 2) */
+.pm2 i{--sy:calc(var(--it) * .8);width:var(--sy);height:var(--sy);margin-top:calc(var(--sy) / -2)}
+.tabs.l .pm2 i{right:calc(var(--sy) / -2)}.tabs.r .pm2 i{left:calc(var(--sy) / -2)}
+.pm2 i::before,.pm2 i.pl::after{width:var(--sy);top:calc(var(--sy) / 2 - 1px)}
+.zone.l .scard.v5,.zone.r .scard.v5,.zone.r .scard.v5.empty{min-height:calc(var(--nr) * 4 + var(--gap) + (var(--cr) + var(--gap)) * 2)}
+@media(max-width:700px){.fr.xk .xb{gap:var(--tr)}.fr.xk .xb button{padding:0 var(--tr)}#kList .fr.xk,#cDetail .fr.xk{width:calc(100% - 28px)}}
+.fr.xk .xn.g .dia b,.scard.v5 .ptab.l .dia b{font-size:calc(var(--it) * .46)}
+/* Eric 19h35: one quarter circle everywhere (card corners too, --cr = --tr). Phones keep the same radius: the bottom tabs drop "Add to". */
+.fr.xk .xb .at{font-style:normal}
+@media(max-width:700px){.fr.xk .xb .at{display:none}:root{--tr:16px}} /* phones: 3 bottom tabs at 18 px do not fit; open point */
+/* Eric 19h44-19h45: invisible 44 px touch zone, centred on each tab and notch (all screens). */
+.fr.xk .xb button::before{content:"";position:absolute;background:none;top:calc(.5px - 22px);height:44px;left:calc(var(--gap) / -2);right:calc(var(--gap) / -2);min-width:44px}
+.pm2::before{content:"";position:absolute;background:none;top:50%;bottom:auto;height:44px;width:44px;margin-top:-22px}
+.tabs.l .pm2::before{left:auto;right:-22px}.tabs.r .pm2::before{right:auto;left:-22px}
+/* Eric 19h52: tab labels keep the site's colours (catalyst ember, soulgem/essence/creature blue, 35 %); the + and − are 20 % smaller. */
+.fr.xk .xt .lb,.scard.v5 .ttab .lb{color:inherit}
+.fr.xk.xess .xt{color:color-mix(in srgb,var(--ess) 35%,transparent)}
 /* ritual v2 (Eric 24/12): one step at a time, tokens around the circle, 3D dice */
 #v-ritual{overflow:auto}
 .rite{max-width:1240px;margin:0 auto;padding:12px 20px 40px;container-type:inline-size}
@@ -765,11 +869,15 @@ function weaponBonusError(cats){const dmg=[];let plus=0;
  if(dmg.length===2&&plus)return 'two extra-damage catalysts exclude a magic +X';
  return ''}
 const THIS={weapon:'this weapon',armor:'this armor',wondrous:'this wondrous item',body:'this body forging'};
-const partName=c=>CORE?CORE.shortPartName(c[0],c[1]):c[0];
+const partName=c=>c.x&&c.x.full_name?c[0]:CORE?CORE.shortPartName(c[0],c[1]):c[0];
 let NYM=CORE?CORE.nymedesEnabled():true;
 const inBook=o=>NYM||(o&&o.bk)!=='Nymedes';
 const KEY=c=>c[0]+'|'+c[1];
 const BY=new Map(CATS.map(c=>[KEY(c),c]));
+/* Short names (25/12): when the catalogue gives catalyst_name the short name and keeps the long one in full_name,
+   items saved under the long name still find their catalyst, and the long name stays in search and in the tooltip. */
+CATS.forEach(c=>{const f=c.x.full_name;if(f&&f!==c[0]&&!BY.has(f+'|'+c[1]))BY.set(f+'|'+c[1],c)});
+const fullName=c=>(c&&c.x&&c.x.full_name)||(c&&c[0])||'';
 const TINFO={
  Aberration:{ess:"main eye",str:"bone, chitin",cat:"brain, tentacle, blood",skill:"Arcana"},
  Beast:{ess:"heart",str:"bone, pelt, horn",cat:"claws, teeth, poison gland",skill:"Nature"},
@@ -971,7 +1079,31 @@ const ppOrb=(pp,cls='')=>`<span class="orb${cls?' '+cls:''}" style="--fc:${COL(M
 const gemTag=pp=>`<span class="gtag">${gemIcon(pp)}</span>`;
 const gemFrame=(pp,cre,{cls='',id='',sub='',acts='',ess=0}={})=>`<div class="fr gem ${cls}"${id?` id="${id}"`:''}>${gemTag(pp)}${gemBody(pp,cre,ess?'Essence':'Soulgem')}${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>`;
 function gemBody(pp,name,kick='Soulgem'){const c=CRE[name];return `<b class="t"><span class="kick">${kick}</span></b><span class="o"><b>${esc(name||'Unknown creature')}</b>${c?` CR ${esc(c.cr)} · ${esc(c.type)}${c.spirit?' <i>Spirit</i>':''}`:''}</span>`}
-function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="ppo">${ppOrb(c[4])}</span><b class="t" title="${esc(c[0])}">${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''}</span><span class="itm" title="${esc(pathsLabel(c))}">${itemsHtml(c)}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}${readingsOf(c)?(full&&c.x.power.desc?`<i class="dsc">${esc(c.x.power.desc)}</i>`:'')+readingsOf(c).map(r=>rdBlock(r,!full,readingsOf(c).length>1,0,true)).join(''):`<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>`}${acts?`<div class="acts">${acts}</div>`:''}</div>`}
+function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="ppo">${ppOrb(c[4])}</span><b class="t" title="${esc(fullName(c))}">${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''}</span><span class="itm" title="${esc(pathsLabel(c))}">${itemsHtml(c)}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}${readingsOf(c)?(full&&c.x.power.desc?`<i class="dsc">${esc(c.x.power.desc)}</i>`:'')+readingsOf(c).map(r=>rdBlock(r,!full,readingsOf(c).length>1,0,true)).join(''):`<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>`}${acts?`<div class="acts">${acts}</div>`:''}</div>`}
+/* Eric 25/12, card C: the index card keeps the Workshop card inside the frame (name, creature, power) and puts what serves
+   to sort and search in a column on the right, in the muted ink, with no extra colour. Tab on top, PP in a notch of the
+   right edge, buttons hanging from the bottom edge as tabs (his sketch). noCre: on a creature's page the creature line goes. */
+const CAP=s=>s?s[0].toUpperCase()+s.slice(1):s;
+function idxCols(c){const t=c.t||{},o=[],R=t.role||[];
+ const kind=t.kind&&t.kind!=='Other'&&!R.includes(t.kind)?t.kind:'';
+ if(R.length||kind)o.push(['Power',[R.join(' · '),kind].filter(Boolean).map(esc).join('<br>')]);
+ const fx=[...(t.el||[]),...(t.co||[])].map(CAP);if(fx.length)o.push(['Effects',esc(fx.join(' · '))]);
+ if(t.sk)o.push(['Skill',esc(CAP(t.sk))]);
+ const b=FAMS.map(f=>{const a=ACC(c,f);if(!a)return (c.it||[]).includes(f)?esc(FAML[f]):'';if(a.gate==='denied')return '';const L=limitsOf(c,f);
+  return `${esc(FAML[f])}: ${a.gate==='review'?'GM review':esc(a.paths.join(', '))}${L.length?` <i>(${esc(L.join(', '))})</i>`:''}`}).filter(Boolean);
+ if(b.length)o.push(['Binds to',b.map(x=>`<span class="bl">${x}</span>`).join('')]);
+ return o.map(([h,v])=>`<div class="xh">${h}</div><div class="xv">${v}</div>`).join('')}
+/* Eric 25/12: the Essence (or Soulgem) of a creature's page in the catalyst frame: two columns, the infusion on the left,
+   its name in the top tab, the gem in the notch of the right edge (index only: in the Workshop the gem stays on the left). */
+const essCard=c=>`<div class="fr xk xess"><span class="xt"><span class="lb">${c.spirit?'Soulgem':'Essence'}</span></span><span class="xn g"><span class="dia relief" style="--gimg:url(${GEMF(c.pp)})" title="${c.pp} PP soulgem"><b>${c.pp}</b></span></span><div class="xm"><span class="o"><b>${esc(c.name)}</b> CR ${esc(c.cr)} · ${esc(c.type)}${c.spirit?' <i>Spirit</i>':''}</span></div><div class="xc"><span class="xv">${c.spirit?'Embedded in its body':`Infuse in a ${gp(GEMV[c.pp-1])} gem to produce a ${c.pp} PP Soulgem`}</span></div>${xTabs([['data-soulg',c.name,'<i class="at">Add to </i>Workshop'],['data-invg',c.name,'<i class="at">Add to </i>Inventory']])}</div>`;
+/* Eric 25/12 (19h08): the bottom tabs stay centred on the title while they keep --gap after the corner's curve;
+   when the card is too narrow for that, they move to the right, --cr + --gap from the corner. */
+function fitTabs(root){if(!root)return;const cs=getComputedStyle(document.documentElement),g=parseFloat(cs.getPropertyValue('--gap'))||12,cr=parseFloat(cs.getPropertyValue('--cr'))||10;
+ root.querySelectorAll('.fr.xk:not(.xcre)').forEach(k=>{const b=k.querySelector('.xb');if(!b)return;k.classList.remove('xr');const R=k.getBoundingClientRect(),T=b.getBoundingClientRect();if(T.right>R.right-cr-g||T.left<R.left+cr+g)k.classList.add('xr')})}
+const tabsRO=new ResizeObserver(es=>es.forEach(e=>fitTabs(e.target)));['kList','cDetail'].forEach(id=>{const el=document.getElementById(id);if(el)tabsRO.observe(el)});
+const xTabs=B=>`<div class="xb n${B.length}">${B.map(([a,v,l])=>`<button type="button" ${a}="${esc(v)}"><span>${l}</span></button>`).join('')}</div>`;
+function idxCard(c,B,noCre){const p=(c.x&&c.x.power)||{},R=readingsOf(c);
+ return `<div class="fr cat xk" style="--fc:${COL(c[4])}"><span class="xt"><span class="lb">Catalyst</span></span><span class="xn"><span class="ppo">${ppOrb(c[4])}</span></span><div class="xm"><b class="t" title="${esc(fullName(c))}">${esc(partName(c))}</b>${noCre?'':`<span class="o"><b>${esc(c[1])}</b> · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''} · CR ${esc(c[2])}</span>`}${p.desc?`<i class="dsc">${esc(p.desc)}</i>`:''}${R?R.map(r=>rdBlock(r,false,R.length>1,0,true)).join(''):`<div class="e">${esc(c[6])}</div>`}</div><div class="xc">${idxCols(c)}</div>${xTabs(B)}</div>`}
 function invFrame(e,acts=''){
  const u=usedIn(e.u),usedTxt=u?`<span class="tag">in ${esc(u.i.name)} · ${ROM[u.s]}</span>`:'';
  if(e.k==='c')return catFrame(catOf(e),usedTxt+acts,u?'used':'');
@@ -1067,7 +1199,7 @@ function renderCreatures(){
  const L=cFiltered(),ny=L.filter(c=>c.bk==='Nymedes'),srd=L.filter(c=>c.bk!=='Nymedes'),vis=[...ny,...srd].slice(0,cShown);
  if(!curCre||!CRE[curCre]||!inBook(CRE[curCre]))curCre=vis[0]?.name;
  $('cCount').textContent=`${L.length} creature${L.length===1?'':'s'} · ${L.reduce((n,c)=>n+c.cats.length,0)} catalysts`;
- const card=c=>`<div class="fr crow ${c.name===curCre?'sel':''}" style="--fc:${COL(c.pp)}" data-cre="${esc(c.name)}" tabindex="0" role="button" aria-pressed="${c.name===curCre}"><div class="nm"><b>${esc(c.name)}</b><br><span class="o">${typeLine(c)}</span><span class="pills"><span class="pill ess">${c.spirit?'Soulgem':'Essence'} <b>${c.pp}</b> PP</span><span class="pill cat"><b>${c.cats.length}</b> catalyst${c.cats.length>1?'s':''}</span></span></div></div>`;
+ const card=c=>`<div class="fr crow xk xcre ${c.name===curCre?'sel':''}" style="--fc:${COL(c.pp)}" data-cre="${esc(c.name)}" tabindex="0" role="button" aria-pressed="${c.name===curCre}"><span class="xt"><span class="lb">Creature</span></span><span class="xn"><span class="ppo">${ppOrb(c.pp)}</span></span><div class="xm"><b class="t">${esc(c.name)}</b><span class="o">${typeLine(c)}</span><span class="xv">${c.spirit?'Soulgem':'Essence'} · ${c.cats.length} catalyst${c.cats.length>1?'s':''}</span></div></div>`;
  const vn=vis.filter(c=>c.bk==='Nymedes'),vs=vis.filter(c=>c.bk!=='Nymedes');
  $('cList').innerHTML=(vn.length?`<div class="folder">Nymedes bestiary · ${ny.length}</div>`+vn.map(card).join(''):'')
   +(vs.length?(vn.length?`<div class="folder">SRD 5.2.1 · ${srd.length}</div>`:'')+vs.map(card).join(''):'')
@@ -1083,9 +1215,10 @@ function renderCreatures(){
   <dl class="facts"><dt>Knowledge</dt><dd>${esc(T.skill||'')} check, DC ${kDC(c)}</dd><dt>Harvest</dt><dd>Hunting, DC ${kDC(c)}</dd>
   <dt>Soulgem</dt><dd><b>${c.pp} PP</b> · ${c.spirit?'embedded in its body':`Essence to be infused in a ${gp(GEMV[c.pp-1])} gem`}</dd></dl>
   ${T.plane?'<p class="note">Slain off its home plane (outside a magic circle) it collapses to dust: no essence.</p>':''}
-  ${gemFrame(c.pp,c.name,{ess:!c.spirit,sub:c.spirit?'':infLine(c.pp),acts:`<button data-soulg="${esc(c.name)}">Add to Soulcore</button><button data-invg="${esc(c.name)}">Add to Inventory</button>`})}
+  ${essCard(c)}
   
-  ${c.cats.map(k=>catFrame(k,`<button data-soulc="${esc(KEY(k))}">Add to Soulcore</button><button data-invc="${esc(KEY(k))}">Add to Inventory</button>`,'',1)).join('')}`;
+  ${c.cats.map(k=>idxCard(k,[['data-soulc',KEY(k),'<i class="at">Add to </i>Workshop'],['data-invc',KEY(k),'<i class="at">Add to </i>Inventory']],1)).join('')}`;
+ requestAnimationFrame(()=>fitTabs($('cDetail')));
 }
 
 /* ---------- Catalyst Index (filters and tags of the live Power Index) ---------- */
@@ -1111,7 +1244,7 @@ function tagPower(c){
  const lim=p.dice||p.spell||p.uses>0||/(once|three times) per (long rest|day)/.test(mech);
  const ru=p.readings&&p.readings.map(r=>r.uses_text).find(Boolean);
  const use=p.readings?(ru?ru.replace(/^(\d+)\/long rest$/,"$1 per long rest"):"Always on"):!lim?"Always on":(p.uses===1||/\b1\/long rest|once per (long rest|day)/.test(mech))?"1 per long rest":p.uses===2?"2 per long rest":"3 per long rest";
- return {kind,el:[...el],co:[...co],sk:p.skill||"",use,hay:(c.creature+" "+c.catalyst_name+" "+p.name+" "+(p.text||'')+" "+(p.skill||"")+" "+(p.spell||"")).toLowerCase()};
+ return {kind,el:[...el],co:[...co],sk:p.skill||"",use,hay:(c.creature+" "+c.catalyst_name+" "+(c.full_name||"")+" "+p.name+" "+(p.text||'')+" "+(p.skill||"")+" "+(p.spell||"")).toLowerCase()};
 }
 CATS.forEach(r=>r.t=tagPower(r.x));
 /* 24/12, simple search (Eric): every card gets one or more Powers among Attack, Defense, Healing, Utility, Reaction.
@@ -1194,15 +1327,16 @@ function renderCatalysts(){
  $("kChips").innerHTML=chips.join("");
  context('Catalysts',L.length+' results','Select a card to inspect its power.');
  $("kCount").textContent=`${L.length} catalyst${L.length===1?"":"s"} from ${new Set(L.map(r=>r[1])).size} creatures`;
- $("kList").innerHTML=L.slice(0,pShown).map(r=>catFrame(r,`<button data-soulc="${esc(KEY(r))}">Add to Soulcore</button><button data-invc="${esc(KEY(r))}">Add to Inventory</button><button data-pcre="${esc(r[1])}">Creature</button>`,'',1)).join("")
+ $("kList").innerHTML=L.slice(0,pShown).map(r=>idxCard(r,[['data-soulc',KEY(r),'<i class="at">Add to </i>Workshop'],['data-invc',KEY(r),'<i class="at">Add to </i>Inventory'],['data-pcre',r[1],'Creature']])).join("")
   +(L.length>pShown?`<button data-pmore="1">Show ${Math.min(60,L.length-pShown)} more</button>`:"")
   +(L.length?"":'<p class="empty">No catalyst matches. Clear a filter.</p>');
  $('kList').querySelectorAll('.fr').forEach(el=>el.tabIndex=0);
+ requestAnimationFrame(()=>fitTabs($('kList')));
 }
 const pSet=(k,v)=>{PF[k]=v;pShown=60;renderCatalysts()};
 function pReset(){Object.assign(PF,{q:"",role:"",kind:"",it:"",pa:"",el:"",co:"",sk:"",fk:"",fkName:"",pps:[],cre:"",use:"",type:""});$("kQ").value="";if($("kCre"))$("kCre").value="";pShown=60}
 
-function targetNote(){const i=it(),s=i.slots[target.slot],g=s.g&&inv(s.g);return `<div class="fr" style="--fc:var(--soul)"><b class="t">Choosing a ${target.kind==='c'?'catalyst':'soulgem'} for ${esc(i.name)}, slot ${ROM[target.slot]}</b><span class="o">${target.kind==='c'&&g?`Its gem holds ${g.pp} PP.`:'“Add to Soulcore” sets it there.'}</span><div class="acts"><button data-untarget="1">Cancel</button></div></div>`}
+function targetNote(){const i=it(),s=i.slots[target.slot],g=s.g&&inv(s.g);return `<div class="fr" style="--fc:var(--soul)"><b class="t">Choosing a ${target.kind==='c'?'catalyst':'soulgem'} for ${esc(i.name)}, slot ${ROM[target.slot]}</b><span class="o">${target.kind==='c'&&g?`Its gem holds ${g.pp} PP.`:'“Add to Workshop” sets it there.'}</span><div class="acts"><button data-untarget="1">Cancel</button></div></div>`}
 
 /* ---------- Inventory ---------- */
 function renderInventory(){
@@ -1248,10 +1382,10 @@ function renderItem(){
   <select id="iPath" aria-label="Path"><option value="">Path…</option>${T.paths.map(p=>{const n=i.slots.filter(x=>x.c&&inv(x.c)&&!fits(catOf(inv(x.c)),i.type,p)).length;return `<option value="${p}" ${i.path===p?'selected':''} ${i.path!==p&&armorErr(i,p)?'disabled':''}>${p}${armorErr(i,p)?` (${S2.paths[p].armor.join(', ')})`:''}${n?` (${n} catalyst${n>1?'s':''} off this path)`:''}</option>`}).join('')}</select></div>`;
  const lvN=TIERS.filter(t=>X>=t[0]).length;
  $('iPow').innerHTML=`<span${X?` title="${TIER[Math.min(X,11)]}"`:''}>Soulcore Power (SP) ${X}</span><span>Awakening level ${lvN?eyeIcon(TIERS[lvN-1][1]):'none'}</span>${i.type==='body'?(()=>{const gp=i.slots.reduce((t,x)=>t+(x.g&&inv(x.g)?inv(x.g).pp:0),0);return `<span class="hpc" title="Body Forging: the bearer's hit point maximum drops by the total PP capacity of the implanted gems while they bear them (Araags are exempt). One attunement for the whole, none with Body Forge Adept.">Max HP −${gp} · 1 attunement</span>`})():''}`;
- $('iCats').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat v5${isBound(s,'c')?' bnd':''}${OPENC.has(k)?' open':''}" id="cc${k}" data-exp="${k}" title="Click to see the whole card" style="--fc:${COL(ppOf(c))}"><span class="ttab">Catalyst</span><span class="ptab r" id="pp${k}"><span class="pp2 orb" title="${ppOf(c)} PP"><span class="v"><b>${ppOf(c)}</b><i>P</i><small>p</small></span></span></span><b class="t" title="${esc(catOf(c)[0])}">${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span>${fits(catOf(c),i.type,i.path)&&readingsOf(catOf(c))?'':`<span class="itm${fits(catOf(c),i.type,i.path)?'':' no'}" title="${esc(fits(catOf(c),i.type,i.path)?pathsLabel(catOf(c)):bindMsg(catOf(c),i.type,i.path))}">${itemsHtml(catOf(c))}</span>`}${limitsOf(catOf(c),i.type).length?`<span class="lim">${FAML[i.type]}: ${esc(limitsOf(catOf(c),i.type).join(' · '))}</span>`:''}${catOf(c).x&&catOf(c).x.power&&catOf(c).x.power.desc?`<i class="fl">${esc(catOf(c).x.power.desc)}</i>`:''}${rdFor(catOf(c),i.type)?rdBlock(rdFor(catOf(c),i.type),true,false,xcExtra(i,k),false,X,potentOn(i)):`<div class="e c">${esc(catOf(c)[6])}</div>`}${catFoot(i,k)}</div>`:`<div class="fr scard empty v5" id="cc${k}"><span class="ttab">Catalyst</span><b class="t"><span class="emp">Empty</span></b></div>`;
+ $('iCats').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const c=s.c&&inv(s.c),g=s.g&&inv(s.g);const card=c?`<div class="fr scard cat v5${isBound(s,'c')?' bnd':''}${OPENC.has(k)?' open':''}" id="cc${k}" data-exp="${k}" title="Click to see the whole card" style="--fc:${COL(ppOf(c))}"><span class="ttab"><span class="lb">Catalyst</span></span><span class="ptab r" id="pp${k}"><span class="pp2 orb" title="${ppOf(c)} PP"><span class="v"><b>${ppOf(c)}</b><i>P</i><small>p</small></span></span></span><b class="t" title="${esc(fullName(catOf(c)))}">${esc(partName(catOf(c)))}</b><span class="o"><b>${esc(catOf(c)[1])}</b> CR ${esc(catOf(c)[2])}</span>${fits(catOf(c),i.type,i.path)&&readingsOf(catOf(c))?'':`<span class="itm${fits(catOf(c),i.type,i.path)?'':' no'}" title="${esc(fits(catOf(c),i.type,i.path)?pathsLabel(catOf(c)):bindMsg(catOf(c),i.type,i.path))}">${itemsHtml(catOf(c))}</span>`}${limitsOf(catOf(c),i.type).length?`<span class="lim">${FAML[i.type]}: ${esc(limitsOf(catOf(c),i.type).join(' · '))}</span>`:''}${catOf(c).x&&catOf(c).x.power&&catOf(c).x.power.desc?`<i class="fl">${esc(catOf(c).x.power.desc)}</i>`:''}${rdFor(catOf(c),i.type)?rdBlock(rdFor(catOf(c),i.type),true,false,xcExtra(i,k),false,X,potentOn(i)):`<div class="e c">${esc(catOf(c)[6])}</div>`}${catFoot(i,k)}</div>`:`<div class="fr scard empty v5" id="cc${k}"><span class="ttab"><span class="lb">Catalyst</span></span><b class="t"><span class="emp">Empty</span></b></div>`;
   return card.replace(/<\/div>$/,`${pmTabs('l','addc','remc',k,c,'a catalyst')}</div>`)}).join('');
  $('iGems').innerHTML=i.slots.map((s,k)=>{if(k>=NSLOT(i)&&!s.g&&!s.c)return '';const g=s.g&&inv(s.g);
-  const card=g?`<div class="fr gem scard v5${isBound(s,'g')?' bnd':''}" id="gc${k}"><span class="ttab">Soulgem</span>${diaTab(g.pp,k)}${gemBody(g.pp,g.cre,'Soulgem').replace('<b class="t"><span class="kick">Soulgem</span></b>','')}</div>`:`<div class="fr scard empty v5" id="gc${k}"><span class="ttab">Soulgem</span>${diaTab(0,k)}<b class="t"><span class="emp">Empty</span></b></div>`;
+  const card=g?`<div class="fr gem scard v5${isBound(s,'g')?' bnd':''}" id="gc${k}"><span class="ttab"><span class="lb">Soulgem</span></span>${diaTab(g.pp,k)}${gemBody(g.pp,g.cre,'Soulgem').replace('<b class="t"><span class="kick">Soulgem</span></b>','')}</div>`:`<div class="fr scard empty v5" id="gc${k}"><span class="ttab"><span class="lb">Soulgem</span></span>${diaTab(0,k)}<b class="t"><span class="emp">Empty</span></b></div>`;
   return card.replace(/<\/div>$/,`${pmTabs('r','addg','remg',k,g,'a soulgem')}</div>`)}).join('');
  const pend=pendingOf(i),f1=n=>+n.toFixed(1);
  {const st=$('stage').getBoundingClientRect(),asp=st.width&&st.height?st.width/st.height:.75;
