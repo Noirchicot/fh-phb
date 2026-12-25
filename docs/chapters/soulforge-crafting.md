@@ -108,7 +108,7 @@ One rite binds every Soulgem and catalyst you have set in the item. You do not c
 | Soulforging Tools (Charisma), the Soulforger | 12 + SP, −2 per successful Ritualist |
 | Charisma save against the drain | 12 + SP |
 
-**The circle.** Everyone in it holds one of three posts. Together they number **at most the item's SP**. An item of 1 SP takes only the Soulforger and the attunee, or the attunee alone.
+**The circle.** Everyone in it holds one of three posts. Together they number **at most the item's SP**. An item of 1 SP is the exception: the attunee joins the Soulforger as a Ritualist, but their Performance does not lower the DC. An attunee who is the Soulforger forges it alone.
 
 - **Soulforger.** Leads the rite and rolls Soulforging Tools. Must be at least Novice with Soulforging Tools; every Soulforge keeps its grimoire.
 - **Assistant.** Takes the Help action for the Soulforger. One at most, at least Novice with Soulforging Tools.
