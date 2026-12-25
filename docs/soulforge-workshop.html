@@ -786,9 +786,9 @@ details.kmore summary{cursor:pointer;color:var(--mut);font-size:13.5px;padding:4
 <dialog id="sheetDlg" aria-label="Magic item sheet"></dialog>
 <dialog id="dlg"><h3 id="dT"></h3><p class="note" id="dN"></p><input id="dIn" placeholder="Name"><textarea id="dTa"></textarea><div class="plist" id="dList"></div><div class="btns"><button id="dCopy">Copy</button><button id="dCancel">Cancel</button><button id="dOk">OK</button></div></dialog>
 <div class="toast" id="toast" hidden></div>
-<script src="soulforge-data.js?v=20261224d"></script>
+<script src="soulforge-data.js?v=20261225a"></script>
 <script src="soulcore-boosts.js?v=20261224n"></script>
-<script src="javascripts/fh-soulforge-core.js?v=20261219a"></script>
+<script src="javascripts/fh-soulforge-core.js?v=20261225a"></script>
 <script src="javascripts/fh-static-dice.js?v=20261224r"></script>
 <script defer src="javascripts/fh-nav.js"></script>
 <script defer src="javascripts/fh-sidenav.js?v=c3498d0"></script>
@@ -827,7 +827,7 @@ function synthReadings(p,name,eff){const F=SYNTH_FIX[name];if(F)return [{label:'
  const d=l2.match(/^For (\d+ (?:minutes?|rounds?|hours?)),\s*/);if(d){l1+=' · '+d[1];l2=l2.slice(d[0].length);l2=l2[0].toUpperCase()+l2.slice(1)}
  if(/^Cast /.test(l2))l1='Spell · '+l1;
  const r={label:'',show_label:false,families:[],index_lines:[l1,l2+(u?' · '+u:'')],workshop_lines:[l1,l2+(u?' · '+u:'')],uses_text:u,synth:1};return [r]}
-const readingsOf=c=>{const p=(c.x||{}).power;if(!p)return null;if(p.readings)return p.readings;if(p._rd===undefined)p._rd=synthReadings(p,c[0],c[6]);return p._rd};
+const readingsOf=c=>{const p=(c.x||{}).power;if(!p)return null;if(p.readings)return p.readings;if(p._rd===undefined)p._rd=synthReadings(p,(c.x||{}).full_name||c[0],c[6]);return p._rd};
 /* Eric 24/12: every catalyst has DC 10 + SP and attack SP + 2 (SP = the item's Soulcore Power; Potent Core: DC 11 + SP).
    The catalogue still prints numbers made from the catalyst's own PP: they are replaced here, for display. Without an item, the formula shows. */
 const spText=(t,sp,pot)=>t.replace(/\bDC (?:10 \+ SP|\d+)/g,sp?`DC ${(pot?11:10)+sp}`:'DC 10 + SP').replace(/\b(Touch|[Aa]ttack) (?:\+\d+|SP \+ 2)/g,(m,a)=>`${a} ${sp?'+'+(sp+2):'SP + 2'}`);

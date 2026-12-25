@@ -384,7 +384,7 @@ An ingredient is always written the same way:
 **Effect** +1 weapon  
 *A curved horn of translucent blue crystal, as long as a forearm. Held against the light, a pale vein runs unbroken from root to tip.*
 
-1. **The symbol**, the **type** in bold, the name of the part, its PP and tier, and the value of a Soulgem. The name leaves out the creature: `Hook-Claw`, not `Ceratosaurus Hook-Claw`. **◆** is ready to forge: an identified catalyst, a Soulgem. **◇** is raw: an Essence, an unidentified catalyst.
+1. **The symbol**, the **type** in bold, the name of the part, its PP and tier, and the value of a Soulgem. The name has two or three words and leaves out the creature: `Pinning Hook-Claw`, not `Ceratosaurus Hook-Claw`. **◆** is ready to forge: an identified catalyst, a Soulgem. **◇** is raw: an Essence, an unidentified catalyst.
 2. **Origin:** the creature, its type and its CR, such as `(Beast Spirit, CR 3)`.
 3. **Stability,** for a catalyst: a duration, never a date. Several fields on one line are separated by ` · `.
 4. **Effect,** with its uses, or `unidentified`. For an Essence: **To infuse**, the minimum gem value.

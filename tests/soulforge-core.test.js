@@ -74,6 +74,10 @@ const HOOK={creature:"Ceratosaurus Hunter",type:"Beast",cr:"3",catalyst_name:"Ce
 assert.equal(core.notationText({kind:"part",partType:"catalyst",stage:"identified",name:HOOK.catalyst_name,creature:HOOK.creature,creatureType:"Beast",pp:2,power:HOOK.power},[HOOK]),
   "◆  **Catalyst** - Hook-Claw - 2 PP Uncommon\n**Origin** Ceratosaurus Hunter (Beast, CR 3)\n**Stability** 30d\n**Effect** 1/short rest, when you hit a creature with a melee attack, it takes an extra 1d6 slashing damage.\n*A forelimb claw curved like a meat hook.*");
 assert.match(core.notationHtml({kind:"part",partType:"catalyst",stage:"identified",name:HOOK.catalyst_name,creature:HOOK.creature,creatureType:"Beast",pp:2,power:HOOK.power},[HOOK]),/<span class="sf-origin"><b>Origin<\/b> Ceratosaurus Hunter \(Beast, CR 3\)<\/span>/);
+/* Short names (Eric, 2026-12-25): a part saved under the former long name finds its card and shows the short name. */
+const RENAMED={...HOOK,catalyst_name:"Pinning Hook-Claw",full_name:"Ceratosaurus Hook-Claw"};
+for(const name of ["Pinning Hook-Claw","Ceratosaurus Hook-Claw"])
+  assert.equal(core.notationText({kind:"part",partType:"catalyst",stage:"identified",name,creature:"Ceratosaurus Hunter",creatureType:"Beast",pp:2,power:HOOK.power},[RENAMED]).split("\n")[0],"◆  **Catalyst** - Pinning Hook-Claw - 2 PP Uncommon");
 assert.equal(core.notationText({...horn,stage:"raw",kind:"raw",power:null},CAT).split("\n")[0],"◇  **Catalyst** - Blue Crystal Horn - 2 PP Uncommon");
 assert.match(core.notationText({...horn,stage:"raw",kind:"raw",power:null},CAT),/\*\*Effect\*\* unidentified$/);
 assert.equal(core.notationText({kind:"raw",partType:"essence",stage:"raw",name:"Mammoth essence",creature:"Mammoth",creatureType:"Beast",pp:3}),

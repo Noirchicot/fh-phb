@@ -198,7 +198,7 @@
        **Effect** +1 weapon
        *description*
      Lighter card (Eric, 2026-12-16): one name only, the part's, shortened
-     (no creature name: "Hook-Claw", not "Ceratosaurus Hook-Claw"); the power's
+     (two or three words, no creature name: "Pinning Hook-Claw"); the power's
      own name and the "(1/rest)" tag are gone (the effect text already says
      "3/long rest"); the creature's CR sits in Origin, which gets a line of its own. */
   var READY = "◆", RAW = "◇";
@@ -254,11 +254,14 @@
     return (Array.isArray(catalysts) ? catalysts : []).concat((Array.isArray(riders) ? riders : []).map(riderAsCatalyst));
   }
 
+  /* Short names (Eric, 2026-12-25): catalyst_name is the short name, full_name
+     the former long one. A part saved under the long name still finds its card. */
   function catalogueEntry(catalogue, creature, partName) {
     var list = Array.isArray(catalogue) ? catalogue : [];
-    for (var i = 0; i < list.length; i++) {
+    var keys = ["catalyst_name", "full_name"];
+    for (var k = 0; partName && k < keys.length; k++) for (var i = 0; i < list.length; i++) {
       var c = list[i];
-      if (partName && c.catalyst_name === partName && (!creature || c.creature === creature)) return c;
+      if (c[keys[k]] === partName && (!creature || c.creature === creature)) return c;
     }
     return null;
   }
@@ -311,7 +314,7 @@
       var cpp = identified && power && power.pp != null ? numberOr(power.pp, pp) : pp;
       var entry = catalogueEntry(catalogue, item.creature, item.name);
       var rider = identified && power && (power.flat_key === "rider" || cpp === 0);
-      n.kind = rider ? "Rider" : "Catalyst"; n.name = shortPartName(defaultName(item.name), creature); n.pp = cpp; n.tier = ppTier(cpp); n.rider = rider; n.noPP = rider;
+      n.kind = rider ? "Rider" : "Catalyst"; n.name = entry && entry.full_name ? entry.catalyst_name : shortPartName(defaultName(item.name), creature); n.pp = cpp; n.tier = ppTier(cpp); n.rider = rider; n.noPP = rider;
       /* no "Target" (weapon/armor/wondrous): the item's type decides what it carries (Eric, 2026-12-18) */
       n.fields.push(["Stability", "30d"]);
       if (identified) {
