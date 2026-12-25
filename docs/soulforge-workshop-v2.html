@@ -517,11 +517,18 @@ details.kmore summary{cursor:pointer;color:var(--mut);font-size:13.5px;padding:4
 .tabs.l .pm2 i{right:calc(var(--sy) / -2)}.tabs.r .pm2 i{left:calc(var(--sy) / -2)}
 .pm2 i::before,.pm2 i.pl::after{width:var(--sy);top:calc(var(--sy) / 2 - 1px)}
 .zone.l .scard.v5,.zone.r .scard.v5,.zone.r .scard.v5.empty{min-height:calc(var(--nr) * 4 + var(--gap) + (var(--cr) + var(--gap)) * 2)}
-@media(max-width:700px){.fr.xk .xb{gap:var(--tr)}.fr.xk .xb button{padding:0 var(--tr)}#kList .fr.xk,#cDetail .fr.xk{width:calc(100% - 28px)}}
+@media(max-width:700px){.fr.xk .xb{gap:var(--tr)}.fr.xk .xb button{padding:0 var(--tr)}#kList .fr.xk,#cDetail .fr.xk{width:calc(100% - var(--tr) * 2 - 1px)}}
 .fr.xk .xn.g .dia b,.scard.v5 .ptab.l .dia b{font-size:calc(var(--it) * .46)}
 /* Eric 19h35: one quarter circle everywhere (card corners too, --cr = --tr). Phones keep the same radius: the bottom tabs drop "Add to". */
 .fr.xk .xb .at{font-style:normal}
-@media(max-width:700px){.fr.xk .xb .at{display:none}:root{--tr:16px}} /* phones: 3 bottom tabs at 18 px do not fit; open point */
+/* Eric 25/12 20h48: "+ Workshop", "+ Inventory" */
+/* when three tabs do not fit between the corners (.xs, set by fitTabs: phones, small tablets), the creature's name on the card
+   opens its page (44 px touch zone) and the Creature tab goes */
+.fr.xk .crl{position:relative;cursor:pointer}.fr.xk .crl:hover{color:var(--gold-hi)}
+.fr.xk.xs .xb.n3 [data-pcre]{display:none}.fr.xk.xs .crl{text-decoration:underline dotted;text-underline-offset:3px}.fr.xk.xs .crl::before{content:"";position:absolute;left:-8px;right:-8px;top:50%;height:44px;margin-top:-22px}
+@media(max-width:700px){:root{--tr:16px}}
+/* one radius between the bottom tabs of a card and the top tab of the next one */
+#kList{gap:calc(var(--tr) * 3)}
 /* Eric 19h44-19h45: invisible 44 px touch zone, centred on each tab and notch (all screens). */
 .fr.xk .xb button::before{content:"";position:absolute;background:none;top:calc(.5px - 22px);height:44px;left:calc(var(--gap) / -2);right:calc(var(--gap) / -2);min-width:44px}
 .pm2::before{content:"";position:absolute;background:none;top:50%;bottom:auto;height:44px;width:44px;margin-top:-22px}
@@ -1106,15 +1113,15 @@ function idxCols(c){const t=c.t||{},o=[],R=t.role||[];
 /* Eric 25/12 (20h04): the creature's title is a card like the others: Knowledge and Harvest in the left column, its name on
    the cards' axis, its PP in the right notch. The Soulgem line is left to the Essence card just below. */
 const headCard=(c,T)=>`<div class="fr xk xhead" style="--fc:${COL(c.pp)}"><span class="xt"><span class="lb">Creature</span></span><span class="xn"><span class="ppo">${ppOrb(c.pp)}</span></span><div class="xm"><h2 class="t">${esc(c.name)}</h2><span class="o">${typeLine(c)} · ${TIER[c.pp]}</span><span class="xv">1 ${c.spirit?'Soulgem':'Essence'} · ${c.cats.length} catalyst${c.cats.length===1?'':'s'}</span></div><div class="xc"><div class="xh">Knowledge</div><div class="xv">${esc(T.skill||'')} check, DC ${kDC(c)}</div><div class="xh">Harvest</div><div class="xv">Hunting, DC ${kDC(c)}</div></div></div>`;
-const essCard=c=>`<div class="fr xk xess"><span class="xt"><span class="lb">${c.spirit?'Soulgem':'Essence'}</span></span><span class="xn g"><span class="dia relief" style="--gimg:url(${GEMF(c.pp)})" title="${c.pp} PP soulgem"><b>${c.pp}</b></span></span><div class="xm"><span class="o"><b>${esc(c.name)}</b> CR ${esc(c.cr)} · ${esc(c.type)}${c.spirit?' <i>Spirit</i>':''}</span></div><div class="xc"><span class="xv">${c.spirit?'Embedded in its body':`Infuse in a ${gp(GEMV[c.pp-1])} gem to produce a ${c.pp} PP Soulgem`}</span></div>${xTabs([['data-soulg',c.name,'<i class="at">Add to </i>Workshop'],['data-invg',c.name,'<i class="at">Add to </i>Inventory']])}</div>`;
+const essCard=c=>`<div class="fr xk xess"><span class="xt"><span class="lb">${c.spirit?'Soulgem':'Essence'}</span></span><span class="xn g"><span class="dia relief" style="--gimg:url(${GEMF(c.pp)})" title="${c.pp} PP soulgem"><b>${c.pp}</b></span></span><div class="xm"><span class="o"><b>${esc(c.name)}</b> CR ${esc(c.cr)} · ${esc(c.type)}${c.spirit?' <i>Spirit</i>':''}</span></div><div class="xc"><span class="xv">${c.spirit?'Embedded in its body':`Infuse in a ${gp(GEMV[c.pp-1])} gem to produce a ${c.pp} PP Soulgem`}</span></div>${xTabs([['data-soulg',c.name,'<i class="at">+ </i>Workshop'],['data-invg',c.name,'<i class="at">+ </i>Inventory']])}</div>`;
 /* Eric 25/12 (19h08): the bottom tabs stay centred on the title while they keep --gap after the corner's curve;
    when the card is too narrow for that, they move to the right, --cr + --gap from the corner. */
 function fitTabs(root){if(!root)return;const cs=getComputedStyle(document.documentElement),g=parseFloat(cs.getPropertyValue('--gap'))||12,cr=parseFloat(cs.getPropertyValue('--cr'))||10;
- root.querySelectorAll('.fr.xk:not(.xcre)').forEach(k=>{const b=k.querySelector('.xb');if(!b)return;k.classList.remove('xr');const R=k.getBoundingClientRect(),T=b.getBoundingClientRect();if(T.right>R.right-cr-g||T.left<R.left+cr+g)k.classList.add('xr')})}
+ root.querySelectorAll('.fr.xk:not(.xcre)').forEach(k=>{const b=k.querySelector('.xb');if(!b)return;k.classList.remove('xr','xs');const R=k.getBoundingClientRect();if(R.width&&b.getBoundingClientRect().width>R.width-2*(cr+g))k.classList.add('xs');const T=b.getBoundingClientRect();if(T.right>R.right-cr-g||T.left<R.left+cr+g)k.classList.add('xr')})}
 const tabsRO=new ResizeObserver(es=>es.forEach(e=>fitTabs(e.target)));['kList','cDetail'].forEach(id=>{const el=document.getElementById(id);if(el)tabsRO.observe(el)});
-const xTabs=B=>`<div class="xb n${B.length}">${B.map(([a,v,l])=>`<button type="button" ${a}="${esc(v)}"><span>${l}</span></button>`).join('')}</div>`;
+const xTabs=B=>`<div class="xb n${B.length}">${B.map(([a,v,l])=>`<button type="button" ${a}="${esc(v)}"${/class="at"/.test(l)?` aria-label="Add to ${l.replace(/<i.*<\/i>/,'')}"`:''}><span>${l}</span></button>`).join('')}</div>`;
 function idxCard(c,B,noCre){const p=(c.x&&c.x.power)||{},R=readingsOf(c);
- return `<div class="fr cat xk" style="--fc:${COL(c[4])}"><span class="xt"><span class="lb">Catalyst</span></span><span class="xn"><span class="ppo">${ppOrb(c[4])}</span></span><div class="xm"><b class="t" title="${esc(fullName(c))}">${esc(partName(c))}</b>${noCre?'':`<span class="o"><b>${esc(c[1])}</b> · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''} · CR ${esc(c[2])}</span>`}${p.desc?`<i class="dsc">${esc(p.desc)}</i>`:''}${R?R.map(r=>rdBlock(r,false,R.length>1,0,true)).join(''):`<div class="e">${esc(c[6])}</div>`}</div><div class="xc">${idxCols(c)}</div>${xTabs(B)}</div>`}
+ return `<div class="fr cat xk" style="--fc:${COL(c[4])}"><span class="xt"><span class="lb">Catalyst</span></span><span class="xn"><span class="ppo">${ppOrb(c[4])}</span></span><div class="xm"><b class="t" title="${esc(fullName(c))}">${esc(partName(c))}</b>${noCre?'':`<span class="o"><b class="crl" data-pcre="${esc(c[1])}">${esc(c[1])}</b> · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''} · CR ${esc(c[2])}</span>`}${p.desc?`<i class="dsc">${esc(p.desc)}</i>`:''}${R?R.map(r=>rdBlock(r,false,R.length>1,0,true)).join(''):`<div class="e">${esc(c[6])}</div>`}</div><div class="xc">${idxCols(c)}</div>${xTabs(B)}</div>`}
 function invFrame(e,acts=''){
  const u=usedIn(e.u),usedTxt=u?`<span class="tag">in ${esc(u.i.name)} · ${ROM[u.s]}</span>`:'';
  if(e.k==='c')return catFrame(catOf(e),usedTxt+acts,u?'used':'');
@@ -1226,7 +1233,7 @@ function renderCreatures(){
   ${T.plane?'<p class="note">Slain off its home plane (outside a magic circle) it collapses to dust: no essence.</p>':''}
   ${essCard(c)}
   
-  ${c.cats.map(k=>idxCard(k,[['data-soulc',KEY(k),'<i class="at">Add to </i>Workshop'],['data-invc',KEY(k),'<i class="at">Add to </i>Inventory']],1)).join('')}`;
+  ${c.cats.map(k=>idxCard(k,[['data-soulc',KEY(k),'<i class="at">+ </i>Workshop'],['data-invc',KEY(k),'<i class="at">+ </i>Inventory']],1)).join('')}`;
  requestAnimationFrame(()=>fitTabs($('cDetail')));
 }
 
@@ -1336,7 +1343,7 @@ function renderCatalysts(){
  $("kChips").innerHTML=chips.join("");
  context('Catalysts',L.length+' results','Select a card to inspect its power.');
  $("kCount").textContent=`${L.length} catalyst${L.length===1?"":"s"} from ${new Set(L.map(r=>r[1])).size} creatures`;
- $("kList").innerHTML=L.slice(0,pShown).map(r=>idxCard(r,[['data-soulc',KEY(r),'<i class="at">Add to </i>Workshop'],['data-invc',KEY(r),'<i class="at">Add to </i>Inventory'],['data-pcre',r[1],'Creature']])).join("")
+ $("kList").innerHTML=L.slice(0,pShown).map(r=>idxCard(r,[['data-soulc',KEY(r),'<i class="at">+ </i>Workshop'],['data-invc',KEY(r),'<i class="at">+ </i>Inventory'],['data-pcre',r[1],'Creature']])).join("")
   +(L.length>pShown?`<button data-pmore="1">Show ${Math.min(60,L.length-pShown)} more</button>`:"")
   +(L.length?"":'<p class="empty">No catalyst matches. Clear a filter.</p>');
  $('kList').querySelectorAll('.fr').forEach(el=>el.tabIndex=0);
@@ -1345,7 +1352,7 @@ function renderCatalysts(){
 const pSet=(k,v)=>{PF[k]=v;pShown=60;renderCatalysts()};
 function pReset(){Object.assign(PF,{q:"",role:"",kind:"",it:"",pa:"",el:"",co:"",sk:"",fk:"",fkName:"",pps:[],cre:"",use:"",type:""});$("kQ").value="";if($("kCre"))$("kCre").value="";pShown=60}
 
-function targetNote(){const i=it(),s=i.slots[target.slot],g=s.g&&inv(s.g);return `<div class="fr" style="--fc:var(--soul)"><b class="t">Choosing a ${target.kind==='c'?'catalyst':'soulgem'} for ${esc(i.name)}, slot ${ROM[target.slot]}</b><span class="o">${target.kind==='c'&&g?`Its gem holds ${g.pp} PP.`:'“Add to Workshop” sets it there.'}</span><div class="acts"><button data-untarget="1">Cancel</button></div></div>`}
+function targetNote(){const i=it(),s=i.slots[target.slot],g=s.g&&inv(s.g);return `<div class="fr" style="--fc:var(--soul)"><b class="t">Choosing a ${target.kind==='c'?'catalyst':'soulgem'} for ${esc(i.name)}, slot ${ROM[target.slot]}</b><span class="o">${target.kind==='c'&&g?`Its gem holds ${g.pp} PP.`:'“+ Workshop” sets it there.'}</span><div class="acts"><button data-untarget="1">Cancel</button></div></div>`}
 
 /* ---------- Inventory ---------- */
 function renderInventory(){
