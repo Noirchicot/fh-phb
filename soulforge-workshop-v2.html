@@ -1559,7 +1559,7 @@ function rtLoss(v,p){const m=R().st.mishap;if(!RT_HIT[v]||!p)return '';
  const C=p.set.filter(x=>rtPieces(v,x).length);if(!C.length)return '<li>This rite held no such piece: nothing is destroyed.</li>';
  const x=C.length===1?C[0]:C.find(y=>y.k===m.hit);
  return `${C.length>1?`<li>Choose the one that is destroyed. The others survive.<div class="chips">${C.map(y=>`<button class="chip${x===y?' sel':''}" data-rt="hit" data-a="${y.k}" aria-pressed="${x===y}">${esc(ROM[y.k]+' · '+rtPieces(v,y).map(rtPiece).join(' and '))}</button>`).join('')}</div></li>`:''}${x?`<li>Destroyed: <b>${esc(rtPieces(v,x).map(rtPiece).join(' and '))}</b>. <button class="sm" data-rt="gone" data-a="${x.k}">Remove from the inventory</button></li>`:''}`}
-const rtBoon=(v,p)=>{const t=RT_BOON[v]||'';return p&&p.set.length>1?t.replace('The Soulgem of this rite gains','One Soulgem of this rite gains'):t};
+const rtBoon=(v,p)=>{const t=RT_BOON[v]||'';return p&&p.set.length>1?t.replace('The Soulgem of this rite gains','One Soulgem of this rite, your choice, gains'):t};
 const RT_ROLE={leader:'Soulforger',helper:'Helper',performer:'Performer',watch:'Watching'};
 const RT_GLYPH={
  leader:'<path d="M13.5 4.5l6 6-2.6 2.6-6-6z"/><path d="M12.2 7.8L4 16a1.6 1.6 0 000 2.3l1.7 1.7a1.6 1.6 0 002.3 0l8.2-8.2"/>',
@@ -1592,7 +1592,7 @@ let RT_SEL=null,RT_FRESH=null,RT_BUSY=0,RT_TYPED='';
 
 /* Eric 26/12 (0h02): ONE rite, one roll, for every change that is ready (a catalyst still waiting for its gem stays out).
    The DC is read on the SP the item arrives at, all the new catalysts counted, or once a removed one is gone.
-   Maturation: the longest of the catalysts bound. mp: the PP a mishap counts, all the changes of the rite together. */
+   Maturation: the longest of the catalysts bound. mp: the PP a mishap counts, every catalyst of the rite together, or its Soulgems if it has none. */
 function rtPlan(i=it()){
  const K=readyOf(i);if(!K.length)return null;
  const after=i.slots.map((x,j)=>K.includes(j)?x:(x.bound||{})),ppAt=c=>{const e=c&&inv(c);return e?ppOf(e):0};
@@ -1606,7 +1606,7 @@ function rtPlan(i=it()){
  const types=cres.map(n=>(CRE[n]||{}).type||'');
  const purity=cres.length>1&&cres.every(n=>n===cres[0])?4:cres.length>1&&types[0]&&types.every(t=>t===types[0])?2:0;
  const top=Math.max(...set.map(x=>x.cpp));
- return{set,X,old,cost,mat:top?RT_MAT[top]:'1 day',purity,mp:set.reduce((t,x)=>t+x.mp,0),label:set.map(x=>x.label).join(', ')}}
+ return{set,X,old,cost,mat:top?RT_MAT[top]:'1 day',purity,mp:set.reduce((t,x)=>t+(x.pc?x.mp:0),0)||set.reduce((t,x)=>t+x.mp,0),label:set.map(x=>x.label).join(', ')}}
 /* « the soul of the Nightmare », « the souls of the Nightmare and the Medusa » */
 const rtOut=p=>p.set.every(x=>x.kind==='removal');
 const rtSouls=p=>[...new Set((rtOut(p)?p.set:p.set.filter(x=>x.kind!=='removal')).map(x=>x.cre).filter(Boolean))].map(n=>'the '+n);
