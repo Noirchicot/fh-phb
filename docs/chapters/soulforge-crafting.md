@@ -12,7 +12,7 @@ The **Soulforge** binds the power of a slain creature into an object. The result
 - **Catalyst.** The magic: a +1, a burst of fire, a healing spell. You take it from a creature.
 - **Soulgem.** A gem filled with a creature's Essence. It carries one catalyst.
 - **Soulcore.** The object that holds the gems. It awakens as it grows.
-- **Soulforge.** The rite that binds a gem and its catalyst into the object.
+- **Soulforge.** The rite that binds the gems and their catalysts into the object.
 
 Everything is measured in [Power Points](#power-points) (**PP**), from 1 to 11. The PP of one catalyst are its **Catalyst Power (CP)**. The CP of all the catalysts of an item, added together, are its **Soulcore Power (SP)**.
 
@@ -20,9 +20,9 @@ Three laws hold every item together:
 
 1. **One power per gem.** A Soulgem carries one catalyst, of at most its own PP.
 2. **Three powers, 11 SP.** An item holds at most three Soulgems and three catalysts, for 11 SP in all.
-3. **One rite per power.** Each catalyst is bound by its own roll.
+3. **One rite, one roll.** Every gem and catalyst you have set is bound at once, against the SP the item will have.
 
-> *Example — Lirien wants a flame sword +1: a +1 catalyst (2 PP), a catalyst of 1d6 fire damage (2 PP), and a Soulgem of 2 PP for each. Two rites: DC 14, then DC 16. The sword has 4 SP and cost 1,000 gp to forge.*
+> *Example — Lirien wants a flame sword +1: a +1 catalyst (2 PP), a catalyst of 1d6 fire damage (2 PP), and a Soulgem of 2 PP for each. One rite binds both: the sword will have 4 SP, so DC 16. It costs 1,000 gp to forge.*
 
 Every catalyst you can find is in the [Catalyst Index](https://noirchicot.github.io/fh-phb/soulforge-workshop.html#catalysts) of the Soulforge Workshop.
 
@@ -46,7 +46,7 @@ Every catalyst you can find is in the [Catalyst Index](https://noirchicot.github
 
 - **Creature CR** sets the PP of its Essence, and the most PP its catalysts can have. A creature of CR 0 to ½ gives only materials.
 - **Soulgem:** any gemstone worth at least this value. Beyond Epic+, it takes a unique gem.
-- **Maturation:** read the row of the catalyst you bind.
+- **Maturation:** read the row of the strongest catalyst you bind.
 - **Tier and forge cost:** read the row of the item's SP.
 
 ---
@@ -98,9 +98,9 @@ These change the check:
 | Catalyst | 30 days, or as long as *Gentle Repose* is cast on it every 10 days |
 | Soulgem, object | forever |
 
-### 3.4 Forge — *one rite per power*
+### 3.4 Forge — *one rite, one roll*
 
-Each rite binds one Soulgem and the catalyst it carries. In every DC below, **SP counts the power you are binding**.
+One rite binds every Soulgem and catalyst you have set in the item. You do not choose between them. Below, **SP is always what the item will have at the end of the rite**.
 
 | Roll | DC |
 | --- | --- |
@@ -120,7 +120,7 @@ Each rite binds one Soulgem and the catalyst it carries. In every DC below, **SP
 1. **Perform.** Each performer rolls once. Each success lowers the forge DC by 2.
 2. **Share the drain.** The rite will deal **1d10 necrotic damage and 1 level of [Exhaustion](fates-hand-mechanic.md#exhaustion){ .fh-lien title="In Fate's Hand, each level is −1 to every d20 test, and level 6 is death. A long rest removes a level, and a short rest removes one more once per long rest." } per SP**. The Soulforger shares the dice and the levels among the circle and the attunee, who takes at least one of each.
 3. **Bind.** The Soulforger rolls against the forge DC.
-4. **Drain.** If the power is bound, everyone takes their share. Those in the circle make the Charisma save: a success halves their share (round down, minimum 1). An attunee outside the circle makes no save.
+4. **Drain.** If the rite succeeds, everyone takes their share. Those in the circle make the Charisma save: a success halves their share (round down, minimum 1). An attunee outside the circle makes no save.
 5. **Mature.** The item rests at the Soulforge for its maturation. After several rites in one visit, it matures once, for the longest time.
 
 **Bonuses to the forge roll:**
@@ -133,14 +133,14 @@ Each rite binds one Soulgem and the catalyst it carries. In every DC below, **SP
 
 | Forge roll | Result |
 | --- | --- |
-| Beat the DC by 5, or Natural 20 | the power is bound, and you roll a **boon** |
-| Success | the power is bound |
+| Beat the DC by 5, or Natural 20 | everything is bound, and you roll a **boon** |
+| Success | everything is bound |
 | Fail by less than 5 | try again once, for +25% cost and time; a second failure is a **mishap** |
 | Fail by 5 or more | roll a **mishap** |
 
 **Cost.** Pay the forge cost of the item's new SP, minus that of its old SP. The [Scepter of Bozetius](magic-items.md#scepter-of-bozetius) halves the necrotic damage of the drain.
 
-> *Example — Mara forges the +1 into Lirien's sword: 2 SP, DC 14. Lirien performs and beats DC 10, so the forge DC falls to 12. Mara rolls 9, +5 with her tools: 14, bound. The drain is 2d10 and 2 levels of Exhaustion: one of each for Lirien, one of each for Mara. Cost: 100 gp. The next day, the fire: 4 SP, DC 16, 900 gp. After 1 day of maturation, the sword is ready.*
+> *Example — Mara forges the +1 and the fire into Lirien's sword: 4 SP, DC 16. Lirien performs and beats DC 12, so the forge DC falls to 14. Mara rolls 9, +5 with her tools: 14, and both are bound. The drain is 4d10 and 4 levels of Exhaustion: two of each for Lirien, two of each for Mara, before their saves. Cost: 1,000 gp. After 1 day of maturation, the sword is ready.*
 
 The rite is also described in [Dark Rituals](dark-rituals.md#soulforge-an-item).
 
@@ -148,7 +148,7 @@ The rite is also described in [Dark Rituals](dark-rituals.md#soulforge-an-item).
 
 ## 4. Growing an item
 
-Each change is one rite, with its roll, its drain, its mishaps and its boons.
+Make all your changes in one rite, with one roll, one drain, and one boon or mishap at most.
 
 | Change | What it does |
 | --- | --- |
@@ -157,10 +157,10 @@ Each change is one rite, with its roll, its drain, its mishaps and its boons.
 | **Remove a power** | pull a gem and its catalyst |
 | **Grow a Soulgem** | one gem gains +1 PP, once per gem ever; pay the next gem value |
 
-- **One rite, two changes.** A gem can grow and take its new catalyst in the same rite.
-- **SP.** Every DC uses the SP the item will have after the change.
+- **SP.** Every DC uses the SP the item will have after the rite. To pull a catalyst, count what remains: a 7-SP item that loses 3 PP is at DC 16.
+- **Together.** A gem can grow and take its new catalyst in the same rite.
 - **Cost.** The difference in forge cost, but never less than half the forge cost of the new SP.
-- **Maturation.** That of the catalyst bound, or 1 day if the rite binds none.
+- **Maturation.** That of the strongest catalyst bound, or 1 day if the rite binds none.
 - **Failure.** A mishap decides what is destroyed (section 5).
 
 > *Example — Karnos has a 4-SP flame blade and adds a 3-PP fire ward. The blade goes to 7 SP: DC 19, 2 days of maturation, 21,500 gp (22,500 minus 1,000).*
@@ -191,7 +191,7 @@ On both tables, 1 is the worst and 10 the best. A boon never adds a power, and a
 - **Per PP** means the PP of that catalyst, or of the Soulgem if the rite has no catalyst.
 - **Save.** Each creature that takes this damage makes a Constitution save, DC 10 + that PP, for half.
 
-**Boons.** Roll a d10 when you beat the forge DC by 5 or roll a Natural 20. The power is bound, and the boon applies to this rite.
+**Boons.** Roll a d10 when you beat the forge DC by 5 or roll a Natural 20. Everything is bound, and the boon applies to this rite.
 
 | d10 | The souls sing true |
 | --- | --- |
@@ -447,7 +447,7 @@ They last until the end of your next turn, or 1 minute with a new save each turn
 It does not double the dice of a catalyst, except those of an On-Hit.
 
 #### Drain
-What a rite takes in life once the power is bound: 1d10 necrotic damage and 1 level of Exhaustion per SP, shared.
+What a rite takes in life once it succeeds: 1d10 necrotic damage and 1 level of Exhaustion per SP, shared.
 
 #### Edge
 +2 to a roll; two [edges](skills-synergies.md#what-an-edge-is) make Advantage. The Soulcore gives one at 9 SP, and some catalysts give one.
@@ -471,7 +471,7 @@ Another name for [Exhaustion](fates-hand-mechanic.md#exhaustion){ .fh-lien title
 The gold of the forge, read on the PP ladder at the item's SP. Each rite pays the difference.
 
 #### Forge DC
-12 + the item's SP, the power being bound included, −2 per successful performer.
+12 + the SP the item will have after the rite, −2 per successful performer. One roll for everything the rite binds or removes.
 
 #### Harvest
 One Hunting check per creature, DC 12 + its CR. A success gives one part; every 2 points above the DC give one more, three at most, or the next creature.
@@ -489,7 +489,7 @@ The use is spent only if you hit. The rule of the Touch and of the ranged spell 
 Bone, hide, scales: stock for the object, with no PP.
 
 #### Maturation
-The time the item rests after the rite, read at the catalyst bound.
+The time the item rests after the rite, read at the strongest catalyst bound.
 
 #### Mishap
 What goes wrong when the forge fails by 5 or more, or fails twice: damage, or the catalyst, the Soulgem or the Soulcore destroyed. Nothing is bound, and no flaw remains.
@@ -537,7 +537,7 @@ A soulforged item, awakened by its first rite. Three Soulgems and three catalyst
 **SP.** The CP of all the catalysts of an item, added together, 11 at most. It sets the awakenings, the DCs and the attack bonus.
 
 #### Soulforge
-The forge, and the rite that binds a gem and its catalyst into an object.
+The forge, and the rite that binds gems and their catalysts into an object, all in one roll.
 
 #### Soulforged item
 An object with at least one bound power.
