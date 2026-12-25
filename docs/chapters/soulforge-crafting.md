@@ -176,20 +176,19 @@ On both tables, 1 is the worst and 10 the best. A boon never adds a power, and a
 | d10 | The forge turns on you |
 | --- | --- |
 | 1 | **Mystery crit.** The worst the forge can do. What it destroys, whom it hurts and how it happens are the GM's to tell. |
-| 2 | **Catastrophe.** The catalyst, the Soulgem and the Soulcore are destroyed. Each creature within 10 ft takes 3d10 necrotic per PP. |
-| 3 | **Dead Soulcore.** The Soulcore is destroyed. The catalyst and the Soulgem survive. |
-| 4 | **Total loss.** The catalyst and the Soulgem are destroyed. The circle takes 1d10 necrotic per PP. |
-| 5 | **Detonation.** The Soulgem is destroyed. The circle takes 1d10 necrotic per PP. |
-| 6 | **Shattered gem.** The Soulgem is destroyed. |
-| 7 | **Burnt catalyst.** The catalyst is destroyed. |
-| 8 | **Shockwave.** The circle takes 1d10 necrotic per PP. Nothing is destroyed. |
-| 9 | **Backlash.** The Soulforger takes 1d10 necrotic per PP. Nothing is destroyed. |
+| 2 | **Catastrophe.** The catalyst, the Soulgem and the Soulcore are destroyed. The circle takes 3d10 necrotic per SP. |
+| 3 | **Dead Soulcore.** The Soulcore is destroyed. The circle takes 1d10 necrotic per SP. |
+| 4 | **Total loss.** The catalyst and the Soulgem are destroyed. The circle takes 2d10 necrotic per SP. |
+| 5–6 | **Detonation.** The Soulgem is destroyed. The circle takes 1d10 necrotic per SP. |
+| 7 | **Burnt catalyst.** The catalyst is destroyed. The circle takes 1d10 necrotic per SP. |
+| 8 | **Shockwave.** The circle takes 1d10 necrotic per SP. Nothing is destroyed. |
+| 9 | **Backlash.** The Soulforger takes 1d10 necrotic per SP. Nothing is destroyed. |
 | 10 | **The soul slips away.** Nothing is destroyed, and no one is hurt. |
 
 - **One pair only.** The catalyst and the Soulgem are one pair this rite was binding or pulling. If the rite had several, you choose which one. The others survive.
 - **The Soulcore,** once destroyed, never comes back: see [section 6.6](#66-a-destroyed-soulcore).
-- **Per PP** counts the PP of every catalyst in the rite, added together, or the PP of the Soulgem if the rite has no catalyst.
-- **Save.** Each creature that takes this damage makes a Constitution save, DC 10 + that total, for half.
+- **Damage.** 1d10 per SP for each thing destroyed. SP is what the item would have had after the rite. Everyone in the circle takes the full damage: it is not shared.
+- **Save.** Each of them makes the save of the drain, Charisma DC 12 + SP, for half.
 
 **Boons.** Roll a d10 when you beat the forge DC by 5 or roll a Natural 20. Everything is bound, and the boon applies to this rite.
 
