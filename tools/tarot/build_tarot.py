@@ -5,6 +5,8 @@ tpl, minors_json, docs, mode, out = sys.argv[1:6]
 docs = Path(docs)
 html = Path(tpl).read_text()
 minors = Path(minors_json).read_text()
+# Five-sentence theme of each of the 78 cards, shared with the Destiny tracker.
+themes = Path(minors_json).with_name("themes.json").read_text()
 def md_inline(t):
     t = H.escape(t.strip(), quote=False)
     t = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t)
@@ -38,6 +40,6 @@ else:
               + json.dumps(b64(docs / "assets/img/tarot/back.jpg", "image/jpeg")) + "};})()")
     font = b64(docs / "fonts/Cinzel Decorative Bold.woff2", "font/woff2")
     arcana = "<script>" + (docs / "javascripts/arcana.js").read_text() + "</script>"
-html = html.replace("{{FONT_URL}}", font).replace("{{ARCANA_SCRIPT}}", arcana).replace("{{IMAGES}}", images).replace("{{MINORS}}", minors.strip()).replace("{{VIBRATIONS}}", json.dumps(vibrations(docs / "chapters/arcana"), ensure_ascii=False).replace("</", "<\\/"))
+html = html.replace("{{FONT_URL}}", font).replace("{{ARCANA_SCRIPT}}", arcana).replace("{{IMAGES}}", images).replace("{{MINORS}}", minors.strip()).replace("{{THEMES}}", themes.strip()).replace("{{VIBRATIONS}}", json.dumps(vibrations(docs / "chapters/arcana"), ensure_ascii=False).replace("</", "<\\/"))
 Path(out).write_text(html)
 print(out, len(html))

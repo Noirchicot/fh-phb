@@ -1,5 +1,5 @@
 """Builds docs/destiny/destiny-data.js for the Destiny tracker.
-Reads the 22 arcana pages (vibrations), arcana.js (card facts), minors.json, chaos-tables.js,
+Reads the 22 arcana pages (vibrations), arcana.js (card facts), minors.json, themes.json, chaos-tables.js,
 docs/chapters/spells.md (SRD 5.2 spell text) and tools/destiny/card_overrides.py.
 
 Every Vibration and every Arcana power gets a spell-card model ("c"):
@@ -26,6 +26,7 @@ def js_value(path, name):
 arc = js_value("javascripts/arcana.js", "FH_ARCANA")
 chaos = js_value("javascripts/chaos-tables.js", "FH_CHAOS")
 minors = json.loads((ROOT/"tools/tarot/minors.json").read_text())
+themes = json.loads((ROOT/"tools/tarot/themes.json").read_text())
 SPELLS = (D/"chapters/spells.md").read_text()
 SPELL_IDS = set(re.findall(r'<dt id="spell-([a-z0-9-]+)">', SPELLS))
 
@@ -172,8 +173,8 @@ for a in arc:
         v["c"] = vib_card(pg["slug"], i, v["effect"])
     cards.append({"n": a["numeral"], "name": a["name"], "ability": a["ability"], "impact": int(a["impact"]),
                   "power": clean(a["power"]), "pc": power_card(pg["slug"], clean(a["power"])),
-                  "slug": pg["slug"], "vib": pg["vib"]})
-data = {"cards": cards, "minors": minors, "chaos": chaos,
+                  "theme": themes["majors"][a["numeral"]], "slug": pg["slug"], "vib": pg["vib"]})
+data = {"cards": cards, "minors": minors, "minorThemes": {s: themes[s] for s in minors}, "chaos": chaos,
         "srdNote": "Spell text from the SRD 5.2 (CC-BY-4.0) where a Vibration is built on a spell."}
 out = D/"destiny/destiny-data.js"
 out.parent.mkdir(exist_ok=True)

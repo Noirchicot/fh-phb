@@ -93,6 +93,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--gold-hi);outli
 .result .eyebrow{font-size:13px;color:var(--muted);margin:0}
 .result h2{font-family:"FH Cinzel",Georgia,serif;font-weight:700;color:var(--gold);font-size:clamp(24px,3.4vw,32px);line-height:1.1;margin:2px 0 6px}
 .result .meaning{font-style:italic;color:#ddd2b3;margin:0 0 14px}
+.result .theme{max-width:52ch;margin:0 0 16px}
 .gains{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
 .gain{display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--gold-lo);background:rgba(233,205,132,.08);border-radius:10px;padding:6px 12px;font-size:15px}
 .gain b{font-family:"FH Cinzel",Georgia,serif;color:var(--gold-hi);font-size:18px}
@@ -203,15 +204,16 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px;line
   const IMG = {{IMAGES}};
   const MINOR = {{MINORS}};
   const VIB = {{VIBRATIONS}};
+  const THEME = {{THEMES}};
   const SUITS = [["wands","Wands"],["cups","Cups"],["swords","Swords"],["pentacles","Pentacles"]];
   const RANKS = ["Ace","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Page","Knight","Queen","King"];
-  const MAJORS = (window.FH_ARCANA || []).map(c => ({kind:"major", numeral:c.numeral, name:c.name, meaning:c.meaning,
+  const MAJORS = (window.FH_ARCANA || []).map(c => ({kind:"major", numeral:c.numeral, name:c.name, meaning:c.meaning, theme:THEME.majors[c.numeral],
     power:c.power, ability:c.ability, impact:c.impact, img:IMG.major(c.numeral)}));
   const MINORS = [];
   SUITS.forEach(s => RANKS.forEach((rank, i) => {
     const slug = s[0] + "-" + String(i + 1).padStart(2, "0");
     MINORS.push({kind:"minor", name:rank + " of " + s[1], suit:s[1], value:i < 10 ? i + 1 : 10,
-      head:i >= 10, meaning:MINOR[s[0]][i], img:IMG.minor(slug)});
+      head:i >= 10, meaning:MINOR[s[0]][i], theme:THEME[s[0]][i], img:IMG.minor(slug)});
   }));
   const byNumeral = n => MAJORS.find(c => c.numeral === n);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -369,6 +371,7 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px;line
     return "<p class=\"eyebrow\">Minor Arcana · " + esc(c.suit) + "</p>" +
       "<h2>" + esc(c.name) + "</h2>" +
       "<p class=\"meaning\">" + esc(cap(c.meaning)) + "</p>" +
+      "<p class=\"theme\">" + esc(c.theme) + "</p>" +
       "<div class=\"gains\"><span class=\"gain\"><b>+" + c.value + "</b> temporary Destiny Points</span><span class=\"gain\"><b>+1</b> Brick</span></div>" +
       "<p class=\"either\">" + (c.head ? "A head (Page, Knight, Queen, King) gives 10." : "A numbered card gives its number" + (c.value === 1 ? " (Ace = 1)." : ".")) + " Temporary points may push you above your Score.</p>" +
       "<div class=\"brick\"><h3>Your Brick: dreaming something into being</h3>" +
@@ -420,6 +423,7 @@ footer{text-align:center;font-size:13px;color:#7d7660;padding:6px 16px 28px;line
     return "<p class=\"eyebrow\">Major Arcana · " + esc(c.numeral) + "</p>" +
       "<h2>" + esc(c.name) + "</h2>" +
       "<p class=\"meaning\">" + esc(cap(c.meaning)) + "</p>" +
+      "<p class=\"theme\">" + esc(c.theme) + "</p>" +
       "<div class=\"gains\"><span class=\"gain\"><b>+1</b> Destiny Score</span><span class=\"gain\"><b>+10</b> temporary Destiny Points</span></div>" +
       "<p class=\"either\">Either way, whether you switch or keep your card.</p>" +
       factsHTML(c) + vibHTML(c) + choiceHTML(c) +
