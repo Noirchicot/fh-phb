@@ -1111,8 +1111,8 @@ function idxCols(c){const t=c.t||{},o=[],R=t.role||[];
 /* Eric 25/12: the Essence (or Soulgem) of a creature's page in the catalyst frame: two columns, the infusion on the left,
    its name in the top tab, the gem in the notch of the right edge (index only: in the Workshop the gem stays on the left). */
 /* Eric 25/12 (20h04): the creature's title is a card like the others: Knowledge and Harvest in the left column, its name on
-   the cards' axis, its PP in the right notch. The Soulgem line is left to the Essence card just below. */
-const headCard=(c,T)=>`<div class="fr xk xhead" style="--fc:${COL(c.pp)}"><span class="xt"><span class="lb">Creature</span></span><span class="xn"><span class="ppo">${ppOrb(c.pp)}</span></span><div class="xm"><h2 class="t">${esc(c.name)}</h2><span class="o">${typeLine(c)} · ${TIER[c.pp]}</span><span class="xv">1 ${c.spirit?'Soulgem':'Essence'} · ${c.cats.length} catalyst${c.cats.length===1?'':'s'}</span></div><div class="xc"><div class="xh">Knowledge</div><div class="xv">${esc(T.skill||'')} check, DC ${kDC(c)}</div><div class="xh">Harvest</div><div class="xv">Hunting, DC ${kDC(c)}</div></div></div>`;
+   the cards' axis. Its PP and the Soulgem line are left to the Essence card just below (Eric 20h53: no PP beside the name). */
+const headCard=(c,T)=>`<div class="fr xk xhead" style="--fc:${COL(c.pp)}"><span class="xt"><span class="lb">Creature</span></span><div class="xm"><h2 class="t">${esc(c.name)}</h2><span class="o">${typeLine(c)} · ${TIER[c.pp]}</span><span class="xv">1 ${c.spirit?'Soulgem':'Essence'} · ${c.cats.length} catalyst${c.cats.length===1?'':'s'}</span></div><div class="xc"><div class="xh">Knowledge</div><div class="xv">${esc(T.skill||'')} check, DC ${kDC(c)}</div><div class="xh">Harvest</div><div class="xv">Hunting, DC ${kDC(c)}</div></div></div>`;
 const essCard=c=>`<div class="fr xk xess"><span class="xt"><span class="lb">${c.spirit?'Soulgem':'Essence'}</span></span><span class="xn g"><span class="dia relief" style="--gimg:url(${GEMF(c.pp)})" title="${c.pp} PP soulgem"><b>${c.pp}</b></span></span><div class="xm"><span class="o"><b>${esc(c.name)}</b> CR ${esc(c.cr)} · ${esc(c.type)}${c.spirit?' <i>Spirit</i>':''}</span></div><div class="xc"><span class="xv">${c.spirit?'Embedded in its body':`Infuse in a ${gp(GEMV[c.pp-1])} gem to produce a ${c.pp} PP Soulgem`}</span></div>${xTabs([['data-soulg',c.name,'<i class="at">+ </i>Workshop'],['data-invg',c.name,'<i class="at">+ </i>Inventory']])}</div>`;
 /* Eric 25/12 (19h08): the bottom tabs stay centred on the title while they keep --gap after the corner's curve;
    when the card is too narrow for that, they move to the right, --cr + --gap from the corner. */
@@ -1224,7 +1224,7 @@ function renderCreatures(){
   +(L.length>cShown?`<button data-cmore="1">Show ${Math.min(80,L.length-cShown)} more</button>`:'')
   +(L.length?'':'<p class="empty">No creature matches. Clear a filter.</p>');
  const c=CRE[curCre];
- if(c)context(c.name,c.type+' · '+c.pp+' PP','Harvest DC '+kDC(c),c.spirit?'Soulgem':'Essence',...c.cats.map(partName));
+ if(c)context(c.name,c.type+' · CR '+c.cr,'Harvest DC '+kDC(c),c.spirit?'Soulgem':'Essence',...c.cats.map(partName));
  else context('Creatures','Select a creature.');
  if(!c){$('cDetail').innerHTML='<p class="empty">Pick a creature to see what its body yields.</p>';return}
  const T=TINFO[c.type]||{};
