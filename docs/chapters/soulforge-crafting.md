@@ -120,7 +120,7 @@ One rite binds every Soulgem and catalyst you have set in the item. You do not c
 - **Nothing goes in or out.** Any outside interference interrupts the rite.
 - **Hold the circle.** Everyone in it uses their action each turn to stay in the rite.
 - **Healing comes from inside,** as a Bonus Action: a potion, a spell or a power.
-- **Interrupted,** the rite ends. Nothing is bound and nothing is destroyed, but everyone takes the drain, and you cannot go on.
+- **Interrupted,** the rite ends. Nothing is bound, and the forge cost is still paid, but you keep your Soulgems and catalysts. There is no drain.
 
 **The rite.** It takes one day of work, in this order:
 
@@ -466,7 +466,7 @@ They last until the end of your next turn, or 1 minute with a new save each turn
 It does not double the dice of a catalyst, except those of an On-Hit.
 
 #### Drain
-What a rite takes in life when it succeeds, fails by less than 5 or is interrupted: 1d10 necrotic damage and 1 level of Exhaustion per SP, shared.
+What a rite takes in life when it succeeds or fails by less than 5: 1d10 necrotic damage and 1 level of Exhaustion per SP, shared.
 
 #### Edge
 +2 to a roll; two [edges](skills-synergies.md#what-an-edge-is) make Advantage. The Soulcore gives one at 9 SP, and some catalysts give one.
