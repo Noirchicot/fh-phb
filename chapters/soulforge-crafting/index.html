@@ -1381,10 +1381,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#34-forge-one-rite-per-power" class="md-nav__link">
+  <a href="#34-forge-one-rite-one-roll" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3.4 Forge — one rite per power
+        3.4 Forge — one rite, one roll
       
     </span>
   </a>
@@ -2698,10 +2698,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#34-forge-one-rite-per-power" class="md-nav__link">
+  <a href="#34-forge-one-rite-one-roll" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3.4 Forge — one rite per power
+        3.4 Forge — one rite, one roll
       
     </span>
   </a>
@@ -3606,17 +3606,17 @@
 <li><strong>Catalyst.</strong> The magic: a +1, a burst of fire, a healing spell. You take it from a creature.</li>
 <li><strong>Soulgem.</strong> A gem filled with a creature's Essence. It carries one catalyst.</li>
 <li><strong>Soulcore.</strong> The object that holds the gems. It awakens as it grows.</li>
-<li><strong>Soulforge.</strong> The rite that binds a gem and its catalyst into the object.</li>
+<li><strong>Soulforge.</strong> The rite that binds the gems and their catalysts into the object.</li>
 </ul>
 <p>Everything is measured in <a href="#power-points">Power Points</a> (<strong>PP</strong>), from 1 to 11. The PP of one catalyst are its <strong>Catalyst Power (CP)</strong>. The CP of all the catalysts of an item, added together, are its <strong>Soulcore Power (SP)</strong>.</p>
 <p>Three laws hold every item together:</p>
 <ol>
 <li><strong>One power per gem.</strong> A Soulgem carries one catalyst, of at most its own PP.</li>
 <li><strong>Three powers, 11 SP.</strong> An item holds at most three Soulgems and three catalysts, for 11 SP in all.</li>
-<li><strong>One rite per power.</strong> Each catalyst is bound by its own roll.</li>
+<li><strong>One rite, one roll.</strong> Every gem and catalyst you have set is bound at once, against the SP the item will have.</li>
 </ol>
 <blockquote>
-<p><em>Example — Lirien wants a flame sword +1: a +1 catalyst (2 PP), a catalyst of 1d6 fire damage (2 PP), and a Soulgem of 2 PP for each. Two rites: DC 14, then DC 16. The sword has 4 SP and cost 1,000 gp to forge.</em></p>
+<p><em>Example — Lirien wants a flame sword +1: a +1 catalyst (2 PP), a catalyst of 1d6 fire damage (2 PP), and a Soulgem of 2 PP for each. One rite binds both: the sword will have 4 SP, so DC 16. It costs 1,000 gp to forge.</em></p>
 </blockquote>
 <p>Every catalyst you can find is in the <a href="https://noirchicot.github.io/fh-phb/soulforge-workshop.html#catalysts">Catalyst Index</a> of the Soulforge Workshop.</p>
 <hr />
@@ -3726,7 +3726,7 @@
 <ul>
 <li><strong>Creature CR</strong> sets the PP of its Essence, and the most PP its catalysts can have. A creature of CR 0 to ½ gives only materials.</li>
 <li><strong>Soulgem:</strong> any gemstone worth at least this value. Beyond Epic+, it takes a unique gem.</li>
-<li><strong>Maturation:</strong> read the row of the catalyst you bind.</li>
+<li><strong>Maturation:</strong> read the row of the strongest catalyst you bind.</li>
 <li><strong>Tier and forge cost:</strong> read the row of the item's SP.</li>
 </ul>
 <hr />
@@ -3816,8 +3816,8 @@
 </tr>
 </tbody>
 </table>
-<h3 id="34-forge-one-rite-per-power">3.4 Forge — <em>one rite per power</em><a class="headerlink" href="#34-forge-one-rite-per-power" title="Permanent link">&para;</a></h3>
-<p>Each rite binds one Soulgem and the catalyst it carries. In every DC below, <strong>SP counts the power you are binding</strong>.</p>
+<h3 id="34-forge-one-rite-one-roll">3.4 Forge — <em>one rite, one roll</em><a class="headerlink" href="#34-forge-one-rite-one-roll" title="Permanent link">&para;</a></h3>
+<p>One rite binds every Soulgem and catalyst you have set in the item. You do not choose between them. Below, <strong>SP is always what the item will have at the end of the rite</strong>.</p>
 <table>
 <thead>
 <tr>
@@ -3852,7 +3852,7 @@
 <li><strong>Perform.</strong> Each performer rolls once. Each success lowers the forge DC by 2.</li>
 <li><strong>Share the drain.</strong> The rite will deal <strong>1d10 necrotic damage and 1 level of <a class="fh-lien" href="../fates-hand-mechanic/#exhaustion" title="In Fate's Hand, each level is −1 to every d20 test, and level 6 is death. A long rest removes a level, and a short rest removes one more once per long rest.">Exhaustion</a> per SP</strong>. The Soulforger shares the dice and the levels among the circle and the attunee, who takes at least one of each.</li>
 <li><strong>Bind.</strong> The Soulforger rolls against the forge DC.</li>
-<li><strong>Drain.</strong> If the power is bound, everyone takes their share. Those in the circle make the Charisma save: a success halves their share (round down, minimum 1). An attunee outside the circle makes no save.</li>
+<li><strong>Drain.</strong> If the rite succeeds, everyone takes their share. Those in the circle make the Charisma save: a success halves their share (round down, minimum 1). An attunee outside the circle makes no save.</li>
 <li><strong>Mature.</strong> The item rests at the Soulforge for its maturation. After several rites in one visit, it matures once, for the longest time.</li>
 </ol>
 <p><strong>Bonuses to the forge roll:</strong></p>
@@ -3872,11 +3872,11 @@
 <tbody>
 <tr>
 <td>Beat the DC by 5, or Natural 20</td>
-<td>the power is bound, and you roll a <strong>boon</strong></td>
+<td>everything is bound, and you roll a <strong>boon</strong></td>
 </tr>
 <tr>
 <td>Success</td>
-<td>the power is bound</td>
+<td>everything is bound</td>
 </tr>
 <tr>
 <td>Fail by less than 5</td>
@@ -3890,12 +3890,12 @@
 </table>
 <p><strong>Cost.</strong> Pay the forge cost of the item's new SP, minus that of its old SP. The <a href="../magic-items/#scepter-of-bozetius">Scepter of Bozetius</a> halves the necrotic damage of the drain.</p>
 <blockquote>
-<p><em>Example — Mara forges the +1 into Lirien's sword: 2 SP, DC 14. Lirien performs and beats DC 10, so the forge DC falls to 12. Mara rolls 9, +5 with her tools: 14, bound. The drain is 2d10 and 2 levels of Exhaustion: one of each for Lirien, one of each for Mara. Cost: 100 gp. The next day, the fire: 4 SP, DC 16, 900 gp. After 1 day of maturation, the sword is ready.</em></p>
+<p><em>Example — Mara forges the +1 and the fire into Lirien's sword: 4 SP, DC 16. Lirien performs and beats DC 12, so the forge DC falls to 14. Mara rolls 9, +5 with her tools: 14, and both are bound. The drain is 4d10 and 4 levels of Exhaustion: two of each for Lirien, two of each for Mara, before their saves. Cost: 1,000 gp. After 1 day of maturation, the sword is ready.</em></p>
 </blockquote>
 <p>The rite is also described in <a href="../dark-rituals/#soulforge-an-item">Dark Rituals</a>.</p>
 <hr />
 <h2 id="4-growing-an-item">4. Growing an item<a class="headerlink" href="#4-growing-an-item" title="Permanent link">&para;</a></h2>
-<p>Each change is one rite, with its roll, its drain, its mishaps and its boons.</p>
+<p>Make all your changes in one rite, with one roll, one drain, and one boon or mishap at most.</p>
 <table>
 <thead>
 <tr>
@@ -3923,10 +3923,10 @@
 </tbody>
 </table>
 <ul>
-<li><strong>One rite, two changes.</strong> A gem can grow and take its new catalyst in the same rite.</li>
-<li><strong>SP.</strong> Every DC uses the SP the item will have after the change.</li>
+<li><strong>SP.</strong> Every DC uses the SP the item will have after the rite. To pull a catalyst, count what remains: a 7-SP item that loses 3 PP is at DC 16.</li>
+<li><strong>Together.</strong> A gem can grow and take its new catalyst in the same rite.</li>
 <li><strong>Cost.</strong> The difference in forge cost, but never less than half the forge cost of the new SP.</li>
-<li><strong>Maturation.</strong> That of the catalyst bound, or 1 day if the rite binds none.</li>
+<li><strong>Maturation.</strong> That of the strongest catalyst bound, or 1 day if the rite binds none.</li>
 <li><strong>Failure.</strong> A mishap decides what is destroyed (section 5).</li>
 </ul>
 <blockquote>
@@ -3992,7 +3992,7 @@
 <li><strong>Per PP</strong> means the PP of that catalyst, or of the Soulgem if the rite has no catalyst.</li>
 <li><strong>Save.</strong> Each creature that takes this damage makes a Constitution save, DC 10 + that PP, for half.</li>
 </ul>
-<p><strong>Boons.</strong> Roll a d10 when you beat the forge DC by 5 or roll a Natural 20. The power is bound, and the boon applies to this rite.</p>
+<p><strong>Boons.</strong> Roll a d10 when you beat the forge DC by 5 or roll a Natural 20. Everything is bound, and the boon applies to this rite.</p>
 <table>
 <thead>
 <tr>
@@ -4460,7 +4460,7 @@
 <h4 id="critical-hit">Critical Hit<a class="headerlink" href="#critical-hit" title="Permanent link">&para;</a></h4>
 <p>It does not double the dice of a catalyst, except those of an On-Hit.</p>
 <h4 id="drain">Drain<a class="headerlink" href="#drain" title="Permanent link">&para;</a></h4>
-<p>What a rite takes in life once the power is bound: 1d10 necrotic damage and 1 level of Exhaustion per SP, shared.</p>
+<p>What a rite takes in life once it succeeds: 1d10 necrotic damage and 1 level of Exhaustion per SP, shared.</p>
 <h4 id="edge">Edge<a class="headerlink" href="#edge" title="Permanent link">&para;</a></h4>
 <p>+2 to a roll; two <a href="../skills-synergies/#what-an-edge-is">edges</a> make Advantage. The Soulcore gives one at 9 SP, and some catalysts give one.</p>
 <h4 id="essence">Essence<a class="headerlink" href="#essence" title="Permanent link">&para;</a></h4>
@@ -4476,7 +4476,7 @@
 <h4 id="forge-cost">Forge cost<a class="headerlink" href="#forge-cost" title="Permanent link">&para;</a></h4>
 <p>The gold of the forge, read on the PP ladder at the item's SP. Each rite pays the difference.</p>
 <h4 id="forge-dc">Forge DC<a class="headerlink" href="#forge-dc" title="Permanent link">&para;</a></h4>
-<p>12 + the item's SP, the power being bound included, −2 per successful performer.</p>
+<p>12 + the SP the item will have after the rite, −2 per successful performer. One roll for everything the rite binds or removes.</p>
 <h4 id="harvest">Harvest<a class="headerlink" href="#harvest" title="Permanent link">&para;</a></h4>
 <p>One Hunting check per creature, DC 12 + its CR. A success gives one part; every 2 points above the DC give one more, three at most, or the next creature.</p>
 <h4 id="helper">Helper<a class="headerlink" href="#helper" title="Permanent link">&para;</a></h4>
@@ -4488,7 +4488,7 @@
 <h4 id="materials">Materials<a class="headerlink" href="#materials" title="Permanent link">&para;</a></h4>
 <p>Bone, hide, scales: stock for the object, with no PP.</p>
 <h4 id="maturation">Maturation<a class="headerlink" href="#maturation" title="Permanent link">&para;</a></h4>
-<p>The time the item rests after the rite, read at the catalyst bound.</p>
+<p>The time the item rests after the rite, read at the strongest catalyst bound.</p>
 <h4 id="mishap">Mishap<a class="headerlink" href="#mishap" title="Permanent link">&para;</a></h4>
 <p>What goes wrong when the forge fails by 5 or more, or fails twice: damage, or the catalyst, the Soulgem or the Soulcore destroyed. Nothing is bound, and no flaw remains.</p>
 <h4 id="mystery-crit">Mystery crit<a class="headerlink" href="#mystery-crit" title="Permanent link">&para;</a></h4>
@@ -4520,7 +4520,7 @@
 <h4 id="soulcore-power">Soulcore Power<a class="headerlink" href="#soulcore-power" title="Permanent link">&para;</a></h4>
 <p><strong>SP.</strong> The CP of all the catalysts of an item, added together, 11 at most. It sets the awakenings, the DCs and the attack bonus.</p>
 <h4 id="soulforge">Soulforge<a class="headerlink" href="#soulforge" title="Permanent link">&para;</a></h4>
-<p>The forge, and the rite that binds a gem and its catalyst into an object.</p>
+<p>The forge, and the rite that binds gems and their catalysts into an object, all in one roll.</p>
 <h4 id="soulforged-item">Soulforged item<a class="headerlink" href="#soulforged-item" title="Permanent link">&para;</a></h4>
 <p>An object with at least one bound power.</p>
 <h4 id="soulforger">Soulforger<a class="headerlink" href="#soulforger" title="Permanent link">&para;</a></h4>
