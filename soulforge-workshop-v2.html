@@ -544,6 +544,8 @@ details.kmore summary{cursor:pointer;color:var(--mut);font-size:13.5px;padding:4
 .fr.xk.xhead h2.t{margin:0;font:700 22px/1.2 var(--serif);color:var(--gold-hi);letter-spacing:0;text-transform:none}
 /* one radius between the title card and the tab of the card below (the tab itself rises by one radius; 8 px = #cDetail gap) */
 #cDetail .fr.xk.xhead+.fr.xk.xess,#cDetail .fr.xk.xhead~.note+.fr.xk.xess{margin-top:calc(var(--tr) * 2 - 8px)}
+/* Eric 25/12 23h33: no PP orb on the creature list cards; name and tab on one axis */
+.fr.xk.xcre .xm{padding-left:0}
 /* ritual v2 (Eric 24/12): one step at a time, tokens around the circle, 3D dice */
 #v-ritual{overflow:auto}
 .rite{max-width:1240px;margin:0 auto;padding:12px 20px 40px;container-type:inline-size}
@@ -1217,7 +1219,7 @@ function renderCreatures(){
  const L=cFiltered(),ny=L.filter(c=>c.bk==='Nymedes'),srd=L.filter(c=>c.bk!=='Nymedes'),vis=[...ny,...srd].slice(0,cShown);
  if(!curCre||!CRE[curCre]||!inBook(CRE[curCre]))curCre=vis[0]?.name;
  $('cCount').textContent=`${L.length} creature${L.length===1?'':'s'} · ${L.reduce((n,c)=>n+c.cats.length,0)} catalysts`;
- const card=c=>`<div class="fr crow xk xcre ${c.name===curCre?'sel':''}" style="--fc:${COL(c.pp)}" data-cre="${esc(c.name)}" tabindex="0" role="button" aria-pressed="${c.name===curCre}"><span class="xt"><span class="lb">Creature</span></span><span class="xn"><span class="ppo">${ppOrb(c.pp)}</span></span><div class="xm"><b class="t">${esc(c.name)}</b><span class="o">${typeLine(c)}</span><span class="xv">${c.spirit?'Soulgem':'Essence'} · ${c.cats.length} catalyst${c.cats.length>1?'s':''}</span></div></div>`;
+ const card=c=>`<div class="fr crow xk xcre ${c.name===curCre?'sel':''}" style="--fc:${COL(c.pp)}" data-cre="${esc(c.name)}" tabindex="0" role="button" aria-pressed="${c.name===curCre}"><span class="xt"><span class="lb">Creature</span></span><div class="xm"><b class="t">${esc(c.name)}</b><span class="o">${typeLine(c)}</span><span class="xv">${c.spirit?'Soulgem':'Essence'} · ${c.cats.length} catalyst${c.cats.length>1?'s':''}</span></div></div>`;
  const vn=vis.filter(c=>c.bk==='Nymedes'),vs=vis.filter(c=>c.bk!=='Nymedes');
  $('cList').innerHTML=(vn.length?`<div class="folder">Nymedes bestiary · ${ny.length}</div>`+vn.map(card).join(''):'')
   +(vs.length?(vn.length?`<div class="folder">SRD 5.2.1 · ${srd.length}</div>`:'')+vs.map(card).join(''):'')
