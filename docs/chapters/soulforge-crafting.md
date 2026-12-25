@@ -157,7 +157,7 @@ The rite is also described in [Dark Rituals](dark-rituals.md#soulforge-an-item).
 
 ## 4. Growing an item
 
-Make all your changes in one rite, with one roll, one drain, and one boon or mishap at most.
+Make all your changes in one rite: one roll for everything, and one boon or mishap at most.
 
 | Change | What it does |
 | --- | --- |
