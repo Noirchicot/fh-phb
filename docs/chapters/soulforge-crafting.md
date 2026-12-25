@@ -120,7 +120,7 @@ One rite binds every Soulgem and catalyst you have set in the item. You do not c
 - **Nothing goes in or out.** Any outside interference interrupts the rite.
 - **Hold the circle.** Everyone in it uses their action each turn to stay in the rite.
 - **Healing comes from inside,** as a Bonus Action: a potion, a spell or a power.
-- **Interrupted,** the rite ends. Nothing is bound, and the forge cost is still paid, but you keep your Soulgems and catalysts. There is no drain.
+- **Interrupted,** the rite ends. Nothing is bound, but you keep your Soulgems and catalysts. A try cut short brings no drain; a try that has ended has already brought its own. The gold is lost: the forge cost, plus 25% for each further try begun.
 
 **The rite.** It takes one day of work, in this order:
 

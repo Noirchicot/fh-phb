@@ -276,7 +276,7 @@ The rite that binds power into a crafted object: the ritual face of [Soulforge C
 - **Life cost:** 1d10 necrotic damage and 1 level of Exhaustion per PP of the item's new total, when the rite succeeds or fails by less than 5. The Soulforger shares it among the circle, themselves included; the attunee takes at least 1 of each. A Charisma save, DC 12 + that total, halves a share. The Scepter of Bozetius halves the necrotic damage.
 - **Time:** one day of work at the forge. The item then matures for the time of its strongest new catalyst, from a few hours to three months by tier, watched over by whoever keeps the Soulforge.
 - **Failure:** by less than 5, the life cost is paid, and the Soulforger can go on at once, at +25% cost for each new try. By 5 or more, the [mishaps table](soulforge-crafting.md#5-mishaps-and-boons).
-- **Interrupting:** nothing goes in or out of the circle, and everyone in it uses their action each turn to stay in the rite. An interrupted rite ends: nothing is bound, the gold is still paid, the Soulgems and catalysts are kept, and there is no life cost.
+- **Interrupting:** nothing goes in or out of the circle, and everyone in it uses their action each turn to stay in the rite. An interrupted rite ends: nothing is bound, the gold is lost, the Soulgems and catalysts are kept, and the try cut short has no life cost.
 
 **Effect.** Gives a **soulforged item** new powers, never replaces it: the Soulgems and their catalysts go into the object, within the [three laws](soulforge-crafting.md#1-the-soulforge-in-four-words): three powers and 11 PP at most. Beat the DC by 5, or roll a natural 20, and also roll a **boon**.
 
