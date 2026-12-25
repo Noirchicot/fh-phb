@@ -1905,6 +1905,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mystery-crit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mystery crit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#on-hit" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3200,6 +3211,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#mystery-crit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mystery crit
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#on-hit" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3882,14 +3904,15 @@
 <li><strong>SP.</strong> Every DC uses the SP the item will have after the change.</li>
 <li><strong>Cost.</strong> The difference in forge cost, but never less than half the forge cost of the new SP.</li>
 <li><strong>Maturation.</strong> That of the catalyst bound, or 1 day if the rite binds none.</li>
-<li><strong>Failure by 5 or more.</strong> The parts being moved are destroyed.</li>
+<li><strong>Failure.</strong> A mishap decides what is destroyed (section 5).</li>
 </ul>
 <blockquote>
 <p><em>Example — Karnos has a 4-SP flame blade and adds a 3-PP fire ward. The blade goes to 7 SP: DC 19, 2 days of maturation, 21,500 gp (22,500 minus 1,000).</em></p>
 </blockquote>
 <hr />
 <h2 id="5-mishaps-and-boons">5. Mishaps and boons<a class="headerlink" href="#5-mishaps-and-boons" title="Permanent link">&para;</a></h2>
-<p><strong>Mishaps.</strong> Roll a d10 when the forge fails by 5 or more, or fails twice.</p>
+<p>On both tables, 1 is the worst and 10 the best. A boon never adds a power, and a mishap never leaves a lasting flaw.</p>
+<p><strong>Mishaps.</strong> Roll a d10 when the forge fails by 5 or more, or fails twice. Whatever the result, <strong>nothing is bound and there is no drain</strong>. What the table does not destroy survives, the other powers of the item included.</p>
 <table>
 <thead>
 <tr>
@@ -3900,47 +3923,52 @@
 <tbody>
 <tr>
 <td>1</td>
-<td>The Essence <strong>detonates</strong>: the Soulforger takes 1d10 necrotic per PP of the Soulgem being set, and the Essence is lost.</td>
+<td><strong>Mystery crit.</strong> The worst the forge can do. What it destroys, whom it hurts and how it happens are the GM's to tell.</td>
 </tr>
 <tr>
 <td>2</td>
-<td>The <strong>catalyst is destroyed</strong>: the gem stays set, empty, waiting for another.</td>
+<td><strong>Catastrophe.</strong> The item and every part on it are destroyed. Each creature within 10 ft takes 3d10 necrotic per PP.</td>
 </tr>
 <tr>
 <td>3</td>
-<td>The <strong>Essence is wasted</strong> (the gem is spent), but the catalyst survives: fill a new gem to try again.</td>
+<td><strong>Total loss.</strong> The Soulgem and the catalyst are destroyed. The circle takes 1d10 necrotic per PP.</td>
 </tr>
 <tr>
 <td>4</td>
-<td>The item is <strong>cursed</strong> with a fitting drawback (GM) until it is remade.</td>
+<td><strong>Consumed.</strong> The Soulgem and the catalyst are destroyed.</td>
 </tr>
 <tr>
 <td>5</td>
-<td><strong>Volatile bind:</strong> the first use each day forces a <a href="../fates-hand-mechanic/#52-chaos-roll">Chaos roll</a>.</td>
+<td><strong>Detonation.</strong> The Soulgem is destroyed. The circle takes 1d10 necrotic per PP.</td>
 </tr>
 <tr>
 <td>6</td>
-<td><strong>A shred of soul lingers:</strong> the item attunes only to a bearer it deems worthy (GM).</td>
+<td><strong>Shattered gem.</strong> The Soulgem is destroyed.</td>
 </tr>
 <tr>
 <td>7</td>
-<td><strong>Overreach:</strong> the Soulforger suffers a <a href="../fates-hand-mechanic/#5-overreach-chaos">Chaos</a> effect.</td>
+<td><strong>Burnt catalyst.</strong> The catalyst is destroyed.</td>
 </tr>
 <tr>
 <td>8</td>
-<td><strong>Brittle work:</strong> the item breaks on a Natural 1, or loses a charge unbidden.</td>
+<td><strong>Shockwave.</strong> The circle takes 1d10 necrotic per PP. Nothing is destroyed.</td>
 </tr>
 <tr>
 <td>9</td>
-<td><strong>The forge demands double:</strong> pay the forge cost again now, or lose everything.</td>
+<td><strong>Backlash.</strong> The Soulforger takes 1d10 necrotic per PP. Nothing is destroyed.</td>
 </tr>
 <tr>
 <td>10</td>
-<td><strong>Catastrophe:</strong> the item and every part are destroyed. Each creature within 10 ft makes a Constitution save, DC 10 + the PP of the catalyst being bound, and takes 3d10 necrotic per PP of that catalyst, or half on a success.</td>
+<td><strong>The soul slips away.</strong> Nothing is destroyed, and no one is hurt.</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Boons.</strong> Roll a d10 when you beat the forge DC by 5 or roll a Natural 20.</p>
+<ul>
+<li><strong>The Soulgem and the catalyst</strong> are the ones this rite was binding or pulling.</li>
+<li><strong>Per PP</strong> means the PP of that catalyst, or of the Soulgem if the rite has no catalyst.</li>
+<li><strong>Save.</strong> Each creature that takes this damage makes a Constitution save, DC 10 + that PP, for half.</li>
+</ul>
+<p><strong>Boons.</strong> Roll a d10 when you beat the forge DC by 5 or roll a Natural 20. The power is bound, and the boon applies to this rite.</p>
 <table>
 <thead>
 <tr>
@@ -3951,43 +3979,43 @@
 <tbody>
 <tr>
 <td>1</td>
-<td><strong>Quick bind:</strong> the maturation is halved.</td>
+<td><strong>Quick bind.</strong> The maturation is halved.</td>
 </tr>
 <tr>
 <td>2</td>
-<td><strong>Overcharged:</strong> the Soulgem just set gains +1 PP; it can later carry a stronger catalyst.</td>
+<td><strong>Thrifty forge.</strong> Half the forge cost of this rite is refunded.</td>
 </tr>
 <tr>
 <td>3</td>
-<td><strong>A catalyst is preserved:</strong> keep one part, unspent.</td>
+<td><strong>Gentle drain.</strong> The drain deals half its necrotic damage.</td>
 </tr>
 <tr>
 <td>4</td>
-<td><strong>Free attunement:</strong> the item does not count against your attunement limit.</td>
+<td><strong>Light toll.</strong> Each share of the drain has 1 level of Exhaustion less.</td>
 </tr>
 <tr>
 <td>5</td>
-<td><strong>Arcana's blessing:</strong> a minor flavour power tied to the soul's Major Arcana.</td>
+<td><strong>Bound at once.</strong> The item needs no maturation.</td>
 </tr>
 <tr>
 <td>6</td>
-<td><strong>Thrifty forge:</strong> half the forge cost is refunded.</td>
+<td><strong>Spared flesh.</strong> The drain deals no necrotic damage.</td>
 </tr>
 <tr>
 <td>7</td>
-<td><strong>Self-mending:</strong> the item repairs minor damage over a long rest.</td>
+<td><strong>Spared breath.</strong> The drain gives no Exhaustion.</td>
 </tr>
 <tr>
 <td>8</td>
-<td>A <strong>second minor property</strong> emerges for free, in the item's theme.</td>
+<td><strong>Fuller gem.</strong> The Soulgem of this rite gains +1 PP, so it can later carry a stronger catalyst.</td>
 </tr>
 <tr>
 <td>9</td>
-<td><strong>Willing soul:</strong> once a day, the item grants a small <a href="../fates-hand-mechanic/">Destiny</a> boon, such as rerolling a 1.</td>
+<td><strong>Free forge.</strong> The whole forge cost of this rite is refunded.</td>
 </tr>
 <tr>
 <td>10</td>
-<td><strong>Masterwork:</strong> the item's save DC or attack bonus is 1 higher.</td>
+<td><strong>Mystery crit.</strong> The best the souls can give. What it is and how it happens are the GM's to tell.</td>
 </tr>
 </tbody>
 </table>
@@ -4387,7 +4415,7 @@
 <h4 id="body-forging_1">Body Forging<a class="headerlink" href="#body-forging_1" title="Permanent link">&para;</a></h4>
 <p>Setting spirit gems in your own flesh instead of an object. −1 to your hit point maximum per PP of the gems.</p>
 <h4 id="boon">Boon<a class="headerlink" href="#boon" title="Permanent link">&para;</a></h4>
-<p>A gift of the forge, when you beat the DC by 5 or roll a Natural 20.</p>
+<p>A gift of the forge, when you beat the DC by 5 or roll a Natural 20: time, gold, a lighter drain or a fuller gem, never a new power.</p>
 <h4 id="boost">Boost<a class="headerlink" href="#boost" title="Permanent link">&para;</a></h4>
 <p>A power of the Soulcore itself, minor or major, chosen at an awakening. One use per Long Rest, unless it says otherwise.</p>
 <h4 id="catalyst">Catalyst<a class="headerlink" href="#catalyst" title="Permanent link">&para;</a></h4>
@@ -4435,7 +4463,9 @@
 <h4 id="maturation">Maturation<a class="headerlink" href="#maturation" title="Permanent link">&para;</a></h4>
 <p>The time the item rests after the rite, read at the catalyst bound.</p>
 <h4 id="mishap">Mishap<a class="headerlink" href="#mishap" title="Permanent link">&para;</a></h4>
-<p>What goes wrong when the forge fails by 5 or more, or fails twice.</p>
+<p>What goes wrong when the forge fails by 5 or more, or fails twice: damage, or parts destroyed. Nothing is bound, and no flaw remains.</p>
+<h4 id="mystery-crit">Mystery crit<a class="headerlink" href="#mystery-crit" title="Permanent link">&para;</a></h4>
+<p>The 1 of the mishaps and the 10 of the boons. The GM decides what happens, and tells it.</p>
 <h4 id="on-hit">On-Hit<a class="headerlink" href="#on-hit" title="Permanent link">&para;</a></h4>
 <p>A catalyst that adds dice to each of your hits for 1 minute, from the hit that starts it. 2 uses. On a Wondrous item, it is a Touch.</p>
 <h4 id="path">Path<a class="headerlink" href="#path" title="Permanent link">&para;</a></h4>
