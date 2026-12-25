@@ -115,12 +115,19 @@ One rite binds every Soulgem and catalyst you have set in the item. You do not c
 - **Helper.** One at most, at least Novice with Soulforging Tools, who does not perform.
 - **Attunee.** The one the item binds to. Must be present for the whole rite, in the circle or watching.
 
+**The circle is closed.** Once the rite begins:
+
+- **Nothing goes in or out.** Any outside interference interrupts the rite.
+- **Hold the circle.** Everyone in it uses their action each turn to stay in the rite.
+- **Healing comes from inside,** as a Bonus Action: a potion, a spell or a power.
+- **Interrupted,** the rite ends. Nothing is bound and nothing is destroyed, but everyone takes the drain, and you cannot go on.
+
 **The rite.** It takes one day of work, in this order:
 
 1. **Perform.** Each performer rolls once. Each success lowers the forge DC by 2.
 2. **Share the drain.** The rite will deal **1d10 necrotic damage and 1 level of [Exhaustion](fates-hand-mechanic.md#exhaustion){ .fh-lien title="In Fate's Hand, each level is −1 to every d20 test, and level 6 is death. A long rest removes a level, and a short rest removes one more once per long rest." } per SP**. The Soulforger shares the dice and the levels among the circle and the attunee, who takes at least one of each.
 3. **Bind.** The Soulforger rolls against the forge DC.
-4. **Drain.** If the rite succeeds, everyone takes their share. Those in the circle make the Charisma save: a success halves their share (round down, minimum 1). An attunee outside the circle makes no save.
+4. **Drain.** On a success, or a failure by less than 5, everyone takes their share. Those in the circle make the Charisma save: a success halves their share (round down, minimum 1). An attunee outside the circle makes no save.
 5. **Mature.** The item rests at the Soulforge for its maturation. After several rites in one visit, it matures once, for the longest time.
 
 **Bonuses to the forge roll:**
@@ -135,8 +142,10 @@ One rite binds every Soulgem and catalyst you have set in the item. You do not c
 | --- | --- |
 | Beat the DC by 5, or Natural 20 | everything is bound, and you roll a **boon** |
 | Success | everything is bound |
-| Fail by less than 5 | try again once, for +25% cost and time; a second failure is a **mishap** |
+| Fail by less than 5 | nothing is bound or destroyed, but everyone takes the **drain**; stop there, or go on at once |
 | Fail by 5 or more | roll a **mishap** |
+
+**Going on.** Roll against the forge DC again, with no pause. The performers' successes still count. Each new try costs 25% more of the rite's forge cost, and brings its own drain, shared in the same way.
 
 **Cost.** Pay the forge cost of the item's new SP, minus that of its old SP. The [Scepter of Bozetius](magic-items.md#scepter-of-bozetius) halves the necrotic damage of the drain.
 
@@ -153,8 +162,8 @@ Make all your changes in one rite, with one roll, one drain, and one boon or mis
 | Change | What it does |
 | --- | --- |
 | **Add a power** | set one more Soulgem and its catalyst |
-| **Replace a power** | bind another catalyst to a gem, of at most its PP |
-| **Remove a power** | pull a gem and its catalyst |
+| **Replace a power** | bind another catalyst to a gem, of at most its PP; you get the old catalyst back |
+| **Remove a power** | pull a catalyst; you get it back, but its Soulgem is destroyed |
 | **Grow a Soulgem** | one gem gains +1 PP, once per gem ever; pay the next gem value |
 
 - **SP.** Every DC uses the SP the item will have after the rite. To pull a catalyst, count what remains: a 7-SP item that loses 3 PP is at DC 16.
@@ -162,6 +171,17 @@ Make all your changes in one rite, with one roll, one drain, and one boon or mis
 - **Cost.** The difference in forge cost, but never less than half the forge cost of the new SP.
 - **Maturation.** That of the strongest catalyst bound, or 1 day if the rite binds none.
 - **Failure.** A mishap decides what is destroyed (section 5).
+
+**Removing a power** uses the same roll, but not the tables:
+
+| Forge roll | Result |
+| --- | --- |
+| Beat the DC by 5, or Natural 20 | you get the catalyst **and** its Soulgem back, instead of a boon |
+| Success | you get the catalyst back; the Soulgem is destroyed |
+| Fail by less than 5 | nothing changes, but everyone takes the drain; stop, or go on |
+| Fail by 5 or more | the catalyst is destroyed, and the circle takes the damage of a mishap with one thing destroyed |
+
+If the same rite also binds something, a great success gives you the choice between the Soulgem and a boon, and a failure by 5 or more is a normal mishap.
 
 > *Example — Karnos has a 4-SP flame blade and adds a 3-PP fire ward. The blade goes to 7 SP: DC 19, 2 days of maturation, 21,500 gp (22,500 minus 1,000).*
 
@@ -171,7 +191,7 @@ Make all your changes in one rite, with one roll, one drain, and one boon or mis
 
 On both tables, 1 is the worst and 10 the best. A boon never adds a power, and a mishap never leaves a lasting flaw.
 
-**Mishaps.** Roll a d10 when the forge fails by 5 or more, or fails twice. Whatever the result, **nothing is bound and there is no drain**. A mishap can destroy three things: the **catalyst**, the **Soulgem** and the **Soulcore**. What the table does not name survives, and the item always keeps the powers it already had.
+**Mishaps.** Roll a d10 when the forge fails by 5 or more. Whatever the result, **nothing is bound and there is no drain**. A mishap can destroy three things: the **catalyst**, the **Soulgem** and the **Soulcore**. What the table does not name survives, and the item always keeps the powers it already had.
 
 | d10 | The forge turns on you |
 | --- | --- |
@@ -419,7 +439,7 @@ A step of the Soulcore, at 3, 5, 7, 9 and 11 SP. It gives boosts, an Edge, or bo
 Setting spirit gems in your own flesh instead of an object. −1 to your hit point maximum per PP of the gems.
 
 #### Boon
-A gift of the forge, when you beat the DC by 5 or roll a Natural 20: time, gold, a lighter drain or a fuller gem, never a new power.
+A gift of the forge, when you beat the DC by 5 or roll a Natural 20: time, gold, a lighter drain or a fuller gem, never a new power. When you remove a power, you save its Soulgem instead.
 
 #### Boost
 A power of the Soulcore itself, minor or major, chosen at an awakening. One use per Long Rest, unless it says otherwise.
@@ -434,7 +454,7 @@ The magic of an item, taken from a creature. A Soulgem carries one, of at most i
 How a weapon or a Body Forging delivers an offensive catalyst: a Magic action, one normal attack with your own bonus, plus the effect on a hit. 2 uses, spent even on a miss.
 
 #### Circle
-The Soulforger, the performers and the helper. At most the item's SP.
+The Soulforger, the performers and the helper. At most the item's SP. It is closed during the rite, and each of them uses their action every turn to stay in it.
 
 #### Common majors
 Potent Core, True Focus and Extra Charge, open to every family. An item can take only one.
@@ -446,7 +466,7 @@ They last until the end of your next turn, or 1 minute with a new save each turn
 It does not double the dice of a catalyst, except those of an On-Hit.
 
 #### Drain
-What a rite takes in life once it succeeds: 1d10 necrotic damage and 1 level of Exhaustion per SP, shared.
+What a rite takes in life when it succeeds, fails by less than 5 or is interrupted: 1d10 necrotic damage and 1 level of Exhaustion per SP, shared.
 
 #### Edge
 +2 to a roll; two [edges](skills-synergies.md#what-an-edge-is) make Advantage. The Soulcore gives one at 9 SP, and some catalysts give one.
@@ -491,7 +511,7 @@ Bone, hide, scales: stock for the object, with no PP.
 The time the item rests after the rite, read at the strongest catalyst bound.
 
 #### Mishap
-What goes wrong when the forge fails by 5 or more, or fails twice: damage, or one catalyst, its Soulgem or the Soulcore destroyed. Nothing is bound, and no flaw remains.
+What goes wrong when the forge fails by 5 or more: damage, or one catalyst, its Soulgem or the Soulcore destroyed. Nothing is bound, and no flaw remains.
 
 #### Mystery crit
 The 1 of the mishaps and the 10 of the boons. The GM decides what happens, and tells it.
