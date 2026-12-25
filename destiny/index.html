@@ -101,6 +101,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   color:#1a1408;background:linear-gradient(180deg,#f6e3a8,#c9a85c 65%,#a5853f);box-shadow:0 0 0 1px #6f5523,0 4px 10px rgba(0,0,0,.35)}
 .die:hover{filter:brightness(1.08)}
 .die.off{background:rgba(255,255,255,.03);color:rgba(185,174,146,.45);box-shadow:inset 0 0 0 1px rgba(156,127,62,.4)}
+.theme{font-size:14px;line-height:1.5;margin:0 0 12px;max-width:52ch}
 .hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
 .exh{display:flex;gap:5px}
 .exh button{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,107,107,.45);display:grid;place-items:center;font-size:12px;color:var(--muted)}
@@ -431,6 +432,7 @@ async function awaken(why){
       s.appendChild(h("h3",{text:"Arcane Awakening"}));s.appendChild(h("p",{class:"sub",text:why}));
       s.appendChild(h("div",{class:"tarot"},h("img",{src:fullMajor(nk.n),alt:nk.name}),h("div",null,h("b",{class:"cz",style:"color:var(--gold)",text:nk.n+". "+nk.name}),
         h("p",{class:"hint",text:nk.ability+" · Impact "+(nk.impact>=0?"+":"")+nk.impact}),h("p",{style:"font-size:13px",text:"Power: "+nk.power}))));
+      s.appendChild(h("p",{class:"theme",style:"margin-top:12px",text:nk.theme}));
       s.appendChild(h("div",{class:"verdict gold",html:"A Major Arcana. Your <b>Destiny Score rises by 1</b> and you gain <b>10 temporary Points</b>. "+gainText(g)}));
       if(nk.n===old.n){s.appendChild(acts(done,[{label:"It is already your card",cls:"gold",v:true}]));}
       else{s.appendChild(h("p",{class:"sub",text:"Keep "+old.name+", or take "+nk.name+" and its powers in its place."}));
@@ -438,12 +440,13 @@ async function awaken(why){
     });
   }else{
     var m=d-22,suit=SUITS[Math.floor(m/14)],rank=m%14,val=rank<10?rank+1:10,file=suit[0]+"-"+String(rank+1).padStart(2,"0")+".jpg";
-    var nm=RANKS[rank]+" of "+suit[1],meaning=(DATA.minors[suit[0]]||[])[rank]||"";
+    var nm=RANKS[rank]+" of "+suit[1],meaning=(DATA.minors[suit[0]]||[])[rank]||"",theme=(DATA.minorThemes[suit[0]]||[])[rank]||"";
     var g2=gain(val,true,"Awakening, "+nm);
     log("Drew the "+nm+" (Minor): +"+val+" Points and a Brick","awake");save();render();
     await ask(function(s,done){
       s.appendChild(h("h3",{text:"Arcane Awakening"}));s.appendChild(h("p",{class:"sub",text:why}));
       s.appendChild(h("div",{class:"tarot"},h("img",{src:abs("../assets/img/tarot/minor/"+file),alt:nm}),h("div",null,h("b",{class:"cz",style:"color:var(--gold)",text:nm}),h("p",{class:"hint",text:meaning}))));
+      s.appendChild(h("p",{class:"theme",style:"margin-top:12px",text:theme}));
       s.appendChild(h("div",{class:"verdict gold",html:"A Minor Arcana: <b>"+val+" temporary Point"+(val>1?"s":"")+"</b>. "+gainText(g2)}));
       s.appendChild(h("div",{class:"verdict",html:"<b>You receive a Brick.</b> <i>Dream something. Tie it to your character's background and their aspirations. You will incept it — but you will not control it.</i> Write the story on the theme of the "+esc(nm)+"."}));
       s.appendChild(acts(done,[{label:"OK",cls:"gold",v:true}]));
@@ -701,6 +704,8 @@ async function showCard(){
     s.appendChild(h("div",{class:"acts share"},h("button",{class:"btn "+use.cls,disabled:use.disabled,title:use.title,onclick:function(){done("use");}},use.label),shareBtns(m)));
     if(used)s.appendChild(h("p",{class:"hint",html:"Used since your last rest. <a href='#' role='button'>Make it available again</a>"},null));
     var again=s.querySelector(".hint a");if(again)again.addEventListener("click",function(e){e.preventDefault();done("reset");});
+    s.appendChild(h("h3",{class:"vh",text:"Theme of "+k.name}));
+    s.appendChild(h("p",{class:"theme",text:k.theme}));
     s.appendChild(h("h3",{class:"vh",text:"Vibrations of "+k.name}));
     s.appendChild(vibRows(k,function(v){done({vib:v});}));
     s.appendChild(h("p",{class:"hint",html:"The full entry in the Player's Handbook: <a href=\""+abs("../chapters/arcana/"+k.slug+"/")+"\" target=\"_blank\" rel=\"noopener\">"+esc(k.n+". "+k.name)+"</a>"}));
