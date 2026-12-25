@@ -145,7 +145,7 @@ One rite binds every Soulgem and catalyst you have set in the item. You do not c
 | Fail by less than 5 | nothing is bound or destroyed, but everyone takes the **drain**; stop there, or go on at once |
 | Fail by 5 or more | roll a **mishap** |
 
-**Going on.** Roll against the forge DC again, with no pause. The performers' successes still count. Each new try costs 25% more of the rite's forge cost, and brings its own drain, shared in the same way.
+**Going on.** Roll against the forge DC again, with no pause. The performers' successes still count. Each new try costs 25% more of the rite's forge cost, and brings its own drain, shared in the same way. If you stop, all that gold is still paid, and you keep your Soulgems and catalysts.
 
 **Cost.** Pay the forge cost of the item's new SP, minus that of its old SP. The [Scepter of Bozetius](magic-items.md#scepter-of-bozetius) halves the necrotic damage of the drain.
 
