@@ -980,8 +980,8 @@ function invFrame(e,acts=''){
  return `<div class="fr"><div class="grow">${rawIcon(e.name)}<div><b class="t">${esc(e.cre)} ${esc(e.name)}</b><span class="o">${esc(CRE[e.cre]?.type||'Material')} · raw ingredient, no PP</span></div></div>${acts?`<div class="acts">${acts}</div>`:''}</div>`;
 }
 /* Eric 24/12: one Soulcore per character. Older saves keep their extra items until the player removes them. */
-const oneNote=()=>ch().items.length>1?`<p class="note" style="color:var(--warn)">One Soulcore per character. Remove the extra ones: their gems and catalysts stay in the inventory.</p>`:'<p class="note">One Soulcore per character, Body Forging included.</p>';
-function itemFrame(i){const X=itemPP(i);return `<div class="fr click" style="--fc:${COL(Math.min(X,11))}" data-open="${i.id}" tabindex="0"><span class="ppo">${ppOrb(X)}</span><div class="grow"><img class="ti" src="${IMG}${shapeOf(i).img}.webp?v=20261220" alt="" loading="lazy"><div><b class="t">${esc(i.name)}</b><span class="o">${esc(i.base)} · ${TYPES[i.type].l}${i.path?' · '+esc(i.path):''}</span><div class="mini">${i.slots.map(s=>{const g=s.g&&inv(s.g);return g?gemIcon(g.pp):'<span class="gi none"><span></span></span>'}).join('')}</div></div></div><div class="e">${X?TIER[Math.min(X,11)]:'No power yet'}${pendingOf(i).length?' · <span style="color:var(--warn)">changes waiting for the forge</span>':''}</div>${ch().items.length>1?`<div class="acts"><button data-delitem="${i.id}">Remove</button></div>`:''}</div>`}
+const oneNote=()=>!livingItems().length?'<p class="note">'+DEAD+'</p><button class="sm" data-newcore="1">Begin another Soulcore</button>':livingItems().length>1?`<p class="note" style="color:var(--warn)">One Soulcore per character. Remove the extra ones: their gems and catalysts stay in the inventory.</p>`:'<p class="note">One Soulcore per character, Body Forging included.</p>';
+function itemFrame(i){const X=itemPP(i);return `<div class="fr click" style="--fc:${COL(Math.min(X,11))}" data-open="${i.id}" tabindex="0"><span class="ppo">${ppOrb(X)}</span><div class="grow"><img class="ti" src="${IMG}${shapeOf(i).img}.webp?v=20261220" alt="" loading="lazy"><div><b class="t">${esc(i.name)}</b><span class="o">${esc(i.base)} · ${TYPES[i.type].l}${i.path?' · '+esc(i.path):''}</span><div class="mini">${i.slots.map(s=>{const g=s.g&&inv(s.g);return g?gemIcon(g.pp):'<span class="gi none"><span></span></span>'}).join('')}</div></div></div><div class="e">${X?TIER[Math.min(X,11)]:'No power yet'}${isDead(i)?' · <span style="color:var(--warn)">Soulcore destroyed</span>':''}${pendingOf(i).length?' · <span style="color:var(--warn)">changes waiting for the forge</span>':''}</div>${ch().items.length>1?`<div class="acts"><button data-delitem="${i.id}">Remove</button></div>`:''}</div>`}
 
 /* ---------- fast inventory ---------- */
 const FT=[['i','Soulcore'],['c','Catalysts'],['g','Soulgems']];
@@ -994,6 +994,7 @@ function renderFast(){
 
 /* ---------- adding things ---------- */
 function setInItem(u,slot){
+ if(isDead(it())){toast(DEAD);return false}
  const e=inv(u),i=it();let s=slot;if(!e)return false;
  if(e.k==='c'){
   const pp=ppOf(e),cr=catOf(e);
@@ -1215,7 +1216,14 @@ function renderInventory(){
 /* ---------- Soulforged item ---------- */
 const keyOf=s=>JSON.stringify({g:s.g||null,c:s.c||null});
 const pendingOf=i=>i.slots.map((s,k)=>keyOf(s)!==keyOf(s.bound||{})?k:-1).filter(k=>k>=0);
+/* Eric 25/12: a mishap can destroy the Soulcore. The item keeps the powers it had (i.dead), but no new rite, gem or catalyst; the character can begin another Soulcore. */
+const DEAD='The Soulcore is destroyed: this item keeps its powers, but it can never grow again.';
+const isDead=i=>!!(i&&i.dead);
+function killCore(i){i.dead=true;i.slots.forEach(s=>{const b=s.bound||{};s.g=b.g||null;s.c=b.c||null})}
+const livingItems=()=>ch().items.filter(i=>!isDead(i));
+function newSoulcore(){if(livingItems().length)return;const n=blankItem();ch().items.push(n);ch().curItem=n.id;save();go('item')}
 function forgeState(i){
+ if(isDead(i))return{st:'grey',why:[DEAD]};
  const X=itemPP(i),why=[];
  i.slots.forEach((s,k)=>{const g=s.g&&inv(s.g),c=s.c&&inv(s.c);if(c&&!g)why.push(`Slot ${ROM[k]}: a catalyst needs a soulgem.`);if(c&&g&&ppOf(c)>g.pp)why.push(`Slot ${ROM[k]}: ${ppOf(c)} PP catalyst in a ${g.pp} PP gem.`);if(c&&!fits(catOf(c),i.type,i.path))why.push(`Slot ${ROM[k]}: ${bindMsg(catOf(c),i.type,i.path)}`)});
  if(X>11)why.push(`${X} PP: an item holds 11 PP at most.`);
@@ -1265,7 +1273,7 @@ function renderItem(){
  $('stage').innerHTML=`<svg viewBox="${f1(vx0)} ${f1(vy0)} ${f1(vx1-vx0)} ${f1(vy1-vy0)}" role="img" aria-label="${esc(i.base)}"><defs>${halos}<filter id="creux" x="-30%" y="-30%" width="160%" height="160%"><feOffset dx="1.5" dy="2" in="SourceAlpha" result="o"/><feGaussianBlur in="o" stdDeviation="2" result="b"/><feComposite in="SourceAlpha" in2="b" operator="out" result="in"/><feFlood flood-color="#000" flood-opacity=".95"/><feComposite in2="in" operator="in" result="sh"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/></feMerge></filter><filter id="relief" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#000" flood-opacity=".7"/></filter><radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
   <ellipse cx="${f1((vx0+vx1)/2)}" cy="${f1(vy1-34)}" rx="${f1((vx1-vx0)*.32)}" ry="26" fill="url(#shadow)"/>
   <image class="ink" href="${IMG}${sh.img}.webp?v=20261220" x="${bx}" y="${by}" width="${bw}" height="${bh}"${sh.spin?` transform="${sh.spin}"`:''}/>
-  <g class="core ${X?'lit':''}" id="core"><title>Soulcore · ${X} PP${X?' · '+TIER[Math.min(X,11)]:' · dormant'}</title><image href="${IMG}${X?'soulcore':'soulcore-dormant'}.webp" x="${f1(cx-cw/2)}" y="${f1(cy-cs/2)}" width="${f1(cw)}" height="${cs}"/><text x="${cx}" y="${f1(cy+cs*.1)}" text-anchor="middle" class="num core" font-size="${f1(cs*(String(ROMAN[Math.min(X,11)]||'').length>3?.2:.27))}">${X?ROMAN[Math.min(X,11)]:''}</text></g>${slots}</svg>`;
+  <g class="core ${X&&!isDead(i)?'lit':''}" id="core"><title>Soulcore · ${isDead(i)?'destroyed':X+' PP'+(X?' · '+TIER[Math.min(X,11)]:' · dormant')}</title><image href="${IMG}${X&&!isDead(i)?'soulcore':'soulcore-dormant'}.webp" x="${f1(cx-cw/2)}" y="${f1(cy-cs/2)}" width="${f1(cw)}" height="${cs}"/><text x="${cx}" y="${f1(cy+cs*.1)}" text-anchor="middle" class="num core" font-size="${f1(cs*(String(ROMAN[Math.min(X,11)]||'').length>3?.2:.27))}">${X?ROMAN[Math.min(X,11)]:''}</text></g>${slots}</svg>`;
  const blk=(rk,b,lab)=>`<span class="bk bk-${rk}"><span class="rk">${RANK[rk]}${b&&b.when?' · '+esc(b.name==='Extra Charge'?'+1 use on one catalyst':boostLine(b)):''}</span>${lab?`<b class="ch">${esc(lab)}</b>`:'<span class="note">Choose</span>'}${b?`<span class="d">${esc(b.text)}</span>`:''}</span>`;
  const sum=boostSummary(i,X);
  $('iTree').innerHTML=`<div class="g">${TIERS.map(([lv,rn,t],n)=>{if(X<lv)return '';
@@ -1275,7 +1283,8 @@ function renderItem(){
  const F=forgeState(i);
  {const sl=i.slots,pd=pendingOf(i),free=sl.findIndex((x,k)=>k<NSLOT(i)&&!x.g),noc=sl.findIndex(x=>x.g&&!x.c);let t;
   const todo=i.path?TIERS.find(([lv,,t])=>!t.artifact&&X>=lv&&!tierDone(i,t)):null,miss=todo?tierMissing(i,todo[2]).map(k=>k==='ed'?'its Edge':k==='ma'?'a major boost':k==='xc'?'the catalyst that Extra Charge feeds':k==='me'?'the Edge of '+a0(i,todo):k==='rq'?majOf(i,(i.aw||{})[todo[0]]).needs+', which '+a0(i,todo)+' requires':k==='cm'?'another major than '+a0(i,todo)+' (one common major per item)':'a minor boost'):[];
-  if(F.st==='red')t=F.why.join(' ');
+  if(isDead(i))t=DEAD;
+  else if(F.st==='red')t=F.why.join(' ');
   else if(!sl.some(x=>x.g))t='Start with a soulgem: press + on Soulgem I and pick one from your inventory.';
   else if(noc>=0)t=`Soulgem ${ROM[noc]} is set. Press + on Catalyst ${ROM[noc]} to add a catalyst of up to ${inv(sl[noc].g).pp} PP.`;
   else if(X>=3&&!i.path)t='Your Soulcore has awakened: choose a path in the box at the top.';
@@ -1283,10 +1292,10 @@ function renderItem(){
   else if(pd.length)t=`Press Soulforge to bind ${pd.length} change${pd.length>1?'s':''}, one rite each, DC ${12+X}.`;
   else if(free>=0)t=`Everything is bound. Add a soulgem to slot ${ROM[free]} to make the Soulcore grow.`;
   else t='Everything is bound. Swap a soulgem for a stronger one to make the Soulcore grow.';
-  if(X<3&&sl.some(x=>x.g)&&noc<0)t+=' No power is awake yet: the first one wakes at 3 SP.';
+  if(!isDead(i)&&X<3&&sl.some(x=>x.g)&&noc<0)t+=' No power is awake yet: the first one wakes at 3 SP.';
   const short=X>=3?[sum.uses.length?'Per long rest: '+sum.uses.map(esc).join(', '):'',sum.edges.length?'Edge '+sum.edges.map(esc).join(', '):'',].filter(Boolean).join(' · '):'';
   SUMLINE=short; /* Eric 22/12: the summary line is no longer shown (Next step box, under Soulforge); kept as the button tooltip */
-  $('iGuide').innerHTML=`<b>Next step</b>${DENY?`<span class="deny">${esc(DENY)}</span>`:`<span>${esc(t)}</span>`}`;}
+  $('iGuide').innerHTML=`<b>Next step</b>${DENY?`<span class="deny">${esc(DENY)}</span>`:`<span>${esc(t)}</span>`}${isDead(i)?`<span class="radd">${livingItems().length?'':'<button class="sm" data-newcore="1">Begin another Soulcore</button> '}<button class="sm" data-revive="1" title="Only to correct a mistake">Undo the loss</button></span>`:''}`;}
  $('iForge').innerHTML=`<button id="bForge" class="${F.st}" title="${esc(F.why.join(' ')||SUMLINE.replace(/<[^>]+>/g,''))}" ${F.st==='grey'?'aria-disabled="true"':''}>Soulforge</button><button class="sheetb" type="button" data-sheet="1" title="The item in the D&amp;D magic item format, to copy or print">Magic item sheet</button>`;
  requestAnimationFrame(drawLinks);
 }
@@ -1538,10 +1547,10 @@ function rtCard(){
    +`<ul class="rsum"><li>Bound: <b>${esc(p.label)}</b></li><li>Forge cost: <b>${gp(cost)}</b>${retry?' (+25%, second attempt)':''}${bn===2?' (half refunded)':bn===9?' (refunded)':''}</li><li>Maturation: <b>${bn===5?'none':p.mat}</b>${bn===1?', halved by the boon':''}${retry&&bn!==5?', +25%':''}</li>${bn?`<li>Boon: ${esc(RT_BOON[bn])}</li>`:''}
     ${T.map(m=>`<li>${rtNm(m)}: <b>${D[m.id].d} necrotic</b> and <b>${D[m.id].f} Exhaustion</b></li>`).join('')}</ul>
    <div class="ract"><button class="go" data-v2="item">Back to ${esc(i.name)}</button><button data-sheet="1">Magic item sheet</button>${more.length?`<button data-rt="again">Next rite: ${esc(rtPlan(more[0]).label)}</button>`:''}</div>`}
- if(ph===6){const v=st.mishap&&st.mishap.v,sl=i.slots[p?p.k:-1]||{},mg=sl.g&&inv(sl.g),mp=(p&&p.cpp)||(mg&&mg.pp)||1;
+ if(ph===6){const v=st.mishap&&st.mishap.v,sl=i.slots[p?p.k:-1]||{},mg=sl.g&&inv(sl.g),mp=(st.mishap&&st.mishap.mp)||(p&&p.cpp)||(mg&&mg.pp)||1;
   return head('The rite fails','The forge turns on you',`The soul tears free of the Soulcore.${v>1?` ${i.name} keeps the powers it already had.`:''}`)
-   +`<div class="tray"><div class="trow">${rtDie(10,v||1,'fumble',{fresh:rtFresh('mis'),size:56})}<p class="${rtRv('mis')}"><b>Mishap ${v}.</b> ${esc(RT_MISHAP[v]||'')}</p></div></div><ul class="rsum"><li>Nothing is bound, and no drain is taken.</li>${[2,4,5,8,9].includes(v)?`<li>Damage: <b>${v===2?3*mp:mp}d10 necrotic</b>. Constitution save, DC <b>${10+mp}</b>, for half.</li>`:''}${v===1?'<li>The GM tells what is lost.</li>':v===2||v===3?`<li>Without its Soulcore, ${esc(i.name)} keeps the powers it already had, but it can never grow again: no new rite, no new awakening.</li>${v===2?'<li>Remove the catalyst and the Soulgem of this rite from your inventory.</li>':''}`:v<=7?'<li>Remove what is destroyed from your inventory. The rest survives.</li>':''}</ul>
-   <div class="ract"><button class="go" data-v2="item">Back to ${esc(i.name)}</button><button data-rt="again">Start a new rite</button></div>`}
+   +`<div class="tray"><div class="trow">${rtDie(10,v||1,'fumble',{fresh:rtFresh('mis'),size:56})}<p class="${rtRv('mis')}"><b>Mishap ${v}.</b> ${esc(RT_MISHAP[v]||'')}</p></div></div><ul class="rsum"><li>Nothing is bound, and no drain is taken.</li>${[2,4,5,8,9].includes(v)?`<li>Damage: <b>${v===2?3*mp:mp}d10 necrotic</b>. Constitution save, DC <b>${10+mp}</b>, for half.</li>`:''}${v===1?`<li>The GM tells what is lost.${isDead(i)?' The Soulcore is destroyed.':' <button class="sm" data-rt="killcore">The Soulcore is destroyed</button>'}</li>`:v===2||v===3?`<li>Without its Soulcore, ${esc(i.name)} keeps the powers it already had, but it can never grow again: no new rite, no new awakening.</li>${v===2?'<li>Remove the catalyst and the Soulgem of this rite from your inventory.</li>':''}`:v<=7?'<li>Remove what is destroyed from your inventory. The rest survives.</li>':''}</ul>
+   <div class="ract"><button class="go" data-v2="item">Back to ${esc(i.name)}</button>${isDead(i)?'':'<button data-rt="again">Start a new rite</button>'}</div>`}
  return ''}
 
 function renderRitual(){
@@ -1614,7 +1623,8 @@ function ritClick(t){let d;
  if(a==='retry'){st.bind1=st.bind;st.bind=null;RT_TYPED='';return done()}
  if(a==='boon'){st.boon={v:rtRand(10)};rtRoll(['boon']);return done()}
  if(a==='boonown'){const x=rtOwnVal('boon',1,10);if(x==null){toast('Type your d10, from 1 to 10.');return true}st.boon={v:x};return done()}
- if(a==='mishap'||a==='misown'){const x=a==='mishap'?rtRand(10):rtOwnVal('mis',1,10);if(x==null){toast('Type your d10, from 1 to 10.');return true}st.mishap={v:x};st.phase=6;if(a==='mishap')rtRoll(['mis']);return done()}
+ if(a==='mishap'||a==='misown'){const x=a==='mishap'?rtRand(10):rtOwnVal('mis',1,10);if(x==null){toast('Type your d10, from 1 to 10.');return true}{const s=it().slots[st.plan.k]||{},g=s.g&&inv(s.g);st.mishap={v:x,mp:st.plan.cpp||(g&&g.pp)||1}}st.phase=6;if(x===2||x===3)killCore(it());if(a==='mishap')rtRoll(['mis']);return done()}
+ if(a==='killcore'){killCore(it());return done()}
  if(a==='drain'){rtDrain(false);return done()}
  if(a==='drainown'){if(!rtDrain(true)){toast('Type what your dice show.');return true}return done()}
  if(a==='finish'){rtFinish();return done()}
@@ -1663,7 +1673,8 @@ function sheetData(i0,mode){
    if(rk==='ma'&&b.edge&&edgeDone(a.me))P.push({n:'Edge',m:`Awakening ${rn}, ${b.name}`,t:`+2 to ${edgeText(a.me)} checks.`})}
   if(t.edge&&edgeDone(a.ed))P.push({n:'Edge',m:`Awakening ${rn}`,t:`+2 to ${edgeText(a.ed)} checks.`})}
  if(v.type==='body'){const hp=v.slots.reduce((t,x)=>t+(x.g&&inv(x.g)?inv(x.g).pp:0),0);if(hp)P.push({n:'Body Forging',t:`The implanted gems lower the bearer's hit point maximum by ${hp}. The item takes one attunement.`})}
- if(X)P.push({n:'Rejection',t:`Once a day, if the Soulcore judges itself in bad hands, it can discharge: ${X}d10 necrotic damage to the bearer, half on a successful save against DC ${10+X}.`});
+ if(isDead(i0))P.push({n:'Destroyed Soulcore',t:'The item keeps its powers but can never grow again: no new rite, no new awakening.'});
+ else if(X)P.push({n:'Rejection',t:`Once a day, if the Soulcore judges itself in bad hands, it can discharge: ${X}d10 necrotic damage to the bearer, half on a successful save against DC ${10+X}.`});
  const pend=pendingOf(i0).length;
  return{name:v.name||'Soulforged item',type,rar,flav,P,X,mode,pend,bound:i0.slots.some(s=>s.bound&&(s.bound.c||s.bound.g))}}
 function sheetMd(d){const L=[`#### ${d.name}`,`*${d.type}, ${d.rar} (Requires Attunement)*`,'',`*${d.flav}*`,''];
@@ -1747,6 +1758,9 @@ document.addEventListener('click',e=>{if(!e.target.closest('#toast'))DENY='';
  if((d=t.closest('[data-rm]'))){const u=d.dataset.rm,o=usedIn(u);if(o){const s=o.i.slots[o.s];if(s.g===u){s.g=null;s.c=null}else s.c=null}ch().inv=ch().inv.filter(x=>x.u!==u);save();render();return}
  if((d=t.closest('[data-delitem]'))){const x=ch().items.find(i=>String(i.id)===d.dataset.delitem);if(x&&ch().items.length>1){delI=x.id;openDlg('delitem',`Remove “${x.name}”?`,'Its gems and catalysts stay in the inventory. Its boosts are lost.')}return}
  if((d=t.closest('.fr[data-open]'))){ch().curItem=d.dataset.open;save();go('item');return}
+ if((d=t.closest('[data-newcore]'))){newSoulcore();return}
+ if((d=t.closest('[data-revive]'))){delete it().dead;save();render();return}
+ if(isDead(it())&&t.closest('[data-addc],[data-addg],[data-remc],[data-remg]')){toast(DEAD);return}
  if((d=t.closest('[data-addc]'))){pickCat(+d.dataset.addc);return}
  if((d=t.closest('[data-addg]'))){pickGem(+d.dataset.addg);return}
  if((d=t.closest('[data-remc]'))){it().slots[+d.dataset.remc].c=null;save();render();return}

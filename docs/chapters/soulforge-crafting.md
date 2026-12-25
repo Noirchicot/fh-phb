@@ -24,6 +24,8 @@ Three laws hold every item together:
 
 > *Example — Lirien wants a flame sword +1: a +1 catalyst (2 PP), a catalyst of 1d6 fire damage (2 PP), and a Soulgem of 2 PP for each. Two rites: DC 14, then DC 16. The sword has 4 SP and cost 1,000 gp to forge.*
 
+Every catalyst you can find is in the [Catalyst Index](https://noirchicot.github.io/fh-phb/soulforge-workshop.html#catalysts) of the Soulforge Workshop.
+
 ---
 
 ## 2. The PP ladder
@@ -72,7 +74,7 @@ As a **Study** action, make a check with the skill of the creature's type, DC 12
 Make a **Hunting** check, **DC 12 + the creature's CR**. It takes 1 minute. Each creature allows **one attempt**, whoever makes it.
 
 - **Failure:** the body yields nothing.
-- **Success:** you recover one part. Every 2 points above the DC give you one **step**.
+- **Success:** you recover one part. The Essence organ counts as a part. Every 2 points above the DC give you one **step**.
 - **Spend a step** to recover one more part, three in all at most, or to go on to the next creature with a new check. With no step left for it, your harvest ends.
 
 These change the check:
@@ -336,7 +338,7 @@ It no longer counts as your Soulcore: you can begin another.
 ## 8. Owning a soulforged item
 
 - **Attunement.** The item leaves the forge attuned to its attunee: its description never says *requires attunement*.
-- **Dormant.** Without attunement, it loses its powers. Waking it takes a fresh Essence and half its production cost, and always brings a mishap.
+- **Dormant.** Without attunement, it loses its powers. Waking it takes a fresh Essence and half its production cost, and deals **1d10 necrotic damage per SP** to its bearer.
 - **Resale.** The item is bound to its bearer. Taking someone else's means forging it again.
 
 ### Body Forging
