@@ -456,7 +456,7 @@ details.kmore summary{cursor:pointer;color:var(--mut);font-size:13.5px;padding:4
 .fr.xk .xb button:hover{border-color:var(--gold)}.fr.xk .xb button:hover span{color:#fff}
 .fr.xk.sel{box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(233,205,132,.15)}
 .fr.xk.xcre{display:block;padding:14px 30px 16px;max-width:none;width:calc(100% - 26px);align-self:flex-start;cursor:pointer;text-align:center}
-.fr.xk.xcre .xt{color:color-mix(in srgb,var(--ess) 35%,transparent)}
+.fr.xk.xcre .xt{color:#f4f4f4}/* Eric 25/12 20h08: Creature in white */
 .fr.xk.xcre .xv{margin-top:6px}
 .fr.xk.xcre .xt,.fr.xk.xcre .xb{left:50%}
 .fr.xk.xess{padding:12px 24px 30px 0;align-items:center}.fr.xk.xess .xc{align-self:stretch;display:flex;align-items:center;padding-top:0}
@@ -529,6 +529,14 @@ details.kmore summary{cursor:pointer;color:var(--mut);font-size:13.5px;padding:4
 /* Eric 19h52: tab labels keep the site's colours (catalyst ember, soulgem/essence/creature blue, 35 %); the + and − are 20 % smaller. */
 .fr.xk .xt .lb,.scard.v5 .ttab .lb{color:inherit}
 .fr.xk.xess .xt{color:color-mix(in srgb,var(--ess) 35%,transparent)}
+/* Eric 25/12 20h04: the creature's title card */
+.fr.xk.xhead{padding-bottom:20px}
+#cDetail .fr.xk.xhead{margin-top:calc(var(--tr) + 6px)}
+.fr.xk.xhead .xt{color:#f4f4f4}/* Eric 25/12 20h08: Creature in white */
+.fr.xk.xhead .xm{display:flex;flex-direction:column;justify-content:center;gap:4px}
+.fr.xk.xhead h2.t{margin:0;font:700 22px/1.2 var(--serif);color:var(--gold-hi);letter-spacing:0;text-transform:none}
+/* one radius between the title card and the tab of the card below (the tab itself rises by one radius; 8 px = #cDetail gap) */
+#cDetail .fr.xk.xhead+.fr.xk.xess,#cDetail .fr.xk.xhead~.note+.fr.xk.xess{margin-top:calc(var(--tr) * 2 - 8px)}
 /* ritual v2 (Eric 24/12): one step at a time, tokens around the circle, 3D dice */
 #v-ritual{overflow:auto}
 .rite{max-width:1240px;margin:0 auto;padding:12px 20px 40px;container-type:inline-size}
@@ -1095,6 +1103,9 @@ function idxCols(c){const t=c.t||{},o=[],R=t.role||[];
  return o.map(([h,v])=>`<div class="xh">${h}</div><div class="xv">${v}</div>`).join('')}
 /* Eric 25/12: the Essence (or Soulgem) of a creature's page in the catalyst frame: two columns, the infusion on the left,
    its name in the top tab, the gem in the notch of the right edge (index only: in the Workshop the gem stays on the left). */
+/* Eric 25/12 (20h04): the creature's title is a card like the others: Knowledge and Harvest in the left column, its name on
+   the cards' axis, its PP in the right notch. The Soulgem line is left to the Essence card just below. */
+const headCard=(c,T)=>`<div class="fr xk xhead" style="--fc:${COL(c.pp)}"><span class="xt"><span class="lb">Creature</span></span><span class="xn"><span class="ppo">${ppOrb(c.pp)}</span></span><div class="xm"><h2 class="t">${esc(c.name)}</h2><span class="o">${typeLine(c)} · ${TIER[c.pp]}</span><span class="xv">1 ${c.spirit?'Soulgem':'Essence'} · ${c.cats.length} catalyst${c.cats.length===1?'':'s'}</span></div><div class="xc"><div class="xh">Knowledge</div><div class="xv">${esc(T.skill||'')} check, DC ${kDC(c)}</div><div class="xh">Harvest</div><div class="xv">Hunting, DC ${kDC(c)}</div></div></div>`;
 const essCard=c=>`<div class="fr xk xess"><span class="xt"><span class="lb">${c.spirit?'Soulgem':'Essence'}</span></span><span class="xn g"><span class="dia relief" style="--gimg:url(${GEMF(c.pp)})" title="${c.pp} PP soulgem"><b>${c.pp}</b></span></span><div class="xm"><span class="o"><b>${esc(c.name)}</b> CR ${esc(c.cr)} · ${esc(c.type)}${c.spirit?' <i>Spirit</i>':''}</span></div><div class="xc"><span class="xv">${c.spirit?'Embedded in its body':`Infuse in a ${gp(GEMV[c.pp-1])} gem to produce a ${c.pp} PP Soulgem`}</span></div>${xTabs([['data-soulg',c.name,'<i class="at">Add to </i>Workshop'],['data-invg',c.name,'<i class="at">Add to </i>Inventory']])}</div>`;
 /* Eric 25/12 (19h08): the bottom tabs stay centred on the title while they keep --gap after the corner's curve;
    when the card is too narrow for that, they move to the right, --cr + --gap from the corner. */
@@ -1210,10 +1221,8 @@ function renderCreatures(){
  else context('Creatures','Select a creature.');
  if(!c){$('cDetail').innerHTML='<p class="empty">Pick a creature to see what its body yields.</p>';return}
  const T=TINFO[c.type]||{};
- $('cDetail').innerHTML=`<div class="ctitle"><div><h2>${esc(c.name)}</h2><span class="o">${typeLine(c)} · ${c.pp} PP · ${TIER[c.pp]}</span></div></div>
+ $('cDetail').innerHTML=`${headCard(c,T)}
   ${target?targetNote():''}
-  <dl class="facts"><dt>Knowledge</dt><dd>${esc(T.skill||'')} check, DC ${kDC(c)}</dd><dt>Harvest</dt><dd>Hunting, DC ${kDC(c)}</dd>
-  <dt>Soulgem</dt><dd><b>${c.pp} PP</b> · ${c.spirit?'embedded in its body':`Essence to be infused in a ${gp(GEMV[c.pp-1])} gem`}</dd></dl>
   ${T.plane?'<p class="note">Slain off its home plane (outside a magic circle) it collapses to dust: no essence.</p>':''}
   ${essCard(c)}
   
