@@ -87,12 +87,12 @@ These change the check:
 ### 3.3 Prepare — *build, infuse, identify*
 
 - **The object.** An artisan makes it under the core rules, at its production cost, in any material. For its first rite, it must be of excellent make and set with a small gem worth 10 gp.
-- **The Soulgem.** Within 1 hour of the death, hold a gem against the creature's **signature organ** ([appendix](#appendix-parts-by-creature-type)) and cast [Transfer Essence](spells.md#transfer-essence) (1st level). No check.
+- **The Soulgem.** Within 1 hour of harvesting the creature's **signature organ** ([appendix](#appendix-parts-by-creature-type)), hold a gem against it and cast [Transfer Essence](spells.md#transfer-essence) (1st level). No check.
 - **The catalyst.** Cast *Identify* on it.
 
 | Part | Keeps for |
 | --- | --- |
-| Essence, before its gem | 1 hour, or 10 hours under *Gentle Repose* |
+| Essence, once harvested, before its gem | 1 hour, or 10 hours under *Gentle Repose* |
 | Catalyst | 30 days, or as long as *Gentle Repose* is cast on it every 10 days |
 | Soulgem, object | forever |
 
@@ -169,14 +169,14 @@ Each change is one rite, with its roll, its drain, its mishaps and its boons.
 
 On both tables, 1 is the worst and 10 the best. A boon never adds a power, and a mishap never leaves a lasting flaw.
 
-**Mishaps.** Roll a d10 when the forge fails by 5 or more, or fails twice. Whatever the result, **nothing is bound and there is no drain**. What the table does not destroy survives, the other powers of the item included.
+**Mishaps.** Roll a d10 when the forge fails by 5 or more, or fails twice. Whatever the result, **nothing is bound and there is no drain**. A mishap can destroy three things: the **catalyst**, the **Soulgem** and the **Soulcore**. What the table does not name survives, and the item always keeps the powers it already had.
 
 | d10 | The forge turns on you |
 | --- | --- |
 | 1 | **Mystery crit.** The worst the forge can do. What it destroys, whom it hurts and how it happens are the GM's to tell. |
-| 2 | **Catastrophe.** The item and every part on it are destroyed. Each creature within 10 ft takes 3d10 necrotic per PP. |
-| 3 | **Total loss.** The Soulgem and the catalyst are destroyed. The circle takes 1d10 necrotic per PP. |
-| 4 | **Consumed.** The Soulgem and the catalyst are destroyed. |
+| 2 | **Catastrophe.** The catalyst, the Soulgem and the Soulcore are destroyed. Each creature within 10 ft takes 3d10 necrotic per PP. |
+| 3 | **Dead Soulcore.** The Soulcore is destroyed. The catalyst and the Soulgem survive. |
+| 4 | **Total loss.** The catalyst and the Soulgem are destroyed. The circle takes 1d10 necrotic per PP. |
 | 5 | **Detonation.** The Soulgem is destroyed. The circle takes 1d10 necrotic per PP. |
 | 6 | **Shattered gem.** The Soulgem is destroyed. |
 | 7 | **Burnt catalyst.** The catalyst is destroyed. |
@@ -185,6 +185,7 @@ On both tables, 1 is the worst and 10 the best. A boon never adds a power, and a
 | 10 | **The soul slips away.** Nothing is destroyed, and no one is hurt. |
 
 - **The Soulgem and the catalyst** are the ones this rite was binding or pulling.
+- **The Soulcore,** once destroyed, never comes back: see [section 6.6](#66-a-destroyed-soulcore).
 - **Per PP** means the PP of that catalyst, or of the Soulgem if the rite has no catalyst.
 - **Save.** Each creature that takes this damage makes a Constitution save, DC 10 + that PP, for half.
 
@@ -312,6 +313,12 @@ Three major boosts of some paths wake the item itself.
 ### 6.5 Rejection
 
 A Soulcore does not accept just any bearer, least of all the one who killed its last. Once a day, if it judges itself in bad hands, it can deal **1d10 necrotic damage per SP** to its bearer, or half on a save, DC 10 + SP.
+
+### 6.6 A destroyed Soulcore
+
+The item keeps every power it already had, with the same numbers, but it is now a classic magic item. **It can never grow again:** no new rite, no new awakening. If the Soulcore dies at the item's first rite, the object stays ordinary and can never be soulforged.
+
+It no longer counts as your Soulcore: you can begin another.
 
 ---
 
@@ -483,7 +490,7 @@ Bone, hide, scales: stock for the object, with no PP.
 The time the item rests after the rite, read at the catalyst bound.
 
 #### Mishap
-What goes wrong when the forge fails by 5 or more, or fails twice: damage, or parts destroyed. Nothing is bound, and no flaw remains.
+What goes wrong when the forge fails by 5 or more, or fails twice: damage, or the catalyst, the Soulgem or the Soulcore destroyed. Nothing is bound, and no flaw remains.
 
 #### Mystery crit
 The 1 of the mishaps and the 10 of the boons. The GM decides what happens, and tells it.
@@ -522,7 +529,7 @@ A catalyst that protects you from one damage type. As a Bonus Action, it lends t
 The object that holds the gems, made under the core rules in any material. It has no PP.
 
 #### Soulcore
-A soulforged item, awakened by its first rite. Three Soulgems and three catalysts at most. One per character.
+A soulforged item, awakened by its first rite. Three Soulgems and three catalysts at most. One per character. If a mishap destroys it, the item keeps its powers but can never grow again.
 
 #### Soulcore Power
 **SP.** The CP of all the catalysts of an item, added together, 11 at most. It sets the awakenings, the DCs and the attack bonus.
@@ -567,7 +574,7 @@ The rarity that goes with the PP, from Common to Epic+.
 How a Wondrous item delivers an offensive catalyst: a Magic action, a melee spell attack at SP + 2. 2 uses, kept on a miss.
 
 #### Transfer Essence
-The 1st-level spell that draws a creature's Essence into a gem, within 1 hour of its death.
+The 1st-level spell that draws a creature's Essence into a gem, within 1 hour of harvesting its signature organ.
 
 #### Uses
 How many times a catalyst works between two Long Rests. The card says it.

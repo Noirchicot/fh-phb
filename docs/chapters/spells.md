@@ -81,7 +81,7 @@ The agate is not consumed unless a Destiny Point is spent.
 *New spell — a utility rite of the [Soulforge Crafting](soulforge-crafting.md).*
 
 *1st-level transmutation* · *Wizard, Cleric, Druid, Warlock*
-**Casting Time** 1 action · **Range** Touch — a creature slain within the hour (*Gentle Repose* → 10 hours) · **Components** V, S, M (a gemstone, which the spell fills) · **Duration** Instantaneous
+**Casting Time** 1 action · **Range** Touch — a signature organ harvested within the hour (*Gentle Repose* → 10 hours) · **Components** V, S, M (a gemstone, which the spell fills) · **Duration** Instantaneous
 
 **Effect** — you draw the **Essence** of a freshly slain creature into a gemstone you hold. The gem's value must meet the essence's PP — from 50 gp (1 PP) to 50,000 gp (11 PP); see [the PP ladder](soulforge-crafting.md#2-the-pp-ladder). The transfer automatically succeeds.
 
