@@ -159,7 +159,7 @@ Each change is one rite, with its roll, its drain, its mishaps and its boons.
 - **SP.** Every DC uses the SP the item will have after the change.
 - **Cost.** The difference in forge cost, but never less than half the forge cost of the new SP.
 - **Maturation.** That of the catalyst bound, or 1 day if the rite binds none.
-- **Failure by 5 or more.** The parts being moved are destroyed.
+- **Failure.** A mishap decides what is destroyed (section 5).
 
 > *Example — Karnos has a 4-SP flame blade and adds a 3-PP fire ward. The blade goes to 7 SP: DC 19, 2 days of maturation, 21,500 gp (22,500 minus 1,000).*
 
@@ -167,35 +167,41 @@ Each change is one rite, with its roll, its drain, its mishaps and its boons.
 
 ## 5. Mishaps and boons
 
-**Mishaps.** Roll a d10 when the forge fails by 5 or more, or fails twice.
+On both tables, 1 is the worst and 10 the best. A boon never adds a power, and a mishap never leaves a lasting flaw.
+
+**Mishaps.** Roll a d10 when the forge fails by 5 or more, or fails twice. Whatever the result, **nothing is bound and there is no drain**. What the table does not destroy survives, the other powers of the item included.
 
 | d10 | The forge turns on you |
 | --- | --- |
-| 1 | The Essence **detonates**: the Soulforger takes 1d10 necrotic per PP of the Soulgem being set, and the Essence is lost. |
-| 2 | The **catalyst is destroyed**: the gem stays set, empty, waiting for another. |
-| 3 | The **Essence is wasted** (the gem is spent), but the catalyst survives: fill a new gem to try again. |
-| 4 | The item is **cursed** with a fitting drawback (GM) until it is remade. |
-| 5 | **Volatile bind:** the first use each day forces a [Chaos roll](fates-hand-mechanic.md#52-chaos-roll). |
-| 6 | **A shred of soul lingers:** the item attunes only to a bearer it deems worthy (GM). |
-| 7 | **Overreach:** the Soulforger suffers a [Chaos](fates-hand-mechanic.md#5-overreach-chaos) effect. |
-| 8 | **Brittle work:** the item breaks on a Natural 1, or loses a charge unbidden. |
-| 9 | **The forge demands double:** pay the forge cost again now, or lose everything. |
-| 10 | **Catastrophe:** the item and every part are destroyed. Each creature within 10 ft makes a Constitution save, DC 10 + the PP of the catalyst being bound, and takes 3d10 necrotic per PP of that catalyst, or half on a success. |
+| 1 | **Mystery crit.** The worst the forge can do. What it destroys, whom it hurts and how it happens are the GM's to tell. |
+| 2 | **Catastrophe.** The item and every part on it are destroyed. Each creature within 10 ft takes 3d10 necrotic per PP. |
+| 3 | **Total loss.** The Soulgem and the catalyst are destroyed. The circle takes 1d10 necrotic per PP. |
+| 4 | **Consumed.** The Soulgem and the catalyst are destroyed. |
+| 5 | **Detonation.** The Soulgem is destroyed. The circle takes 1d10 necrotic per PP. |
+| 6 | **Shattered gem.** The Soulgem is destroyed. |
+| 7 | **Burnt catalyst.** The catalyst is destroyed. |
+| 8 | **Shockwave.** The circle takes 1d10 necrotic per PP. Nothing is destroyed. |
+| 9 | **Backlash.** The Soulforger takes 1d10 necrotic per PP. Nothing is destroyed. |
+| 10 | **The soul slips away.** Nothing is destroyed, and no one is hurt. |
 
-**Boons.** Roll a d10 when you beat the forge DC by 5 or roll a Natural 20.
+- **The Soulgem and the catalyst** are the ones this rite was binding or pulling.
+- **Per PP** means the PP of that catalyst, or of the Soulgem if the rite has no catalyst.
+- **Save.** Each creature that takes this damage makes a Constitution save, DC 10 + that PP, for half.
+
+**Boons.** Roll a d10 when you beat the forge DC by 5 or roll a Natural 20. The power is bound, and the boon applies to this rite.
 
 | d10 | The souls sing true |
 | --- | --- |
-| 1 | **Quick bind:** the maturation is halved. |
-| 2 | **Overcharged:** the Soulgem just set gains +1 PP; it can later carry a stronger catalyst. |
-| 3 | **A catalyst is preserved:** keep one part, unspent. |
-| 4 | **Free attunement:** the item does not count against your attunement limit. |
-| 5 | **Arcana's blessing:** a minor flavour power tied to the soul's Major Arcana. |
-| 6 | **Thrifty forge:** half the forge cost is refunded. |
-| 7 | **Self-mending:** the item repairs minor damage over a long rest. |
-| 8 | A **second minor property** emerges for free, in the item's theme. |
-| 9 | **Willing soul:** once a day, the item grants a small [Destiny](fates-hand-mechanic.md) boon, such as rerolling a 1. |
-| 10 | **Masterwork:** the item's save DC or attack bonus is 1 higher. |
+| 1 | **Quick bind.** The maturation is halved. |
+| 2 | **Thrifty forge.** Half the forge cost of this rite is refunded. |
+| 3 | **Gentle drain.** The drain deals half its necrotic damage. |
+| 4 | **Light toll.** Each share of the drain has 1 level of Exhaustion less. |
+| 5 | **Bound at once.** The item needs no maturation. |
+| 6 | **Spared flesh.** The drain deals no necrotic damage. |
+| 7 | **Spared breath.** The drain gives no Exhaustion. |
+| 8 | **Fuller gem.** The Soulgem of this rite gains +1 PP, so it can later carry a stronger catalyst. |
+| 9 | **Free forge.** The whole forge cost of this rite is refunded. |
+| 10 | **Mystery crit.** The best the souls can give. What it is and how it happens are the GM's to tell. |
 
 ---
 
@@ -405,7 +411,7 @@ A step of the Soulcore, at 3, 5, 7, 9 and 11 SP. It gives boosts, an Edge, or bo
 Setting spirit gems in your own flesh instead of an object. −1 to your hit point maximum per PP of the gems.
 
 #### Boon
-A gift of the forge, when you beat the DC by 5 or roll a Natural 20.
+A gift of the forge, when you beat the DC by 5 or roll a Natural 20: time, gold, a lighter drain or a fuller gem, never a new power.
 
 #### Boost
 A power of the Soulcore itself, minor or major, chosen at an awakening. One use per Long Rest, unless it says otherwise.
@@ -477,7 +483,10 @@ Bone, hide, scales: stock for the object, with no PP.
 The time the item rests after the rite, read at the catalyst bound.
 
 #### Mishap
-What goes wrong when the forge fails by 5 or more, or fails twice.
+What goes wrong when the forge fails by 5 or more, or fails twice: damage, or parts destroyed. Nothing is bound, and no flaw remains.
+
+#### Mystery crit
+The 1 of the mishaps and the 10 of the boons. The GM decides what happens, and tells it.
 
 #### On-Hit
 A catalyst that adds dice to each of your hits for 1 minute, from the hit that starts it. 2 uses. On a Wondrous item, it is a Touch.
