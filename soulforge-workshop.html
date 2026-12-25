@@ -617,8 +617,7 @@ details.kmore .filters{margin:8px 10px 10px}
 .nar.typing::after{content:"▍";color:var(--ember);animation:rtblink .6s steps(2) infinite}
 @keyframes rtblink{50%{opacity:0}}
 .rule{color:var(--mut);font-size:14px;margin:0 0 12px}.rule b{color:var(--ink)}
-.rbind{margin:0 0 10px;color:var(--mut)}.rbind b{color:var(--yel)}
-.rpick{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.rpick select{width:100%}
+.rbind{margin:0 0 10px;color:var(--mut)}.rbind b{display:block;color:var(--yel)}
 .lb{color:var(--mut);font-size:12.5px}
 .rtms{display:flex;flex-direction:column;gap:6px}
 .rtm{border:1px solid var(--line);border-radius:12px;background:rgba(8,12,26,.45)}
@@ -1218,7 +1217,7 @@ function itemContext(i){
  const pp=itemPP(i);
  context(i.name, [i.base,i.path].filter(Boolean).join(' · '),
   'SP '+pp+' · '+gems.length+' soulgems',
-  view==='ritual'?'Forge DC '+forgeDC():'Forge DC '+(12+pp),
+  view==='ritual'?'Forge DC '+forgeDC():'Forge DC '+(12+((!isDead(i)&&rtPlan(i))||{X:pp}).X),
   gems.length?'Gem value · '+gp(gems.reduce((sum,g)=>sum+(GEMV[g.pp-1]||0),0)):null,
   ...i.slots.map(s=>s.c&&inv(s.c)).filter(Boolean).map(e=>partName(catOf(e))+' · '+ppOf(e)+' PP'));
 }
@@ -1393,7 +1392,6 @@ const isDead=i=>!!(i&&i.dead);
 const waits=s=>!!(s.c&&inv(s.c)&&!(s.g&&inv(s.g)));
 const readyOf=i=>pendingOf(i).filter(k=>!waits(i.slots[k]));
 const waitMsg=i=>i.slots.map((s,k)=>waits(s)?`Slot ${ROM[k]}: ${partName(catOf(inv(s.c)))} waits for a soulgem of ${ppOf(inv(s.c))} PP or more.`:'').filter(Boolean);
-const waitPP=i=>i.slots.reduce((t,s)=>t+(waits(s)?ppOf(inv(s.c)):0),0);
 function dropGem(s){if(isBound(s,'c'))s.c=null;s.g=null}
 function killCore(i){i.dead=true;i.slots.forEach(s=>{const b=s.bound||{};s.g=b.g||null;s.c=b.c||null})}
 const livingItems=()=>ch().items.filter(i=>!isDead(i));
@@ -1409,7 +1407,7 @@ function forgeState(i){
  if(why.length)return{st:'red',why:[...why,...w]};
  if(!p.length&&w.length)return{st:'red',why:w};
  if(!p.length)return{st:'grey',why:['Nothing new to bind.']};
- return{st:'green',why:[`${p.length} change${p.length>1?'s':''} to bind, one rite each. Rite DC ${12+X-waitPP(i)}.`,...w]};
+ return{st:'green',why:[`${p.length} change${p.length>1?'s':''} to bind, in one rite. Rite DC ${12+rtPlan(i).X}.`,...w]};
 }
 function slotStatus(s,part){return '';const b=s.bound||{};if((s[part]||null)===(b[part]||null))return s[part]?'<span class="st b">Bound</span>':'';return s[part]?'<span class="st p">New, not forged</span>':'<span class="st p">Removed, not forged</span>'}
 const OPENC=new Set();
@@ -1466,7 +1464,7 @@ function renderItem(){
   else if(noc>=0)t=`Soulgem ${ROM[noc]} is set. Press + on Catalyst ${ROM[noc]} to add a catalyst of up to ${inv(sl[noc].g).pp} PP.`;
   else if(X>=3&&!i.path)t='Your Soulcore has awakened: choose a path in the box at the top.';
   else if(todo)t=`Soulcore Awakening ${todo[1]} is open: click its card to choose ${miss.length>1?miss.slice(0,-1).join(', ')+' and '+miss[miss.length-1]:miss[0]}.`;
-  else if(pd.length)t=`Press Soulforge to bind ${pd.length} change${pd.length>1?'s':''}, one rite each, DC ${12+X-waitPP(i)}.`;
+  else if(pd.length)t=`Press Soulforge to bind ${pd.length} change${pd.length>1?'s':''} in one rite, DC ${12+rtPlan(i).X}.`;
   else if(free>=0)t=`Everything is bound. Add a soulgem to slot ${ROM[free]} to make the Soulcore grow.`;
   else t='Everything is bound. Swap a soulgem for a stronger one to make the Soulcore grow.';
   if(!isDead(i)&&F.st!=='red'&&waitMsg(i).length)t+=' '+waitMsg(i).join(' ');
@@ -1547,6 +1545,21 @@ const RT_MAT=['1 day','a few hours','1 day','2 days','3 days','5 days','1 week',
 /* Eric 25/12: a boon never adds a power, a mishap never leaves a lasting flaw; 1 is the worst, 10 the best, and a Mystery crit at each end is the GM's. Same tables as Soulforge Crafting, section 5. */
 const RT_BOON=["", "Quick bind. The maturation is halved.", "Thrifty forge. Half the forge cost of this rite is refunded.", "Gentle drain. The drain deals half its necrotic damage.", "Light toll. Each share of the drain has 1 level of Exhaustion less.", "Bound at once. The item needs no maturation.", "Spared flesh. The drain deals no necrotic damage.", "Spared breath. The drain gives no Exhaustion.", "Fuller gem. The Soulgem of this rite gains +1 PP, so it can later carry a stronger catalyst.", "Free forge. The whole forge cost of this rite is refunded.", "Mystery crit. The best the souls can give. What it is and how it happens are the GM’s to tell."];
 const RT_MISHAP=["", "Mystery crit. The worst the forge can do. What it destroys, whom it hurts and how it happens are the GM’s to tell.", "Catastrophe. The catalyst, the Soulgem and the Soulcore are destroyed. Each creature within 10 ft takes 3d10 necrotic per PP.", "Dead Soulcore. The Soulcore is destroyed. The catalyst and the Soulgem survive.", "Total loss. The catalyst and the Soulgem are destroyed. The circle takes 1d10 necrotic per PP.", "Detonation. The Soulgem is destroyed. The circle takes 1d10 necrotic per PP.", "Shattered gem. The Soulgem is destroyed.", "Burnt catalyst. The catalyst is destroyed.", "Shockwave. The circle takes 1d10 necrotic per PP. Nothing is destroyed.", "Backlash. The Soulforger takes 1d10 necrotic per PP. Nothing is destroyed.", "The soul slips away. Nothing is destroyed, and no one is hurt."];
+/* Eric 26/12 (0h05): a mishap destroys one pair of the rite at most, the player's choice when there are several. */
+const rtMis=(v,p)=>{const t=RT_MISHAP[v]||'';return p&&p.set.length>1?t.replace('The catalyst and the Soulgem survive','The catalysts and the Soulgems survive'):t};
+const RT_HIT={2:'cg',4:'cg',5:'g',6:'g',7:'c'};
+const rtPieces=(v,x)=>[...(RT_HIT[v]||'')].map(t=>t==='c'?(x.pc===undefined?x.c:x.pc):(x.pg===undefined?x.g:x.pg)).filter(u=>u&&inv(u)&&!(isDead(it())&&usedIn(u)));
+const rtPiece=u=>{const e=inv(u);return e.k==='c'?partName(catOf(e)):`the ${e.pp} PP Soulgem${e.cre?` (${e.cre})`:''}`};
+function rtDestroy(){const m=R().st.mishap,x=R().st.plan.set.find(y=>y.k===m.hit);if(!x)return;const L=rtPieces(m.v,x);m.gone=L.map(rtPiece);
+ for(const u of L){const o=usedIn(u),gem=inv(u).k==='g';if(o){const s=o.i.slots[o.s];if(gem)s.g=null;else s.c=null}
+  for(const i of ch().items)for(const s of i.slots){const b=s.bound;if(!b||isDead(i))continue;if(b.g===u)s.bound=null;else if(b.c===u)s.bound=b.g?{g:b.g,c:null}:null}
+  ch().inv=ch().inv.filter(e=>e.u!==u)}}
+function rtLoss(v,p){const m=R().st.mishap;if(!RT_HIT[v]||!p)return '';
+ if(m.gone)return `<li>Destroyed, and out of the inventory: <b>${esc(m.gone.join(' and '))}</b>. Everything else survives.</li>`;
+ const C=p.set.filter(x=>rtPieces(v,x).length);if(!C.length)return '<li>This rite held no such piece: nothing is destroyed.</li>';
+ const x=C.length===1?C[0]:C.find(y=>y.k===m.hit);
+ return `${C.length>1?`<li>Choose the one that is destroyed. The others survive.<div class="chips">${C.map(y=>`<button class="chip${x===y?' sel':''}" data-rt="hit" data-a="${y.k}" aria-pressed="${x===y}">${esc(ROM[y.k]+' · '+rtPieces(v,y).map(rtPiece).join(' and '))}</button>`).join('')}</div></li>`:''}${x?`<li>Destroyed: <b>${esc(rtPieces(v,x).map(rtPiece).join(' and '))}</b>. <button class="sm" data-rt="gone" data-a="${x.k}">Remove from the inventory</button></li>`:''}`}
+const rtBoon=(v,p)=>{const t=RT_BOON[v]||'';return p&&p.set.length>1?t.replace('The Soulgem of this rite gains','One Soulgem of this rite gains'):t};
 const RT_ROLE={leader:'Soulforger',helper:'Helper',performer:'Performer',watch:'Watching'};
 const RT_GLYPH={
  leader:'<path d="M13.5 4.5l6 6-2.6 2.6-6-6z"/><path d="M12.2 7.8L4 16a1.6 1.6 0 000 2.3l1.7 1.7a1.6 1.6 0 002.3 0l8.2-8.2"/>',
@@ -1556,12 +1569,14 @@ const RT_GLYPH={
 const rtRand=n=>{try{const v=new Uint32Array(1),lim=Math.floor(0x100000000/n)*n;do{crypto.getRandomValues(v)}while(v[0]>=lim);return v[0]%n+1}catch(e){return 1+Math.floor(Math.random()*n)}};
 let rtN=Date.now();const rtId=()=>'m'+(rtN++).toString(36);
 const rtMem=o=>({id:rtId(),name:'',role:'performer',att:false,tool:0,perf:0,save:0,...o});
-function newRite(){const me=store.cur.replace(/ \(example\)$/,'');return{v:2,slot:null,members:[rtMem({role:'leader',name:'Soulforger',tool:5,save:3}),rtMem({role:'performer',name:me,att:true,perf:2,save:1}),rtMem({role:'helper',name:'Helper',save:0}),rtMem({role:'performer',name:'Bard',perf:5,save:4})],st:{phase:0}}}
+function newRite(){const me=store.cur.replace(/ \(example\)$/,'');return{v:2,members:[rtMem({role:'leader',name:'Soulforger',tool:5,save:3}),rtMem({role:'performer',name:me,att:true,perf:2,save:1}),rtMem({role:'helper',name:'Helper',save:0}),rtMem({role:'performer',name:'Bard',perf:5,save:4})],st:{phase:0}}}
 function rtMigrate(r){const map={leader:'leader',assistant:'helper',ritualist:'performer',outside:'watch'};let hp=0;
  const ms=(r.members||[]).map(m=>{let role=map[m.role]||'performer';if(role==='helper'&&hp++)role='performer';return rtMem({id:m.id||rtId(),name:m.name||'',role,att:!!m.att,tool:m.role==='leader'?+m.bonus||0:0,perf:m.role==='ritualist'?+m.bonus||0:0,save:+m.save||0})});
  if(!ms.some(m=>m.role==='leader'))ms.unshift(rtMem({role:'leader',name:'Soulforger',tool:5,save:3}));
- return{v:2,slot:null,members:ms,st:{phase:0}}}
-const R=()=>{const i=it();if(!i.rite||i.rite.v!==2)i.rite=i.rite&&i.rite.members?rtMigrate(i.rite):newRite();return i.rite};
+ return{v:2,members:ms,st:{phase:0}}}
+const R=()=>{const i=it();if(!i.rite||i.rite.v!==2)i.rite=i.rite&&i.rite.members?rtMigrate(i.rite):newRite();
+ const p=i.rite.st&&i.rite.st.plan;if(p&&!p.set){const s=i.slots[p.k]||{};p.set=[{k:p.k,g:s.g||null,c:s.c||null,kind:p.kind,cpp:p.cpp,mp:p.cpp||1,cre:p.cre,label:p.label}];p.mp=p.cpp||1}
+ return i.rite};
 const rtL=()=>R().members.find(m=>m.role==='leader');
 const rtA=()=>R().members.find(m=>m.att);
 const rtIn=()=>R().members.filter(m=>m.role!=='watch');
@@ -1575,22 +1590,30 @@ const rtSg=n=>(n<0?'−':'+')+Math.abs(n);
 let RT_OWN=(()=>{try{return localStorage.getItem('fh-sf-dice')==='own'}catch(e){return false}})();
 let RT_SEL=null,RT_FRESH=null,RT_BUSY=0,RT_TYPED='';
 
-/* the change this rite binds, and what it costs */
-const rtSlot=()=>{const r=R(),p=readyOf(it());if(r.st.phase>0&&r.slot!=null)return r.slot;return p.includes(r.slot)?r.slot:(p.length?p[0]:null)};
-function rtPlan(k=rtSlot()){
- const i=it();if(k==null)return null;
- const s=i.slots[k],b=s.bound||{},stOf=(j,x)=>j===k?x:(x.bound||{});
- const ppAt=c=>{const e=c&&inv(c);return e?ppOf(e):0};
- const X=i.slots.reduce((t,x,j)=>t+ppAt(stOf(j,x).c),0),old=i.slots.reduce((t,x)=>t+ppAt((x.bound||{}).c),0);
- const c=s.c&&inv(s.c),row=c&&catOf(c),g=s.g&&inv(s.g),cpp=c?ppOf(c):0,binds=!!(s.c&&s.c!==b.c);
- const kind=binds?'bind':s.g&&s.g!==b.g?'gem':'removal';
+/* Eric 26/12 (0h02): ONE rite, one roll, for every change that is ready (a catalyst still waiting for its gem stays out).
+   The DC is read on the SP the item arrives at, all the new catalysts counted, or once a removed one is gone.
+   Maturation: the longest of the catalysts bound. mp: the PP a mishap counts, all the changes of the rite together. */
+function rtPlan(i=it()){
+ const K=readyOf(i);if(!K.length)return null;
+ const after=i.slots.map((x,j)=>K.includes(j)?x:(x.bound||{})),ppAt=c=>{const e=c&&inv(c);return e?ppOf(e):0};
+ const X=after.reduce((t,x)=>t+ppAt(x.c),0),old=i.slots.reduce((t,x)=>t+ppAt((x.bound||{}).c),0);
+ const set=K.map(k=>{const s=i.slots[k],b=s.bound||{},kind=s.c&&s.c!==b.c?'bind':s.g&&s.g!==b.g?'gem':'removal',c=kind==='bind'?s.c:kind==='removal'?b.c:null,e=c&&inv(c),row=e&&catOf(e),g=inv(s.g||b.g||'');
+  const cat=row?partName(row):'',cre=row?row[1]:g?g.cre:'';
+  return{k,g:s.g||null,c:s.c||null,pc:c||null,pg:s.g||b.g||null,kind,cpp:kind==='bind'?ppAt(s.c):0,mp:e?ppOf(e):g?g.pp:1,cre,
+   label:`${ROM[k]} · ${kind==='bind'?`${cat} (${ppAt(s.c)} PP)`:kind==='gem'?`a new Soulgem${g?` (${g.pp} PP)`:''}`:`${cat||'Soulgem'} removed`}`}});
  const nw=FORGE[Math.min(X,11)]||0,cost=Math.max(nw-(FORGE[Math.min(old,11)]||0),Math.round(nw/2));
- const cres=[];i.slots.forEach((x,j)=>{const y=stOf(j,x),gg=y.g&&inv(y.g),cc=y.c&&inv(y.c);if(gg&&gg.cre)cres.push(gg.cre);if(cc&&catOf(cc))cres.push(catOf(cc)[1])});
+ const cres=[];after.forEach(y=>{const gg=y.g&&inv(y.g),cc=y.c&&inv(y.c);if(gg&&gg.cre)cres.push(gg.cre);if(cc&&catOf(cc))cres.push(catOf(cc)[1])});
  const types=cres.map(n=>(CRE[n]||{}).type||'');
  const purity=cres.length>1&&cres.every(n=>n===cres[0])?4:cres.length>1&&types[0]&&types.every(t=>t===types[0])?2:0;
- const cat=row?partName(row):'',cre=row?row[1]:g?g.cre:'';
- const label=kind==='bind'?`${ROM[k]} · ${cat} (${cpp} PP)`:kind==='gem'?`${ROM[k]} · a new Soulgem${g?` (${g.pp} PP)`:''}`:`${ROM[k]} · removal`;
- return{k,X,old,cpp,kind,cost,mat:kind==='bind'?RT_MAT[cpp]:'1 day',purity,cat,cre,label}}
+ const top=Math.max(...set.map(x=>x.cpp));
+ return{set,X,old,cost,mat:top?RT_MAT[top]:'1 day',purity,mp:set.reduce((t,x)=>t+x.mp,0),label:set.map(x=>x.label).join(', ')}}
+/* « the soul of the Nightmare », « the souls of the Nightmare and the Medusa » */
+const rtOut=p=>p.set.every(x=>x.kind==='removal');
+const rtSouls=p=>[...new Set((rtOut(p)?p.set:p.set.filter(x=>x.kind!=='removal')).map(x=>x.cre).filter(Boolean))].map(n=>'the '+n);
+const rtMany=p=>rtSouls(p).length>1;
+const rtSoul=p=>{const S=rtSouls(p);return `the soul${S.length>1?'s':''} of ${S.length>1?S.slice(0,-1).join(', ')+' and '+S[S.length-1]:S[0]||'the creature'}`};
+const rtVerb=p=>p.set.every(x=>x.kind==='bind')?'binds':'changes';
+const rtCap=s=>s[0].toUpperCase()+s.slice(1);
 const rtP=()=>R().st.plan||rtPlan();
 /* Eric 24/12: forge DC 12 + SP; Performance DC 8 + SP; each performer who succeeds (one success each) lowers the forge DC by 2 */
 const rtSucc=()=>{const st=R().st;return rtPerf().filter(m=>st.comm?.[m.id]?.ok).length};
@@ -1598,7 +1621,7 @@ const forgeDC=()=>{const p=rtP();return 12+(p?p.X:itemPP(it()))-2*rtSucc()};
 function rtWarn(p){const w=[];if(!p)return['Nothing new to bind on this item.'];
  const n=rtIn().length;
  if(p.X<=1&&n>1)w.push({t:'An item of 1 SP is forged alone: only the Soulforger stands in the circle.',fix:'alone',fl:'Only the Soulforger'});
- else if(n>p.X)w.push({t:`The circle holds ${n}: at most ${p.X}, one for each point of Soulcore Power (SP) the item will hold.`});
+ else if(n>Math.max(1,p.X))w.push({t:`The circle holds ${n}: at most ${p.X}, one for each point of Soulcore Power (SP) the item will hold.`});
  if(!rtA())w.push({t:'Who will the item bind to? Tap a token, then “Attunee”.'});
  return w.map(x=>typeof x==='string'?{t:x}:x)}
 
@@ -1667,10 +1690,10 @@ function rtCard(){
  const go1=(id,txt,dis)=>`<button class="go" data-rt="${id}"${dis?' disabled':''}>${txt}</button>`;
  if(ph===0){
   if(!p)return head('The circle','Nothing to bind',`${i.name} holds nothing new for the forge. Set a Soulgem and a catalyst on the item first.`)+`<div class="ract"><button class="go" data-v2="item">Back to ${esc(i.name)}</button></div>`;
-  const w=rtWarn(p),pend=readyOf(i),cre=p.cre?`the ${p.cre}`:'the soul';
-  return head('The circle','Who stands around the forge?',`The forge is lit. ${X} place${X>1?'s are':' is'} drawn around it, one for each point of Soulcore Power ${i.name} will hold. The soul of ${cre} waits in its gem.`,
-   `Soulforger, performers and one helper: ${X} at most, the item’s Soulcore Power (SP). The attunee is there for the whole rite, in the circle or watching.`)
-  +(pend.length>1?`<label class="rpick"><span class="lb">This rite binds</span><select data-rtslot aria-label="The change this rite binds">${pend.map(k=>`<option value="${k}" ${k===p.k?'selected':''}>${esc(rtPlan(k).label)}</option>`).join('')}</select></label>`:`<p class="rbind">This rite binds <b>${esc(p.label)}</b></p>`)
+  const w=rtWarn(p),pl=Math.max(1,X);
+  return head('The circle','Who stands around the forge?',`The forge is lit. ${pl} place${pl>1?'s are':' is'} drawn around it${X>1?`, one for each point of Soulcore Power ${i.name} will hold`:''}. ${rtCap(rtSoul(p))} ${rtOut(p)?`will leave ${i.name}`:rtMany(p)?'wait in their gems':'waits in its gem'}.`,
+   `Soulforger, performers and one helper: ${pl} at most, the item’s Soulcore Power (SP). The attunee is there for the whole rite, in the circle or watching.`)
+  +`<div class="rbind">This rite ${rtVerb(p)} ${p.set.map(x=>`<b>${esc(x.label)}</b>`).join('')}</div>`
   +`<div class="rtms">${r.members.map(rtMemLine).join('')}</div>
    <div class="radd"><button class="sm" data-rt="add" data-a="performer">+ Performer</button>${rtHelp()?'':'<button class="sm" data-rt="add" data-a="helper">+ Helper</button>'}<button class="sm" data-rt="add" data-a="watch">+ Watching</button></div>
    ${w.map(x=>`<p class="warn">${esc(x.t)}${x.fix?` <button class="sm" data-rt="${x.fix}">${x.fl}</button>`:''}</p>`).join('')}
@@ -1683,15 +1706,16 @@ function rtCard(){
    const res=c?`<span class="rres${rtRv('c'+m.id,c.dl)}"><b>${c.v} ${rtSg(+m.perf||0)} = ${c.t}</b> <span class="${c.ok?'ok':'ko'}">${c.ok?'forge DC −2':'the voice falters'}</span></span>`:`<span class="rres mut">Performance ${rtSg(+m.perf||0)}</span>`;
    return `<div class="trow">${rtTok(m,' mini')}<span class="who"><b>${rtNm(m)}</b></span><span class="tdice">${die}</span>${res}</div>`}).join('');
   const succ=P.filter(m=>st.comm?.[m.id]?.ok).length;
-  return head('Step 1 · The communion','The performers raise their voices',`The song begins low. In the gem, the soul of ${p.cre?'the '+p.cre:'the creature'} begins to listen.`,`Performance (Charisma) against DC <b>${dc}</b> (8 + SP). Each success lowers the forge DC by <b>2</b>: one success at most per performer.`)
+  return head('Step 1 · The communion','The performers raise their voices',`The song begins low. ${rtOut(p)?'In the Soulcore':rtMany(p)?'In their gems':'In the gem'}, ${rtSoul(p)} begin${rtMany(p)?'':'s'} to listen.`,`Performance (Charisma) against DC <b>${dc}</b> (8 + SP). Each success lowers the forge DC by <b>2</b>: one success at most per performer.`)
    +`<div class="tray">${rows}</div>
    <div class="ract">${all?`<p class="sum${rtRv('csum',st.cdl)}">${succ?`${succ} voice${succ>1?'s':''} hold${succ>1?'':'s'} the song: the forge DC falls from ${12+X} to <b>${12+X-2*succ}</b>.`:`No voice holds the song: the forge DC stays at ${12+X}.`}</p>${go1('next','Continue: the price')}`:own?go1('commown','These are my dice'):go1('comm','Roll the communion')}</div>`}
+ if(ph===2&&!X)return head('Step 2 · The price','Nothing to pay','No power will be left in the Soulcore: the forge asks for nothing.')+`<div class="ract">${go1('next','Continue: the binding')}</div>`;
  if(ph===2){const sh=st.share,ld=rtLeft(sh,X,'d'),lf=rtLeft(sh,X,'f'),dc=12+X;
   const rows=rtTakers().map(m=>{const s=sh[m.id]||{d:0,f:0},minD=m.att?1:0;
    const stp=(k,lab)=>`<span class="stp"><button data-rt="sh" data-a="${m.id}|${k}|-1" ${s[k]<=minD?'disabled':''} aria-label="${lab} minus">−</button><b>${s[k]}${k==='d'?'d10':''}</b><button data-rt="sh" data-a="${m.id}|${k}|1" ${(k==='d'?ld:lf)<=0?'disabled':''} aria-label="${lab} plus">+</button></span>`;
    const out=m.role==='watch',risk=s.f>=6?`<small class="ko">${out?'6 levels of Exhaustion kill: no save outside the circle':'6 levels of Exhaustion kill if the save fails'}</small>`:out?'<small class="mut">outside the circle: no save</small>':'';
    return `<div class="trow sh">${rtTok(m,' mini')}<span class="who"><b>${rtNm(m)}</b>${m.att?'<small>attunee, at least 1 of each</small>':''}${risk}</span><span class="shc"><span class="lb">Necrotic</span>${stp('d','Necrotic dice')}</span><span class="shc"><span class="lb">Exhaustion</span>${stp('f','Exhaustion')}</span></div>`}).join('');
-  return head('Step 2 · The price','Who will pay the price?',`Every rite takes its due in life. Once the soul is bound, the forge will drink ${X}d10 necrotic and ${X} level${X>1?'s':''} of Exhaustion.`,`${rtWho(L,1)} shares them as they like. A Charisma save, DC <b>${dc}</b> (12 + SP), will halve a share.`)
+  return head('Step 2 · The price','Who will pay the price?',`Every rite takes its due in life. Once the rite succeeds, the forge will drink ${X}d10 necrotic and ${X} level${X>1?'s':''} of Exhaustion.`,`${rtWho(L,1)} shares them as they like. A Charisma save, DC <b>${dc}</b> (12 + SP), will halve a share.`)
    +`<div class="tray">${rows}</div>
    <div class="radd"><button class="sm" data-rt="even">Share evenly</button><button class="sm" data-rt="lead">${rtWho(L,1)} takes it all</button><label class="chk"><input type="checkbox" data-rtscep ${st.scepter?'checked':''}> Scepter of Bozetius (halves the necrotic)</label></div>
    <div class="ract">${ld||lf?`<p class="sum">Still to share: ${ld?`${ld}d10`:''}${ld&&lf?' and ':''}${lf?`${lf} Exhaustion`:''}.</p>`:''}${go1('next','Seal the sharing',ld||lf)}</div>`}
@@ -1701,15 +1725,16 @@ function rtCard(){
   let tray='',out='';
   if(B){const fr=rtFresh('b');tray=`<div class="tray big"><div class="tdice">${B.r.map((v,k)=>rtDie(20,v,B.r.length>1&&v!==B.nat?'slate':'gold',{fresh:fr,idx:k,size:72})).join('')}${B.extra.map((x,k)=>rtDie(x.s,x.v,'green',{fresh:fr,idx:k+2,size:56})).join('')}</div>
     <p class="btot${rtRv('b')}">${B.nat}${B.r.length>1?' (the higher)':''} ${rtSg(B.mod)}${B.extra.length?' + '+B.extra.map(x=>x.v).join(' + '):''} = <b>${B.t}</b> against DC ${B.dc}</p></div>`;
-   const verdict={boon:`<b class="gold">The souls sing true.</b> ${B.nat===20?'A Natural 20':'Beaten by '+B.margin}: the soul takes hold, and a boon is offered.`,ok:'<b class="ok">The soul takes hold.</b> The Soulcore closes around it.',retry:`<b class="ko">The soul slips away, by ${-B.margin}.</b> You may start again once, for +25% cost and time.`,mishap:`<b class="ko">The forge turns on you.</b> ${B.margin<=-5?`Failed by ${-B.margin}: a mishap follows.`:'The second attempt fails too: a mishap follows.'}`}[B.res];
+   const verdict={boon:`<b class="gold">The souls sing true.</b> ${B.nat===20?'A Natural 20':'Beaten by '+B.margin}: ${rtOut(p)?(rtMany(p)?'the souls let go':'the soul lets go'):rtMany(p)?'the souls take hold':'the soul takes hold'}, and a boon is offered.`,ok:rtOut(p)?`<b class="ok">The soul${rtMany(p)?'s let':' lets'} go.</b> The Soulcore closes behind ${rtMany(p)?'them':'it'}.`:`<b class="ok">The soul${rtMany(p)?'s take':' takes'} hold.</b> The Soulcore closes around ${rtMany(p)?'them':'it'}.`,retry:`<b class="ko">The binding slips, by ${-B.margin}.</b> You may start again once, for +25% cost and time.`,mishap:`<b class="ko">The forge turns on you.</b> ${B.margin<=-5?`Failed by ${-B.margin}: a mishap follows.`:'The second attempt fails too: a mishap follows.'}`}[B.res];
    out=`<p class="verd${rtRv('b')}">${verdict}</p>`;
-   if(B.res==='boon'){out+=st.boon?`<div class="tray"><div class="trow">${rtDie(10,st.boon.v,'crit',{fresh:rtFresh('boon')})}<p class="${rtRv('boon')}"><b>Boon ${st.boon.v}.</b> ${esc(RT_BOON[st.boon.v])}</p></div></div><div class="ract">${go1('next','Continue: the drain')}</div>`:`<div class="ract">${own?rtOwnIn('boon',1,10,'d10')+go1('boonown','This is my d10'):go1('boon','Roll the boon (d10)')}</div>`}
+   if(B.res==='boon'){out+=st.boon?`<div class="tray"><div class="trow">${rtDie(10,st.boon.v,'crit',{fresh:rtFresh('boon')})}<p class="${rtRv('boon')}"><b>Boon ${st.boon.v}.</b> ${esc(rtBoon(st.boon.v,p))}</p></div></div><div class="ract">${go1('next','Continue: the drain')}</div>`:`<div class="ract">${own?rtOwnIn('boon',1,10,'d10')+go1('boonown','This is my d10'):go1('boon','Roll the boon (d10)')}</div>`}
    else if(B.res==='ok')out+=`<div class="ract">${go1('next','Continue: the drain')}</div>`;
    else if(B.res==='retry')out+=`<div class="ract">${go1('retry','Start again (+25% cost and time)')}</div>`;
    else out+=`<div class="ract">${own?rtOwnIn('mis',1,10,'d10')+go1('misown','This is my d10'):go1('mishap','Roll the mishap (d10)')}</div>`}
   const ownRow=own&&!B?`<div class="tray"><div class="trow"><span class="who"><b>${M.adv?'The higher of your two d20':'Your d20'}</b></span>${rtOwnIn('b20',1,20,'d20')}${M.dice.map((s,k)=>rtOwnIn('bx'+k,1,s,'d'+s)).join('')}</div></div>`:'';
-  return head(`Step 3 · The binding${pre?' · second attempt':''}`,`${rtWho(L,1)} binds the soul`,`${rtWho(L,1)} lays both hands on ${i.name}. The words of the grimoire rise, and the soul of ${p.cre?'the '+p.cre:'the creature'} is called into the Soulcore.`,`Soulforging Tools (Charisma) against DC <b>${dc}</b> (12 + SP${M.succ?`, −${M.dcl} for the performers`:''}).`)
+  return head(`Step 3 · The binding${pre?' · second attempt':''}`,`${rtWho(L,1)} ${rtOut(p)?'frees':'binds'} the soul${rtMany(p)?'s':''}`,`${rtWho(L,1)} lays both hands on ${i.name}. The words of the grimoire rise, and ${rtSoul(p)} ${rtMany(p)?'are':'is'} called ${rtOut(p)?'out of':'into'} the Soulcore.`,`Soulforging Tools (Charisma) against DC <b>${dc}</b> (12 + SP${M.succ?`, −${M.dcl} for the performers`:''}).`)
    +`<div class="mods">${chips}</div>${opts}${pre?`<p class="note">First attempt: ${pre.t} against DC ${pre.dc}.</p>`:''}${tray}${ownRow}${out}${B?'':`<div class="ract">${own?go1('bindown','This is my roll'):go1('bind',M.adv?'Roll the binding (2d20, the higher)':'Roll the binding (d20)')}</div>`}`}
+ if(ph===4&&!X)return head('Step 4 · The drain','The forge is quiet','No power is left in the Soulcore, and the forge takes nothing.')+`<div class="ract">${go1('finish','Complete the rite')}</div>`;
  if(ph===4){const dc=12+X,D=st.drain,T=rtTakers().filter(m=>{const s=st.share[m.id];return s&&(s.d||s.f)});
   const rows=T.map((m,k)=>{const s=st.share[m.id],x=D&&D[m.id],fr=rtFresh('dr'+m.id),inC=m.role!=='watch';
    let dice,res;
@@ -1717,17 +1742,17 @@ function rtCard(){
     res=`<span class="rres${rtRv('dr'+m.id,x.dl)}"><small>${s.d?`${s.d}d10: ${x.sum} · `:''}${inC&&x.sv!=null?`save ${x.sv} ${rtSg(+m.save||0)} = ${x.st} <span class="${x.ok?'ok':'ko'}">${x.ok?'halved':'full'}</span>`:'no save'}</small><b>${x.d} necrotic · ${x.f} Exhaustion</b></span>`}
    else{dice=own?`${s.d?rtOwnIn('dd'+m.id,s.d,10*s.d,s.d+'d10 total'):''}${inC?rtOwnIn('ds'+m.id,1,20,'save d20'):''}`:`<span class="mut">${s.d}d10${inC?' + save':''}</span>`;res=`<span class="rres mut">${s.d}d10 · ${s.f} Exhaustion</span>`}
    return `<div class="trow">${rtTok(m,' mini')}<span class="who"><b>${rtNm(m)}</b></span><span class="tdice">${dice}</span>${res}</div>`}).join('');
-  return head('Step 4 · The drain','The forge drinks',`The soul is bound, and the forge takes its due. Each in the circle steels their soul against it.`,`Charisma save, DC <b>${dc}</b> (12 + SP): a success halves the share (round down, at least 1). Outside the circle: no save.${st.scepter?' The Scepter of Bozetius halves the necrotic.':''}${st.boon&&[3,4,6,7].includes(st.boon.v)?' <b>Boon.</b> '+esc(RT_BOON[st.boon.v]):''}`)
+  return head('Step 4 · The drain','The forge drinks',`${rtOut(p)?'The rite is done':rtMany(p)?'The souls are bound':'The soul is bound'}, and the forge takes its due. Each in the circle steels their soul against it.`,`Charisma save, DC <b>${dc}</b> (12 + SP): a success halves the share (round down, at least 1). Outside the circle: no save.${st.scepter?' The Scepter of Bozetius halves the necrotic.':''}${st.boon&&[3,4,6,7].includes(st.boon.v)?' <b>Boon.</b> '+esc(RT_BOON[st.boon.v]):''}`)
    +`<div class="tray">${rows}</div><div class="ract">${D?`<p class="sum${rtRv('dsum',st.ddl)}">${T.some(m=>D[m.id].f>=6)?'<span class="ko">Exhaustion 6 kills.</span> ':''}Exhaustion adds to what each already has.</p>${go1('finish','Complete the rite')}`:own?go1('drainown','These are my dice'):go1('drain',`Roll the drain (${X}d10 and the saves)`)}</div>`}
  if(ph===5){const D=st.drain||{},T=rtTakers().filter(m=>D[m.id]),retry=!!st.bind1,more=readyOf(i);
   const bn=st.boon&&st.boon.v,cost=Math.round(p.cost*(retry?1.25:1)*(bn===2?.5:bn===9?0:1));
-  return head('The awakening',`${esc(i.name)} awakens`,`The Soulcore of ${i.name} burns at ${ROMAN[Math.min(X,11)]||X}. ${A?rtWho(A,1)+' feels it answer, a heartbeat inside the '+(i.base||'item').toLowerCase()+'.':''}`)
-   +`<ul class="rsum"><li>Bound: <b>${esc(p.label)}</b></li><li>Forge cost: <b>${gp(cost)}</b>${retry?' (+25%, second attempt)':''}${bn===2?' (half refunded)':bn===9?' (refunded)':''}</li><li>Maturation: <b>${bn===5?'none':p.mat}</b>${bn===1?', halved by the boon':''}${retry&&bn!==5?', +25%':''}</li>${bn?`<li>Boon: ${esc(RT_BOON[bn])}</li>`:''}
+  return head('The awakening',X?`${esc(i.name)} awakens`:`${esc(i.name)} falls asleep`,`${X?`The Soulcore of ${i.name} burns at ${ROMAN[Math.min(X,11)]}.`:`The Soulcore of ${i.name} is empty, and dormant.`} ${A&&X?rtWho(A,1)+' feels it answer, a heartbeat inside the '+(i.base||'item').toLowerCase()+'.':''}`)
+   +`<ul class="rsum"><li>${rtVerb(p)==='binds'?'Bound':'Changed'}: <b>${esc(p.label)}</b></li><li>Forge cost: <b>${gp(cost)}</b>${retry?' (+25%, second attempt)':''}${bn===2?' (half refunded)':bn===9?' (refunded)':''}</li><li>Maturation: <b>${bn===5?'none':p.mat}</b>${bn===1?', halved by the boon':''}${retry&&bn!==5?', +25%':''}</li>${bn?`<li>Boon: ${esc(rtBoon(bn,p))}</li>`:''}
     ${T.map(m=>`<li>${rtNm(m)}: <b>${D[m.id].d} necrotic</b> and <b>${D[m.id].f} Exhaustion</b></li>`).join('')}</ul>
-   <div class="ract"><button class="go" data-v2="item">Back to ${esc(i.name)}</button><button data-sheet="1">Magic item sheet</button>${more.length?`<button data-rt="again">Next rite: ${esc(rtPlan(more[0]).label)}</button>`:''}</div>`}
- if(ph===6){const v=st.mishap&&st.mishap.v,sl=i.slots[p?p.k:-1]||{},mg=sl.g&&inv(sl.g),mp=(st.mishap&&st.mishap.mp)||(p&&p.cpp)||(mg&&mg.pp)||1;
+   <div class="ract"><button class="go" data-v2="item">Back to ${esc(i.name)}</button><button data-sheet="1">Magic item sheet</button>${more.length?`<button data-rt="again">Next rite: ${esc(rtPlan().label)}</button>`:''}</div>`}
+ if(ph===6){const v=st.mishap&&st.mishap.v,mp=(st.mishap&&st.mishap.mp)||(p&&p.mp)||1;
   return head('The rite fails','The forge turns on you',`The soul tears free of the Soulcore.${v>1?` ${i.name} keeps the powers it already had.`:''}`)
-   +`<div class="tray"><div class="trow">${rtDie(10,v||1,'fumble',{fresh:rtFresh('mis'),size:56})}<p class="${rtRv('mis')}"><b>Mishap ${v}.</b> ${esc(RT_MISHAP[v]||'')}</p></div></div><ul class="rsum"><li>Nothing is bound, and no drain is taken.</li>${[2,4,5,8,9].includes(v)?`<li>Damage: <b>${v===2?3*mp:mp}d10 necrotic</b>. Constitution save, DC <b>${10+mp}</b>, for half.</li>`:''}${v===1?`<li>The GM tells what is lost.${isDead(i)?' The Soulcore is destroyed.':' <button class="sm" data-rt="killcore">The Soulcore is destroyed</button>'}</li>`:v===2||v===3?`<li>Without its Soulcore, ${esc(i.name)} keeps the powers it already had, but it can never grow again: no new rite, no new awakening.</li>${v===2?'<li>Remove the catalyst and the Soulgem of this rite from your inventory.</li>':''}`:v<=7?'<li>Remove what is destroyed from your inventory. The rest survives.</li>':''}</ul>
+   +`<div class="tray"><div class="trow">${rtDie(10,v||1,'fumble',{fresh:rtFresh('mis'),size:56})}<p class="${rtRv('mis')}"><b>Mishap ${v}.</b> ${esc(rtMis(v,p))}</p></div></div><ul class="rsum"><li>Nothing is bound, and no drain is taken.</li>${p&&p.set.length>1?`<li>This rite held: <b>${esc(p.label)}</b></li>`:''}${[2,4,5,8,9].includes(v)?`<li>Damage: <b>${v===2?3*mp:mp}d10 necrotic</b>. Constitution save, DC <b>${10+mp}</b>, for half.</li>`:''}${v===1?`<li>The GM tells what is lost.${isDead(i)?' The Soulcore is destroyed.':' <button class="sm" data-rt="killcore">The Soulcore is destroyed</button>'}</li>`:v===2||v===3?`<li>Without its Soulcore, ${esc(i.name)} keeps the powers it already had, but it can never grow again: no new rite, no new awakening.</li>`:''}${rtLoss(v,p)}</ul>
    <div class="ract"><button class="go" data-v2="item">Back to ${esc(i.name)}</button>${isDead(i)?'':'<button data-rt="again">Start a new rite</button>'}</div>`}
  return ''}
 
@@ -1741,7 +1766,7 @@ function renderRitual(){
   <div class="rstage"><div class="rleft">${rtCircle()}</div><div class="rcard">${rtCard()}</div></div>`;
  if(window.FHStaticDice){try{FHStaticDice.mount(host);FHStaticDice.releasePickerContext()}catch(e){}}
  RT_FRESH=null;
- const nar=host.querySelector('.rcard .nar'),key=ph+'|'+(p?p.k:'')+'|'+(st.bind1?1:0);
+ const nar=host.querySelector('.rcard .nar'),key=ph+'|'+(p?p.label:'')+'|'+(st.bind1?1:0);
  if(nar&&RT_TYPED!==key&&!matchMedia('(prefers-reduced-motion: reduce)').matches){RT_TYPED=key;const t=nar.dataset.t;let n=0;nar.textContent='';nar.classList.add('typing');
   const tic=setInterval(()=>{if(!nar.isConnected){clearInterval(tic);return}n+=2;nar.textContent=t.slice(0,n);if(n>=t.length){clearInterval(tic);nar.classList.remove('typing')}},24)}
  else RT_TYPED=key;
@@ -1767,7 +1792,7 @@ function rtDrain(own){const st=R().st,X=st.plan.X,dc=12+X,T=rtTakers().filter(m=
   const span=RT_MS()+(dice.length+1)*42;at+=span+(k?140:0);
   D[m.id]={dice:own?[]:dice,sum,sv,st:stt,ok,d,f,dl:own?0:(at+120)/1000};keys.push('dr'+m.id)}
  st.drain=D;st.ddl=own?0:(at+300)/1000;keys.push('dsum');if(!own)rtRoll(keys,at+300);return true}
-function rtFinish(){const r=R(),st=r.st,s=it().slots[st.plan.k];if(s)s.bound=(s.g||s.c)?{g:s.g,c:s.c}:null;st.phase=5}
+function rtFinish(){const st=R().st;for(const x of st.plan.set){const s=it().slots[x.k],g=x.g&&inv(x.g)?x.g:null,c=g&&x.c&&inv(x.c)?x.c:null;if(s)s.bound=g?{g,c}:null}st.phase=5}
 
 function ritClick(t){let d;
  if((d=t.closest('[data-v2]'))){go(d.dataset.v2);return true}
@@ -1784,8 +1809,8 @@ function ritClick(t){let d;
  if(a==='rm'){r.members=r.members.filter(m=>m.id!==v);if(RT_SEL===v)RT_SEL=null;return done()}
  if(a==='add'){const m=rtMem({role:v,name:v==='helper'?'Helper':v==='watch'?'Watcher':'Performer',perf:v==='performer'?2:0});r.members.push(m);RT_SEL=m.id;return done()}
  if(a==='alone'){r.members.forEach(m=>{if(m.role!=='leader')m.role='watch'});return done()}
- if(a==='begin'){const p=rtPlan();if(!p||rtWarn(p).length){toast(p?rtWarn(p)[0].t:'Nothing new to bind.');return true}r.slot=p.k;RT_SEL=null;r.st={phase:1,plan:p,share:rtEven(p.X),bonus:{edge:0,dice:[]}};return done()}
- if(a==='restart'||a==='again'){const keep=st.phase===5||st.phase===6;r.slot=keep?null:r.slot;r.st={phase:0};RT_TYPED='';return done()}
+ if(a==='begin'){const p=rtPlan();if(!p||rtWarn(p).length){toast(p?rtWarn(p)[0].t:'Nothing new to bind.');return true}RT_SEL=null;r.st={phase:1,plan:p,share:rtEven(p.X),bonus:{edge:0,dice:[]}};return done()}
+ if(a==='restart'||a==='again'){r.st={phase:0};RT_TYPED='';return done()}
  if(a==='next'){st.phase=Math.min(4,st.phase+1);return done()}
  if(a==='comm'){rtCommAll(null);return done()}
  if(a==='comm1'){const m=mem(v);if(!m)return true;const dc=8+st.plan.X,x=rtRand(20),tt=x+(+m.perf||0);st.comm=st.comm||{};st.comm[m.id]={v:x,t:tt,ok:tt>=dc,wave:null};const keys=['c'+m.id];if(rtPerf().every(p=>st.comm[p.id])){keys.push('csum');st.cdl=(RT_MS()+150)/1000}rtRoll(keys);return done()}
@@ -1801,7 +1826,9 @@ function ritClick(t){let d;
  if(a==='retry'){st.bind1=st.bind;st.bind=null;RT_TYPED='';return done()}
  if(a==='boon'){st.boon={v:rtRand(10)};rtRoll(['boon']);return done()}
  if(a==='boonown'){const x=rtOwnVal('boon',1,10);if(x==null){toast('Type your d10, from 1 to 10.');return true}st.boon={v:x};return done()}
- if(a==='mishap'||a==='misown'){const x=a==='mishap'?rtRand(10):rtOwnVal('mis',1,10);if(x==null){toast('Type your d10, from 1 to 10.');return true}{const s=it().slots[st.plan.k]||{},g=s.g&&inv(s.g);st.mishap={v:x,mp:st.plan.cpp||(g&&g.pp)||1}}st.phase=6;if(x===2||x===3)killCore(it());if(a==='mishap')rtRoll(['mis']);return done()}
+ if(a==='mishap'||a==='misown'){const x=a==='mishap'?rtRand(10):rtOwnVal('mis',1,10);if(x==null){toast('Type your d10, from 1 to 10.');return true}st.mishap={v:x,mp:st.plan.mp};st.phase=6;if(x===2||x===3)killCore(it());if(a==='mishap')rtRoll(['mis']);return done()}
+ if(a==='hit'){st.mishap.hit=+v;return done()}
+ if(a==='gone'){st.mishap.hit=+v;rtDestroy();return done()}
  if(a==='killcore'){killCore(it());return done()}
  if(a==='drain'){rtDrain(false);return done()}
  if(a==='drainown'){if(!rtDrain(true)){toast('Type what your dice show.');return true}return done()}
@@ -1809,7 +1836,6 @@ function ritClick(t){let d;
  return true}
 function ritChange(t){const r=R();
  if(t.dataset.rtname){const m=r.members.find(x=>x.id===t.dataset.rtname);if(m){m.name=t.value.trim();save();renderRitual()}}
- else if(t.matches('[data-rtslot]')){r.slot=+t.value;save();renderRitual()}
  else if(t.matches('[data-rtscep]')){r.st.scepter=t.checked;save();renderRitual()}
  else if(t.matches('[data-own]'))t.classList.remove('bad');
 }
