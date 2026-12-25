@@ -1590,7 +1590,10 @@ const R=()=>{const i=it();if(!i.rite||i.rite.v!==2)i.rite=i.rite&&i.rite.members
 const rtL=()=>R().members.find(m=>m.role==='leader');
 const rtA=()=>R().members.find(m=>m.att);
 const rtIn=()=>{const r=R(),g=r.st.gone||{};return r.members.filter(m=>m.role!=='watch'&&!g[m.id])};
-const rtPerf=()=>rtIn().filter(m=>m.role==='performer');
+/* Eric 26/12 (0h54): at 1 SP the attunee counts as a Ritualist, but their Performance has no effect: no roll, no help */
+const rtSolo=()=>{const p=rtP();return !!p&&p.X<=1};
+const rtRo=m=>m.role==='helper'&&m.att&&rtSolo()?'performer':m.role;
+const rtPerf=()=>rtSolo()?[]:rtIn().filter(m=>m.role==='performer');
 const rtHelp=()=>rtIn().find(m=>m.role==='helper');
 /* one place per SP; at 1 SP or less, the Soulforger and the attunee */
 const rtMax=X=>X>1?X:rtA()&&rtA()!==rtL()?2:1;
@@ -1650,7 +1653,7 @@ function rtAllLeader(X){const o={},A=rtA(),L=rtL();rtIn().forEach(m=>o[m.id]={d:
 const rtLeft=(sh,X,k)=>X-Object.values(sh).reduce((t,v)=>t+(v[k]||0),0);
 
 /* binding: Soulforging Tools (Charisma), the forge DC drops by 2 per performer success; Assistant and Edges climb +2 → Advantage → Advantage + 2 */
-function rtMods(){const st=R().st,L=rtL(),succ=rtPerf().filter(m=>st.comm?.[m.id]?.ok).length,hp=rtHelp(),e=(st.bonus||{}).edge||0,steps=e+(hp?2:0);
+function rtMods(){const st=R().st,L=rtL(),succ=rtPerf().filter(m=>st.comm?.[m.id]?.ok).length,hp=rtSolo()?null:rtHelp(),e=(st.bonus||{}).edge||0,steps=e+(hp?2:0);
  return{tool:+L.tool||0,succ,dcl:2*succ,hp,edge:e,adv:steps>=2,lad:steps===1||steps>=3?2:0,purity:st.plan?st.plan.purity:0,dice:(st.bonus||{}).dice||[]}}
 const rtTries=()=>R().st.tries||[];
 const rtSum=(id,k)=>[...rtTries().map(x=>x.drain),R().st.drain||{}].reduce((t,d)=>t+((d[id]||{})[k]||0),0);
@@ -1667,7 +1670,7 @@ function rtOwnIn(key,lo,hi,ph){return `<input class="own" type="number" inputmod
 function rtOwnVal(key,lo,hi){const e=document.querySelector(`[data-own="${key}"]`);if(!e)return null;const v=Math.round(+e.value);if(!e.value||!(v>=lo&&v<=hi)){e.classList.add('bad');e.focus();return null}return v}
 
 /* ---- the circle ---- */
-function rtTok(m,cls='',inner=''){const A=m.att?' att':'';return `<span class="tok r-${m.role}${A}${cls}" aria-hidden="true"><svg viewBox="0 0 24 24">${RT_GLYPH[m.role]}</svg>${inner}</span>`}
+function rtTok(m,cls='',inner=''){const A=m.att?' att':'';return `<span class="tok r-${rtRo(m)}${A}${cls}" aria-hidden="true"><svg viewBox="0 0 24 24">${RT_GLYPH[rtRo(m)]}</svg>${inner}</span>`}
 function rtCircle(){
  const r=R(),st=r.st,ph=st.phase||0,p=rtP(),X=p?p.X:itemPP(it()),inC=rtIn(),out=r.members.filter(m=>ph?(st.gone||{})[m.id]:m.role==='watch'),can=ph===0||rtCan();
  const lit=ph>=4&&ph<6,succ=rtPerf().filter(m=>st.comm?.[m.id]?.ok).length;
@@ -1678,7 +1681,7 @@ function rtCircle(){
   if(m.role==='leader'&&st.bind&&ph===3)return `<span class="tb ${st.bind.res==='ok'||st.bind.res==='boon'?'ok':'ko'}${rtRv('b')}">${st.bind.t}</span>`;
   return ''};
  const live=m=>RT_FRESH&&(RT_FRESH.has('c'+m.id)||RT_FRESH.has('dr'+m.id)||(m.role==='leader'&&RT_FRESH.has('b')))?' live':'';
- const node=(m,x,y)=>`<button class="tk${RT_SEL===m.id&&can?' sel':''}${live(m)}" style="left:${x}%;top:${y}%" data-rt="sel" data-a="${m.id}" ${can?'':'tabindex="-1"'} aria-label="${rtNm(m)}, ${RT_ROLE[m.role]}${m.att?', attunee':''}">${rtTok(m)}<span class="tn">${rtNm(m)}</span>${badge(m)}</button>`;
+ const node=(m,x,y)=>`<button class="tk${RT_SEL===m.id&&can?' sel':''}${live(m)}" style="left:${x}%;top:${y}%" data-rt="sel" data-a="${m.id}" ${can?'':'tabindex="-1"'} aria-label="${rtNm(m)}, ${RT_ROLE[rtRo(m)]}${m.att?', attunee':''}">${rtTok(m)}<span class="tn">${rtNm(m)}</span>${badge(m)}</button>`;
  const n=inC.length,ring=inC.map((m,k)=>{const a=-Math.PI/2+k*2*Math.PI/Math.max(n,1);return node(m,50+39*Math.cos(a),50+39*Math.sin(a))}).join('');
  const roman=X?ROMAN[Math.min(X,11)]:'';
  return `<div class="rcirc${lit?' lit':''}${ph===6?' fail':''}" style="--g:${succ}">
@@ -1690,17 +1693,17 @@ function rtCircle(){
 /* ---- the card of each step ---- */
 function rtStep(m){const L=m.role==='leader',st=R().st;
  const stp=(f,label)=>`<span class="stp"><span class="lb">${label}</span><button data-rt="inc" data-a="${m.id}|${f}|-1" aria-label="${label} minus">−</button><b>${rtSg(+m[f]||0)}</b><button data-rt="inc" data-a="${m.id}|${f}|1" aria-label="${label} plus">+</button></span>`;
- const roles=L?'':`<div class="chips">${['performer','helper','watch'].map(k=>`<button class="chip${m.role===k?' sel':''}" data-rt="role" data-a="${m.id}|${k}" ${k==='helper'&&rtHelp()&&rtHelp()!==m?'disabled title="One Assistant at most"':k==='watch'&&m.att?'disabled title="The attunee holds one of the three posts"':''}>${RT_ROLE[k]}</button>`).join('')}</div>`;
+ const roles=L||m.att&&rtSolo()?'':`<div class="chips">${['performer','helper','watch'].map(k=>`<button class="chip${m.role===k?' sel':''}" data-rt="role" data-a="${m.id}|${k}" ${k==='helper'&&rtHelp()&&rtHelp()!==m?'disabled title="One Assistant at most"':k==='watch'&&m.att?'disabled title="The attunee holds one of the three posts"':''}>${RT_ROLE[k]}</button>`).join('')}</div>`;
  return `<div class="rted">
   <input type="text" value="${esc(m.name)}" data-rtname="${m.id}" aria-label="Name" placeholder="${RT_ROLE[m.role]}">
   ${roles}
   <div class="chips"><button class="chip att${m.att?' sel':''}" data-rt="att" data-a="${m.id}">Attunee${m.att?' ✓':''}</button></div>
-  <div class="stps">${L?stp('tool','Soulforging Tools'):''}${m.role==='performer'?stp('perf','Performance'):''}${m.role!=='watch'?stp('save','Charisma save'):''}</div>
+  <div class="stps">${L?stp('tool','Soulforging Tools'):''}${m.role==='performer'&&!rtSolo()?stp('perf','Performance'):''}${m.role!=='watch'?stp('save','Charisma save'):''}</div>
   ${L?'':`<button class="ghost sm" data-rt="rm" data-a="${m.id}">Remove from the rite</button>`}</div>`}
 function rtMemLine(m){const L=m.role==='leader';
- const bits=[L?`Soulforging Tools ${rtSg(+m.tool||0)}`:'',m.role==='performer'?`Performance ${rtSg(+m.perf||0)}`:'',m.role!=='watch'?`Charisma save ${rtSg(+m.save||0)}`:''].filter(Boolean).join(' · ');
+ const bits=[L?`Soulforging Tools ${rtSg(+m.tool||0)}`:'',m.role==='performer'&&!rtSolo()?`Performance ${rtSg(+m.perf||0)}`:'',m.role!=='watch'?`Charisma save ${rtSg(+m.save||0)}`:''].filter(Boolean).join(' · ');
  const open=RT_SEL===m.id;
- return `<div class="rtm${open?' open':''}"><button class="rtl" data-rt="sel" data-a="${m.id}" aria-expanded="${open}">${rtTok(m,' mini')}<span class="who"><b>${rtNm(m)}</b><small>${[m.role==='watch'?'Out of the circle':m.name&&m.name!==RT_ROLE[m.role]?RT_ROLE[m.role]:'',m.att?'attunee':''].filter(Boolean).join(' · ')}</small></span><span class="bon">${bits}</span></button>${open?rtStep(m):''}</div>`}
+ return `<div class="rtm${open?' open':''}"><button class="rtl" data-rt="sel" data-a="${m.id}" aria-expanded="${open}">${rtTok(m,' mini')}<span class="who"><b>${rtNm(m)}</b><small>${[m.role==='watch'?'Out of the circle':m.name&&m.name!==RT_ROLE[rtRo(m)]?RT_ROLE[rtRo(m)]:'',m.att?'attunee':''].filter(Boolean).join(' · ')}</small></span><span class="bon">${bits}</span></button>${open?rtStep(m):''}</div>`}
 
 /* Eric 26/12 (0h22): the closed circle, in a few words while the rite lasts */
 const rtNear=()=>{const b=R().st.bind;return !!b&&b.res==='retry'};
@@ -1718,16 +1721,16 @@ function rtCard(){
   if(!p)return head('The circle','Nothing to bind',`${i.name} holds nothing new for the forge. Set a Soulgem and a catalyst on the item first.`)+`<div class="ract"><button class="go" data-v2="item">Back to ${esc(i.name)}</button></div>`;
   const w=rtWarn(p),pl=rtMax(X);
   return head('The circle','Who stands around the forge?',`The forge is lit. ${pl} place${pl>1?'s are':' is'} drawn around it${X>1?`, one for each point of Soulcore Power ${i.name} will hold`:''}. ${rtCap(rtSoul(p))} ${rtOut(p)?`will leave ${i.name}`:rtMany(p)?'wait in their gems':'waits in its gem'}.`,
-   `${X>1?`One Soulforger, one Assistant at most, and Ritualists: ${pl} in all at most, the item’s Soulcore Power (SP).`:`At ${X} SP, the Soulforger and the attunee, or the attunee alone.`} The attunee holds one of the three posts.`)
+   `${X>1?`One Soulforger, one Assistant at most, and Ritualists: ${pl} in all at most, the item’s Soulcore Power (SP).`:`At ${X} SP, the Soulforger and the attunee, or the attunee alone. The attunee counts as a Ritualist, but their Performance has no effect.`}${X>1?' The attunee holds one of the three posts.':''}`)
   +`<div class="rbind">This rite ${rtVerb(p)} ${p.set.map(x=>`<b>${esc(x.label)}</b>`).join('')}</div>`
   +(p.set.some(x=>x.og)?`<p class="rule">${p.set.filter(x=>x.og).length>1?'The Soulgems taken out are':'The Soulgem taken out is'} destroyed, unless you beat the forge DC by 5.${p.set.some(x=>x.kind==='removal'&&x.oc)?` The catalyst comes back to you, but a failure by 5 or more ${rtOut(p)?'destroys':'can destroy'} it.`:''}</p>`:'')
   +`<div class="rtms">${r.members.map(rtMemLine).join('')}</div>
    <div class="radd"><button class="sm" data-rt="add" data-a="performer">+ Ritualist</button>${rtHelp()?'':'<button class="sm" data-rt="add" data-a="helper">+ Assistant</button>'}</div>
    ${w.map(x=>`<p class="warn">${esc(x.t)}${x.fix?` <button class="sm" data-rt="${x.fix}">${x.fl}</button>`:''}</p>`).join('')}
-   <div class="rfacts"><span title="12 + SP">Forge DC <b>${12+X}</b></span><span title="8 + SP">Performance DC <b>${8+X}</b></span><span>Cost <b>${gp(p.cost)}</b></span><span>Maturation <b>${p.mat}</b></span></div>
+   <div class="rfacts"><span title="12 + SP">Forge DC <b>${12+X}</b></span>${X>1?`<span title="8 + SP">Performance DC <b>${8+X}</b></span>`:''}<span>Cost <b>${gp(p.cost)}</b></span><span>Maturation <b>${p.mat}</b></span></div>
    <div class="ract">${go1('begin','Begin the rite',w.length)}</div>`}
  if(ph===1){const P=rtPerf(),dc=8+X,all=P.every(m=>st.comm?.[m.id]);
-  if(!P.length)return head('Step 1 · The communion','A silent forge',`No voice rises tonight. ${rtWho(L,1)} will work in silence.`,'Each Ritualist who succeeds lowers the forge DC by 2. There are none in this circle.')+`<div class="ract">${go1('next','Continue')}</div>`;
+  if(!P.length)return head('Step 1 · The communion','A silent forge',`No voice rises tonight. ${rtWho(L,1)} will work in silence.`,X>1?'Each Ritualist who succeeds lowers the forge DC by 2. There are none in this circle.':`At ${X} SP, the attunee counts as a Ritualist, but their Performance has no effect.`)+`<div class="ract">${go1('next','Continue')}</div>`;
   const rows=P.map((m,k)=>{const c=st.comm?.[m.id],fr=rtFresh('c'+m.id);
    const die=c?rtDie(20,c.v,'azure',{fresh:fr,wave:c.wave,idx:k}):own?rtOwnIn('c'+m.id,1,20,'d20'):`<button class="sm" data-rt="comm1" data-a="${m.id}">Roll</button>`;
    const res=c?`<span class="rres${rtRv('c'+m.id,c.dl)}"><b>${c.v} ${rtSg(+m.perf||0)} = ${c.t}</b> <span class="${c.ok?'ok':'ko'}">${c.ok?'forge DC −2':'the voice falters'}</span></span>`:`<span class="rres mut">Performance ${rtSg(+m.perf||0)}</span>`;
