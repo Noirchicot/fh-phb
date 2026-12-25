@@ -104,36 +104,38 @@ One rite binds every Soulgem and catalyst you have set in the item. You do not c
 
 | Roll | DC |
 | --- | --- |
-| Performance (Charisma), each performer | 8 + SP |
-| Soulforging Tools (Charisma), the Soulforger | 12 + SP, −2 per successful performer |
+| Performance (Charisma), each Ritualist | 8 + SP |
+| Soulforging Tools (Charisma), the Soulforger | 12 + SP, −2 per successful Ritualist |
 | Charisma save against the drain | 12 + SP |
 
-**The circle.** The Soulforger, the performers and the helper together number **at most the item's SP**. An item of 1 SP is forged alone.
+**The circle.** Everyone in it holds one of three posts. Together they number **at most the item's SP**. An item of 1 SP takes only the Soulforger and the attunee, or the attunee alone.
 
-- **Soulforger.** Leads the rite. Must be at least Novice with Soulforging Tools; every Soulforge keeps its grimoire.
-- **Performers.** Anyone can perform.
-- **Helper.** One at most, at least Novice with Soulforging Tools, who does not perform.
-- **Attunee.** The one the item binds to. Must be present for the whole rite, in the circle or watching.
+- **Soulforger.** Leads the rite and rolls Soulforging Tools. Must be at least Novice with Soulforging Tools; every Soulforge keeps its grimoire.
+- **Assistant.** Takes the Help action for the Soulforger. One at most, at least Novice with Soulforging Tools.
+- **Ritualist.** Rolls Performance. Anyone can, and there can be several.
+
+The **attunee**, the one the item binds to, must hold one of the three posts.
 
 **The circle is closed.** Once the rite begins:
 
-- **Nothing goes in or out.** Any outside interference interrupts the rite.
-- **Hold the circle.** Everyone in it uses their action each turn to stay in the rite.
+- **Nothing comes in.** Any outside interference interrupts the rite.
+- **Hold your post.** Everyone uses their action each turn to stay in the rite.
+- **Leave your post,** and you exit the circle: you cannot come back during this rite. The rite goes on without you and without your bonus, and the Soulforger shares the drain again among those who remain. If the Soulforger or the attunee leaves, the rite is interrupted.
 - **Healing comes from inside,** as a Bonus Action: a potion, a spell or a power.
 - **Interrupted,** the rite ends. Nothing is bound, but you keep your Soulgems and catalysts. A try cut short brings no drain; a try that has ended has already brought its own. The gold is lost: the forge cost, plus 25% for each further try begun.
 
 **The rite.** It takes one day of work, in this order:
 
-1. **Perform.** Each performer rolls once. Each success lowers the forge DC by 2.
-2. **Share the drain.** The rite will deal **1d10 necrotic damage and 1 level of [Exhaustion](fates-hand-mechanic.md#exhaustion){ .fh-lien title="In Fate's Hand, each level is −1 to every d20 test, and level 6 is death. A long rest removes a level, and a short rest removes one more once per long rest." } per SP**. The Soulforger shares the dice and the levels among the circle and the attunee, who takes at least one of each.
+1. **Perform.** Each Ritualist rolls once. Each success lowers the forge DC by 2.
+2. **Share the drain.** The rite will deal **1d10 necrotic damage and 1 level of [Exhaustion](fates-hand-mechanic.md#exhaustion){ .fh-lien title="In Fate's Hand, each level is −1 to every d20 test, and level 6 is death. A long rest removes a level, and a short rest removes one more once per long rest." } per SP**. The Soulforger shares the dice and the levels among the circle. The attunee takes at least one of each.
 3. **Bind.** The Soulforger rolls against the forge DC.
-4. **Drain.** On a success, or a failure by less than 5, everyone takes their share. Those in the circle make the Charisma save: a success halves their share (round down, minimum 1). An attunee outside the circle makes no save.
+4. **Drain.** On a success, or a failure by less than 5, everyone takes their share and makes the Charisma save: a success halves it (round down, minimum 1).
 5. **Mature.** The item rests at the Soulforge for its maturation. After several rites in one visit, it matures once, for the longest time.
 
 **Bonuses to the forge roll:**
 
 - **Purity:** +2 if every gem and catalyst of the item comes from one creature type, or +4 if they all come from one single creature.
-- **Edges:** Leadership, or anything else the GM rules. Edges and the helper climb one ladder: +2, then Advantage, then Advantage + 2 at most. The helper alone gives Advantage. Any of them cancels Disadvantage.
+- **Edges:** Leadership, or anything else the GM rules. Edges and the Assistant climb one ladder: +2, then Advantage, then Advantage + 2 at most. The Assistant alone gives Advantage. Any of them cancels Disadvantage.
 - **Dice:** up to two, such as Bardic Inspiration or a Destiny Die.
 
 **The result:**
@@ -145,11 +147,11 @@ One rite binds every Soulgem and catalyst you have set in the item. You do not c
 | Fail by less than 5 | nothing is bound or destroyed, but everyone takes the **drain**; stop there, or go on at once |
 | Fail by 5 or more | roll a **mishap** |
 
-**Going on.** Roll against the forge DC again, with no pause. The performers' successes still count. Each new try costs 25% more of the rite's forge cost, and brings its own drain, shared in the same way. If you stop, all that gold is still paid, and you keep your Soulgems and catalysts.
+**Going on.** Roll against the forge DC again, with no pause. The Ritualists' successes still count. Each new try costs 25% more of the rite's forge cost, and brings its own drain, shared in the same way. If you stop, all that gold is still paid, and you keep your Soulgems and catalysts.
 
 **Cost.** Pay the forge cost of the item's new SP, minus that of its old SP. The [Scepter of Bozetius](magic-items.md#scepter-of-bozetius) halves the necrotic damage of the drain.
 
-> *Example — Mara forges the +1 and the fire into Lirien's sword: 4 SP, DC 16. Lirien performs and beats DC 12, so the forge DC falls to 14. Mara rolls 9, +5 with her tools: 14, and both are bound. The drain is 4d10 and 4 levels of Exhaustion: two of each for Lirien, two of each for Mara, before their saves. Cost: 1,000 gp. After 1 day of maturation, the sword is ready.*
+> *Example — Mara forges the +1 and the fire into Lirien's sword: 4 SP, DC 16. Lirien is the Ritualist and beats DC 12, so the forge DC falls to 14. Mara rolls 9, +5 with her tools: 14, and both are bound. The drain is 4d10 and 4 levels of Exhaustion: two of each for Lirien, two of each for Mara, before their saves. Cost: 1,000 gp. After 1 day of maturation, the sword is ready.*
 
 The rite is also described in [Dark Rituals](dark-rituals.md#soulforge-an-item).
 
@@ -423,11 +425,14 @@ An ingredient is always written the same way:
 #### Always on
 A catalyst with no uses to count, such as a +1 or a Resistance. It works as long as you are attuned.
 
+#### Assistant
+One member of the circle, at least Novice with Soulforging Tools, who takes the Help action. Gives the Soulforger Advantage.
+
 #### At will
 No limit of uses. Rare, and 1 PP only.
 
 #### Attunee
-The one the item binds to. Present for the whole rite, and always takes a share of the drain.
+The one the item binds to. Holds one of the three posts of the circle, and always takes a share of the drain.
 
 #### Attunement
 Made at the forge: the item leaves it attuned to its attunee. Body Forging takes one slot in all.
@@ -454,7 +459,7 @@ The magic of an item, taken from a creature. A Soulgem carries one, of at most i
 How a weapon or a Body Forging delivers an offensive catalyst: a Magic action, one normal attack with your own bonus, plus the effect on a hit. 2 uses, spent even on a miss.
 
 #### Circle
-The Soulforger, the performers and the helper. At most the item's SP. It is closed during the rite, and each of them uses their action every turn to stay in it.
+The Soulforger, the Assistant and the Ritualists, the attunee among them. At most the item's SP. It is closed during the rite: each uses their action every turn to hold their post, and whoever leaves cannot come back.
 
 #### Common majors
 Potent Core, True Focus and Extra Charge, open to every family. An item can take only one.
@@ -490,13 +495,10 @@ Another name for [Exhaustion](fates-hand-mechanic.md#exhaustion){ .fh-lien title
 The gold of the forge, read on the PP ladder at the item's SP. Each rite pays the difference.
 
 #### Forge DC
-12 + the SP the item will have after the rite, −2 per successful performer. One roll for everything the rite binds or removes.
+12 + the SP the item will have after the rite, −2 per successful Ritualist. One roll for everything the rite binds or removes.
 
 #### Harvest
 One Hunting check per creature, DC 12 + its CR. A success gives one part; every 2 points above the DC give one more, three at most, or the next creature.
-
-#### Helper
-One member of the circle, at least Novice with Soulforging Tools, who does not perform. Gives the Soulforger Advantage.
 
 #### Identify
 The spell that tells what power a catalyst holds. An unidentified catalyst cannot be forged.
@@ -522,9 +524,6 @@ A catalyst that adds dice to each of your hits for 1 minute, from the hit that s
 #### Path
 One of the three ways of a family. It opens its own boosts and Edges, and some catalysts fit only some paths.
 
-#### Performer
-One who rolls Performance (Charisma), DC 8 + SP. A success lowers the forge DC by 2.
-
 #### Power Points
 **PP.** The single scale of the Soulforge, from 1 to 11: 1 PP for CR 1–2, and one more for every two CR.
 
@@ -542,6 +541,9 @@ The discharge of a Soulcore in bad hands, once a day: 1d10 necrotic damage per S
 
 #### Resistance
 A catalyst that protects you from one damage type. As a Bonus Action, it lends that type to your next attack or spell, and is lost until your next turn.
+
+#### Ritualist
+A member of the circle who rolls Performance (Charisma), DC 8 + SP. A success lowers the forge DC by 2.
 
 #### Save DC
 10 + the item's SP, for its catalysts and its boosts. With Potent Core, 11 + SP for the catalysts.
