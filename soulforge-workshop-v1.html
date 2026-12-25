@@ -326,7 +326,7 @@ let shown=60,sel=null;
 function filtered(){
   const q=$("#q").value.trim().toLowerCase(),t=$("#fType").value,p=+$("#fPP").value,so=$("#fSort").value;
   let L=CREATURES.filter(c=>inBook(c)&&(!t||c.type===t)&&(!p||c.pp===p)&&
-    (!q||c.name.toLowerCase().includes(q)||c.type.toLowerCase().includes(q)||c.cats.some(x=>(x.catalyst_name+" "+x.power.name+" "+x.power.text).toLowerCase().includes(q))));
+    (!q||c.name.toLowerCase().includes(q)||c.type.toLowerCase().includes(q)||c.cats.some(x=>(x.catalyst_name+" "+(x.full_name||"")+" "+x.power.name+" "+x.power.text).toLowerCase().includes(q))));
   L.sort(so==="name"?(a,b)=>a.name.localeCompare(b.name):so==="cats"?(a,b)=>b.cats.length-a.cats.length||a.crn-b.crn:(a,b)=>a.crn-b.crn||a.name.localeCompare(b.name));
   return L;
 }
@@ -452,7 +452,7 @@ function stepHTML(){
    ${k.gems.length<3?`<h3 class="t">Add a Soulgem</h3><input type="search" id="sq" value="${esc(S._q||"")}" placeholder="Search creatures" style="width:100%">${creatureOptions(c=>c.crn>=1,"gem","Infuse")}`:`<p class="empty">Three gems, no more.</p>`}`;
   if(S.step===2){
     const q=(S._cq||"").toLowerCase(),hiGem=k.gems.reduce((m,g)=>Math.max(m,g.pp),0);
-    const L=CATS.filter(c=>inBook(c)&&!S.cats.includes(c.id)&&(!q||(c.creature+" "+c.catalyst_name+" "+c.power.name+" "+c.power.text).toLowerCase().includes(q))&&(!S._fit||!hiGem||c.power.pp<=hiGem))
+    const L=CATS.filter(c=>inBook(c)&&!S.cats.includes(c.id)&&(!q||(c.creature+" "+c.catalyst_name+" "+(c.full_name||"")+" "+c.power.name+" "+c.power.text).toLowerCase().includes(q))&&(!S._fit||!hiGem||c.power.pp<=hiGem))
       .sort((a,b)=>a.power.pp-b.power.pp).slice(0,80);
     return `<h2 class="t">3 · Catalysts</h2>
    <p class="rule">The power itself, slotted in as is — no check. Only an <i>identify</i> spell reveals what it will do. Each catalyst sits on its own Soulgem, of at least its PP.</p>
@@ -610,7 +610,7 @@ function tagPower(c){
   /* one track since 2026-12-16: a limited power has 3 uses per long rest, the strongest 1 */
   const lim=p.dice||p.spell||p.uses!=null||/(once|three times) per (long rest|day)/.test(mech);
   const use=!lim?"Always on":(p.uses===1||/\b1\/long rest|once per (long rest|day)/.test(mech))?"1 per long rest":"3 per long rest";
-  return {kind,el:[...el],co:[...co],sk:p.skill||"",use,hay:(c.creature+" "+c.catalyst_name+" "+p.name+" "+p.text+" "+(p.skill||"")+" "+(p.spell||"")).toLowerCase()};
+  return {kind,el:[...el],co:[...co],sk:p.skill||"",use,hay:(c.creature+" "+c.catalyst_name+" "+(c.full_name||"")+" "+p.name+" "+p.text+" "+(p.skill||"")+" "+(p.spell||"")).toLowerCase()};
 }
 const PW=CATS.map(c=>({c,t:tagPower(c),crn:crNum(c.cr)}));
 const PF={q:"",kind:"",el:"",co:"",sk:"",fk:"",min:0,max:99,use:"",type:"",sort:"pp"};
