@@ -186,10 +186,10 @@ On both tables, 1 is the worst and 10 the best. A boon never adds a power, and a
 | 9 | **Backlash.** The Soulforger takes 1d10 necrotic per PP. Nothing is destroyed. |
 | 10 | **The soul slips away.** Nothing is destroyed, and no one is hurt. |
 
-- **The Soulgem and the catalyst** are the ones this rite was binding or pulling.
+- **One pair only.** The catalyst and the Soulgem are one pair this rite was binding or pulling. If the rite had several, you choose which one. The others survive.
 - **The Soulcore,** once destroyed, never comes back: see [section 6.6](#66-a-destroyed-soulcore).
-- **Per PP** means the PP of that catalyst, or of the Soulgem if the rite has no catalyst.
-- **Save.** Each creature that takes this damage makes a Constitution save, DC 10 + that PP, for half.
+- **Per PP** counts the PP of every catalyst in the rite, added together, or the PP of the Soulgem if the rite has no catalyst.
+- **Save.** Each creature that takes this damage makes a Constitution save, DC 10 + that total, for half.
 
 **Boons.** Roll a d10 when you beat the forge DC by 5 or roll a Natural 20. Everything is bound, and the boon applies to this rite.
 
@@ -202,7 +202,7 @@ On both tables, 1 is the worst and 10 the best. A boon never adds a power, and a
 | 5 | **Bound at once.** The item needs no maturation. |
 | 6 | **Spared flesh.** The drain deals no necrotic damage. |
 | 7 | **Spared breath.** The drain gives no Exhaustion. |
-| 8 | **Fuller gem.** The Soulgem of this rite gains +1 PP, so it can later carry a stronger catalyst. |
+| 8 | **Fuller gem.** One Soulgem of this rite, your choice, gains +1 PP, so it can later carry a stronger catalyst. |
 | 9 | **Free forge.** The whole forge cost of this rite is refunded. |
 | 10 | **Mystery crit.** The best the souls can give. What it is and how it happens are the GM's to tell. |
 
@@ -492,7 +492,7 @@ Bone, hide, scales: stock for the object, with no PP.
 The time the item rests after the rite, read at the strongest catalyst bound.
 
 #### Mishap
-What goes wrong when the forge fails by 5 or more, or fails twice: damage, or the catalyst, the Soulgem or the Soulcore destroyed. Nothing is bound, and no flaw remains.
+What goes wrong when the forge fails by 5 or more, or fails twice: damage, or one catalyst, its Soulgem or the Soulcore destroyed. Nothing is bound, and no flaw remains.
 
 #### Mystery crit
 The 1 of the mishaps and the 10 of the boons. The GM decides what happens, and tells it.
