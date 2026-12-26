@@ -180,6 +180,7 @@ dialog .askopt{display:flex;flex-direction:column;align-items:flex-start;gap:4px
 .fr.ivr .cih{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;align-items:baseline;gap:0 8px;width:100%;min-height:44px;height:auto;padding:5px 40px;background:none;border:0;border-radius:var(--cr);filter:none}
 .fr.ivr .ck{font:600 14px/1.35 var(--serif);color:color-mix(in srgb,var(--ess) 70%,transparent)}.fr.ivr.cat .ck{color:color-mix(in srgb,var(--ember) 70%,transparent)}
 .fr.ivr b.t,.fr.ivr.gem b.t{display:block;min-width:0;max-width:100%;padding:0;font:700 15.5px/1.35 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr.ivr.core .cib .e{margin-top:5px}.fr.ivr.core b.t{color:var(--yel)}
 .fr.ivr .chv{position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border:solid var(--gold);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);opacity:.7}.fr.ivr [aria-expanded=true] .chv{transform:translateY(3px) rotate(225deg)}
 .fr.ivr .ppo,.fr.ivr .gtag{position:absolute;top:22px;right:22px;transform:translate(50%,-50%);line-height:0;pointer-events:none}.fr.ivr button[data-rm]{top:22px;left:22px;transform:translate(-50%,-50%)}.fr.ivr button[data-rm]::before{content:"";position:absolute;inset:-11px}
 .fr.ivr .cib{padding:2px 9% 12px}.fr.ivr .cib .o{display:block}.fr.ivr .cib[hidden]{display:none}
@@ -1177,7 +1178,9 @@ function dupItem(i){const c=ch(),n=JSON.parse(JSON.stringify(i)),M={},cp=u=>{con
  n.name=nm;c.items.splice(c.items.indexOf(i)+1,0,n);toast(`${nm} added, with copies of its gems and catalysts.`,1)}
 function newProto(){const c=ch(),n=blankItem();c.worn=wornOf(c)?.id;let k=1;while(c.items.some(i=>i.name==='Prototype '+k))k++;n.name='Prototype '+k;c.items.push(n);c.curItem=n.id;save();go('item')}
 const oneNote=()=>!livingItems().length?'<p class="note">'+DEAD+'</p><button class="sm" data-newcore="1">Begin another Soulcore</button>':'<p class="note">Keep as many prototypes as you like: a character wears only one, Body Forging included.</p>';
-function itemFrame(i){const X=itemPP(i);return `<div class="fr click" style="--fc:${COL(Math.min(X,11))}" data-open="${i.id}" tabindex="0"><span class="ppo">${ppOrb(X)}</span><div class="grow"><img class="ti" src="${IMG}${shapeOf(i).img}.webp?v=20261220" alt="" loading="lazy"><div><b class="t">${esc(i.name)}</b><span class="o">${esc(i.base)} · ${TYPES[i.type].l}${i.path?' · '+esc(i.path):''}</span><div class="mini">${i.slots.map(s=>{const g=s.g&&inv(s.g);return g?gemIcon(g.pp):'<span class="gi none"><span></span></span>'}).join('')}</div></div></div><div class="e">${X?TIER[Math.min(X,11)]:'No power yet'}${isDead(i)?' · <span style="color:var(--warn)">Soulcore destroyed</span>':''}${pendingOf(i).length?' · <span style="color:var(--warn)">changes waiting for the forge</span>':''}</div><div class="acts"><b class="wst">${[ch().items.length>1?wornOf(ch())===i?'Worn':'Prototype':'',i.lock?'Locked':''].filter(Boolean).join(' · ')}</b>${wornOf(ch())===i?'':`<button data-wear="${i.id}">Wear</button>`}<button data-dup="${i.id}">Duplicate</button>${ch().items.length>1?`<button data-delitem="${i.id}">Remove</button>`:''}</div></div>`}
+/* Eric 26/12 (13h54): a Soulcore is one line too, its name and its SP; a click unfolds the rest, « Open » leads to the Workshop */
+const spOrb=x=>ppOrb(x).replace('<i>P</i>','<i>S</i>').replace(' PP"',' SP"');
+function itemFrame(i){const X=itemPP(i),u='i'+i.id,o=ciOpen.has(u),w=wornOf(ch())===i,n=ch().items.length>1;return `<div class="fr ivr core" data-item="${i.id}"><span class="ppo">${spOrb(X)}</span><button type="button" class="cih" data-ci="${u}" aria-expanded="${o}" aria-controls="ci-${u}" title="${esc(i.name)}"><b class="t">${esc(i.name)}</b><i class="chv"></i></button><div class="cib" id="ci-${u}"${o?'':' hidden'}><div class="grow"><img class="ti" src="${IMG}${shapeOf(i).img}.webp?v=20261220" alt="" loading="lazy"><div><span class="o">${esc(i.base)} · ${TYPES[i.type].l}${i.path?' · '+esc(i.path):''}</span><div class="mini">${i.slots.map(s=>{const g=s.g&&inv(s.g);return g?gemIcon(g.pp):'<span class="gi none"><span></span></span>'}).join('')}</div></div></div><div class="e">${X?TIER[Math.min(X,11)]:'No power yet'}${isDead(i)?' · <span style="color:var(--warn)">Soulcore destroyed</span>':''}${pendingOf(i).length?' · <span style="color:var(--warn)">changes waiting for the forge</span>':''}</div><div class="acts"><b class="wst">${[n?w?'Worn':'Prototype':'',i.lock?'Locked':''].filter(Boolean).join(' · ')}</b><button data-openitem="${i.id}">Open</button>${w?'':`<button data-wear="${i.id}">Wear</button>`}<button data-dup="${i.id}">Duplicate</button>${n?`<button data-delitem="${i.id}">Remove</button>`:''}</div></div></div>`}
 
 /* ---------- fast inventory ---------- */
 const FT=[['i','Soulcore'],['c','Catalysts'],['g','Soulgems']];
@@ -1256,7 +1259,7 @@ function itemContext(i){
 function inspectCard(e){
  const card=e.target.closest('#kList .fr, #invCols .fr');
  if(!card||e.target.closest('button:not(.cih)'))return;
- const item=card.dataset.open && ch().items.find(i=>String(i.id)===card.dataset.open);
+ const item=card.dataset.item && ch().items.find(i=>String(i.id)===card.dataset.item);
  if(item)return itemContext(item);
  const text=sel=>card.querySelector(sel)?.textContent;
  if(card.matches('.ivr.gem'))return context(text('.t'),text('.ck')+' · '+text('.gtag')+' PP',...[...card.querySelectorAll('.o')].map(x=>x.textContent));
@@ -2096,7 +2099,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#toast'))DENY='';
  if(t.closest('[data-newproto]')){newProto();return}
  if((d=t.closest('[data-lock]'))){const i=it();if(d.dataset.lock==='0'){delete i.lock;toast('Unlocked.',1)}else if(canLock(i)){i.lock=true;toast(`${i.name} is locked.`,1)}else{toast('Forge or cancel the changes first, then lock the item.');return}DENY='';save();render();return}
  if((d=t.closest('[data-delitem]'))){const x=ch().items.find(i=>String(i.id)===d.dataset.delitem);if(x&&x.lock){toast(LOCKED);return}if(x&&ch().items.length>1){delI=x.id;openDlg('delitem',`Remove “${x.name}”?`,'Its gems and catalysts stay in the inventory. Its boosts are lost.')}return}
- if((d=t.closest('.fr[data-open]'))){ch().curItem=d.dataset.open;save();go('item');return}
+ if((d=t.closest('[data-openitem]'))){ch().curItem=d.dataset.openitem;save();go('item');return}
  if((d=t.closest('[data-newcore]'))){newSoulcore();return}
  if((d=t.closest('[data-revive]'))&&!it().lock){delete it().dead;save();render();return}
  if(it().lock&&t.closest('[data-addc],[data-addg],[data-remc],[data-remg],[data-addt],[data-revive]')){toast(LOCKED);return}
@@ -2111,7 +2114,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#toast'))DENY='';
  if(t.id==='bForge'){const F=forgeState(it());if(F.st==='green'){const i=it();if(!i.rite)i.rite=newRite();i.rite.st={phase:0};i.rite.name=i.name;save();go('ritual')}else toast(F.why[0]);return}
  if(ritClick(t))return;
 });
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.fr[data-open],[data-cre],[data-addt],.opt[data-pick]')){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-cre],[data-addt],.opt[data-pick]')){e.preventDefault();e.target.click()}});
 document.addEventListener('change',e=>{const t=e.target,i=it();
  if(t.id==='iName'){i.name=t.value||'Unnamed item';itemContext(i);save();return}
  if(t.id==='iType'){i.type=t.value;i.path='';i.aw={};save();render();return}
