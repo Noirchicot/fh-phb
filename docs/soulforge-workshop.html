@@ -601,7 +601,8 @@ details.kmore .filters{margin:8px 10px 10px}
 .tk:hover .tok{transform:scale(1.05)}
 .tk.live .tok{animation:rtlive 1.1s ease-out}
 @keyframes rtlive{0%{box-shadow:0 0 0 2px rgba(0,0,0,.55),0 0 0 rgba(255,138,61,0)}40%{box-shadow:0 0 0 3px var(--ember),0 0 28px rgba(255,138,61,.85)}100%{box-shadow:0 0 0 2px rgba(0,0,0,.55),0 6px 14px rgba(0,0,0,.65)}}
-.tn{font:700 max(11px,2.6cqw)/1.15 var(--serif);text-align:center;text-shadow:0 1px 2px #000,0 0 6px #000;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tn{font:700 max(11px,2.6cqw)/1.15 var(--serif);text-align:center;text-shadow:0 1px 2px #000,0 0 6px #000;max-width:100%}
+.tr{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 max(11px,2.2cqw)/1.15 var(--serif);color:var(--mut);text-align:center;text-shadow:0 1px 2px #000,0 0 6px #000}
 .tb{font:700 max(11px,2.3cqw)/1 var(--serif);padding:3px 7px;border-radius:999px;background:#101830;border:1px solid var(--line);white-space:nowrap}
 .tb.ok{color:var(--ok);border-color:rgba(155,227,143,.5)}.tb.ko{color:var(--red);border-color:rgba(255,107,107,.5)}
 .tb.sh,.tb.dr{color:#ffb1a8;border-color:rgba(255,107,107,.45);background:#2a1018}
@@ -611,7 +612,7 @@ details.kmore .filters{margin:8px 10px 10px}
 .rout{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-start;margin-top:4px}
 .rout .note{width:100%;text-align:center}
 .rout .tok{width:52px;height:52px;min-width:52px;min-height:52px}
-.rout .tn,.rout .tb{font-size:12px}
+.rout .tn,.rout .tr,.rout .tb{font-size:12px}
 /* the card */
 .rcard{border:1px solid var(--line);border-radius:16px;padding:16px 18px 18px;background:linear-gradient(180deg,rgba(18,24,48,.72),rgba(10,14,30,.6));box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .rk{font:700 12.5px var(--serif);letter-spacing:.08em;text-transform:uppercase;color:var(--ember)}
@@ -661,6 +662,7 @@ details.kmore .filters{margin:8px 10px 10px}
 .trow.sh{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"t w a b"}
 .shc{display:flex;flex-direction:column;align-items:center;gap:2px}
 .shc .stp b{min-width:44px}
+@media(max-width:640px){.trow.sh{display:flex;flex-wrap:wrap}.trow.sh>.who{flex:1 1 calc(100% - 70px)}.trow.sh>.shc{flex:1 1 40%}}
 .tdice{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-items:center}
 .tray.big .tdice{justify-content:center;gap:10px}
 .rres{display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right;font-size:14px}
@@ -1577,7 +1579,10 @@ const RT_GLYPH={
 const rtRand=n=>{try{const v=new Uint32Array(1),lim=Math.floor(0x100000000/n)*n;do{crypto.getRandomValues(v)}while(v[0]>=lim);return v[0]%n+1}catch(e){return 1+Math.floor(Math.random()*n)}};
 let rtN=Date.now();const rtId=()=>'m'+(rtN++).toString(36);
 const rtMem=o=>({id:rtId(),name:'',role:'performer',att:false,tool:0,perf:0,save:0,...o});
-function newRite(){const me=store.cur.replace(/ \(example\)$/,'');return{v:2,members:[rtMem({role:'leader',name:'Soulforger',tool:5,save:3}),rtMem({role:'performer',name:me,att:true,perf:2,save:1}),rtMem({role:'helper',name:'Assistant',save:0}),rtMem({role:'performer',name:'Bard',perf:5,save:4})],st:{phase:0}}}
+/* Eric 26/12 (1h00): the names are Participant 1, 2, 3, 4 until the table types its own; the role in large, the name smaller below (1h01). */
+const RT_DEF=/^Participant \d+$/;
+const rtNew=ms=>{let n=1;while(ms.some(m=>m.name==='Participant '+n))n++;return 'Participant '+n};
+function newRite(){return{v:2,members:[rtMem({role:'leader',name:'Participant 1',tool:5,save:3}),rtMem({role:'performer',name:'Participant 2',att:true,perf:2,save:1}),rtMem({role:'helper',name:'Participant 3',save:0}),rtMem({role:'performer',name:'Participant 4',perf:5,save:4})],st:{phase:0}}}
 function rtMigrate(r){const map={leader:'leader',assistant:'helper',ritualist:'performer',outside:'watch'};let hp=0;
  const ms=(r.members||[]).map(m=>{let role=map[m.role]||'performer';if(role==='helper'&&hp++)role='performer';return rtMem({id:m.id||rtId(),name:m.name||'',role,att:!!m.att,tool:m.role==='leader'?+m.bonus||0:0,perf:m.role==='ritualist'?+m.bonus||0:0,save:+m.save||0})});
  if(!ms.some(m=>m.role==='leader'))ms.unshift(rtMem({role:'leader',name:'Soulforger',tool:5,save:3}));
@@ -1585,7 +1590,9 @@ function rtMigrate(r){const map={leader:'leader',assistant:'helper',ritualist:'p
 const R=()=>{const i=it();if(!i.rite||i.rite.v!==2)i.rite=i.rite&&i.rite.members?rtMigrate(i.rite):newRite();
  const p=i.rite.st&&i.rite.st.plan;if(p&&!p.set){const s=i.slots[p.k]||{};p.set=[{k:p.k,g:s.g||null,c:s.c||null,kind:p.kind,cpp:p.cpp,cre:p.cre,label:p.label}]}
  {const s=i.rite.st;if(s&&s.bind1&&!s.tries){s.tries=[{t:s.bind1.t,dc:s.bind1.dc,drain:{}}];delete s.bind1}}
- for(const m of i.rite.members){if(m.att&&m.role==='watch')m.role='performer';m.name={Helper:'Assistant',Performer:'Ritualist',Watcher:'Ritualist'}[m.name]||m.name}
+ {const M=i.rite.members,old=['Soulforger','Assistant','Ritualist','Helper','Performer','Watcher'],me=store.cur.replace(/ \(example\)$/,'');
+  if(M.length===4&&M[0].name==='Soulforger'&&M[1].name===me&&/^(Helper|Assistant)$/.test(M[2].name)&&M[3].name==='Bard')M.forEach(m=>m.name='');
+  for(const m of M){if(m.att&&m.role==='watch')m.role='performer';if(old.includes(m.name))m.name=''}for(const m of M)if(!m.name)m.name=rtNew(M)}
  return i.rite};
 const rtL=()=>R().members.find(m=>m.role==='leader');
 const rtA=()=>R().members.find(m=>m.att);
@@ -1597,9 +1604,10 @@ const rtPerf=()=>rtSolo()?[]:rtIn().filter(m=>m.role==='performer');
 const rtHelp=()=>rtIn().find(m=>m.role==='helper');
 /* one place per SP; at 1 SP or less, the Soulforger and the attunee */
 const rtMax=X=>X>1?X:rtA()&&rtA()!==rtL()?2:1;
-const rtNm=m=>esc(m.name||RT_ROLE[m.role]);
+const rtNm=m=>esc(m.name);
+const rtRoles=m=>[m.att?'Attunee':'',m.role==='watch'?'Out of the circle':RT_ROLE[rtRo(m)]].filter(Boolean).join(' · ');
 const RT_LOW={leader:'Soulforger',helper:'Assistant',performer:'Ritualist',watch:'one outside'};
-const rtWho=(m,cap)=>{if(m.name&&m.name!==RT_ROLE[m.role])return esc(m.name);const w='the '+RT_LOW[m.role];return cap?w[0].toUpperCase()+w.slice(1):w};
+const rtWho=(m,cap)=>{if(m.name&&!RT_DEF.test(m.name))return esc(m.name);const w='the '+RT_LOW[m.role];return cap?w[0].toUpperCase()+w.slice(1):w};
 const rtSg=n=>(n<0?'−':'+')+Math.abs(n);
 let RT_OWN=(()=>{try{return localStorage.getItem('fh-sf-dice')==='own'}catch(e){return false}})();
 let RT_SEL=null,RT_FRESH=null,RT_BUSY=0,RT_TYPED='';
@@ -1657,7 +1665,7 @@ function rtMods(){const st=R().st,L=rtL(),succ=rtPerf().filter(m=>st.comm?.[m.id
  return{tool:+L.tool||0,succ,dcl:2*succ,hp,edge:e,adv:steps>=2,lad:steps===1||steps>=3?2:0,purity:st.plan?st.plan.purity:0,dice:(st.bonus||{}).dice||[]}}
 const rtTries=()=>R().st.tries||[];
 const rtSum=(id,k)=>[...rtTries().map(x=>x.drain),R().st.drain||{}].reduce((t,d)=>t+((d[id]||{})[k]||0),0);
-const rtTook=()=>R().members.filter(m=>rtSum(m.id,'d')||rtSum(m.id,'f')).map(m=>`<li>${rtNm(m)}: <b>${rtSum(m.id,'d')} necrotic</b> and <b>${rtSum(m.id,'f')} Exhaustion</b></li>`).join('');
+const rtTook=()=>R().members.filter(m=>rtSum(m.id,'d')||rtSum(m.id,'f')).map(m=>`<li>${rtRoles(m)} (${rtNm(m)}): <b>${rtSum(m.id,'d')} necrotic</b> and <b>${rtSum(m.id,'f')} Exhaustion</b></li>`).join('');
 const rtHalf=v=>v>0?Math.max(1,Math.floor(v/2)):0;
 
 /* ---- dice ---- */
@@ -1681,21 +1689,21 @@ function rtCircle(){
   if(m.role==='leader'&&st.bind&&ph===3)return `<span class="tb ${st.bind.res==='ok'||st.bind.res==='boon'?'ok':'ko'}${rtRv('b')}">${st.bind.t}</span>`;
   return ''};
  const live=m=>RT_FRESH&&(RT_FRESH.has('c'+m.id)||RT_FRESH.has('dr'+m.id)||(m.role==='leader'&&RT_FRESH.has('b')))?' live':'';
- const node=(m,x,y)=>`<button class="tk${RT_SEL===m.id&&can?' sel':''}${live(m)}" style="left:${x}%;top:${y}%" data-rt="sel" data-a="${m.id}" ${can?'':'tabindex="-1"'} aria-label="${rtNm(m)}, ${RT_ROLE[rtRo(m)]}${m.att?', attunee':''}">${rtTok(m)}<span class="tn">${rtNm(m)}</span>${badge(m)}</button>`;
+ const node=(m,x,y)=>`<button class="tk${RT_SEL===m.id&&can?' sel':''}${live(m)}" style="left:${x}%;top:${y}%" data-rt="sel" data-a="${m.id}" ${can?'':'tabindex="-1"'} aria-label="${rtNm(m)}, ${rtRoles(m)}">${rtTok(m)}<span class="tn">${rtRoles(m)}</span><span class="tr">${rtNm(m)}</span>${badge(m)}</button>`;
  const n=inC.length,ring=inC.map((m,k)=>{const a=-Math.PI/2+k*2*Math.PI/Math.max(n,1);return node(m,50+39*Math.cos(a),50+39*Math.sin(a))}).join('');
  const roman=X?ROMAN[Math.min(X,11)]:'';
  return `<div class="rcirc${lit?' lit':''}${ph===6?' fail':''}" style="--g:${succ}">
   <img class="ring" src="${IMG}ritual-circle.webp" alt="">
   <div class="core"><img src="${IMG}${lit||ph===5?'soulcore':'soulcore-dormant'}.webp" alt=""><b style="font-size:${roman.length>3?7:9}cqw">${roman}</b></div>
   ${ring}</div>
-  ${out.length?`<div class="rout"><span class="note">Out of the circle</span>${out.map(m=>`<button class="tk" data-rt="sel" data-a="${m.id}" ${ph?'tabindex="-1"':''}>${rtTok(m)}<span class="tn">${rtNm(m)}</span>${badge(m)}</button>`).join('')}</div>`:''}`}
+  ${out.length?`<div class="rout"><span class="note">Out of the circle</span>${out.map(m=>`<button class="tk" data-rt="sel" data-a="${m.id}" ${ph?'tabindex="-1"':''}>${rtTok(m)}${ph?`<span class="tn">${rtRoles(m)}</span>`:''}<span class="tr">${rtNm(m)}</span>${badge(m)}</button>`).join('')}</div>`:''}`}
 
 /* ---- the card of each step ---- */
 function rtStep(m){const L=m.role==='leader',st=R().st;
  const stp=(f,label)=>`<span class="stp"><span class="lb">${label}</span><button data-rt="inc" data-a="${m.id}|${f}|-1" aria-label="${label} minus">−</button><b>${rtSg(+m[f]||0)}</b><button data-rt="inc" data-a="${m.id}|${f}|1" aria-label="${label} plus">+</button></span>`;
  const roles=L||m.att&&rtSolo()?'':`<div class="chips">${['performer','helper','watch'].map(k=>`<button class="chip${m.role===k?' sel':''}" data-rt="role" data-a="${m.id}|${k}" ${k==='helper'&&rtHelp()&&rtHelp()!==m?'disabled title="One Assistant at most"':k==='watch'&&m.att?'disabled title="The attunee holds one of the three posts"':''}>${RT_ROLE[k]}</button>`).join('')}</div>`;
  return `<div class="rted">
-  <input type="text" value="${esc(m.name)}" data-rtname="${m.id}" aria-label="Name" placeholder="${RT_ROLE[m.role]}">
+  <input type="text" value="${esc(m.name)}" data-rtname="${m.id}" aria-label="Name" placeholder="Name">
   ${roles}
   <div class="chips"><button class="chip att${m.att?' sel':''}" data-rt="att" data-a="${m.id}">Attunee${m.att?' ✓':''}</button></div>
   <div class="stps">${L?stp('tool','Soulforging Tools'):''}${m.role==='performer'&&!rtSolo()?stp('perf','Performance'):''}${m.role!=='watch'?stp('save','Charisma save'):''}</div>
@@ -1703,7 +1711,7 @@ function rtStep(m){const L=m.role==='leader',st=R().st;
 function rtMemLine(m){const L=m.role==='leader';
  const bits=[L?`Soulforging Tools ${rtSg(+m.tool||0)}`:'',m.role==='performer'&&!rtSolo()?`Performance ${rtSg(+m.perf||0)}`:'',m.role!=='watch'?`Charisma save ${rtSg(+m.save||0)}`:''].filter(Boolean).join(' · ');
  const open=RT_SEL===m.id;
- return `<div class="rtm${open?' open':''}"><button class="rtl" data-rt="sel" data-a="${m.id}" aria-expanded="${open}">${rtTok(m,' mini')}<span class="who"><b>${rtNm(m)}</b><small>${[m.role==='watch'?'Out of the circle':m.name&&m.name!==RT_ROLE[rtRo(m)]?RT_ROLE[rtRo(m)]:'',m.att?'attunee':''].filter(Boolean).join(' · ')}</small></span><span class="bon">${bits}</span></button>${open?rtStep(m):''}</div>`}
+ return `<div class="rtm${open?' open':''}"><button class="rtl" data-rt="sel" data-a="${m.id}" aria-expanded="${open}">${rtTok(m,' mini')}<span class="who"><b>${rtRoles(m)}</b><small>${rtNm(m)}</small></span><span class="bon">${bits}</span></button>${open?rtStep(m):''}</div>`}
 
 /* Eric 26/12 (0h22): the closed circle, in a few words while the rite lasts */
 const rtNear=()=>{const b=R().st.bind;return !!b&&b.res==='retry'};
@@ -1734,7 +1742,7 @@ function rtCard(){
   const rows=P.map((m,k)=>{const c=st.comm?.[m.id],fr=rtFresh('c'+m.id);
    const die=c?rtDie(20,c.v,'azure',{fresh:fr,wave:c.wave,idx:k}):own?rtOwnIn('c'+m.id,1,20,'d20'):`<button class="sm" data-rt="comm1" data-a="${m.id}">Roll</button>`;
    const res=c?`<span class="rres${rtRv('c'+m.id,c.dl)}"><b>${c.v} ${rtSg(+m.perf||0)} = ${c.t}</b> <span class="${c.ok?'ok':'ko'}">${c.ok?'forge DC −2':'the voice falters'}</span></span>`:`<span class="rres mut">Performance ${rtSg(+m.perf||0)}</span>`;
-   return `<div class="trow">${rtTok(m,' mini')}<span class="who"><b>${rtNm(m)}</b></span><span class="tdice">${die}</span>${res}</div>`}).join('');
+   return `<div class="trow">${rtTok(m,' mini')}<span class="who"><b>${rtRoles(m)}</b><small>${rtNm(m)}</small></span><span class="tdice">${die}</span>${res}</div>`}).join('');
   const succ=P.filter(m=>st.comm?.[m.id]?.ok).length;
   return head('Step 1 · The communion','The Ritualists raise their voices',`The song begins low. ${rtOut(p)?'In the Soulcore':rtMany(p)?'In their gems':'In the gem'}, ${rtSoul(p)} begin${rtMany(p)?'':'s'} to listen.`,`Performance (Charisma) against DC <b>${dc}</b> (8 + SP). Each success lowers the forge DC by <b>2</b>: one success at most per Ritualist.`)
    +`<div class="tray">${rows}</div>
@@ -1744,7 +1752,7 @@ function rtCard(){
   const rows=rtIn().map(m=>{const s=sh[m.id]||{d:0,f:0},minD=m.att?1:0;
    const stp=(k,lab)=>`<span class="stp"><button data-rt="sh" data-a="${m.id}|${k}|-1" ${s[k]<=minD?'disabled':''} aria-label="${lab} minus">−</button><b>${s[k]}${k==='d'?'d10':''}</b><button data-rt="sh" data-a="${m.id}|${k}|1" ${(k==='d'?ld:lf)<=0?'disabled':''} aria-label="${lab} plus">+</button></span>`;
    const risk=s.f>=6?'<small class="ko">6 levels of Exhaustion kill if the save fails</small>':'';
-   return `<div class="trow sh">${rtTok(m,' mini')}<span class="who"><b>${rtNm(m)}</b>${m.att?'<small>attunee, at least 1 of each</small>':''}${risk}</span><span class="shc"><span class="lb">Necrotic</span>${stp('d','Necrotic dice')}</span><span class="shc"><span class="lb">Exhaustion</span>${stp('f','Exhaustion')}</span></div>`}).join('');
+   return `<div class="trow sh">${rtTok(m,' mini')}<span class="who"><b>${rtRoles(m)}</b><small>${rtNm(m)}${m.att?', at least 1 of each':''}</small>${risk}</span><span class="shc"><span class="lb">Necrotic</span>${stp('d','Necrotic dice')}</span><span class="shc"><span class="lb">Exhaustion</span>${stp('f','Exhaustion')}</span></div>`}).join('');
   return head('Step 2 · The price','Who will pay the price?',`Every rite takes its due in life. Once the rite succeeds, the forge will drink ${X}d10 necrotic and ${X} level${X>1?'s':''} of Exhaustion.`,`${rtWho(L,1)} shares them as they like. A Charisma save, DC <b>${dc}</b> (12 + SP), will halve a share.`)
    +`<div class="tray">${rows}</div>
    <div class="radd"><button class="sm" data-rt="even">Share evenly</button><button class="sm" data-rt="lead">${rtWho(L,1)} takes it all</button><label class="chk"><input type="checkbox" data-rtscep ${st.scepter?'checked':''}> Scepter of Bozetius (halves the necrotic)</label></div>
@@ -1779,12 +1787,12 @@ function rtCard(){
    if(x){dice=x.dice.map((v,j)=>rtDie(10,v,'crimson',{fresh:fr,wave:k,idx:j,size:44})).join('')+(x.sv!=null?rtDie(20,x.sv,'ivory',{fresh:fr,wave:k,idx:x.dice.length,size:44}):'');
     res=`<span class="rres${rtRv('dr'+m.id,x.dl)}"><small>${s.d?`${s.d}d10: ${x.sum} · `:''}${x.sv!=null?`save ${x.sv} ${rtSg(+m.save||0)} = ${x.st} <span class="${x.ok?'ok':'ko'}">${x.ok?'halved':'full'}</span>`:'no save'}</small><b>${x.d} necrotic · ${x.f} Exhaustion</b></span>`}
    else{dice=own?`${s.d?rtOwnIn('dd'+m.id,s.d,10*s.d,s.d+'d10 total'):''}${rtOwnIn('ds'+m.id,1,20,'save d20')}`:`<span class="mut">${s.d}d10 + save</span>`;res=`<span class="rres mut">${s.d}d10 · ${s.f} Exhaustion</span>`}
-   return `<div class="trow">${rtTok(m,' mini')}<span class="who"><b>${rtNm(m)}</b></span><span class="tdice">${dice}</span>${res}</div>`}).join('');
+   return `<div class="trow">${rtTok(m,' mini')}<span class="who"><b>${rtRoles(m)}</b><small>${rtNm(m)}</small></span><span class="tdice">${dice}</span>${res}</div>`}).join('');
   return head('Step 4 · The drain','The forge drinks',`${st.broken?'The rite is broken':failed?'The binding slipped':rtOut(p)?'The rite is done':rtMany(p)?'The souls are bound':'The soul is bound'}, ${failed?'but':'and'} the forge takes its due. Each in the circle steels their soul against it.`,`Charisma save, DC <b>${dc}</b> (12 + SP): a success halves the share (round down, at least 1).${st.scepter?' The Scepter of Bozetius halves the necrotic.':''}${st.boon&&[3,4,6,7].includes(st.boon.v)?' <b>Boon.</b> '+esc(RT_BOON[st.boon.v]):''}`)
    +`<div class="tray">${rows}</div><div class="ract">${D?`<p class="sum${rtRv('dsum',st.ddl)}">${T.some(m=>rtSum(m.id,'f')>=6)?'<span class="ko">Exhaustion 6 kills.</span> ':''}Exhaustion adds to what each already has.</p>${after}`:own?go1('drainown','These are my dice'):go1('drain',`Roll the drain (${X}d10 and the saves)`)}</div>`}
  if(ph===5){const n=rtTries().length,more=readyOf(i);
   const bn=st.boon&&st.boon.v,cost=Math.round(p.cost*(1+.25*n)*(bn===2?.5:bn===9?0:1));
-  return head('The awakening',X?`${esc(i.name)} awakens`:`${esc(i.name)} falls asleep`,`${X?`The Soulcore of ${i.name} burns at ${ROMAN[Math.min(X,11)]}.`:`The Soulcore of ${i.name} is empty, and dormant.`} ${A&&X?rtWho(A,1)+' feels it answer, a heartbeat inside the '+(i.base||'item').toLowerCase()+'.':''}`)
+  return head('The awakening',X?`${esc(i.name)} awakens`:`${esc(i.name)} falls asleep`,`${X?`The Soulcore of ${i.name} burns at ${ROMAN[Math.min(X,11)]}.`:`The Soulcore of ${i.name} is empty, and dormant.`} ${A&&X?(RT_DEF.test(A.name)?'The attunee':rtWho(A,1))+' feels it answer, a heartbeat inside the '+(i.base||'item').toLowerCase()+'.':''}`)
    +`<ul class="rsum"><li>${rtVerb(p)==='binds'?'Bound':'Changed'}: <b>${esc(p.label)}</b></li><li>Forge cost: <b>${gp(cost)}</b>${n?` (+${25*n}%, ${n+1} attempts)`:''}${bn===2?' (half refunded)':bn===9?' (refunded)':''}</li><li>Maturation: <b>${bn===5?'none':p.mat}</b>${bn===1?', halved by the boon':''}</li>${bn?`<li>Boon: ${esc(rtBoon(bn,p))}</li>`:''}
     ${(st.back||[]).length?`<li>Back in the inventory: <b>${esc(st.back.join(', '))}</b></li>`:''}${(st.lost||[]).length?`<li>Destroyed: <b>${esc(st.lost.join(', '))}</b></li>`:''}${(st.kept||[]).length?`<li>Saved: <b>${esc(st.kept.join(', '))}</b></li>`:''}
     ${rtTook()}</ul>
@@ -1851,7 +1859,7 @@ function ritClick(t){let d;
  if(a==='role'){const[id,k]=v.split('|'),m=mem(id);if(m&&!(k==='helper'&&rtHelp()&&rtHelp()!==m)&&!(k==='watch'&&m.att))m.role=k;return done()}
  if(a==='att'){const m=mem(v);if(m){const was=m.att;r.members.forEach(x=>x.att=false);m.att=!was}return done()}
  if(a==='rm'){r.members=r.members.filter(m=>m.id!==v);if(RT_SEL===v)RT_SEL=null;return done()}
- if(a==='add'){const m=rtMem({role:v,name:RT_ROLE[v],perf:v==='performer'?2:0});r.members.push(m);RT_SEL=m.id;return done()}
+ if(a==='add'){const m=rtMem({role:v,name:rtNew(r.members),perf:v==='performer'?2:0});r.members.push(m);RT_SEL=m.id;return done()}
  if(a==='alone'){r.members.forEach(m=>{if(m.role!=='leader'&&!m.att)m.role='watch'});return done()}
  if(a==='begin'){const p=rtPlan();if(!p||rtWarn(p).length){toast(p?rtWarn(p)[0].t:'Nothing new to bind.');return true}RT_SEL=null;r.st={phase:1,plan:p,share:rtEven(p.X),bonus:{edge:0,dice:[]}};return done()}
  if(a==='restart'||a==='again'){r.st={phase:0};RT_TYPED='';return done()}
@@ -1885,7 +1893,7 @@ function ritClick(t){let d;
  if(a==='finish'){rtFinish();return done()}
  return true}
 function ritChange(t){const r=R();
- if(t.dataset.rtname){const m=r.members.find(x=>x.id===t.dataset.rtname);if(m){m.name=t.value.trim();save();renderRitual()}}
+ if(t.dataset.rtname){const m=r.members.find(x=>x.id===t.dataset.rtname);if(m){m.name=t.value.trim()||rtNew(r.members.filter(x=>x!==m));save();renderRitual()}}
  else if(t.matches('[data-rtscep]')){r.st.scepter=t.checked;save();renderRitual()}
  else if(t.matches('[data-own]'))t.classList.remove('bad');
 }
