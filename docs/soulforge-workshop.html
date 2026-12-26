@@ -176,6 +176,13 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog textarea{width:100%;height:220px;font:13px ui-monospace,monospace}
 dialog .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 dialog .askopt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;height:auto;padding:12px 14px;border-radius:12px;text-align:left;font:400 15px/1.4 var(--serif);color:var(--ink);white-space:normal}dialog .askopt>b{color:var(--gold-hi,#f6e3a8);font-size:17px}
+.fr.ivr{padding:0;border-radius:var(--cr);flex:none}
+.fr.ivr .cih{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;align-items:baseline;gap:0 8px;width:100%;min-height:44px;height:auto;padding:5px 40px;background:none;border:0;border-radius:var(--cr);filter:none}
+.fr.ivr .ck{font:600 14px/1.35 var(--serif);color:color-mix(in srgb,var(--ess) 70%,transparent)}.fr.ivr.cat .ck{color:color-mix(in srgb,var(--ember) 70%,transparent)}
+.fr.ivr b.t,.fr.ivr.gem b.t{display:block;min-width:0;max-width:100%;padding:0;font:700 15.5px/1.35 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr.ivr .chv{position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border:solid var(--gold);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);opacity:.7}.fr.ivr [aria-expanded=true] .chv{transform:translateY(3px) rotate(225deg)}
+.fr.ivr .ppo,.fr.ivr .gtag{position:absolute;top:22px;right:22px;transform:translate(50%,-50%);line-height:0;pointer-events:none}.fr.ivr button[data-rm]{top:22px;left:22px;transform:translate(-50%,-50%)}.fr.ivr button[data-rm]::before{content:"";position:absolute;inset:-11px}
+.fr.ivr .cib{padding:2px 9% 12px}.fr.ivr .cib .o{display:block}.fr.ivr .cib[hidden]{display:none}
 dialog .asks{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.4;color:var(--ink)}dialog .askc{min-height:44px;margin-top:8px;font-size:15px}
 dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;margin-top:8px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2a1420;border:1px solid var(--red);padding:9px 18px;border-radius:999px;z-index:9;max-width:90vw}
@@ -1110,9 +1117,11 @@ const diaTab=(pp,k)=>`<span class="ptab l" id="gd${k}">${pp?`<span class="dia re
 /* Eric 22/12: PP notation everywhere = the raised sphere « 4 Pp » of the item page */
 const ppOrb=(pp,cls='')=>`<span class="orb${cls?' '+cls:''}" style="--fc:${COL(Math.max(1,Math.min(pp,11)))}" title="${pp} PP"><span class="v"><b>${pp}</b><i>P</i><small>p</small></span></span>`;
 const gemTag=pp=>`<span class="gtag">${gemIcon(pp)}</span>`;
-const gemFrame=(pp,cre,{cls='',id='',sub='',acts='',ess=0}={})=>`<div class="fr gem ${cls}"${id?` id="${id}"`:''}>${gemTag(pp)}${gemBody(pp,cre,ess?'Essence':'Soulgem')}${sub}${acts?`<div class="acts">${acts}</div>`:''}</div>`;
 function gemBody(pp,name,kick='Soulgem'){const c=CRE[name];return `<b class="t"><span class="kick">${kick}</span></b><span class="o"><b>${esc(name||'Unknown creature')}</b>${c?` CR ${esc(c.cr)} · ${esc(c.type)}${c.spirit?' <i>Spirit</i>':''}`:''}</span>`}
-function catFrame(c,acts='',extra='',full){return `<div class="fr cat ${extra}" style="--fc:${COL(c[4])}"><span class="ppo">${ppOrb(c[4])}</span><b class="t" title="${esc(fullName(c))}">${esc(partName(c))}</b><span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''}</span><span class="itm" title="${esc(pathsLabel(c))}">${itemsHtml(c)}</span>${full&&c.t?`<div class="tags">${tagsOf(c).map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}${readingsOf(c)?(full&&c.x.power.desc?`<i class="dsc">${esc(c.x.power.desc)}</i>`:'')+readingsOf(c).map(r=>rdBlock(r,!full,readingsOf(c).length>1,0,true)).join(''):`<div class="e ${full?'':'c'}" title="${esc(c[6])}">${full?'<b>Effect</b> ':''}${esc(c[6])}</div>`}${acts?`<div class="acts">${acts}</div>`:''}</div>`}
+/* Eric 26/12 (13h47): in the inventory, a catalyst, a Soulgem or an Essence is one line, what it is, its name and its PP (two lines at most when the name is long, 13h48); a click unfolds the rest */
+const ciOpen=new Set();
+const ciFrame=(e,kind,label,name,tip,pp,more,u)=>{const o=ciOpen.has(e.u);return `<div class="fr ivr ${kind}${u?' used':''}">${pp}<button type="button" class="cih" data-ci="${e.u}" aria-expanded="${o}" aria-controls="ci-${e.u}" title="${esc(tip)}"><span class="ck">${label}</span><b class="t">${esc(name)}</b><i class="chv"></i></button><button data-rm="${e.u}" aria-label="Remove ${esc(name)}">✕</button><div class="cib" id="ci-${e.u}"${o?'':' hidden'}>${more}</div></div>`};
+const catMore=c=>{const R=readingsOf(c);return `<span class="o"><b>${esc(c[1])}</b> CR ${esc(c[2])} · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''}</span><span class="itm" title="${esc(pathsLabel(c))}">${itemsHtml(c)}</span>${R?R.map(r=>rdBlock(r,true,R.length>1,0,true)).join(''):`<div class="e">${esc(c[6])}</div>`}`};
 /* Eric 25/12, card C: the index card keeps the Workshop card inside the frame (name, creature, power) and puts what serves
    to sort and search in a column on the right, in the muted ink, with no extra colour. Tab on top, PP in a notch of the
    right edge, buttons hanging from the bottom edge as tabs (his sketch). noCre: on a creature's page the creature line goes. */
@@ -1149,10 +1158,9 @@ const xTabs=B=>`<div class="xb n${B.length}">${B.map(([a,v,l])=>`<button type="b
 function idxCard(c,B,noCre){const p=(c.x&&c.x.power)||{},R=readingsOf(c);
  return `<div class="fr cat xk" style="--fc:${COL(c[4])}"><span class="xt"><span class="lb">Catalyst</span></span><span class="xn"><span class="ppo">${ppOrb(c[4])}</span></span><div class="xm"><b class="t" title="${esc(fullName(c))}">${esc(partName(c))}</b>${noCre?'':`<span class="o"><b class="crl" data-pcre="${esc(c[1])}">${esc(c[1])}</b> · ${esc(c[3])}${CRE[c[1]]?.spirit?' <i>Spirit</i>':''} · CR ${esc(c[2])}</span>`}${p.desc?`<i class="dsc">${esc(p.desc)}</i>`:''}${R?R.map(r=>rdBlock(r,false,R.length>1,0,true)).join(''):`<div class="e">${esc(c[6])}</div>`}</div><div class="xc">${idxCols(c)}</div>${xTabs(B)}</div>`}
 function invFrame(e,acts=''){
- const u=usedIn(e.u),usedTxt=u?`<span class="tag">in ${esc(u.i.name)} · ${ROM[u.s]}</span>`:'';
- if(e.k==='c')return catFrame(catOf(e),usedTxt+acts,u?'used':'');
- if(e.k==='g')return gemFrame(e.pp,e.cre,{cls:u?'used':'',acts:usedTxt+acts});
- if(e.k==='e')return gemFrame(e.pp,e.cre,{ess:1,sub:infLine(e.pp),acts:`<button data-infuse="${e.u}">Infuse</button>`+acts});
+ const u=usedIn(e.u),tag=u?`<div class="acts"><span class="tag">in ${esc(u.i.name)} · ${ROM[u.s]}</span></div>`:'';
+ if(e.k==='c'){const c=catOf(e);return ciFrame(e,'cat','Catalyst',partName(c),fullName(c),`<span class="ppo">${ppOrb(c[4])}</span>`,catMore(c)+tag,u)}
+ if(e.k==='g'||e.k==='e'){const x=CRE[e.cre],n=e.cre||'Unknown creature';return ciFrame(e,'gem',e.k==='e'?'Essence':'Soulgem',n,n,gemTag(e.pp),(x?`<span class="o">CR ${esc(x.cr)} · ${esc(x.type)}${x.spirit?' <i>Spirit</i>':''}</span>`:'')+(e.k==='e'?infLine(e.pp)+`<div class="acts"><button data-infuse="${e.u}">Infuse</button></div>`:`<span class="o">${e.pp} PP Soulgem${GEMV[e.pp-1]?' · '+gp(GEMV[e.pp-1]):''}</span>`)+tag,u)}
  return `<div class="fr"><div class="grow">${rawIcon(e.name)}<div><b class="t">${esc(e.cre)} ${esc(e.name)}</b><span class="o">${esc(CRE[e.cre]?.type||'Material')} · raw ingredient, no PP</span></div></div>${acts?`<div class="acts">${acts}</div>`:''}</div>`;
 }
 /* Eric 24/12: one Soulcore per character. Eric 26/12 (1h27): several prototypes can stay in the inventory, only one is worn (c.worn);
@@ -1247,10 +1255,11 @@ function itemContext(i){
 }
 function inspectCard(e){
  const card=e.target.closest('#kList .fr, #invCols .fr');
- if(!card||e.target.closest('button'))return;
+ if(!card||e.target.closest('button:not(.cih)'))return;
  const item=card.dataset.open && ch().items.find(i=>String(i.id)===card.dataset.open);
  if(item)return itemContext(item);
  const text=sel=>card.querySelector(sel)?.textContent;
+ if(card.matches('.ivr.gem'))return context(text('.t'),text('.ck')+' · '+text('.gtag')+' PP',...[...card.querySelectorAll('.o')].map(x=>x.textContent));
  context(text('.t'),card.querySelector('.ppo .orb')?.title||text('.pp'),text('.o'),text('.itm'),text('.e'));
 }
 document.addEventListener('focusin',inspectCard);
@@ -1400,10 +1409,10 @@ function targetNote(){const i=it(),s=i.slots[target.slot],g=s.g&&inv(s.g);return
 function renderInventory(){
  context(store.cur,ch().items.length>1?`1 worn · ${ch().items.length-1} prototype${ch().items.length>2?'s':''}`:'1 Soulcore',ch().inv.length+' components','Select a component to inspect it.');
  const c=ch(),col=(k,l,body,btn='')=>`<div class="col"><h2>${l}${btn}</h2><div class="list">${body}</div></div>`;
- const part=k=>c.inv.filter(e=>e.k===k).map(e=>invFrame(e,`<button data-rm="${e.u}" aria-label="Remove">✕</button>`)).join('')||'<p class="empty">Nothing yet. Find some in the Creature or Catalyst Index.</p>';
+ const part=k=>c.inv.filter(e=>e.k===k).map(e=>invFrame(e)).join('')||'<p class="empty">Nothing yet. Find some in the Creature or Catalyst Index.</p>';
  $('invCols').innerHTML=col('i','Soulcore',c.items.map(itemFrame).join('')+oneNote()+'<button class="npro" data-newproto="1">+ New prototype</button>','')+col('c','Catalysts',part('c'))+col('g','Soulgems & essences',(c.inv.some(e=>e.k==='g'||e.k==='e')?part('g')+part('e').replace(/<p class="empty">.*<\/p>/,''):part('g')));
  $('charSel').innerHTML=Object.keys(store.chars).map(n=>`<option ${n===store.cur?'selected':''}>${esc(n)}</option>`).join('');
- $('invCols').querySelectorAll('.fr').forEach(el=>el.tabIndex=0);
+ $('invCols').querySelectorAll('.fr:not(.ivr)').forEach(el=>el.tabIndex=0);
 }
 /* ---------- Soulforged item ---------- */
 const keyOf=s=>JSON.stringify({g:s.g||null,c:s.c||null});
@@ -2073,6 +2082,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#toast'))DENY='';
  if((d=t.closest('[data-pcre]'))){curCre=d.dataset.pcre;$('cQ').value='';go('creatures');return}
  if((d=t.closest('[data-soulc]'))){addCat(d.dataset.soulc,1);return}
  if((d=t.closest('[data-invc]'))){addCat(d.dataset.invc,0);return}
+ if((d=t.closest('[data-ci]'))){const u=d.dataset.ci,o=!ciOpen.has(u);o?ciOpen.add(u):ciOpen.delete(u);d.setAttribute('aria-expanded',o);$('ci-'+u).hidden=!o;return}
  if((d=t.closest('[data-infuse]'))){infuse(d.dataset.infuse);return}
  if((d=t.closest('[data-soulg]'))){addGem(d.dataset.soulg,1);return}
  if((d=t.closest('[data-invg]'))){addGem(d.dataset.invg,0);return}
