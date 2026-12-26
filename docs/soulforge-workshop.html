@@ -733,6 +733,9 @@ details.kmore .filters{margin:8px 10px 10px}
 .forge .sheetb{min-width:0;min-height:30px;padding:3px 14px;font:600 13.5px var(--serif);border-width:1px;background:transparent;color:var(--mut)}
 .forge .sheetb:hover{color:var(--ink)}
 #sheetDlg .btns button{white-space:nowrap}
+/* FH-COMPANION BRIDGE: inside the companion, no site header and no character switch */
+body.in-companion .fh-masthead,body.in-companion #forge-context,body.in-companion .invh label,body.in-companion #charSel,body.in-companion #bNew,body.in-companion #bDel,body.in-companion #bExp,body.in-companion #bImp,body.in-companion .invh .note{display:none!important}
+body.in-companion.fh-workshop{padding-top:0}body.in-companion{--fhsn-top:0px}
 </style>
 </head>
 <body class="fh-workshop">
@@ -1092,11 +1095,14 @@ function demo(){
  a.slots=[{g:g4,c:c4},{g:g2,c:c2},{g:g1,c:c1}].map((s,i)=>({...s,bound:i<2?{g:s.g,c:s.c}:null}));
  return{inv,items:[a],curItem:a.id,fast:'c'};
 }
-let store=null;try{store=JSON.parse(localStorage.getItem(LS))}catch(e){}
+/* FH-COMPANION BRIDGE (1/4): opened from the companion, the workshop works on the companion's character.
+   It gets that character from the parent page, sends every change back, and never touches this browser's own workshop save. */
+const EMB=window.parent!==window&&window.name==='fh-companion';let BR=null;
+let store=null;if(!EMB)try{store=JSON.parse(localStorage.getItem(LS))}catch(e){}
 if(!store||!store.chars||!Object.keys(store.chars).length)store={cur:'Bob (example)',chars:{'Bob (example)':demo()}};
 if(!store.chars[store.cur])store.cur=Object.keys(store.chars)[0];
 const ch=()=>store.chars[store.cur];
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
+const save=()=>{if(EMB){bridgeOut();return}try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
 function it(){const c=ch();let x=c.items.find(i=>i.id===c.curItem);if(!x){x=c.items[0];if(!x){x=blankItem();c.items.push(x)}c.curItem=x.id}return x}
 const inv=u=>ch().inv.find(x=>x.u===u);
 const catOf=e=>BY.get(e.key);
@@ -1655,7 +1661,8 @@ const rtMem=o=>({id:rtId(),name:'',role:'performer',att:false,tool:0,perf:0,save
 /* Eric 26/12 (1h00): the names are Participant 1, 2, 3, 4 until the table types its own; the role in large, the name smaller below (1h01). */
 const RT_DEF=/^Participant \d+$/;
 const rtNew=ms=>{let n=1;while(ms.some(m=>m.name==='Participant '+n))n++;return 'Participant '+n};
-function newRite(){return{v:2,members:[rtMem({role:'leader',name:'Participant 1',tool:5,save:3}),rtMem({role:'performer',name:'Participant 2',att:true,perf:2,save:1}),rtMem({role:'helper',name:'Participant 3',save:0}),rtMem({role:'performer',name:'Participant 4',perf:5,save:4})],st:{phase:0}}}
+/* FH-COMPANION BRIDGE (2/4): the companion's character is the attunee, with their own Performance and Charisma save */
+function newRite(){if(EMB&&BR&&BR.me)return{v:2,members:[rtMem({role:'leader',name:'Participant 1',tool:5,save:3}),rtMem({role:'performer',name:BR.name,att:true,perf:BR.me.perf,tool:BR.me.tool,save:BR.me.save}),rtMem({role:'helper',name:'Participant 3',save:0})],st:{phase:0}};return{v:2,members:[rtMem({role:'leader',name:'Participant 1',tool:5,save:3}),rtMem({role:'performer',name:'Participant 2',att:true,perf:2,save:1}),rtMem({role:'helper',name:'Participant 3',save:0}),rtMem({role:'performer',name:'Participant 4',perf:5,save:4})],st:{phase:0}}}
 function rtMigrate(r){const map={leader:'leader',assistant:'helper',ritualist:'performer',outside:'watch'};let hp=0;
  const ms=(r.members||[]).map(m=>{let role=map[m.role]||'performer';if(role==='helper'&&hp++)role='performer';return rtMem({id:m.id||rtId(),name:m.name||'',role,att:!!m.att,tool:m.role==='leader'?+m.bonus||0:0,perf:m.role==='ritualist'?+m.bonus||0:0,save:+m.save||0})});
  if(!ms.some(m=>m.role==='leader'))ms.unshift(rtMem({role:'leader',name:'Soulforger',tool:5,save:3}));
@@ -1913,7 +1920,7 @@ function rtDrain(own){const st=R().st,X=st.plan.X,dc=12+X,T=rtIn().filter(m=>{co
   let f=ok?rtHalf(s.f):s.f;const bn=st.boon&&st.boon.v;if(bn===3)d=rtHalf(d);if(bn===6)d=0;if(bn===4)f=Math.max(0,f-1);if(bn===7)f=0;
   const span=RT_MS()+(dice.length+1)*42;at+=span+(k?140:0);
   D[m.id]={sh:{...s},dice:own?[]:dice,sum,sv,st:stt,ok,d,f,dl:own?0:(at+120)/1000};keys.push('dr'+m.id)}
- st.drain=D;st.ddl=own?0:(at+300)/1000;keys.push('dsum');if(!own)rtRoll(keys,at+300);return true}
+ st.drain=D;st.ddl=own?0:(at+300)/1000;keys.push('dsum');if(!own)rtRoll(keys,at+300);if(EMB)bridgeDrain(D);return true}
 function rtFinish(){const st=R().st;st.lost=[];st.kept=[];st.back=[];
  for(const x of st.plan.set){const s=it().slots[x.k],g=x.g&&inv(x.g)?x.g:null,c=g&&x.c&&inv(x.c)?x.c:null;if(s)s.bound=g?{g,c}:null}
  for(const x of st.plan.set){if(x.oc&&inv(x.oc))st.back.push(rtPiece(x.oc));if(x.og&&inv(x.og)){(st.saved?st.kept:st.lost).push(rtPiece(x.og));if(!st.saved)rtKill(x.og)}}
@@ -2043,6 +2050,31 @@ function openSheet(){const i=it(),dl=$('sheetDlg');if(!dl)return;
  if(!dl.open)dl.showModal()}
 
 
+/* ---------- FH-COMPANION BRIDGE (3/4): what the companion shows of each forged item ---------- */
+const brN=t=>{const m=String(t||'').match(/(\d+)\s*(?:\/|per )\s*(long|short) rest/i);return m?{n:+m[1],per:m[2].toLowerCase()}:null};
+function bridgeItem(i){
+ const v=shForged(i),X=Math.min(itemPP(v),11),pot=potentOn(v),powers=[];
+ v.slots.forEach((s,k)=>{const c=s.c&&inv(s.c),row=c&&catOf(c);if(!row)return;
+  const rd=rdFor(row,v.type),p=row.x.power||{};let how='',text=String(row[6]||''),u=null;
+  if(rd){how=rd.workshop_lines[0];text=rd.workshop_lines[1];const ut=rd.uses_text||'';if(ut&&text.endsWith(' · '+ut))text=text.slice(0,-ut.length-3);u=brN(ut)}
+  if(!u&&p.uses)u={n:p.uses,per:p.track==='short rest'?'short':'long'};
+  if(u)u.n+=xcExtra(v,k);
+  powers.push({id:'c'+s.c,kind:'catalyst',name:partName(row),cre:row[1],pp:row[4],how:spText(how,X,pot),text:spText(text,X,pot),note:shStrip(catNotes(v,k)),uses:u})});
+ const seen={};
+ for(const [lv,rn,t] of TIERS){if(X<lv||t.artifact)continue;const a=(v.aw||{})[lv]||{};
+  for(const rk of ['ma','mi']){const b=boostOf(v,rk,a[rk]);if(!b)continue;const u=brN(b.uses);
+   if(seen[b.name]){if(u&&seen[b.name].uses)seen[b.name].uses.n+=u.n;continue}
+   powers.push(seen[b.name]={id:'b'+b.name,kind:'boost',name:b.name,rank:RANK[rk],aw:rn,how:boostLine(b),text:spText(String(b.text||''),X,pot).replace(/\bthe Soulcore Power \(SP\)/g,`the Soulcore Power (${X})`),uses:u})}}
+ const missing=TIERS.filter(([lv,,t])=>X>=lv&&!t.artifact&&!tierDone(v,t)).map(([,rn])=>rn);
+ return{id:i.id,name:i.name,type:SH_TYPE[i.type]||'',base:i.base||'',path:i.path||'',sp:X,dc:(pot?11:10)+X,atk:X+2,rar:X?TIER[X]:'',dead:isDead(i),worn:wornOf(ch())===i,
+  edges:boostSummary(v,X).edges,powers,missing,pending:pendingOf(i).length,sheet:sheetTxt(sheetData(i,'forged'))}}
+function bridgeState(){const c=ch(),free=c.inv.filter(e=>!usedIn(e.u)&&(e.k==='g'||e.k==='c'));
+ return{items:c.items.filter(i=>i.slots.some(s=>s.bound&&s.bound.c)).map(bridgeItem),
+  ready:c.items.map(i=>({name:i.name,n:pendingOf(i).length})).filter(x=>x.n),
+  stock:free.map(e=>e.k==='g'?{k:'g',cre:e.cre,pp:e.pp}:{k:'c',name:partName(catOf(e)),cre:catOf(e)[1],pp:ppOf(e)})}}
+function bridgeOut(){if(BR)parent.postMessage({fh:'forge',id:BR.id,raw:JSON.parse(JSON.stringify(ch())),view:bridgeState()},'*')}
+function bridgeDrain(D){const m=BR&&R().members.find(x=>x.att),d=m&&D[m.id];if(d)parent.postMessage({fh:'drain',id:BR.id,necrotic:d.d,exhaustion:d.f,item:it().name},'*')}
+
 /* ---------- routing & render ---------- */
 const VIEWS=['creatures','catalysts','inventory','item','ritual'];
 let view='item';
@@ -2140,6 +2172,15 @@ $('dOk').onclick=()=>{
  dlg.close();target=null;save();render()};
 $('dIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('dOk').click()});
 const ro=new ResizeObserver(()=>requestAnimationFrame(drawLinks));ro.observe($('itemp'));
+/* FH-COMPANION BRIDGE (4/4) */
+if(EMB){document.body.classList.add('in-companion');document.querySelectorAll('a[href*="chapters/"]').forEach(a=>{a.target='_blank';a.rel='noopener'});
+ addEventListener('message',e=>{const m=e.data;if(e.source!==parent||!m||m.fh!=='open')return;
+  const raw=m.raw&&Array.isArray(m.raw.inv)&&Array.isArray(m.raw.items)&&m.raw.items.length?m.raw:null,x=raw?null:{...blankItem(),name:'My Soulcore'};
+  BR={id:m.id,name:m.name,me:m.me};store={cur:m.name,chars:{[m.name]:raw||{inv:[],items:[x],curItem:x.id,worn:x.id,fast:'c'}}};
+  const mb=ch().items.flatMap(i=>i.rite&&!(i.rite.st&&i.rite.st.phase)?i.rite.members||[]:[]).filter(q=>q.att);
+  mb.forEach(q=>{q.name=m.name;q.perf=m.me.perf;q.save=m.me.save;q.tool=m.me.tool});
+  save();go(m.view||'item')});
+ parent.postMessage({fh:'ready'},'*')}
 go(location.hash.slice(1)||'item');
 }
 
