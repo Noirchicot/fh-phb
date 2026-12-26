@@ -55,10 +55,20 @@ if len(sys.argv) == 3 and sys.argv[1] == "--preview":
     (O / "soulforge-workshop.html").write_text(w)
     files = ["destiny/destiny-data.js", "destiny/icon-192.png", "soulforge-data.js", "soulcore-boosts.js", "stylesheets/fh-sidenav.css",
              "javascripts/fh-soulforge-core.js", "javascripts/fh-static-dice.js", "fonts/Cinzel Decorative Bold.woff2"]
-    files += [str(p.relative_to(D)) for g in ("assets/audio/dice/*.mp3", "assets/img/soulforge/*.webp", "assets/img/tarot/major/*.jpg", "assets/img/tarot/major/thumbs/*.jpg", "assets/img/tarot/minor/*.jpg") for p in sorted(D.glob(g))]
+    files += [str(p.relative_to(D)) for g in ("assets/audio/dice/*.mp3", "assets/img/soulforge/*.webp") for p in sorted(D.glob(g))]
     for f in files:
         (O / f).parent.mkdir(parents=True, exist_ok=True); shutil.copy(D / f, O / f)
-    print(O, len(files) + 3, "files", sum(p.stat().st_size for p in O.rglob("*") if p.is_file()) // 1024, "KB")
+    # the tarot cards, resized, in one file: fewer files to publish
+    import base64, io, json
+    from PIL import Image
+    def jpg(path, w):
+        im = Image.open(path).convert("RGB"); b = io.BytesIO()
+        im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(b, "JPEG", quality=80)
+        return "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()
+    imgs = {"../" + str(p.relative_to(D)): jpg(p, w) for g, w in (("major/thumbs", 96), ("major", 360), ("minor", 240)) for p in sorted((D / "assets/img/tarot" / g).glob("*.jpg"))}
+    (O / "tarot.js").write_text("window.FH_DESTINY_IMG=" + json.dumps(imgs) + ";")
+    h = (O / "index.html").read_text(); (O / "index.html").write_text(h.replace('<script src="demo.js">', '<script src="tarot.js"></script>\n<script src="demo.js">'))
+    print(O, len(files) + 4, "files", sum(p.stat().st_size for p in O.rglob("*") if p.is_file()) // 1024, "KB")
 else:
     (D / "companion").mkdir(exist_ok=True); (D / "companion/index.html").write_text(s)
     (D / "companion/demo.js").write_text("/* The preview starts on a sample character; the site starts empty. */\n")
