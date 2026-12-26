@@ -175,6 +175,7 @@ dialog{background:#111833;color:var(--ink);border:1px solid var(--line);border-r
 dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog textarea{width:100%;height:220px;font:13px ui-monospace,monospace}
 dialog .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+dialog .askopt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;height:auto;padding:12px 14px;border-radius:12px;text-align:left;font:400 15px/1.4 var(--serif);color:var(--ink);white-space:normal}dialog .askopt>b{color:var(--gold-hi,#f6e3a8);font-size:17px}
 dialog .asks{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.4;color:var(--ink)}dialog .askc{min-height:44px;margin-top:8px;font-size:15px}
 dialog .plist{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto;margin-top:8px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2a1420;border:1px solid var(--red);padding:9px 18px;border-radius:999px;z-index:9;max-width:90vw}
@@ -1532,22 +1533,36 @@ function openDlg(m,title,note,{input=false,text=null,list=null}={}){mode=m;$('dT
 /* Eric 26/12 (1h24): « − » on a catalyst or a gem says first what it leads to; both resets ask before they erase. */
 let askFn=null;
 function ask(title,lines,ok,fn,check=''){openDlg('ask',title,'');askFn=fn;$('dN').innerHTML=`<ul class="asks">${lines.filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ul>${check?`<label class="f chk askc"><input type="checkbox" id="dCk"> ${check}</label>`:''}`;$('dOk').textContent=ok}
-/* the slot as it will be, read by the same plan as the rite */
+/* Eric 26/12 (1h32): « − » asks whether it is a replacement or an undo; a bound piece can also be taken out by a rite.
+   Each choice says what it leads to. The removal is read on a copy of the item, by the same plan as the rite. */
 function takeOut(k,part){
- const i=it(),s=i.slots[k],b=s.bound||{},e=inv(s[part]);if(!e)return;
- const act=x=>{if(part==='c')x.c=null;else dropGem(x)},n=JSON.parse(JSON.stringify(i));act(n.slots[k]);
+ const i=it(),s=i.slots[k],b=s.bound||{},e=inv(s[part]),o=part==='c'?'g':'c';if(!e)return;
  const nm=u=>{const x=inv(u);return x.k==='c'?`<b>${esc(partName(catOf(x)))}</b>`:`the <b>${x.pp} PP Soulgem</b>${x.cre?` (${esc(x.cre)})`:''}`},cap=x=>x[0].toUpperCase()+x.slice(1);
- const was=isBound(s,part),p=rtPlan(n),x=p&&p.set.find(y=>y.k===k),L=[],A=itemPP(i),B=itemPP(n);
- if(!was)L.push(`${cap(nm(s[part]))} is not bound yet: it goes back to the inventory, and nothing is lost.`);
- if(part==='g'&&s.c&&inv(s.c))L.push(n.slots[k].c?`${nm(s.c)} stays in the slot and waits for another Soulgem.`:was?`${nm(s.c)} comes out with it.`:'');
- if(x&&x.kind==='removal'){
-  const c=x.oc&&inv(x.oc),g=x.og&&inv(x.og);
-  L.push(`${was?'It is bound: taking it out needs a rite':`The slot then plans to take out ${nm(c?x.oc:x.og)}, which is bound: this needs a rite`}, forge DC <b>${12+p.X}</b>, with its gold${p.X?' and its drain':''}.`);
-  L.push(`Success: ${c?`${nm(x.oc)} comes back to you${g?', and ':''}`:''}${g?`${nm(x.og)} is destroyed, unless you beat the DC by 5`:''}.`);
-  L.push(rtOut(p)?`Failure by 5 or more: ${c?`${nm(x.oc)} is destroyed`:'the forge turns on you'}${p.X?`, and everyone in the circle takes ${p.X}d10 necrotic`:''}.`:'Failure by 5 or more: a mishap, since this rite also binds.')}
- if(B<A){const T=TIERS.filter(([lv])=>A>=lv&&B<lv).map(t=>t[1]);L.push(`Soulcore Power falls from ${A} to <b>${B} SP</b>${T.length?`: Awakening${T.length>1?'s':''} ${T.length>1?T.slice(0,-1).join(', ')+' and '+T[T.length-1]:T[0]} close${T.length>1?'':'s'}`:''}.`)}
- if(was)L.push('Nothing is final before the rite: put it back in its slot to cancel.');
- ask(`Take out the ${part==='c'?'catalyst':'Soulgem'}?`,L,'Take it out',()=>act(it().slots[k]))}
+ const was=isBound(s,part),free=u=>u&&inv(u)&&(!usedIn(u)||(usedIn(u).i===i&&usedIn(u).s===k)),opts=[],word=part==='c'?'catalyst':'Soulgem';
+ const other=s[o]&&inv(s[o]);
+ opts.push(['Replace it',[`Choose another ${word}${part==='g'&&other?`, of ${ppOf(other)} PP or more`:''}. ${other?`${cap(nm(s[o]))} stays in the slot.`:''}`,
+  was?(part==='c'?`${nm(s.c)} comes back to you once the rite succeeds.`:`${cap(nm(s.g))} is destroyed once the rite succeeds, unless you beat the forge DC by 5.`):`${cap(nm(s[part]))} goes back to the inventory, and nothing is lost.`,
+  was?'It needs a rite, at the SP the item will have. Failure by 5 or more: a mishap.':''],()=>setTimeout(()=>part==='c'?pickCat(k):pickGem(k),0)]);
+ const back=!was&&b[part]&&free(b[part]);
+ if(!was&&(back||!b[part])){
+  /* the piece that was bound returns; if it no longer matches the other new piece, the whole slot returns to its bound state */
+  const pair=back&&other&&(part==='c'?ppOf(inv(b.c))>ppOf(other):ppOf(other)>ppOf(inv(b.g))),both=pair&&(!b[o]||free(b[o]));
+  opts.push(['Undo',[back?`${cap(nm(b[part]))} returns to its slot, still bound. No rite is needed for it.`:`${cap(nm(s[part]))} was not bound yet: it goes back to the inventory, and nothing is lost.`,
+   pair?`${cap(nm(s[o]))} does not match it, and goes back to the inventory too.`:!back&&other&&part==='g'?`${nm(s.c)} stays in the slot and waits for another Soulgem.`:''],
+   ()=>{const x=it().slots[k];if(back){x[part]=b[part];if(pair)x[o]=both?b[o]||null:null}else x[part]=null}])}
+ else{
+  const act=x=>{if(part==='c')x.c=null;else dropGem(x)},n=JSON.parse(JSON.stringify(i));act(n.slots[k]);
+  const pl=rtPlan(n),x=pl&&pl.set.find(y=>y.k===k),L=[],A=itemPP(i),B=itemPP(n);
+  if(x&&x.kind==='removal'){const c=x.oc&&inv(x.oc),g=x.og&&inv(x.og);
+   if(part==='g'&&c)L.push(`${nm(x.oc)} comes out with it.`);
+   L.push(`It needs a rite, forge DC <b>${12+pl.X}</b>, with its gold${pl.X?' and its drain':''}.`);
+   L.push(`Success: ${c?`${nm(x.oc)} comes back to you${g?', and ':''}`:''}${g?`${nm(x.og)} is destroyed, unless you beat the DC by 5`:''}.`);
+   L.push(rtOut(pl)?`Failure by 5 or more: ${c?`${nm(x.oc)} is destroyed`:'the forge turns on you'}${pl.X?`, and everyone in the circle takes ${pl.X}d10 necrotic`:''}.`:'Failure by 5 or more: a mishap, since this rite also binds.')}
+  if(B<A){const T=TIERS.filter(([lv])=>A>=lv&&B<lv).map(t=>t[1]);L.push(`Soulcore Power falls from ${A} to <b>${B} SP</b>${T.length?`: Awakening${T.length>1?'s':''} ${T.length>1?T.slice(0,-1).join(', ')+' and '+T[T.length-1]:T[0]} close${T.length>1?'':'s'}`:''}.`)}
+  L.push('Nothing is final before the rite: put it back in its slot to undo.');
+  opts.push(['Take it out',L,()=>act(it().slots[k])])}
+ openDlg('pick','What do you want to do?','',{list:opts.map(([t,L,fn])=>({html:`<button class="askopt" data-opt="${t.split(' ')[0].toLowerCase()}"><b>${t}</b>${L.filter(x=>x.trim()).map(x=>`<span>${x}</span>`).join('')}</button>`,fn}))});
+ $('dN').innerHTML=`${cap(nm(s[part]))}, ${was?'bound in':'set but not bound in'} slot ${ROM[k]}.`;$('dCancel').textContent='Cancel'}
 function resetShop(){
  const c=ch(),i=it(),L=c.items.filter(x=>x.lock),o=c.items.length-1-L.length;if(i.lock){toast(LOCKED);return}
  ask('Reset the Workshop?',[`<b>${esc(i.name)}</b> is emptied: its name, type, path, boosts and rite are erased.`,'Its Soulgems and catalysts stay in the inventory.','This can’t be undone.'],'Reset Workshop',()=>{
