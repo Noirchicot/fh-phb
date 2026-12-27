@@ -72,6 +72,12 @@ h2,.h2{font-size:17px;font-weight:700;color:var(--text);letter-spacing:.03em}
 /* ── un ou deux écrans du builder (375 × 560 blg chacun) ── */
 .app{position:relative;display:flex;gap:12px;width:560px;height:var(--H,836px);zoom:var(--k,1);margin:0 auto}
 .dbl .app{width:1132px}
+/* dans l'app, une barre de défilement prendrait 15 px à la fenêtre étroite, et changerait l'échelle en se dépliant */
+.en-app{scrollbar-width:none}
+/* le décor est celui de la fiche dépliée, dès le départ : la fenêtre le découvre, elle ne l'agrandit pas */
+.en-app .sky{right:auto;width:max(100vw,calc(1132px*var(--k,.88) + 16px))}
+/* pendant qu'elle glisse, rien dans la page ne suit la largeur de la fenêtre : elle ne se redessine pas à chaque pas */
+.glisse body{width:calc(1132px*var(--k) + 16px)}.glisse :is(.head,.rail)::before{left:-1200px;right:-1200px}
 .main,.side{width:560px;height:100%;display:flex;flex-direction:column;gap:var(--g);flex:none}
 .app:not(.dbl *) .side{display:none}
 .main>*{flex-shrink:0}
