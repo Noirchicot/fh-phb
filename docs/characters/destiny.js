@@ -104,7 +104,7 @@ export function useDie(i) {
 }
 export const enMain = () => F.rules === "srd" ? [] : SIDES.map((s, i) => ({ i, s })).filter(({ i }) => D.dice[i]);
 /** Le dé choisi dans les options d'un jet : il suit le d20 et s'ajoute à son total. */
-export const ajouteDestin = (i, nom, total) => D.dice[i] && roll(i, { nom, total });
+export const ajouteDestin = (i, nom, total, suite) => D.dice[i] && roll(i, { nom, total, suite });
 function roll(i, test) {
   const s = SIDES[i], r = rnd(s), before = D.pts, prix = A.n === "XVIII" ? r - 1 : r, cout = `−${prix} Point${prix > 1 ? "s" : ""}${prix < r ? ", The Moon" : ""}`; retiens(`Destiny d${s} rolled`); D.dice[i] = false; paintDestiny();
   show(test ? test.nom : "Destiny d" + s, r === s ? "Arcane Critical Success" : r === 1 ? "Arcane Critical Failure" : test ? `${test.total} + Destiny d${s}: ${r}, ${cout}` : `+${r} to your d20 test, ${cout}`, test && r > 1 && r < s ? test.total + r : r, [{ sides: s, result: r, material: "gold" }], r === s ? "crit" : r === 1 ? "fumble" : "", () => {
@@ -117,7 +117,7 @@ function roll(i, test) {
         [btn("Accept", "ok", () => { const g = gain(1); say(`d${s}: 1 accepted`); paintDestiny(); settle(g, "You gain 1 Point"); }), btn("Invoke Chaos", "ko", () => invoke())]);
     } else {
       const left = before - prix; D.pts = Math.max(0, left); say(`d${s}: +${r}, ${cout}`); paintDestiny();
-      if (left <= 0) overreach(-left);
+      if (left <= 0) overreach(-left); else test?.suite?.(test.total + r);
     }
   });
 }

@@ -12,12 +12,14 @@ import { G, initGear } from "./coffre.js";
 import { initHP, fermer } from "./hitpoints.js";
 import { porte, carteCampagne, gardePortrait, enclume } from "./campagne.js";
 import { initDice, fermer as fermerDes } from "./dice.js";
+import { initInspiration, jet } from "./inspiration.js";
 import { d20, damage, fmt, num, dit, token, optTest, optAttaque, optDegats } from "./jets.js";
 import { avec } from "./menu.js";
 import { NOMS, AB, groupesDe } from "./calcul.js";
 import { pageSorts } from "./page-sorts.js";
 import { brancher, pageTraits, liste, parAction, opportunite, tous } from "./page-traits.js";
 import { choisir, sure } from "./portrait.js";
+import { bandeau, brancherCiel, aube, veilleur } from "./ciel.js";
 
 const srd = () => F.rules === "srd", GROUPES = () => groupesDe(F.rules), PASSIFS = () => (srd() ? ["Perception", "Insight", "Investigation"] : ["Vigilance", "Delve", "Survival", "Insight", "Investigation"]);
 const COMBAT = ["Attack", "Dash", "Disengage", "Dodge", "Grapple", "Help", "Hide", "Improvise", "Influence", "Magic", "Ready", "Search", "Shove", "Study", "Utilize"];
@@ -28,7 +30,7 @@ const groupe = (i) => (GROUPES()[i][1] ? GROUPES()[i][1].map(skill) : F.tools);
 const GLYPH = { slashing: "M4 20C10 16 16 10 20 3M3 13C7 11 11 7 13 3M11 21c4-2 8-6 10-10", bludgeoning: "M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8M12 10.2a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 0 0 0-3.6", piercing: "M3 21L20 4M20 4l-7 2M20 4l-2 7M4 15l5 5", radiant: "M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" };
 const glyph = (t) => glyphe(GLYPH[t] || GLYPH.radiant), glyphe = (d) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(s.namespaceURI, "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", d); s.append(p); return s; };
 
-const dot = (t) => el("span", { cls: "rd", "data-t": t || "0", role: "img", "aria-label": t === "½" ? "Half proficiency" : t ? "Proficient" : "Not proficient" });
+const dot = (t) => el("span", { cls: "rd", "data-t": t || "0", role: "img", "aria-label": t === "½" ? "Half proficiency" : t === "2" ? "Expertise" : t ? "Proficient" : "Not proficient" });
 
 /* ══ LES PARCHEMINS ════════════════════════════════════════════════════════ */
 /* la Rage ajoute 2 aux dégâts des attaques de Force, puis 3 et 4 avec les niveaux */
@@ -81,9 +83,9 @@ function shortRest() {
     el("div", { cls: "row" }, pieces.map(([f, , i]) => btn(`Spend a d${f}`, "ok", () => { S.hd[i]--; S.hp = Math.min(F.max, S.hp + damage("Hit Die", [1, f, con], "healing")); paint(); shortRest(); }, !S.hd[i] || S.hp >= F.max)), btn("Finish the rest", "info", fini)));
 }
 function longRest() {
-  const las = S.exh > 0; repos(false); Object.assign(S, { hp: F.max, temp: 0, hd: F.hd.map(([, n]) => n), exh: Math.max(0, S.exh - 1), slots: S.slots.map(() => 0), sr: false, rage: false, conc: null });
+  const las = S.exh > 0, insp = srd() && F.insp && !S.insp, ciel = aube(); repos(false); if (insp) S.insp = true; Object.assign(S, { hp: F.max, temp: 0, hd: F.hd.map(([, n]) => n), exh: Math.max(0, S.exh - 1), slots: S.slots.map(() => 0), sr: false, rage: false, conc: null });
   const g = srd() ? { got: 0 } : restDestiny(); paint(); page();
-  show("Long Rest", `Hit Points, Hit Dice${F.mag ? ", spell slots" : ""} and limited uses are back${las ? ", −1 Exhaustion" : ""}${g.got ? `, +${g.got} Destiny Point${g.got > 1 ? "s" : ""} (Potency ${parRepos()})` : ""}`, F.max, [], "", () => g.vibs && vibrate(g));
+  show("Long Rest", `Hit Points, Hit Dice${F.mag ? ", spell slots" : ""} and limited uses are back${insp ? ", +Heroic Inspiration" : ""}${las ? ", −1 Exhaustion" : ""}${g.got ? `, +${g.got} Destiny Point${g.got > 1 ? "s" : ""} (Potency ${parRepos()})` : ""}${ciel ? ", a new sky to roll" : ""}`, F.max, [], "", () => g.vibs && vibrate(g));
 }
 const RULES = "https://noirchicot.github.io/fh-phb/";
 const link = (t, h, c = "info") => el("a", { cls: "btn " + c, href: h, target: "_blank", rel: "noopener" }, t);
@@ -99,15 +101,15 @@ function caracs() {
   $("prof").replaceChildren(...["Armor", "Weapons", "Tools", "Languages"].map((h, i) => el("div", { cls: "rw" }, el("span", { cls: "lb" }, h), el("span", { cls: "v", title: F.train[i] }, F.train[i]))));
 }
 
-const skillRow = ([n, ab, m, t]) => m == null ? el("div", { cls: "sk tr on" }, dot("1"), el("span", { cls: "n" }, n), el("em", {}, "Trained"))
-  : avec(el("button", { cls: "sk" + (t ? " on" : ""), "aria-label": `Roll ${n}, ${dit(m)}`, on: () => d20(n, m) }, dot(t), el("small", {}, ab), el("span", { cls: "n" }, n), el("span", { cls: "r" }, num(m))), () => optTest(n, m));
+const skillRow = ([n, ab, m, t]) => m == null ? el("div", { cls: "sk tr on" }, dot("1"), el("span", { cls: "n", title: n }, n), el("em", {}, "Trained"))
+  : avec(el("button", { cls: "sk" + (t ? " on" : ""), "aria-label": `Roll ${n}, ${dit(m)}`, on: () => d20(n, m) }, dot(t), el("small", {}, ab), el("span", { cls: n.length > 20 ? "n lg" : "n" }, n), el("span", { cls: "r" }, num(m))), () => optTest(n, m));
 const skh = () => el("div", { cls: "skh", "aria-hidden": "true" }, el("span"), el("span", {}, "Mod"), el("span", {}, "Skill"), el("span", {}, "Bonus"));
 const passives = () => el("div", { cls: "pas" }, el("span", { cls: "lb" }, "Passive"), PASSIFS().map((n) => { const [, , m] = skill(GROUPES().flatMap((g) => g[1] || []).find((x) => x[0] === n)); return el("span", {}, n, el("b", {}, String(10 + m))); }));
 function skills() {
-  const l = groupe(S.grp), a = l.slice(0, 4), b = l.slice(4), cell = (x) => (x ? skillRow(x) : el("span"));
+  const l = groupe(S.grp), n = Math.max(4, Math.ceil(l.length / 2)), rangs = [...Array(n).keys()], a = l.slice(0, n), b = l.slice(n), cell = (x) => (x ? skillRow(x) : el("span")); // quatre lignes au moins, plus quand les outils débordent
   $("skills").replaceChildren(passives(),
     el("div", { cls: "grp", role: "tablist", "aria-label": "Skill groups" }, GROUPES().map(([g], i) => el("button", { role: "tab", "aria-selected": String(i === S.grp), on: () => { S.grp = i; skills(); } }, g))),
-    el("div", { cls: "sks" }, skh(), [0, 1, 2, 3].map((i) => cell(a[i])), skh(), [0, 1, 2, 3].map((i) => cell(b[i]))));
+    el("div", { cls: "sks", style: `--n:${n}` }, skh(), rangs.map((i) => cell(a[i])), skh(), rangs.map((i) => cell(b[i]))));
 }
 
 const beads = (n, spent) => Array.from({ length: n }, (_, i) => el("i", { cls: i >= n - spent ? "no" : null }));
@@ -148,7 +150,7 @@ const PAGES = {
 };
 const cur = () => (dbl ? S.side : S.tab);
 function page() {
-  reserves();
+  reserves(); bandeau();
   const p = $("page"), t = TABS[cur()], keep = p.dataset.t === t ? p.querySelector(".rouleau")?.scrollTop : 0;
   p.dataset.t = t; if (!dbl && t === "Skills") return p.replaceChildren();
   p.replaceChildren(t === "Gear" ? gearScreen({ attaque: (n) => F.att.find((x) => x.name === n), carte: weaponCard, redessiner, chiffres }) : el("section", { cls: "p pan" }, el("div", { cls: "rouleau" }, PAGES[t]())));
@@ -167,13 +169,13 @@ function arrange() {
   root.classList.toggle("dbl", dbl); root.classList.toggle("dopen", D.open && !srd()); root.classList.toggle("gear1", gear);
   if (dbl) $("side").append($("rail"), $("page")); else { m.prepend($("rail")); m.append($("page")); }
   m.querySelector(".head").hidden = gear; $("abil").hidden = seul; m.querySelector(".vital").hidden = gear; m.querySelector(".duo").hidden = seul; $("dest").hidden = gear || srd(); $("dpan").hidden = gear || srd() || !D.open; $("skills").hidden = seul; $("page").hidden = !dbl && !seul;
-  m.classList.toggle("seul", seul); $("res").hidden = seul && t !== "Actions";
+  m.classList.toggle("seul", seul); $("res").hidden = seul && t !== "Actions"; $("ciel").hidden = !veilleur() || gear || (seul && t === "Traits");
   $("lune").firstChild.textContent = dbl ? "Single screen" : "Double screen";
   rail(); page();
 }
 function layout() {
   const w = root.clientWidth, h = innerHeight, can = w >= 820, d = can && (S.mode ? S.mode === "double" : w > h * 1.05), W = d ? 1132 : 560;
-  let H = 836, k = Math.min((w - 16) / W, (h - 16) / H);
+  let H = 836 + (veilleur() ? (d ? 6 : 38) : 0), k = Math.min((w - 16) / W, (h - 16) / H);
   if (w < 700) { k = (w - 8) / W; H = Math.max(H, Math.min(940, (h - 16) / k)); }
   else k = Math.min(1.9, Math.max(k, Math.min(d ? 0.8 : 0.9, (w - 16) / W)));
   root.style.setProperty("--k", k.toFixed(4)); root.style.setProperty("--H", H.toFixed(1) + "px"); root.style.setProperty("--kv", Math.max(1, Math.min(1.4, 0.95 / k)).toFixed(3)); root.style.setProperty("--kp", Math.max(0.9, Math.min(k, 1.4)).toFixed(3));
@@ -196,7 +198,7 @@ const IMMOBILE = ["Grappled", "Restrained", "Paralyzed", "Petrified", "Unconscio
 function paint() {
   $("hp").textContent = S.hp; $("bar").style.width = $("grip").style.left = (S.hp / F.max) * 100 + "%"; for (const n of ["bar", "hp"]) $(n).classList.toggle("low", S.hp <= F.max / 4);
   $("hd").textContent = `${S.hd.reduce((a, b) => a + b, 0)}/${F.lvl}`; $("temp").textContent = S.temp || "0"; $("temp").classList.toggle("on", !!S.temp);
-  $("insp").setAttribute("aria-pressed", String(S.insp));
+  $("insp").hidden = !srd(); $("insp").setAttribute("aria-pressed", String(S.insp));
   $("speed").textContent = S.cond.some((c) => IMMOBILE.includes(c)) ? 0 : Math.max(0, F.speed - (srd() ? 5 * S.exh : 0));
   const all = [...(S.rage ? ["Rage"] : []), ...(S.conc ? [S.conc] : []), ...(S.exh ? [`Exh. ${S.exh}`] : []), ...S.cond];
   const def = [["Resistances", [...(F.def?.r || []), ...(S.rage ? WEAPONS : [])]], ["Immunities", F.def?.i || []], ["Vulnerabilities", F.def?.v || []]];
@@ -213,9 +215,8 @@ function carteArmure() {
 }
 /* Avec l'Avantage (War Caster, Eldritch Mind) : deux d20, le plus haut compte. */
 function concentration(dc) {
-  const r = [rnd(20), ...(F.conc ? [rnd(20)] : [])], pen = malus(), sv = F.save[2], k = Math.max(...r), t = k + sv - pen, ok = t >= dc, quoi = S.conc || "Concentration";
-  if (!ok) S.conc = null;
-  show(`Concentration, DC ${dc}`, `${F.conc ? "2d20 with Advantage, the higher" : "d20"} + ${sv}${pen ? ` − ${pen} exhaustion` : ""}`, t, r.map((x, i) => ({ sides: 20, result: x, material: "ivory", perdu: x !== k || (i && r[0] === r[1]) })), ok ? "crit" : "fumble", () => { $("rl").textContent = `${quoi} ${ok ? "holds" : "is lost"}`; redessiner(); });
+  const pen = malus(), sv = F.save[2], tenue = S.conc, quoi = tenue || "Concentration", dit = (t) => { $("rl").textContent = `${quoi} ${t >= dc ? "holds" : "is lost"}`; redessiner(); };
+  jet(`Concentration, DC ${dc}`, F.conc ? [20, 20] : [20], (r) => { const k = Math.max(...r), t = k + sv - pen; S.conc = t >= dc ? tenue : null; return [`${F.conc ? "2d20 with Advantage, the higher" : "d20"} + ${sv}${pen ? ` − ${pen} exhaustion` : ""}`, t, r.map((x, i) => ({ sides: 20, result: x, material: "ivory", perdu: x !== k || (i && r[0] === r[1]) })), t >= dc ? "crit" : "fumble", () => dit(t)]; });
 }
 $("insp").onclick = () => { S.insp = !S.insp; paint(); };
 $("astre").onclick = () => { fhLum.flip(); S.lum = fhLum.get(); };
@@ -247,9 +248,9 @@ $("d20").append(ico ? el("img", { src: ico, alt: "" }) : el("b", {}, "d20"));
 const start = (doc, garde) => {
   ouvre(doc, garde?.S); initGear(garde?.G);
   if (S.lum) fhLum.set(S.lum); fhTon.set(S.ton || F.ton || "Bronze");
-  brancher({ pips, redessiner });
+  brancher({ pips, redessiner }); brancherCiel(redessiner);
   initDestiny({ garde: garde?.D, saves: () => AB.map((n, i) => [n, F.save[i]]), exhaust: (n) => { S.exh = Math.max(0, Math.min(6, S.exh + n)); paint(); }, onToggle: arrange });
-  initHP({ S, get MAX() { return F.max; }, paint, concentration: F.mag ? concentration : null }); initDice({ S, paint: redessiner });
+  initHP({ S, get MAX() { return F.max; }, paint, concentration: F.mag ? concentration : null }); initDice({ S, paint: redessiner }); initInspiration(redessiner);
   identite(); caracs(); skills(); paint(); layout();
 };
 /* La porte de la campagne tend l'état gardé par le serveur, puis relit celui-ci pour l'enregistrer. */

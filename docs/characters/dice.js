@@ -7,10 +7,12 @@ import { $, el, sg, rnd, show, range, dehors, close } from "./ui.js";
 import { pickerImage } from "./dice3d.js";
 import { habilleEnParchemin } from "./parchemin.js";
 import { enMain, ajouteDestin } from "./destiny.js";
+import { jet } from "./inspiration.js";
 
 const FACES = [4, 6, 8, 10, 12, 20, 100], PLEIN = 12; // douze dés posés au plus ; un d20 en compte deux (l'Avantage), un d100 aussi
-/* extras : ce que le personnage peut ajouter à ce jet ; on : ceux qu'on a pris ; destin : le dé de Destinée qui suivra ; bas : plancher de chaque dé */
-const neuve = () => ({ des: [{ f: 20, n: 1, m: false }], pente: 0, edges: 0, plus: 0, jet: null, extras: [], on: new Set(), destin: null, bas: 0, crit: false });
+/* extras : ce que le personnage peut ajouter à ce jet ; on : ceux qu'on a pris ; destin : le dé de Destinée qui suivra ; bas : plancher de chaque dé ;
+   attente : le sort qui attend ce jet (inspiration.js) */
+const neuve = () => ({ des: [{ f: 20, n: 1, m: false }], pente: 0, edges: 0, plus: 0, jet: null, extras: [], on: new Set(), destin: null, bas: 0, crit: false, attente: null });
 let c = null, boite = null, main = neuve(), derniere = null;
 
 export const ouvert = () => !!boite;
@@ -33,11 +35,11 @@ function reprend(f) { const i = main.des.findIndex((x) => x.f === f); if (i >= 0
 /** Un jet de la fiche entre dans la main : un test garde le d20 et ce qu'on a déjà préparé, des dégâts prennent leurs propres dés. */
 export function charge(nom, mod, des = null, bas = 0) {
   if (des) { main = { ...neuve(), des: [], bas }; ajoute(des[1], des[0]); } else if (!a20()) main.des.unshift({ f: 20, n: 1, m: false });
-  main.extras = []; main.on = new Set(); main.jet = { nom, mod }; lire();
+  main.extras = []; main.on = new Set(); main.attente = null; main.jet = { nom, mod }; lire();
 }
 /** Ouvre le lanceur sur un jet, avec ses options. des : [nombre, faces, bonus] pour des dégâts ; sinon un test au d20. */
-export function prepare({ nom, mod = 0, des = null, bas = 0, extras = [] }) {
-  main = { ...neuve(), bas, extras }; if (des) { main.des = []; ajoute(des[1], des[0]); mod = des[2]; }
+export function prepare({ nom, mod = 0, des = null, bas = 0, extras = [], attente = null }) {
+  main = { ...neuve(), bas, extras, attente }; if (des) { main.des = []; ajoute(des[1], des[0]); mod = des[2]; }
   main.jet = { nom, mod }; close(); if (boite) lire(); else ouvrir();
 }
 function prend(x) {
@@ -84,10 +86,14 @@ function lire() {
 /* ── le jet ── */
 function lancer() {
   if (!main.des.length) return;
-  const m = main, r = a20() ? echelle(m.pente, m.edges) : { mode: 0, plus: 0 }, pen = a20() ? malus() : 0, vus = [];
-  let t = m.plus + (m.jet ? m.jet.mod : 0) + r.plus - pen, nat = 0;
-  for (const d of m.des) for (let i = 0; i < d.n * (m.crit && d.f < 20 ? 2 : 1); i++) {
-    const a = d.f < 20 ? Math.max(m.bas, rnd(d.f)) : rnd(d.f), b = d.f === 20 && r.mode ? rnd(20) : null, v = b == null ? a : r.mode > 0 ? Math.max(a, b) : Math.min(a, b);
+  const m = main, r = a20() ? echelle(m.pente, m.edges) : { mode: 0, plus: 0 }, pen = a20() ? malus() : 0, a20ici = a20Dans(m);
+  const lances = m.des.flatMap((d) => Array(d.n * (m.crit && d.f < 20 ? 2 : 1)).fill(d)), double = (d) => d.f === 20 && r.mode;
+  const nom = m.jet ? m.jet.nom : m.des.length === 1 ? terme(m.des[0]) : "Dice";
+  /* la lecture d'une main, dés en ordre : l'Avantage en prend deux ; Heroic Inspiration la refait avec un dé changé */
+  const lire = (tires) => {
+  const file = [...tires], vus = []; let t = m.plus + (m.jet ? m.jet.mod : 0) + r.plus - pen, nat = 0;
+  for (const d of lances) {
+    const de = file.shift(), a = d.f < 20 ? Math.max(m.bas, de) : de, b = double(d) ? file.shift() : null, v = b == null ? a : r.mode > 0 ? Math.max(a, b) : Math.min(a, b);
     const mat = (x) => (d.f === 20 && x === v && (x === 20 || x === 1) ? (x === 20 ? "crit" : "fumble") : d.m ? "slate" : "ivory");
     vus.push({ sides: d.f, result: a, material: mat(a), perdu: b != null && a !== v });
     if (b != null) vus.push({ sides: 20, result: b, material: mat(b), perdu: b !== v || a === b });
@@ -96,10 +102,11 @@ function lancer() {
   }
   const dit = m.des.map((d, i) => (d.m ? " − " : i ? " + " : "") + terme(d) + (d.f === 20 && r.mode ? (r.mode > 0 ? " with Advantage" : " with Disadvantage") : "")).join("")
     + (m.jet && m.jet.mod ? ` ${sg(m.jet.mod).replace(/(.)/, "$1 ")}` : "") + (r.plus ? " + 2 edge" : "") + (m.plus ? ` ${sg(m.plus).replace(/(.)/, "$1 ")}` : "") + (pen ? ` − ${pen} exhaustion` : "") + (m.crit ? ", dice doubled" : "") + (nat === 20 ? ", natural 20" : nat === 1 ? ", natural 1" : "");
-  const nom = m.jet ? m.jet.nom : m.des.length === 1 ? terme(m.des[0]) : "Dice";
+  return [dit, Math.max(0, t), vus, nat === 20 ? "crit" : nat === 1 ? "fumble" : "", m.destin == null || !a20ici || nat === 20 || nat === 1 ? null : () => setTimeout(() => ajouteDestin(m.destin, nom, t, m.attente?.rendre), 1200), m.destin != null && a20ici];
+  };
   for (const x of m.on) x.use?.();
-  derniere = { ...m, extras: [], on: new Set(), destin: null }; main = neuve(); fermer(); c.paint();
-  show(nom, dit, Math.max(0, t), vus, nat === 20 ? "crit" : nat === 1 ? "fumble" : "", m.destin == null || !a20Dans(m) || nat === 20 || nat === 1 ? null : () => setTimeout(() => ajouteDestin(m.destin, nom, t), 1200));
+  derniere = { ...m, extras: [], on: new Set(), destin: null, attente: null }; main = neuve(); fermer(); c.paint();
+  jet(nom, lances.flatMap((d) => (double(d) ? [20, 20] : [d.f])), lire, m.attente);
 }
 
 /* ── le parchemin, pendu sous le menu ── */

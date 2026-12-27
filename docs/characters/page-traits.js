@@ -3,6 +3,7 @@ import { el, card, close, btn, prose, show, avis } from "./ui.js";
 import { F, S, uses, left, spent, spend } from "./etat.js";
 import { damage, fmt, optDegats } from "./jets.js";
 import { avec } from "./menu.js";
+import { estCiel, ligneCiel } from "./ciel.js";
 import TRAITS from "./traits.js";
 
 let outils = null; // { pips, redessiner }
@@ -22,6 +23,7 @@ function carte([n, sub, o = {}]) {
 }
 /** Une ligne : le nom ouvre la carte ; un compteur se touche tout de suite. */
 export const ligne = (t) => {
+  if (estCiel(t)) return ligneCiel(t);
   const [n, sub, o = {}] = t, r = o.res && uses(o.res), ouvre = () => carte(t), on = o.rage && S.rage;
   return avec(el("div", { cls: (r ? "large" : "") + (on ? " vit" : "") }, el("button", { cls: "nw", on: ouvre }, n, el("small", {}, on ? `Raging: +${F.rage || 2} damage with Strength, Resistance to weapon damage` : sub)), r && compteur(o.res)), ouvre);
 };

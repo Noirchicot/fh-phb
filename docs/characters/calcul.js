@@ -123,7 +123,8 @@ const encre = (n) => `ink-${(ENCRE.find(([r]) => r.test(n)) || [0, "longsword"])
 export function attaqueDe(f, o) {
   const x = fait(o), a = x.arme; if (!a) return null;
   const loin = a.loin === 1, notes = [a.cat, ...a.p.filter((p) => !/^(Ammunition|Range)/.test(p)), a.m].join(", "), ico = loin ? "ranged" : "melee", moine = trait(f, "Martial Arts") && !loin && (a.cat === "Simple" || a.p.includes("Light")) && f.abil[1] > f.abil[0], c = caracArme(f.abil, { ico, notes, str: moine ? 0 : 1 }), m = mod(f.abil[c]);
-  const sait = new RegExp(`${a.cat} (?:Weapons|and Martial weapons)`, "i").test(f.train[1]) || (a.cat === "Martial" && /Martial weapons that have the ([\w ]+) propert/i.test(f.train[1]) && a.p.some((p) => f.train[1].includes(p))) || f.train[1].includes(x.base);
+  const la = f.train[1], bornee = /Martial weapons (?:that have the |\()([\w ]+)/i.exec(la)?.[1]; // Monk, Rogue : les armes de guerre d'une propriété seulement
+  const sait = (a.cat === "Martial" ? (bornee ? a.p.some((p) => bornee.includes(p)) : /Martial weapons/i.test(la)) : new RegExp(`${a.cat} (?:Weapons|and Martial weapons)`, "i").test(la)) || la.includes(x.base);
   const plus = agit(o, x) ? x.plus : 0, des = (t) => (/d/.test(t) ? t.split("d").map(Number) : [1, Number(t)]), [court, long] = (a.rg || "").split("/");
   const lourde = a.p.includes("Heavy") && trait(f, "Great Weapon Master"), mains = !loin && (a.p.includes("Two-Handed") || a.v) && trait(f, "Great Weapon Fighting"), duel = !loin && !a.p.includes("Two-Handed") && trait(f, "Dueling") ? 2 : 0;
   return { ico, ink: encre(x.base), name: o.nom, ...(x.rare ? { magic: 1 } : {}), sub: loin ? "Ranged Weapon" : a.p.includes("Thrown") ? "Melee or thrown" : "Melee Weapon", rg: loin ? `${court} ft.` : a.p.includes("Reach") ? "10 ft." : "5 ft.", rs: loin ? `Long ${long}` : a.p.includes("Thrown") ? `Thrown ${a.rg}` : "Reach",

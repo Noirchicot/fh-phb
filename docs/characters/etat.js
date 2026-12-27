@@ -10,6 +10,7 @@ export const F = { nom: "", res: [], traits: [], att: [], spells: null, mag: nul
 export const S = { hp: 0, temp: 0, insp: false, exh: 0, cond: [], hd: [], lum: null, ton: null, grp: 0, fil: 0, tab: 2, side: 1, mode: null,
   slots: [], pact: 0, used: {}, prep: [], conc: null, rage: false, sr: false, auto: true, des: {},
   main: null, // ce que le DM a changé à la main (modifie.js)
+  ciel: null, ecoles: {}, // les lunes du jour, et l'école des sorts qui n'en portent pas (ciel.js)
   livres: null, vu: null }; // les lignes de livre de ses niveaux (rejoue.js) ; le niveau, les points et les dés de vie de la dernière fois
 
 export const mods = () => F.abil.map((s) => Math.floor((s - 10) / 2));
@@ -43,8 +44,9 @@ export function ouvre(doc, garde) {
   const t = doc.fiche.textes || {};
   Object.assign(SORTS, t.sorts); Object.assign(TRAITS, t.traits); Object.assign(OBJETS, t.objets);
   joue(doc.fiche.rules); base = applique(doc.fiche, garde?.main);
-  Object.assign(F, base, { nom: doc.name, portrait: garde?.S?.portrait || doc.portrait });
-  Object.assign(S, { hp: F.max, hd: F.hd.map(([, n]) => n) }, garde);
+  Object.assign(F, base, { nom: doc.name, portrait: garde?.S?.portrait || doc.portrait, insp: !!base.insp });
+  /* l'Humain du SRD commence la journée avec Heroic Inspiration (Resourceful) */
+  Object.assign(S, { hp: F.max, hd: F.hd.map(([, n]) => n), insp: F.insp }, garde);
   if (garde) rattrape(doc, garde); S.vu = { lvl: doc.fiche.lvl, max: doc.fiche.max, hd: doc.fiche.hd };
   /* un niveau gagné ou défait entre deux ouvertures : l'état gardé prend la forme de la fiche d'aujourd'hui */
   S.slots = (F.mag?.slots || []).map((n, i) => Math.min(n, S.slots[i] || 0)); S.hd = F.hd.map(([, n], i) => Math.min(n, S.hd[i] ?? n)); S.hp = Math.min(S.hp, F.max); S.pact = Math.min(S.pact, F.mag?.pact || 0);

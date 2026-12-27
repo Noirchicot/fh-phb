@@ -1,9 +1,11 @@
 /* La page Spells : ce que le personnage a de prêt, rang par rang, et la carte d'un sort avec ses façons de le lancer. */
 import { el, open, close, card, btn, prose, sg, encre, avis } from "./ui.js";
-import { F, S, mods, uses, left, spent, spend } from "./etat.js";
-import { d20, damage, fmt, token, optAttaque, optDegats, dit } from "./jets.js";
+import { F, S, mods, uses, left, spent, spend, malus } from "./etat.js";
+import { d20, damage, fmt, token, optTest, optAttaque, optDegats, dit } from "./jets.js";
+import { jet } from "./inspiration.js";
 import { avec } from "./menu.js";
 import { envoyer } from "./gamelog.js";
+import { cielDe, ecoleDe, veilleur, ECOLES } from "./ciel.js";
 import SORTS from "./sorts.js";
 
 const LIVRE = { "PHB-2024": "Player’s Handbook 2024", PHB: "Player’s Handbook 2014", EE: "Elemental Evil", XGtE: "Xanathar’s Guide", TCoE: "Tasha’s Cauldron", HGtMH1: "Humblewood", TCSR: "Tal’Dorei", FRHoF: "Heroes of Faerûn" };
@@ -13,7 +15,7 @@ const rang = (e) => (e.l ? `Level ${e.l}` : "Cantrip");
 const force = () => (F.lvl >= 17 ? 4 : F.lvl >= 11 ? 3 : F.lvl >= 5 ? 2 : 1);
 /* deux classes, deux caractéristiques : ce sort-là se lance peut-être avec l'autre (spells.par) */
 const magie = (n) => { const i = F.spells?.par?.[n], d = i === undefined ? 0 : mods()[i] - F.mag.mod; return d ? { dc: F.mag.dc + d, hit: F.mag.hit + d, mod: F.mag.mod + d } : F.mag; };
-const ecole = (e) => (e.k ? ` ${e.k.toLowerCase()}` : "");
+const ecole = (n) => (ecoleDe(n) ? ` ${ecoleDe(n).toLowerCase()}` : "");
 
 /** Les dés d'un sort lancé avec un emplacement de rang `niv` : [[n, faces, bonus], type]. */
 function des(n, niv) {
@@ -55,37 +57,55 @@ const faits = (n, niv, metas = []) => { const e = SORTS[n], h = soin(n, niv), mg
   (e.s || e.atk) && ["Attack/Save", [e.atk && sg(mg.hit), e.s && `${e.s} DC ${mg.dc}`].filter(Boolean).join(", ")], (des(n, niv).length || h || e.de || e.tp) && ["Damage/Effect", [...des(n, niv).map(([d, t]) => `${fmt(d)} ${t}`), h && `${fmt(h)} healing`, e.de && `${fmt(de(e, niv))} ${e.de[2]}`, e.tp && `${dtemp(temp(e, niv))} temporary Hit Points`].filter(Boolean).join(", ")]].filter(Boolean); };
 const texte = (n) => { const e = SORTS[n]; return e.x || (page(e) ? `Not in the SRD, and no line of ours yet: read it in the ${page(e)}.` : "Homebrew spell from D&D Beyond: no text here yet."); };
 /** Ce que la table reçoit : la carte entière, avec le rang et la métamagie choisis. */
-function pli(n, voie, metas) {
+function pli(n, voie, metas, preuve) {
   const e = SORTS[n], niv = voie?.niv ?? e.l;
-  return { title: n, sub: [rang(e) + ecole(e), voie && (voie.niv > e.l || /slot/i.test(voie.dit) ? `cast with a ${voie.dit}` : voie.dit), ...metas.map((m) => m + " Spell")].filter(Boolean).join(", "), facts: faits(n, niv, metas), text: texte(n),
+  return { title: n, sub: [rang(e) + ecole(n), voie && (voie.niv > e.l || /slot/i.test(voie.dit) ? `cast with a ${voie.dit}` : voie.dit), ...metas.map((m) => m + " Spell"), preuve].filter(Boolean).join(", "), facts: faits(n, niv, metas), text: texte(n),
     foot: !e.x ? page(e) : e.own ? `In our own words. ${page(e)}` : "Spell text from the SRD 5.2 (CC-BY-4.0)." };
 }
 
 let redessine = () => {};
-function lancer(n, voie, metas) {
+/* sous une lune dominante, chaque option de métamagie coûte un point de moins */
+const coutDe = (n, metas) => { const r = cielDe(n)?.rabais || 0; return META.filter(([m]) => metas.includes(m)).reduce((t, [, c]) => t + Math.max(0, c - r), 0); };
+/* ── sous une lune absente : le jet d'Arcana d'abord. Réussi, le sort part ; raté, rien n'est dépensé ── */
+const arcana = () => F.sk.Arcana?.[0] ?? mods()[3];
+const attend = (n, voie, metas, dc) => ({ dc, rendre(t, vite) {
+  const suite = (preuve) => lancer(n, voie, metas, preuve), dit = `Arcana ${t} against DC ${dc}`;
+  setTimeout(t >= dc ? () => suite(dit) : () => avis({ ico: "ico-spell", ton: "ko", titre: `${n} fades`, sous: `${dit}. ${voie && /slot/i.test(voie.dit) ? "The slot is kept." : "Nothing is spent."}`, acts: [["Cast it anyway", () => suite("")]] }), vite ? 0 : 1300);
+} });
+function tente(n, voie, metas, dc) {
+  const mod = arcana(), pen = malus(); close();
+  jet(`Arcana, DC ${dc}`, [20], ([r]) => { const t = r + mod - pen; return [`${n}: d20 ${sg(mod).replace(/(.)/, "$1 ")}${pen ? ` − ${pen} exhaustion` : ""}`, t, [{ sides: 20, result: r, material: r === 20 ? "crit" : r === 1 ? "fumble" : "ivory" }], t >= dc ? "crit" : "fumble"]; }, attend(n, voie, metas, dc));
+}
+function lancer(n, voie, metas, preuve = "") {
   const e = SORTS[n], niv = voie?.niv ?? e.l, fin = conc(e) && S.conc && S.conc !== n ? S.conc : null, h = soin(n, niv);
-  voie?.use(); payer(META.filter(([m]) => metas.includes(m)).reduce((t, [, c]) => t + c, 0));
+  voie?.use(); payer(coutDe(n, metas));
   if (conc(e)) S.conc = n;
-  close(); redessine(); if (S.auto) envoyer(pli(n, voie, metas));
+  close(); redessine(); if (S.auto) envoyer(pli(n, voie, metas, preuve));
   const acts = [e.atk && [`Attack ${sg(attaque(n).hit)}`, () => { d20(n, attaque(n).hit); }], ...des(n, niv).slice(0, 2).map(([d, t]) => [fmt(d), () => { damage(n, d, t); }]), h && [`Heal ${fmt(h)}`, () => { damage(n, h, "healing"); }], e.de && [fmt(de(e, niv)), () => { damage(n, de(e, niv), e.de[2]); }], e.tp && [`Take ${dtemp(temp(e, niv))} temp`, () => prendTemp(n, temp(e, niv))]].filter(Boolean);
-  avis({ ico: "ico-spell", titre: n, sous: [voie && voie.dit[0].toUpperCase() + voie.dit.slice(1), e.s && `${e.s} save DC ${magie(n).dc}${metas.includes("Heightened") ? ", one at Disadvantage" : ""}`, conc(e) && "Concentration", fin && `${fin} ends`].filter(Boolean).join(", ") || "Cast", acts });
+  avis({ ico: "ico-spell", titre: n, sous: [preuve, voie && voie.dit[0].toUpperCase() + voie.dit.slice(1), e.s && `${e.s} save DC ${magie(n).dc}${metas.includes("Heightened") ? ", one at Disadvantage" : ""}`, conc(e) && "Concentration", fin && `${fin} ends`].filter(Boolean).join(", ") || "Cast", acts });
+}
+/* les sorts hors du SRD ne disent pas toujours leur école : on la choisit une fois, elle reste avec le personnage */
+function choixEcole(n, fait) {
+  const s = el("select", {}, ["", ...ECOLES].map((k) => el("option", { value: k, selected: k === (S.ecoles?.[n] || "") }, k || "Not set")));
+  s.addEventListener("change", () => { S.ecoles = { ...S.ecoles, [n]: s.value }; redessine(); fait(); }); return s;
 }
 /** La carte d'un sort. Toucher, clic droit ou appui long : la même, avec le rang et la métamagie à choisir. */
 export function carteSort(n, choisi, prises = []) {
   const e = SORTS[n], v = voies(n), i = choisi ?? Math.max(0, v.findIndex((x) => x.reste > 0)), voie = v[i], niv = voie?.niv ?? e.l, a = attaque(n), h = soin(n, niv);
-  const cout = META.filter(([m]) => prises.includes(m)).reduce((t, [, c]) => t + c, 0), meta = uses("sp") && !F.spells.only?.includes(n) ? metas().filter(([, , si]) => si(e)) : [];
+  const c = cielDe(n), clos = c?.etat === "absent", cout = coutDe(n, prises), meta = uses("sp") && !F.spells.only?.includes(n) ? metas().filter(([, , si]) => si(e)) : [];
   const jet = (mot, cls, f, opt) => avec(btn(mot, cls, () => { close(); f(); }), opt);
-  card({ ink: "ico-spell-t", title: n, sub: `${rang(e)}${ecole(e)}${e.own ? ", in our own words" : ""}`, facts: faits(n, niv, prises), log: pli(n, voie, prises),
-    body: [...prose(texte(n)), v.length ? el("div", { cls: "voies", role: "group", "aria-label": "How to cast it" }, v.map((x, k) => el("button", { cls: "lc-o", "aria-pressed": String(k === i), disabled: x.reste < 1, on: () => carteSort(n, k, prises) }, x.mot, x.mot !== "Ritual" && x.reste !== Infinity && el("small", {}, `${x.reste} left`)))) : null,
-      meta.length ? el("div", { cls: "voies", role: "group", "aria-label": `Metamagic, ${points()} Sorcery Points left` }, meta.map(([m, c, , d]) => { const on = prises.includes(m); return el("button", { cls: "lc-o", "aria-pressed": String(on), title: d, disabled: !on && cout + c > points(), on: () => carteSort(n, i, on ? prises.filter((x) => x !== m) : [...prises, m]) }, m, el("small", {}, `${c} SP`)); })) : null].filter(Boolean),
-    acts: [btn(voie ? "Cast" : "Cast it", "ok", () => lancer(n, voie, prises), !!voie && voie.reste < 1), e.atk && jet(`Attack ${sg(a.hit)}`, "info", () => d20(n, a.hit), () => optAttaque(a)), ...des(n, niv).slice(0, 2).map(([d, t]) => jet(fmt(d), "ko", () => damage(n, d, t), () => optDegats(n, d))), h && jet(fmt(h), "ok", () => damage(n, h, "healing"), () => optDegats(n, h)), e.de && jet(fmt(de(e, niv)), "ko", () => damage(n, de(e, niv), e.de[2]), () => optDegats(n, de(e, niv))), btn("Close", "", close)].filter(Boolean) });
+  card({ ink: "ico-spell-t", title: n, sub: `${rang(e)}${ecole(n)}${e.own ? ", in our own words" : ""}`, facts: faits(n, niv, prises), log: pli(n, voie, prises),
+    body: [clos && el("p", { cls: "veto" }, el("b", {}, `${c.lune} is absent today.`), ` ${ecoleDe(n)} is closed: roll Arcana, DC ${c.dc}, before you cast. A failure keeps the slot.`), c?.rabais ? el("p", { cls: "veto bon" }, el("b", {}, `${c.lune} is dominant today.`), " Sorcery Point costs on this spell are reduced by 1.") : null, ...prose(texte(n)),
+      veilleur() && !e.k && el("label", { cls: "ecole" }, "School, to know its moon", choixEcole(n, () => carteSort(n, i, prises))), v.length ? el("div", { cls: "voies", role: "group", "aria-label": "How to cast it" }, v.map((x, k) => el("button", { cls: "lc-o", "aria-pressed": String(k === i), disabled: x.reste < 1, on: () => carteSort(n, k, prises) }, x.mot, x.mot !== "Ritual" && x.reste !== Infinity && el("small", {}, `${x.reste} left`)))) : null,
+      meta.length ? el("div", { cls: "voies", role: "group", "aria-label": `Metamagic, ${points()} Sorcery Points left` }, meta.map(([m, plein, , d]) => { const on = prises.includes(m), c = coutDe(n, [m]); return el("button", { cls: "lc-o", "aria-pressed": String(on), title: d, disabled: !on && cout + c > points(), on: () => carteSort(n, i, on ? prises.filter((x) => x !== m) : [...prises, m]) }, m, el("small", {}, `${c} SP`)); })) : null].filter(Boolean),
+    acts: [clos ? avec(btn(`Arcana ${sg(arcana())}, then cast`, "ok", () => tente(n, voie, prises, c.dc), !!voie && voie.reste < 1), () => optTest(`Arcana, DC ${c.dc}`, arcana(), [], attend(n, voie, prises, c.dc))) : null, btn(clos ? "Cast, no check" : voie ? "Cast" : "Cast it", clos ? "" : "ok", () => lancer(n, voie, prises), !!voie && voie.reste < 1), e.atk && jet(`Attack ${sg(a.hit)}`, "info", () => d20(n, a.hit), () => optAttaque(a)), ...des(n, niv).slice(0, 2).map(([d, t]) => jet(fmt(d), "ko", () => damage(n, d, t), () => optDegats(n, d))), h && jet(fmt(h), "ok", () => damage(n, h, "healing"), () => optDegats(n, h)), e.de && jet(fmt(de(e, niv)), "ko", () => damage(n, de(e, niv), e.de[2]), () => optDegats(n, de(e, niv))), btn("Close", "", close)].filter(Boolean) });
 }
 
 /* ── la page ── */
 function ligne(n, glyph) {
-  const e = SORTS[n], [r, r2] = e.r.split(" / "), a = e.atk && attaque(n), h = soin(n, e.l), d = des(n, e.l), libre = F.spells.free?.[n], ouvre = () => carteSort(n);
+  const e = SORTS[n], [r, r2] = e.r.split(" / "), a = e.atk && attaque(n), h = soin(n, e.l), d = des(n, e.l), libre = F.spells.free?.[n], ouvre = () => carteSort(n), c = cielDe(n), clos = c?.etat === "absent";
   return avec(el("div", { cls: "at so" + (S.conc === n ? " vit" : "") },
-    el("button", { cls: "nm", "aria-label": `${n}, open the card`, on: ouvre }, n, el("small", {}, [e.t.replace(" Action", ""), conc(e) && "Conc.", e.rit && "Ritual", libre === "atwill" ? "At will" : libre && left(libre) && uses(libre).max < 5 && "1 free"].filter(Boolean).join(", "))),
+    el("button", { cls: "nm", "aria-label": `${n}, open the card`, on: ouvre }, n, el("small", {}, clos && el("span", { cls: "clos" }, `${c.lune} absent, Arcana DC ${c.dc}`), c?.rabais ? el("span", { cls: "fort" }, `${c.lune} dominant`) : null, c && c.etat !== "present" && ", ", [e.t.replace(" Action", ""), conc(e) && "Conc.", e.rit && "Ritual", libre === "atwill" ? "At will" : libre && left(libre) && uses(libre).max < 5 && "1 free"].filter(Boolean).join(", "))),
     el("div", { cls: "rg" }, r, r2 && el("small", {}, r2)),
     a ? token(n, a.hit, { options: () => optAttaque(a) }) : e.s ? el("div", { cls: "rg" }, e.s, el("small", {}, `DC ${magie(n).dc}`)) : el("span"),
     el("div", { cls: "dm" }, h ? avec(el("button", { cls: "r", "aria-label": `Roll ${fmt(h)} healing`, on: () => damage(n, h, "healing") }, el("span", {}, fmt(h)), encre("ico-heal")), () => optDegats(n, h))

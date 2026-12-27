@@ -1,4 +1,4 @@
-/* Ce qui change quand la campagne joue le SRD : les textes que Fate’s Hand réécrit, les listes de compétences des classes.
+/* Ce qui change quand la campagne joue le SRD : les textes que Fate’s Hand réécrit, les listes de compétences des classes, les langues.
    SRD 5.2.1, CC BY 4.0. Fait par outils/regles-srd.py : ne pas l'éditer. */
 export default {
  "cap": {
@@ -143,5 +143,25 @@ export default {
  },
  "dons": {
   "Skilled": "You gain proficiency in any combination of three skills or tools of your choice.\n\nRepeatable. You can take this feat more than once."
- }
+ },
+ "langues": [
+  "Common Sign Language",
+  "Draconic",
+  "Dwarvish",
+  "Elvish",
+  "Giant",
+  "Gnomish",
+  "Goblin",
+  "Halfling",
+  "Orc",
+  "Abyssal",
+  "Celestial",
+  "Deep Speech",
+  "Druidic",
+  "Infernal",
+  "Primordial",
+  "Sylvan",
+  "Thieves’ Cant",
+  "Undercommon"
+ ]
 };

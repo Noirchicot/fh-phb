@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="equipement.css">
 <link rel="stylesheet" href="sheet.css">
 <link rel="stylesheet" href="campagne.css">
+<link rel="stylesheet" href="ciel.css">
 </head>
 <body>
 <div class="sky" aria-hidden="true"></div>
@@ -61,11 +62,12 @@
   <section class="duo">
     <div class="p tab"><h2>Proficiencies &amp; Training</h2><div id="prof"></div></div>
     <div class="p tab def"><h2>Defenses &amp; Conditions</h2><div id="defs"></div>
-      <button id="insp" class="slot" aria-pressed="false" aria-label="Heroic Inspiration"><span>Heroic Inspiration</span><img src="img/back.webp" alt=""></button>
+      <button id="insp" class="slot" aria-pressed="false" aria-label="Heroic Inspiration" hidden><span>Heroic Inspiration</span><img src="img/back.webp" alt=""></button>
     </div>
   </section>
 
   <button class="p res" id="res" aria-label="Spell slots and limited uses, open to change them"></button>
+  <button class="p firm" id="ciel" hidden></button>
   <section class="dest" id="dest" aria-label="Destiny"></section>
   <section class="dpan" id="dpan" aria-label="Destiny Tracker" hidden></section>
   <section class="p skills" id="skills" aria-label="Skills"></section>
@@ -77,6 +79,7 @@
   <output id="rt" aria-live="polite"></output>
 </button>
 <div class="mat ink avis" id="avis" role="status" hidden></div>
+<div class="mat ink relance" id="relance" role="group" aria-label="Heroic Inspiration" hidden></div>
 </div>
 <div class="page" id="page" role="tabpanel"></div>
 
