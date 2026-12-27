@@ -1,0 +1,113 @@
+/* ══ CE QU'IL POSSÈDE ══════════════════════════════════════════════════════════
+   Le corps, le sac, la bourse, le sac commun de la campagne et le catalogue de la boutique. Aucun écran ici : Gear, Pack et
+   Wares lisent ces données et demandent ces gestes. */
+import { F, habille } from "./etat.js";
+import { fait, portes } from "./calcul.js";
+import { peutPayer, payerAvecMonnaie, enCuivre } from "./monnaie.js";
+import { reserve, table } from "./transport.js";
+import OBJETS from "./objets.js";
+import A from "./arsenal.js";
+
+export const PIECES = [["pp", "PP", "Platinum", 10], ["gp", "GP", "Gold", 1], ["sp", "SP", "Silver", 0.1], ["cp", "CP", "Copper", 0.01]];
+/** boites : ce qu'il porte ; col : l'objet dans le collecteur de Gear ; tally : la liste d'achats, payée d'un coup */
+export const G = { boites: {}, col: null, dest: "backpack", sacs: { backpack: [] }, or: { pp: 0, gp: 0, sp: 0, cp: 0 }, bourse: false, tally: [] };
+export const total = () => Math.floor(enCuivre(G.or) / 100);
+
+/** Le corps, le sac et la bourse du personnage ouvert, puis ce que le serveur a gardé. */
+export function initGear(garde) {
+  const d = structuredClone(F.gear || { or: {}, boites: {}, pack: [] });
+  Object.assign(G, { boites: d.boites, col: null, dest: "backpack", sacs: { backpack: d.pack }, or: { pp: 0, gp: 0, sp: 0, cp: 0, ...d.or }, bourse: false, tally: [] }, garde);
+  /* l'essai d'avant gardait un « Party bag » que personne d'autre ne voyait : ses objets reviennent dans le sac */
+  if (G.sacs.party?.length) G.sacs.backpack.push(...G.sacs.party);
+  G.sacs = { backpack: G.sacs.backpack }; G.bourse = false;
+  commun.lu = false; commun.items = [];
+  habille(G.boites);
+}
+
+/* ── les places du corps ── */
+const PLACES = { fourreau: ["fourreau1", "fourreau2", "fourreau3", "fourreau4"], torse: ["torse1", "torse2", "torse3"], tete: ["tete1", "tete2"], ceinture: ["ceinture"], pied: ["pied1", "pied2"], poche: ["poche1", "poche2", "poche3", "poche4"] };
+const placeDe = (o) => { const x = fait(o), a = article(o.nom); return a?.place || (x.arme || x.bouclier || /^(Ring|Staff|Wand|Rod|Bracers|Gloves|Gauntlets)\b/.test(o.nom) ? "fourreau" : x.armure || /^(Cloak|Cape|Robe|Mantle)\b|Clothes/.test(o.nom) ? "torse" : /^Belt\b/.test(o.nom) ? "ceinture" : /^(Boots|Slippers)\b/.test(o.nom) ? "pied" : null); };
+/** La première case libre pour lui : la sienne, sinon une autre qui le laisse à portée de main. */
+export const libre = (o) => { const p = o && placeDe(o); return [...(PLACES[p] || []), ...(p && p !== "fourreau" ? [] : PLACES.fourreau), ...(p && p !== "fourreau" ? [] : PLACES.torse), "ceinture", ...PLACES.poche].find((k) => !G.boites[k]); };
+export const sePorte = (o) => Boolean(o.porte || placeDe(o));
+
+/* ── ranger, prendre ── */
+/** Deux exemplaires du même objet s'empilent ; un objet harmonisé ou verrouillé reste à part. */
+export function ranger(o, l = G.sacs.backpack) {
+  const m = l.find((x) => x.nom === o.nom && !x.attuned && !x.locked && !o.attuned && !o.locked);
+  if (m) m.qte += o.qte; else l.push({ ...o, equipped: false, ...(sePorte(o) ? { porte: true } : {}) });
+}
+export function retirer(o, n = o.qte, l = G.sacs.backpack) { if (o.qte > n) o.qte -= n; else l.splice(l.indexOf(o), 1); }
+/** Met sur le corps un objet du sac, un seul de la pile ; une armure ou un bouclier remplace celui qu'il porte. @returns la case, ou null si tout est pris */
+export function porter(o) {
+  const x = fait(o), deja = (x.armure || x.bouclier) && Object.keys(G.boites).find((c) => { const y = G.boites[c]; return y && !y.locked && /^(torse|fourreau)/.test(c) && (x.armure ? fait(y).armure : fait(y).bouclier); });
+  const k = deja || libre(o); if (!k) return null;
+  if (deja) { ranger(G.boites[deja]); delete G.boites[deja]; }
+  const lance = x.arme?.p.includes("Thrown"); // un lot de javelines se porte ensemble
+  retirer(o, lance ? o.qte : 1); G.boites[k] = { ...o, qte: lance ? o.qte : 1, equipped: true }; habille(G.boites); return k;
+}
+
+/* ── la boutique : lue une fois, quand on ouvre l'équipement ── */
+let B = null, demande = null;
+export const boutique = () => (demande ||= import("./boutique.js").then((m) => (B = m.default)));
+const cherche = (n) => B?.objets[n] && n;
+/** L'article qu'un nom désigne : « Iron Pot » est « Pot, Iron », « Studded Leather » est « Studded Leather Armor ». */
+export function nomDArticle(nom) {
+  if (!B) return null;
+  const n = nom.replace(/, second$/, "").replace(/’|'/g, "’"), x = fait({ nom: n }), i = n.lastIndexOf(", "), mots = n.split(" ");
+  return cherche(n) || (x.plus && !A.baties[n] ? cherche(x.bouclier ? "Shield, +1, +2, or +3" : x.arme ? "Weapon, +1, +2, or +3" : x.armure ? "Armor, +1, +2, or +3" : n.replace(/ \+\d$/, ", +1, +2, or +3")) : null) || cherche(n + " Armor") || (mots.length === 2 && cherche(`${mots[1]}, ${mots[0]}`)) || (i > 0 && cherche(n.slice(0, i))) || Object.keys(B.objets).find((k) => B.objets[k].v?.some(([v]) => v === "=" + n || (mots.length < 3 && v === n))) || null;
+}
+export const article = (nom) => { const n = nomDArticle(nom); return n ? B.objets[n] : null; };
+export const rayons = () => B.rayons;
+/** Les bases possibles d'un article bâti sur une arme ou une armure. */
+export const basesDe = (a) => (!a.bases ? [] : a.bases === "armes" ? Object.keys(A.armes) : a.bases === "melee" ? Object.keys(A.armes).filter((n) => !A.armes[n].loin) : a.bases === "armures" ? Object.keys(A.armures) : a.bases);
+/** Ce que vaut un objet possédé, en cuivre ; null quand rien ne le dit. */
+export function valeur(nom) {
+  const a = article(nom); if (!a) return null;
+  const x = fait({ nom }), base = a.m && (x.arme || x.armure || x.bouclier) ? B.objets[nomDArticle(x.base)]?.prix || 0 : 0;
+  if (a.plus) return x.plus ? a.plus[x.plus - 1] + base : null;
+  if (a.v) { const v = a.v.find(([v]) => nom.endsWith(v.replace(/^=/, ""))); return v ? v[1] : null; }
+  return a.prix == null ? null : (a.prix + base) / (a.lot || 1);
+}
+export const poidsDe = (o) => { const a = article(o.nom); return a?.lb == null ? null : (a.lb / (a.lot || 1)) * o.qte; };
+export const pesee = (l) => l.reduce((t, o) => t + (poidsDe(o) || 0), 0);
+export const encombrement = () => pesee([...Object.values(G.boites).filter(Boolean), ...G.sacs.backpack]);
+/** Le poids qu'il peut porter : 15 livres par point de Force, le double pour qui compte une taille de plus. */
+export const capacite = () => F.abil[0] * 15 * (F.traits.some(([, l]) => l.some(([n]) => n === "Powerful Build")) ? 2 : 1);
+export const lb = (n) => `${Math.round(n * 10) / 10} lb`;
+
+/* ── l'argent ── */
+export const enPieces = (c) => ({ gp: Math.floor(c / 100), sp: Math.floor((c % 100) / 10), cp: Math.round(c % 10) });
+export const direPrix = (c) => { const p = enPieces(c); return [["gp", "GP"], ["sp", "SP"], ["cp", "CP"]].filter(([k]) => p[k]).map(([k, m]) => `${p[k].toLocaleString("en-US")} ${m}`).join(" ") || "0 GP"; };
+export const peut = (c) => c === 0 || peutPayer(G.or, enPieces(c));
+export function payer(c) { if (!c) return true; const b = payerAvecMonnaie(G.or, enPieces(c)); if (!b) return false; Object.assign(G.or, b); return true; }
+export function encaisser(c) { for (const [k, n] of Object.entries(enPieces(c))) G.or[k] = Math.min(99999, G.or[k] + n); }
+/** Un achat arrive dans le sac ; un paquet tout fait s'ouvre, chaque chose à sa place. */
+export function recevoir(nom, qte = 1) {
+  const a = article(nom), l = a?.dedans ? a.dedans.map(([n, q]) => [n, q * qte]) : [[nom, qte * (a?.lot || 1)]];
+  for (const [n, q] of l) ranger({ nom: n, qte: q, equipped: false, attuned: false, locked: false });
+  return G.sacs.backpack.find((o) => o.nom === l[0][0]);
+}
+export const texteDe = (nom) => OBJETS[nom.replace(/, second$/, "")] || article(nom)?.x || null;
+export const portesDuCorps = () => portes(G.boites);
+
+/* ── le sac commun ──
+   C'est l'inventaire de la campagne que le site a déjà (page Party inventory, atelier de Soulforge) : ce que la fiche y
+   met s'y voit, et l'inverse. Un personnage sans campagne n'en a pas. */
+export const commun = { items: [], lu: false, dit: "" };
+export const aUnCommun = () => Boolean(table.code);
+/** Ce que le groupe possède, et ce qui m'y est attribué ; les composants de l'atelier restent à l'atelier. */
+export const aMoi = (i) => !i.owner || F.nom.toLowerCase().startsWith(i.owner.toLowerCase());
+export const atelier = (i) => i.kind !== "other" || Boolean(i.soulforge) || i.subtype === "gem";
+export async function lireCommun() {
+  if (!aUnCommun()) return false;
+  try { const r = await reserve("GET", ""); if (!r.ok) throw 0; commun.items = r.body.items.filter(aMoi); commun.lu = true; commun.dit = ""; } catch { commun.dit = "The party bag did not answer. Try again in a moment."; }
+  return commun.lu;
+}
+export async function deposer(o) {
+  try { const r = await reserve("POST", "", { name: o.nom, qty: Math.min(999, o.qte), note: `From ${F.nom}`, kind: "other", subtype: "equipment", owner: null }); if (!r.ok) return false; commun.items.push(r.body.item); return true; } catch { return false; }
+}
+/** Prendre au sac commun : le serveur retire d'abord, pour que deux joueurs ne prennent pas le même objet. */
+export async function reprendre(i) {
+  try { const r = await reserve("DELETE", "/" + i.id); commun.items = commun.items.filter((x) => x.id !== i.id); if (!r.ok) return false; ranger({ nom: i.name, qte: i.qty || 1, equipped: false, attuned: false, locked: false }); return true; } catch { return false; }
+}

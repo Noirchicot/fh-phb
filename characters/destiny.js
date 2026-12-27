@@ -13,7 +13,7 @@ export const D = { score: 1, pts: 1, dice: [], vibs: [], power: true, born: fals
 /* un personnage peut n'avoir aucun Arcane : il garde ses Points et ses dés, sans pouvoir ni Vibrations */
 const SANS = { name: "Destiny", ability: "", power: null, theme: "", vib: [] };
 let A = SANS;
-let ctx = null; // { saves, exhaust, onToggle }
+let ctx = null; // { saves(), exhaust, onToggle }
 
 const say = (t) => { D.log.unshift(t); D.log.length = Math.min(D.log.length, 30); };
 const used = () => D.vibs.reduce((a, i) => a + A.vib[i].vp, 0);
@@ -60,7 +60,7 @@ function invoke(natural) {
 function overreach(over) {
   const dc = 10 + over; say(`Overreach ${over}, DC ${dc}`);
   card({ img: image(), tall: true, title: "Overreach roll", sub: `Overreach ${over}, saving throw DC ${dc}`,
-    body: [el("p", {}, "Your Points drop to 0. Make a saving throw with the ability you were using."), el("div", { cls: "toks three" }, ctx.saves.map(([ab, mod]) => el("button", { on: () => {
+    body: [el("p", {}, "Your Points drop to 0. Make a saving throw with the ability you were using."), el("div", { cls: "toks three" }, ctx.saves().map(([ab, mod]) => el("button", { on: () => {
       close(); const d = rnd(20), t = d + mod;
       show(ab + " Overreach", `d20 ${sg(mod)} vs DC ${dc}`, t, [{ sides: 20, result: d }], d === 20 ? "crit" : t < dc ? "fumble" : "", () => {
         if (d === 20) return awaken("Natural 20 on your Overreach roll");

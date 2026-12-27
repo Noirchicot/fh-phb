@@ -22,7 +22,7 @@ export function damage(label, [n, f, m], what = "damage", bas = 0) {
 const chance = () => (uses("luck") && left("luck") ? [{ mot: "Luck Point", pente: 1, use: () => spend("luck") }] : []);
 export const optTest = (nom, mod, plus = []) => prepare({ nom, mod, extras: [...plus, ...chance()] });
 export const optAttaque = (a) => optTest(a.name, a.hit, [...(a.str && F.traits.some(([, l]) => l.some(([n]) => n === "Reckless Attack")) ? [{ mot: "Reckless", pente: 1 }] : []), ...(a.spell && uses("innate") ? [{ mot: "Innate Sorcery", pente: 1 }] : [])]);
-export const optDegats = (nom, des, a = {}) => prepare({ nom, des, bas: a.gwf ? 3 : 0, extras: [{ mot: "Critical, dice doubled", crit: true }, ...(a.heavy ? [{ mot: `Great Weapon Master +${a.heavy}`, plus: a.heavy }] : []), ...(a.str && S.rage ? [{ mot: "Frenzy +2d6", des: [2, 6] }] : [])] });
+export const optDegats = (nom, des, a = {}) => prepare({ nom, des, bas: a.gwf ? 3 : 0, extras: [{ mot: "Critical, dice doubled", crit: true }, ...(a.heavy ? [{ mot: `Great Weapon Master +${a.heavy}`, plus: a.heavy }] : []), ...(a.str && S.rage && F.traits.some(([, l]) => l.some(([n]) => n === "Frenzy")) ? [{ mot: `Frenzy +${F.rage || 2}d6`, des: [F.rage || 2, 6] }] : [])] });
 
 /* ── les organes qui se lancent ── */
 export const num = (n) => el("span", {}, el("i", {}, n < 0 ? "−" : "+"), String(Math.abs(n)));

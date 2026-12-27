@@ -8,6 +8,8 @@ import { S, F } from "./etat.js";
 import { sure } from "./portrait.js";
 import { lignes, retiens, oublie, entreDans, sors } from "./carnet.js";
 import { ficheDe, persosIci } from "./du-builder.js";
+import SORTS from "./sorts.js";
+import TRAITS from "./traits.js";
 
 const BUILDER = "https://noirchicot.github.io/fhpc/ui/builder/index.html", REGLES = "https://noirchicot.github.io/fh-phb/";
 /* le builder s'ouvre comme partout sur le site : dans sa fenêtre, à sa taille (fh-widget.js) ; un onglet sur iPad */
@@ -53,7 +55,7 @@ let ici = [];
 function lesPersos(l) {
   const joues = l.filter((x) => x.role === "player" && x.sheet).map((x) => ({ ...x, tenu: ici.some((p) => p.doc.id === x.sheet.id) }));
   const seuls = ici.filter((p) => !joues.some((x) => x.sheet.id === p.doc.id)).map(({ doc, code }) => {
-    const mj = code && l.find((x) => x.role === "dm" && x.code === code), sheet = { id: doc.id, name: doc.name, quoi: ditDe(doc, ficheDe(doc)), face: null };
+    const mj = code && l.find((x) => x.role === "dm" && x.code === code), sheet = { id: doc.id, name: doc.name, quoi: ditDe(doc, avecNiveaux(doc).fiche || ficheDe(doc)), face: null };
     return mj ? { ...mj, sheet, ouvre: doc.name, tenu: true } : { local: true, tenu: true, title: "Only on this device", sheet };
   });
   return [...joues, ...seuls];
@@ -103,14 +105,16 @@ async function entrer(v) {
   if (vu.role === "dm") { retiens({ role: "dm", code: moi.code, name: moi.name, key: moi.key, title: vu.campaign.title }); if (dehorsEncore()) accueil(); return v.ouvre ? uneFiche(v.ouvre) : ecranMJ(); }
   montrer(vu.sheet);
 }
-/* un personnage qui n'est dans aucune campagne : la même fiche, son état de jeu gardé dans ce navigateur */
-const JEU = (id) => "fh-jeu-" + id;
+/* un personnage qui n'est dans aucune campagne : la même fiche, son état de jeu et ses niveaux gardés dans ce navigateur */
+const JEU = (id) => "fh-jeu-" + id, MONTE = (id) => "fh-monte-" + id;
+/** Son document, avec la fiche que Manage lui a faite ici s'il en a une. */
+const avecNiveaux = (doc) => { try { const fiche = JSON.parse(localStorage.getItem(MONTE(doc.id))); return fiche ? { ...doc, fiche } : doc; } catch { return doc; } };
 async function ouvrirIci(id) {
   ici = await persosIci();
   const p = ici.find((x) => x.doc.id === id); if (!p) return accueil("This character is no longer in this browser.");
-  if (!ficheDe(p.doc)) return pasFinie(p.doc);
+  const doc = avecNiveaux(p.doc); if (!doc.fiche && !ficheDe(doc)) return pasFinie(doc);
   let play = null; try { play = JSON.parse(localStorage.getItem(JEU(id))); } catch { /* il repart à neuf */ }
-  moi = null; vu = null; montrer({ name: p.doc.name, build: p.doc, play, local: true });
+  moi = null; vu = null; montrer({ name: doc.name, build: doc, play, local: true });
 }
 /* retour à l'accueil : la page se recharge, la fiche suivante part d'un écran neuf */
 async function sortir() { await enregistrer(); reprendra(null); ouverte = null; if (demarree) return location.reload(); close(); accueil(); }
@@ -137,14 +141,23 @@ function ditDe(doc, f) {
 const livres = (l) => el("p", {}, l.length ? ["Books shared by the DM: ", el("b", {}, l.map((b) => b.name).join(", ")), "."] : "The DM has not shared any book yet: SRD and Fate’s Hand only.");
 
 /* ── la fiche ── */
-function montrer(s) {
+/* Les 339 sorts du SRD ne se chargent que pour qui en a besoin : un druide, un clerc, un magicien qui préparent dans toute
+   leur liste, ou un sort appris que la bibliothèque de la page n'a pas. */
+async function bibliotheque(f) {
+  const sp = f?.spells; if (!sp) return; Object.assign(SORTS, f.textes?.sorts);
+  const siens = [...sp.cantrips, ...sp.known, ...(sp.only || []), ...(sp.livre || [])], liste = sp.day && (f.mag.slots.length > 3 || (sp.jour || ["Druid"]).some((c) => c !== "Druid"));
+  if (!liste && siens.every((n) => SORTS[n])) return;
+  for (const [n, e] of Object.entries((await import("./sorts-srd.js")).default)) { if (SORTS[n]) SORTS[n].de_ ||= e.de_; else SORTS[n] = e; }
+}
+/* né au builder : la fiche qu'on tire de son document, avec les capacités de sa classe, que le builder ne liste pas */
+async function dessine(doc) { const f = ficheDe(doc); return f && (await import("./monte.js")).acquis(f); }
+async function montrer(s) {
   /* Recopié de Beyond, le document porte son dessin ; né au builder, la fiche se dessine de ce qu'il a calculé. */
-  const dessin = s.build.fiche || ficheDe(s.build); souvenir(s, dessin);
+  const dessin = s.build.fiche || await dessine(s.build); souvenir(s, dessin);
   if (!dessin) return pasFinie(s.build);
   reprendra(s.local ? { local: s.build.id } : { ...moi, ouvre: vu.role === "dm" ? s.name : null });
   if (demarree) return location.reload();
-  fiche.start({ ...s.build, fiche: dessin }, s.play); demarree = true;
-  $("manage").href = BUILDER + (s.build.fiche ? "" : "#open=" + encodeURIComponent(s.build.id));
+  await bibliotheque(dessin); fiche.start({ ...s.build, fiche: dessin }, s.play); demarree = true;
   ouverte = { name: s.name, doc: s.build, brev: s.buildRevision, rev: s.playRevision, texte: null, local: s.local };
   ouverte.texte = JSON.stringify(fiche.etat());
   document.documentElement.classList.remove("seuil"); close(); scrollTo(0, 0); garde("Saved");
@@ -190,7 +203,7 @@ addEventListener("visibilitychange", () => { if (document.hidden) enregistrer();
     fermé, il refuserait ce champ : son portrait, plus léger, va avec l'état de jeu. Rend celui qui a été gardé, ou null. */
 export async function gardePortrait(portrait, leger) {
   const o = ouverte;
-  if (!o.doc.fiche) { S.portrait = leger; await enregistrer(); souvenir({ name: o.name, build: o.doc, play: { S } }, ficheDe(o.doc)); return leger; }
+  if (!o.doc.fiche || o.local) { S.portrait = leger; await enregistrer(); souvenir({ name: o.name, build: o.doc, play: { S } }, ficheDe(o.doc)); return leger; }
   const envoi = () => appel(moi, "PUT", `/sheets/${encodeURIComponent(o.name)}/build`, { document: { ...o.doc, portrait }, revision: o.brev });
   try {
     let r = await envoi();
@@ -198,6 +211,32 @@ export async function gardePortrait(portrait, leger) {
     if (r.ok) { o.doc = { ...o.doc, portrait }; o.brev = r.body.buildRevision; souvenir({ name: o.name, build: o.doc, play: { S } }, o.doc.fiche); }
     return r.ok ? portrait : null;
   } catch { return null; }
+}
+
+/* ── Manage : un niveau de plus (manage.js), chargé quand on le demande ── */
+export async function gerer() {
+  const { ecranManage } = await import("./manage.js"); if (!ouverte) return;
+  ecranManage({ fiche: await deLui(), builder: ouverte.doc.fiche ? null : () => { close(); aller("#open=" + encodeURIComponent(ouverte.doc.id)); }, livres: vu?.books || [], etagere: (chemin) => appel(moi, "GET", "/books" + chemin), ecrire });
+}
+/* Né au builder, il n'avait pas de bloc `fiche` : le premier niveau gagné ici l'écrit, avec tous ses textes. */
+async function deLui() {
+  if (ouverte.doc.fiche) return ouverte.doc.fiche;
+  const f = await dessine(ouverte.doc), sp = f.spells, pris = (o, l) => Object.fromEntries(l.filter((n) => o[n]).map((n) => [n, o[n]]));
+  return { ...f, textes: { sorts: pris(SORTS, sp ? [...sp.cantrips, ...sp.known] : []), traits: pris(TRAITS, f.traits.flatMap(([, l]) => l.map(([n, , o]) => o?.x || n))) } };
+}
+/** Écrit la fiche neuve, puis l'état de jeu qui va avec, et rouvre. Rend un mot quand rien n'a été écrit.
+    `nu` : revenu au niveau où le builder l'a laissé, il redevient le document du builder, sans bloc `fiche`. */
+async function ecrire(neuve, jeu, nu) {
+  const o = ouverte; await enregistrer(); if (o.arret) return "This sheet changed on another screen. Close this one and open it again.";
+  if (o.local) { try { nu ? localStorage.removeItem(MONTE(o.doc.id)) : localStorage.setItem(MONTE(o.doc.id), JSON.stringify(neuve)); } catch { return "This browser has no room left. Nothing was changed."; } }
+  else {
+    const choices = o.doc.build.choices.map((c) => (c.path === "level" ? { ...c, value: neuve.lvl, ...(c.label ? { label: `Level ${neuve.lvl}` } : {}) } : c));
+    let r; try { r = await appel(moi, "PUT", `/sheets/${encodeURIComponent(o.name)}/build`, { document: { ...o.doc, build: { ...o.doc.build, choices }, fiche: nu ? undefined : neuve }, revision: o.brev }); } catch { return "The campaign server did not answer. Nothing was changed; try again."; }
+    if (r.status === 409) return "This character changed on another screen since you opened it. Close it and open it again; nothing was changed.";
+    if (!r.ok) return r.body.error;
+    o.brev = r.body.buildRevision;
+  }
+  jeu(S); await enregistrer(); location.reload(); return null;
 }
 
 /** Le bouton Campaign de la fiche. */
