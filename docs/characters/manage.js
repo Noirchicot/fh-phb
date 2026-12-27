@@ -86,10 +86,10 @@ function scores(e) {
 }
 /* les points de Fate's Hand : un rang coûte 1, 1, puis 2 */
 function points(e) {
-  const bouge = (o, n) => { choix.points = { ...choix.points, [o.nom]: o.plus + n }; vue = e.id; peins(); }, [, l] = e.groupes[onglet];
+  const bouge = (o, n) => { choix.points = { ...choix.points, [o.nom]: o.plus + n }; vue = e.id; peins(); }, [, l] = e.groupes[onglet] || e.groupes[0];
   const rang = (o) => el("div", { cls: "ln" }, el("span", {}, el("b", {}, o.nom), el("small", {}, o.genre === "language" ? "1 point" : `${o.ab}, ${MOTS[RANG[o.r]]}${o.plus ? ` to ${MOTS[RANG[o.r + o.plus]]}` : ""}${o.non && !o.monte ? `. ${o.non}` : ""}`)), el("span", { cls: "pas-a-pas" }, el("button", { cls: "tch", "aria-label": `One rank less in ${o.nom}`, disabled: !o.plus, on: () => bouge(o, -1) }, "−"), el("b", { cls: o.plus ? "mg-on" : null }, o.genre === "language" ? (o.plus ? "Yes" : "No") : RANG[o.r + o.plus] || "0"), el("button", { cls: "tch", "aria-label": `One rank more in ${o.nom}`, disabled: !o.monte, on: () => bouge(o, 1) }, "+")));
-  return [el("p", { cls: "mg-mot" }, "Novice costs 1 point, Adept 1 more, Expert 2 more. Points you do not spend are kept for the next level."),
-    el("div", { cls: "mg-t" }, el("span", {}, e.libre ? [el("b", {}, String(Math.max(0, e.reste))), " free"] : null, e.lie ? [el("b", {}, String(e.resteLie)), ` for ${e.mot}`, e.libre ? `: ${e.parmi.join(", ")}` : ""] : null)),
+  return [el("p", { cls: "mg-mot" }, "Novice costs 1 point, Adept 1 more, Expert 2 more.", e.lie ? [` ${e.mot} is bound to `, el("b", {}, e.parmi.join(", ")), ": spend it there first. What cannot buy a rank there turns free."] : " Points you do not spend are kept for the next level."),
+    el("div", { cls: "mg-t" }, el("span", {}, e.lie ? [el("b", {}, String(e.resteLie)), " bound, "] : null, el("b", {}, String(Math.max(0, e.reste))), " free", e.rendu ? el("small", {}, `, ${e.rendu} of ${e.lie} bound turned free`) : null, e.reste < 0 ? el("small", {}, `, ${-e.reste} too many`) : null)),
     e.groupes.length > 1 && el("div", { cls: "voies" }, e.groupes.map(([t, l], i) => { const n = l.filter((o) => o.plus).length; return el("button", { cls: "lc-o", "aria-pressed": String(i === onglet), on: () => { onglet = i; vue = null; peins(); } }, t, n ? el("small", {}, `${n} raised`) : null); })), el("div", { cls: "long" }, l.map(rang))];
 }
 /* le dé se lance une fois : après, il est gardé */
@@ -115,7 +115,8 @@ async function bilan() {
   NOMS.forEach((n, i) => { dit(n, a.abil[i], b.abil[i]); dit(`${n} save`, sg(a.save[i]), sg(b.save[i])); });
   if (b.mag) { dit("Spell save DC", a.mag?.dc ?? "", b.mag.dc); dit("Spell slots", a.mag ? slots(a.mag) : "", slots(b.mag)); dit(b.mag.pactLong ? "Rigged slots" : "Pact slots", a.mag?.pact ? `${a.mag.pact}, level ${a.mag.pactNiv || 1}` : "", b.mag.pact ? `${b.mag.pact}, level ${b.mag.pactNiv}` : ""); dit("Prepared each day", a.spells?.day ?? "", b.spells.day ?? ""); }
   for (const r of b.res) dit(r.n, a.res.find((x) => x.k === r.k)?.max ?? "", r.max); if (b.rage) dit("Rage damage", `+${a.rage || 2}`, `+${b.rage}`);
-  const rangs2 = (f, n) => f.sk[n]?.[1] || f.tools.find((t) => t[0] === n)?.[3] || ""; for (const n of Object.keys(choix.points)) if (choix.points[n]) N.langues.includes(n) ? dit("Language", "", n) : dit(n, MOTS[rangs2(a, n)], MOTS[rangs2(b, n)]);
+  const rangs2 = (f, n) => f.sk[n]?.[1] || f.tools.find((t) => t[0] === n)?.[3] || ""; const outils = b.tools.filter((t) => a.tools.some((u) => u[0] === t[0]) && rangs2(a, t[0]) !== rangs2(b, t[0]) && !choix.points[t[0]]).map(([n]) => n);
+  for (const n of [...Object.keys(choix.points), ...outils]) if (choix.points[n] || outils.includes(n)) N.langues.includes(n) ? dit("Language", "", n) : dit(n, MOTS[rangs2(a, n)], MOTS[rangs2(b, n)]);
   ["Armor", "Weapons", "Tools", "Languages"].forEach((q, i) => { const neufs = b.train[i].split(", ").filter((x) => !a.train[i].split(", ").includes(x) && !choix.points[x]); if (neufs.length) dit(q, "", neufs.join(", ")); });
   const tr = new Set(a.traits.flatMap(([, l]) => l.map(([n]) => n))), traits = b.traits.flatMap(([, l]) => l.map(([n]) => n)).filter((n) => !tr.has(n)), dits = [...new Set([...neufs("cantrips"), ...neufs("known"), ...neufs("only"), ...neufs("livre").filter((n) => !noms(a, "known").includes(n))])];
   const paquet = (q, l) => l.length > 0 && el("p", {}, el("b", {}, `${q}. `), l.join(", "));

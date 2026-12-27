@@ -26,10 +26,14 @@ library.
 
 ## What does not change when you level
 
-Your bound points stay bound. They were placed by your class at level 1 and they do not
-grow, do not move, and do not turn into free points.
+Your bound points stay bound. The ones your class placed at level 1 do not grow, do not move,
+and do not turn into free points.
 
-A bound tool point never becomes a skill point, at any level. Only free points cross.
+A bound tool point never becomes a skill point. Only free points cross.
+
+Bound points you gain **after** character creation are spent on their list first, and what cannot
+complete a tier there becomes free. See *Bound Points after Character Creation* in
+[Skills & Tools — Player Guide](skills-and-tools.md#bound-points-after-character-creation).
 
 Your weapon mastery pool does not change. Levelling lets some classes know more kinds
 of weapon, never *different* ones. See **Equipment**.

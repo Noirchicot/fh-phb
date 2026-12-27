@@ -134,9 +134,8 @@ Rage isn't losing control—it's the only control a barbarian trusts. Pain fades
 > **Your class list** <span class="fh-tag">FH</span> — Animal Handling · Athletics · Intimidation · Nature · **Delve** · **Vigilance** · Survival.
 >
 > **Primal Knowledge** *(level 3)* <span class="fh-tag">FH</span> — 2 further **bound** skill points, bound to **Hunting** ·
-> **Survival** · **Vigilance**: Novice on two of the three, or Adept on one. No free points, and no
-> early Expertise. It is the only feature in the game that grows a bound total after level 1 —
-> everything else you gain by levelling is free.
+> **Survival** · **Vigilance**. Expertise stays locked until level 4. Points that cannot complete a
+> tier on this list become free points instead.
 
 <p class="fh-srd-cite__attr">This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.</p>
 

@@ -51,6 +51,9 @@ adds +2 free on top because there are 26 skills to fill. Both are already counte
 
 Species, origin feat and talents are not in the table — they add on top.
 
+One class opens **Expertise** early on a short list only: from Wizard level 2, *Scholar* lets a
+Wizard buy it in six skills (see *Class features that grant Expertise*, below).
+
 ### What the bound points buy
 
 Your class hands you a number of points, not a shape. You place them yourself, inside
@@ -151,26 +154,42 @@ the story coherent with where you spend.
 | **+2 free points** | everyone | levels 4 · 8 · 12 · 16 · 20 of your character |
 | **+1 free point** | Bard only | each Bard level, from Bard level 2 — this replaces **Jack of All Trades**, which Fate's Hand removes |
 
-You never gain bound points by levelling — the only exception is a feature that names
-a list, and there is exactly one: the Barbarian's *Primal Knowledge* at level 3, which hands
-2 points bound to **Survival** · **Hunting** · **Vigilance**. A feature that names no list hands free
-points, always.
+These two gains are always free. You still gain **bound** points later when a feature names a
+list: the Barbarian's *Primal Knowledge*, the Wizard's *Scholar*, and the skill or tool a second
+class brings. A feature that names no list hands free points, always.
 
-*(Ruled 2026-08-20. It used to grant one bound Novice skill from the whole Barbarian list; Eric
-tightened it to the Keen Senses shape once that mechanic had proved itself.)*
+### Bound Points after Character Creation
+
+Whenever you gain bound points after character creation, spend them on eligible skills or tools,
+up to the highest tier currently permitted. Any remaining points that cannot complete an eligible
+tier become free points instead.
+
+*Example:* a Barbarian reaches level 3 and gains 2 points bound to Survival · Hunting · Vigilance.
+Expertise is still locked until level 4, so these points stop at Adept.
+
+| Survival | Hunting | Vigilance | Spent on the list | Become free |
+|---|---|---|---|---|
+| — | — | — | 2 | 0 |
+| Adept | Novice | Novice | 2 | 0 |
+| Adept | Adept | Novice | 1 | 1 |
+| Adept | Adept | Adept | 0 | 2 |
+
+*(Ruled 2026-12-27. Primal Knowledge used to lose the points it could not place.)*
 
 ### Class features that grant Expertise
 
-They do not hand you an expertise. They hand you free points, plus permission to buy
-**Expertise** before level 4:
+They do not hand you an expertise. They hand you points, plus permission to buy
+**Expertise** before level 4. *Primal Knowledge* is in the table for its points only: it gives no
+early Expertise.
 
-| Feature | Level | Free points | |
+| Feature | Level | Points | |
 |---|---|---|---|
-| **Bard — Expertise** | 2 | +4 | *(and the +1 of the ladder — two separate gains)* |
-| **Ranger — Deft Explorer** | 2 | +2, plus 2 languages | |
-| **Ranger — Expertise** | 9 | +4 | |
+| **Bard — Expertise** | 2 | +4 free | *(and the +1 of the ladder — two separate gains)* |
+| **Ranger — Deft Explorer** | 2 | +2 free, plus 2 languages | |
+| **Ranger — Expertise** | 9 | +4 free | |
 | **Rogue — Expertise** | 1 | — *(already inside his bound placements)* | may buy Expertise from level 1 |
-| **Barbarian — Primal Knowledge** | 3 | 2 points, bound to **Survival** · **Hunting** · **Vigilance** — Novice on two of the three, or Adept on one. Never convertible to free points | *Same shape as the elf's Keen Senses, not the same list: the barbarian has **Hunting** where the elf has **Delve**. Delve reads built and urban spaces, and a primal knowledge is not a knowledge of cities.* |
+| **Wizard — Scholar** | 2 | 2 points, bound to **Arcana** · **History** · **Investigation** · **Medicine** · **Nature** · **Religion** | may buy Expertise from Wizard level 2 in these six skills; in any other, from level 4 |
+| **Barbarian — Primal Knowledge** | 3 | 2 points, bound to **Survival** · **Hunting** · **Vigilance** | *Same shape as the elf's Keen Senses, not the same list: the barbarian has **Hunting** where the elf has **Delve**. Delve reads built and urban spaces, and a primal knowledge is not a knowledge of cities.* |
 
 **A correction, measured 2026-08-18.** This table used to list **Bard — Bonus Proficiencies
 (level 3, +6)** among class features. It is not one: it is a subclass feature — College of
@@ -183,11 +202,15 @@ line is written where it is true rather than where it was convenient.
 > *"three skills of your choice"* — constrains nothing, so it is +6 free points, to the
 > College of Lore bard at level 3.
 
-> One **Expertise** costs 2 free points, on top of an Adept. A skill still at Novice therefore
+> One **Expertise** costs 2 points, on top of an Adept. A skill still at Novice therefore
 > needs 1 more point of your own to reach Expert — the grant pays 2 of the 3.
 
+> The feat **Skill Expert** is counted the same way: one proficiency and one Expertise make
+> +4 free points, with no list and no further restriction.
+
 ### Buying, and the level gate
-- **Expertise** may be bought from level 4 — earlier only if a feature grants permission.
+- **Expertise** may be bought from level 4 — earlier only if a feature grants permission, and only
+  in the skills that feature names, when it names any.
 - **Trainings** may be bought from level 4, for 1 point or more, unless a feature says
   otherwise. A new language costs 1 point. The **Garrot** costs 1 point — it is a training,
   not a tool: no tier, no ability.
@@ -246,8 +269,8 @@ Granted at level 1 or 2, and they are the whole list today:
 | **Rogue** | 1 skill from the Rogue's list + thieves' tools |
 | **the other nine** | nothing |
 
-  Those grants are bound, and they are spent up to the next tier — whatever cannot reach
-  the next tier becomes free points instead.
+  Those grants are bound, and they follow *Bound Points after Character Creation*, above:
+  whatever cannot complete a tier becomes free points instead.
 
 - The +2 ladder counts on your total character level; the Bard's +1 counts only on
   your Bard levels.
