@@ -116,7 +116,7 @@ export const EFFETS = {
   "Lightly Armored": (f) => entraine(f, 0, ["Light Armor", "Shields"]), "Moderately Armored": (f) => entraine(f, 0, ["Medium Armor"]), "Heavily Armored": (f) => entraine(f, 0, ["Heavy Armor"]), "Martial Weapon Training": (f) => entraine(f, 1, ["Martial Weapons"]),
   Auspicious: (f) => { f.score += 2; }, "Elemental Affinity": (f, x, quoi) => { f.def = { ...f.def, r: [...(f.def?.r || []), quoi] }; }
 };
-/** Les points de compétence qu'une capacité ajoute, hors de la table de la classe. Scholar n'est converti nulle part : deux points, comme toute Expertise. */
+/** Les points de compétence qu’une capacité ajoute, hors de la table de la classe ; tous libres (Eric, 2026-12-27, pour Skill Expert). */
 export const POINTS = { "College of Lore": { 3: 6 }, Skilled: 6, "Skill Expert": 4 };
 export const LIES = { Barbarian: ["Survival", "Hunting", "Vigilance"], Wizard: ["Arcana", "History", "Investigation", "Medicine", "Nature", "Religion"] };
 /* les sorts d'une lignée, aux niveaux 3 et 5 du personnage */
