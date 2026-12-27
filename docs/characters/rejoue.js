@@ -4,7 +4,7 @@
    `montee` sert les deux façons de monter qu'Eric a demandées le 27/12 (15:42 : « un mode Expert or Easy Level up ») : la petite
    interface (manage.js) et le builder (niveaux-pont.js). Elle rend une VUE, des données sans fonction ni nœud, et prend des gestes. */
 import { avecJournal, choixDuJournal, lisJournal, niveauVide } from "./journal.js";
-import { N, joue } from "./regles-jeu.js";
+import { N, joue, sansHeroic } from "./regles-jeu.js";
 import SRD from "./sorts-srd.js";
 import { AB, NOMS, evolue, mod, vivant } from "./calcul.js";
 import { APPRENTIS, classes, classesOuvertes, cible, cle, etapes, maitrise, monte, prochainDon, rangsPris, sortDe, MOTS, RANG } from "./monte.js";
@@ -18,12 +18,12 @@ const sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n), rnd = (f) => (crypto.getR
 const COTE = { feat: "dons", spell: "sorts", subclass: "sous" }, vides = () => ({ dons: {}, sorts: {}, sous: {} });
 /** @param {{livres: {id:string,name:string}[], etagere: (chemin:string)=>Promise<{ok:boolean,body:object}>}} porte */
 export function rayon({ livres, etagere }, garde) {
-  const L = vides(); for (const q of Object.keys(L)) Object.assign(L[q], garde?.[q]);
+  const L = vides(), relit = (x) => (x.description ? Object.assign(x, { description: sansHeroic(x.description) }) : x); for (const q of Object.keys(L)) for (const [n, x] of Object.entries(garde?.[q] || {})) L[q][n] = relit({ ...x });
   const demande = (chemin) => etagere(chemin).then((r) => (r?.ok ? r.body : null), () => null); let ouvert = null;
   const ligne = (n) => [L.dons, L.sorts, L.sous].map((o) => o[n] || Object.entries(o).find(([x]) => cle(x) === cle(n))?.[1]).find(Boolean);
   return { L,
     ouvre: () => (ouvert ||= Promise.all(livres.map(async (b) => { for (const x of (await demande(`/${encodeURIComponent(b.id)}`))?.lines || []) if (COTE[x.kind]) L[COTE[x.kind]][x.name] ||= { ...x, ligne: x.id, idLivre: b.id, livre: b.name.replace(/ \(\d+\)$/, "") }; }))),
-    lis: (noms) => Promise.all([...new Set(noms)].map(ligne).filter((x) => x && !x.lue && x.ligne).map(async (x) => { const r = await demande(`/${encodeURIComponent(x.idLivre)}/${encodeURIComponent(x.ligne)}`); if (r) Object.assign(x, r.data, { livre: x.livre, lue: true }); })),
+    lis: (noms) => Promise.all([...new Set(noms)].map(ligne).filter((x) => x && !x.lue && x.ligne).map(async (x) => { const r = await demande(`/${encodeURIComponent(x.idLivre)}/${encodeURIComponent(x.ligne)}`); if (r) relit(Object.assign(x, r.data, { livre: x.livre, lue: true })); })),
     lues: () => Object.fromEntries(Object.entries(L).map(([q, o]) => [q, Object.fromEntries(Object.entries(o).filter(([, x]) => x.lue))])) };
 }
 /* un nom pris dans un livre qu'on ne voit plus (refermé, serveur muet) reste acquis : il garde sa place, sans son texte */

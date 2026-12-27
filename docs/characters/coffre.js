@@ -9,14 +9,15 @@ import OBJETS from "./objets.js";
 import A from "./arsenal.js";
 
 export const PIECES = [["pp", "PP", "Platinum", 10], ["gp", "GP", "Gold", 1], ["sp", "SP", "Silver", 0.1], ["cp", "CP", "Copper", 0.01]];
-/** boites : ce qu'il porte ; col : l'objet dans le collecteur de Gear ; tally : la liste d'achats, payée d'un coup */
-export const G = { boites: {}, col: null, dest: "backpack", sacs: { backpack: [] }, or: { pp: 0, gp: 0, sp: 0, cp: 0 }, bourse: false, tally: [] };
+/** boites : ce qu'il porte ; col : l'objet dans le collecteur de Gear, colDe : la case d'où il vient ; bourse : la page où elle
+    est ouverte ; tally : la liste d'achats, payée d'un coup */
+export const G = { boites: {}, col: null, colDe: null, dest: "backpack", sacs: { backpack: [] }, or: { pp: 0, gp: 0, sp: 0, cp: 0 }, bourse: false, tally: [] };
 export const total = () => Math.floor(enCuivre(G.or) / 100);
 
 /** Le corps, le sac et la bourse du personnage ouvert, puis ce que le serveur a gardé. */
 export function initGear(garde) {
   const d = structuredClone(F.gear || { or: {}, boites: {}, pack: [] });
-  Object.assign(G, { boites: d.boites, col: null, dest: "backpack", sacs: { backpack: d.pack }, or: { pp: 0, gp: 0, sp: 0, cp: 0, ...d.or }, bourse: false, tally: [] }, garde);
+  Object.assign(G, { boites: d.boites, col: null, colDe: null, dest: "backpack", sacs: { backpack: d.pack }, or: { pp: 0, gp: 0, sp: 0, cp: 0, ...d.or }, bourse: false, tally: [] }, garde);
   /* l'essai d'avant gardait un « Party bag » que personne d'autre ne voyait : ses objets reviennent dans le sac */
   if (G.sacs.party?.length) G.sacs.backpack.push(...G.sacs.party);
   G.sacs = { backpack: G.sacs.backpack }; G.bourse = false;
@@ -32,10 +33,11 @@ export const libre = (o) => { const p = o && placeDe(o); return [...(PLACES[p] |
 export const sePorte = (o) => Boolean(o.porte || placeDe(o));
 
 /* ── ranger, prendre ── */
-/** Deux exemplaires du même objet s'empilent ; un objet harmonisé ou verrouillé reste à part. */
+/** Deux exemplaires du même objet s'empilent ; un objet harmonisé ou verrouillé reste à part. @returns l'objet, tel qu'il est dans le sac */
 export function ranger(o, l = G.sacs.backpack) {
   const m = l.find((x) => x.nom === o.nom && !x.attuned && !x.locked && !o.attuned && !o.locked);
-  if (m) m.qte += o.qte; else l.push({ ...o, equipped: false, ...(sePorte(o) ? { porte: true } : {}) });
+  if (m) { m.qte += o.qte; return m; }
+  l.push({ ...o, equipped: false, ...(sePorte(o) ? { porte: true } : {}) }); return l.at(-1);
 }
 export function retirer(o, n = o.qte, l = G.sacs.backpack) { if (o.qte > n) o.qte -= n; else l.splice(l.indexOf(o), 1); }
 /** Met sur le corps un objet du sac, un seul de la pile ; une armure ou un bouclier remplace celui qu'il porte. @returns la case, ou null si tout est pris */
@@ -45,6 +47,16 @@ export function porter(o) {
   if (deja) { ranger(G.boites[deja]); delete G.boites[deja]; }
   const lance = x.arme?.p.includes("Thrown"); // un lot de javelines se porte ensemble
   retirer(o, lance ? o.qte : 1); G.boites[k] = { ...o, qte: lance ? o.qte : 1, equipped: true }; habille(G.boites); return k;
+}
+
+/** Pose un objet du sac sur la case choisie, avec toute sa pile : ce qu'on glisse est ce qui bouge. */
+export function poserSur(o, k) { if (G.boites[k]) return null; retirer(o); G.boites[k] = { ...o, equipped: true }; habille(G.boites); return k; }
+/** Sort l'objet du collecteur de Gear : sur la case d'où il vient, sinon une autre qui lui va, sinon dans le sac. */
+export function rendre() {
+  const o = G.col; if (!o) return;
+  const k = G.colDe && !G.boites[G.colDe] ? G.colDe : libre(o);
+  if (k) G.boites[k] = o; else ranger(o);
+  G.col = G.colDe = null;
 }
 
 /* ── la boutique : lue une fois, quand on ouvre l'équipement ── */

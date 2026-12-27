@@ -14,7 +14,7 @@ ordinary English.
 
 ## What Fate's Hand defines differently
 
-Seven terms below are deliberately absent from the quoted list, because Fate's Hand
+Eight terms below are deliberately absent from the quoted list, because Fate's Hand
 answers them itself. Where the two would disagree, this book wins — and it says so here
 rather than letting you find out mid-game:
 
@@ -22,6 +22,7 @@ rather than letting you find out mid-game:
 |---|---|
 | **Proficiency** · **Skill** · **Expertise** | **Skills & Tools** — Fate's Hand has 26 skills and three tiers, *Novice · Adept · Expert*, bought with points. There is no on/off proficiency. |
 | **Passive Perception** | Nowhere — Perception does not exist in Fate's Hand. It was split into *Vigilance*, *Delve* and *Survival*, each rolled. |
+| **Heroic Inspiration** | Nowhere — Fate's Hand has none. Where a quoted feature hands it out, the class page says what you get instead. |
 | **Exhaustion** | **Battlefield Rules**, and the fatigue ladder in the **Fate's Hand Mechanic**. |
 | **Surprise** | **Battlefield Rules** — surprise is *not a round* here. |
 | **Falling** *(and dying)* | **Battlefield Rules** — death saves and concentration are **Constitution** saves. |
@@ -31,7 +32,7 @@ Everything else on this page is the base game's, quoted word for word.
 ## The glossary
 
 <details class="fh-fold">
-<summary><strong>145 glossary entries</strong> — open to read them</summary>
+<summary><strong>144 glossary entries</strong> — open to read them</summary>
 <!-- GENERATED — cité depuis fh-srd (kind=glossary, lang=en, run=84bc651f48a7c1dd0077f076cd35bf73). Ne pas éditer : réécrit par sync_from_vault.py à chaque passe. -->
 <div class="fh-srd-cite">
 <dl class="fh-srd-cite__list">
@@ -371,10 +372,6 @@ Ending a Grapple. A Grappled creature can use its action to make a Strength (Ath
 Assist an Ability Check. Choose one of your skill or tool proficiencies and one ally who is near enough for you to assist verbally or physically when they make an ability check. That ally has Advantage on the next ability check they make with the chosen skill or tool. This benefit expires if the ally doesn’t use it before the start of your next turn. The GM has final say on whether your assistance is possible.
 
 Assist an Attack Roll. You momentarily distract an enemy within 5 feet of you, giving Advantage to the next attack roll by one of your allies against that enemy. This benefit expires at the start of your next turn.</dd>
-<dt>Heroic Inspiration</dt>
-<dd>If you (a player character) have Heroic Inspiration, you can expend it to reroll any die immediately after rolling it, and you must use the new roll.
-
-If you gain Heroic Inspiration but already have it, it’s lost unless you give it to a player character who lacks it.</dd>
 <dt>Hide</dt>
 <dd>With the Hide action, you try to hide yourself. To do so, you must succeed on a DC 15 Dexterity (Stealth) check while you’re Heavily Obscured or behind Three-Quarters Cover or Total Cover, and you must be out of any enemy’s line of sight; if you can see a creature, you can discern whether it can see you.
 

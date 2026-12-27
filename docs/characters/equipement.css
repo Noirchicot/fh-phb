@@ -1,12 +1,12 @@
 /* L'habit de Wares et de Pack : extrait de fhpc/ui/builder (shell.css, tokens.css) par outils/equipement.mjs. Ne pas retoucher ici. */
-.gear{--dehors:#b08b2e;--depot:#c8741f;--halo-fin:2px;--dalle-cran:color-mix(in srgb, var(--surface) var(--voile-cran), transparent);--dehors-fond:color-mix(in srgb, var(--dehors) 35%, var(--surface));--dehors-encre:color-mix(in srgb, var(--dehors) 55%, var(--text));--party-fond:color-mix(in srgb, var(--info) 35%, var(--surface));--party-encre:color-mix(in srgb, var(--info) 55%, var(--text));--depot-fond:color-mix(in srgb, var(--depot) 35%, var(--surface));--depot-encre:color-mix(in srgb, var(--depot) 55%, var(--text));--critical:#aa3f2f;--sp-24:24px;--chevron-voile:.5;--icone-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 4 L3.5 12 L8.5 20'/%3E%3C/svg%3E");--chevron-lateral-h:20px;--chevron-lateral-l:10px;--chevron-lateral-bord:calc(var(--sp-8) + var(--sp-4));--text-muted:#676258;--dalle-simple:color-mix(in srgb, var(--surface) var(--voile-simple), transparent);--voile-cran:20%;--voile-simple:35%}
+.gear{--dehors:#b08b2e;--depot:#c8741f;--halo-fin:2px;--dalle-cran:color-mix(in srgb, var(--surface) var(--voile-cran), transparent);--dehors-fond:color-mix(in srgb, var(--dehors) 35%, var(--surface));--dehors-encre:color-mix(in srgb, var(--dehors) 55%, var(--text));--party-fond:color-mix(in srgb, var(--info) 35%, var(--surface));--party-encre:color-mix(in srgb, var(--info) 55%, var(--text));--depot-fond:color-mix(in srgb, var(--depot) 35%, var(--surface));--depot-encre:color-mix(in srgb, var(--depot) 55%, var(--text));--critical:#aa3f2f;--sp-24:24px;--chevron-voile:.5;--icone-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 4 L3.5 12 L8.5 20'/%3E%3C/svg%3E");--chevron-lateral-h:20px;--chevron-lateral-l:10px;--chevron-lateral-bord:calc(var(--sp-8) + var(--sp-4));--text-muted:#676258;--dalle-simple:color-mix(in srgb, var(--surface) var(--voile-simple), transparent);--destination-fond:color-mix(in srgb, var(--info) 20%, transparent);--voile-cran:20%;--voile-simple:35%}
 [data-lum=nuit] .gear{--critical:#dd6a58;--text-muted:#928c7f}
 .gear .wares-porte{--bouton-fond: transparent; position: relative; background: none; color: var(--bouton-encre); border: 0; border-radius: 0; box-shadow: none; filter: var(--bouton-ombre);}
 .gear .wares-porte::before{content: ""; position: absolute; inset: var(--bouton-retrait-v) 0; z-index: -2; border-radius: var(--bouton-rayon); background: var(--bouton-corps); box-shadow: var(--bouton-aretes);}
 .gear .wares-porte::after{content: ""; position: absolute; inset: calc(var(--bouton-retrait-v) + var(--bouton-lisere-marge)) var(--bouton-lisere-marge); z-index: -1; border-radius: calc(var(--bouton-rayon) - var(--bouton-lisere-marge)); border: var(--bouton-lisere-epaisseur) solid var(--bouton-fond);}
 .gear :is(.sortie-bouton, .species-done, .parcours-item-porte, .card-pied button, .fiche-action, .parcours-pied button, .gear-porte, .wares-porte, .x1-porte):not(.fiche-livre):not(.tuto-point){min-width: var(--bouton-petit); padding-inline: var(--sp-8);}
-.gear .decision-card:has(> .equipment-step > :is(.gear, .x0, .x1, .x2, .x5, .sac, .wares, .fiche-v2-hub, .fiche-v2-live)){height: 100%; box-sizing: border-box; margin-block: 0; padding-top: 0; display: flex; flex-direction: column;}
-.gear .decision-card:has(> .equipment-step > :is(.gear, .x0, .x1, .x2, .x5, .sac, .wares, .fiche-v2-hub, .fiche-v2-live)) > .equipment-step{flex: 1 1 auto; min-height: 0; max-width: none; display: flex; flex-direction: column;}
+.gear .decision-card:has(> .equipment-step > :is(.gear, .x0, .x1, .x2, .x5, .sac, .wares, .sheet-hub)){height: 100%; box-sizing: border-box; margin-block: 0; padding-top: 0; display: flex; flex-direction: column;}
+.gear .decision-card:has(> .equipment-step > :is(.gear, .x0, .x1, .x2, .x5, .sac, .wares, .sheet-hub)) > .equipment-step{flex: 1 1 auto; min-height: 0; max-width: none; display: flex; flex-direction: column;}
 .gear .wares,.gear .sac{position:relative;box-sizing:border-box;overflow:hidden}
 .gear .wares,.gear .sac-rangee{--bouton-cran-serre: var(--t2);}
 .gear .wares-porte{min-height: var(--touch); font-size: var(--bouton-cran-serre); font-weight: 600; --bouton-fond: var(--info);}
@@ -79,7 +79,8 @@
 .gear .sac-poids{margin: 0; line-height: 1.1; color: var(--text-soft); display: flex; align-items: center; justify-content: center;}
 .gear .sac-poids[data-organe="poids-total"]{font-size: var(--t2); font-weight: 600; color: var(--text);}
 .gear .sac-poids[data-organe="poids-detail"]{font-size: var(--t1); justify-content: space-between;}
-.gear .sac-poids-part{flex: 1 1 0; text-align: center; display: flex; flex-direction: column; gap: 0; line-height: 1.1;}
+.gear .sac-poids-part{flex: 1 1 0; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0; line-height: 1.1;}
+.gear .sac-poids-mesure{white-space: nowrap;}
 .gear .sac-poids-compte{color: var(--text-muted);}
 .gear .sac-case{display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-inline: var(--sp-4); padding-top: var(--jeton-bande); border: var(--creneau-lisere-rempli) solid transparent; border-radius: var(--organe-rayon); background: none; box-shadow: var(--creux); color: var(--text); text-align: center; line-height: 1.1;}
 .gear .sac-case[data-occupe]{border-color: var(--border-strong); background: var(--jeton-teinte); box-shadow: var(--relief); cursor: grab;}
@@ -98,11 +99,19 @@
 .gear .wares-jeton.glisse-fantome{position: fixed; left: 0; top: 0;}
 .gear .wares-fond{background: var(--text-soft); opacity: var(--filigrane); pointer-events: none; mask-size: 100% 100%; -webkit-mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat;}
 .gear .wares-loupe{pointer-events: none; --loupe-trait: var(--verre-lisere);}
+.gear .lune-ecrans{appearance: none; -webkit-appearance: none; margin: 0; padding: 0; border: 0 solid transparent; border-radius: 50%; background: var(--astre-pleine-lune) no-repeat center / contain; background-clip: padding-box; background-origin: padding-box; color: var(--astre-encre-pleine-lune); font: inherit; font-size: calc(var(--t0) * 0.75); font-weight: 400; line-height: 1; text-align: center; text-align-last: center; cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent;}
+.gear .lune-ecrans:focus,.gear .lune-ecrans:focus-visible{outline: none;}
+.gear .lune-ecrans[data-organe="lune"]{background-image: var(--lune-mot-double), var(--astre-pleine-lune); background-repeat: no-repeat, no-repeat; background-position: center, center; background-size: contain, contain; background-clip: padding-box, padding-box; background-origin: padding-box, padding-box;}
+.gear .lune-ecrans[data-organe="lune"][data-actif="true"]{--lune-halo-portee: calc(var(--halo-fin) + var(--halo-epais) / 2); background-image: var(--lune-mot-double), var(--astre-pleine-lune), radial-gradient(circle closest-side, var(--belt-halo) calc(100% - var(--halo-epais) / 2), transparent 100%); background-repeat: no-repeat, no-repeat, no-repeat; background-position: center, center, center; background-size: contain, contain, calc(100% + 2 * var(--lune-halo-portee)) calc(100% + 2 * var(--lune-halo-portee)); background-clip: padding-box, padding-box, border-box; background-origin: padding-box, padding-box, padding-box;}
+.gear .lune-ecrans option{color: CanvasText; background: Canvas; font-size: var(--t1);}
 .gear .sac-bande.dalle-simple,.gear .sac-dalle.dalle-simple{border-radius: var(--organe-rayon);}
 .gear .wares-tuner,.gear .wares-gouttiere > .wares-chevron{position: relative;}
 .gear :is(.sac-tuner, .molette-tuner, .wares-tuner, .wares-chevron)[data-engrenage]:focus-visible{mask-image: none; -webkit-mask-image: none; background-color: transparent; color: transparent; opacity: 1; overflow: visible; transform: none;}
 @media (hover: hover) and (pointer: fine){.gear :is(.sac-tuner, .molette-tuner, .wares-tuner, .wares-chevron)[data-engrenage]:hover{mask-image: none; -webkit-mask-image: none; background-color: transparent; color: transparent; opacity: 1; overflow: visible; transform: none;}}
-/* le sac commun : la teinte dit « au groupe », sans pavé de couleur ; la fiche éteint --info, d'où ses propres encres */
-.gear .sac-cran[data-lieu="party"]{--party-encre:#396496;--party-fond:transparent}
-[data-lum=nuit] .gear .sac-cran[data-lieu="party"]{--party-encre:#7fb0e6}
-.gear .sac .sac-cran[data-lieu="party"][data-dominant="oui"]{box-shadow:inset 0 0 var(--halo-epais) var(--halo-fin) var(--belt-halo)}
+.gear [data-glisse="true"]{opacity:.35;cursor:grabbing}
+.gear [data-destination="oui"]{background-image:linear-gradient(var(--destination-fond),var(--destination-fond))!important}
+@keyframes geste-flash{0%, 100% { filter: none; } 40% { filter: drop-shadow(0 0 var(--halo-epais) var(--belt-halo)) drop-shadow(0 0 var(--halo-fin) var(--belt-halo)); }}
+@keyframes geste-refus{0%, 100% { filter: none; } 40% { filter: drop-shadow(0 0 var(--halo-epais) var(--critical)) drop-shadow(0 0 var(--halo-fin) var(--critical)); }}
+.gear [data-flash="halo"]{animation: geste-flash .4s ease-out;}
+.gear [data-flash="refus"]{animation: geste-refus .4s ease-out;}
+@media (prefers-reduced-motion:reduce){.gear [data-flash]{animation:none}}

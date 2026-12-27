@@ -113,6 +113,10 @@ Steel remembers what flesh forgets. Ten thousand strikes forge it. No spellbook,
 > | 2 | 0 | 10 | lvl 4 |
 >
 > **Your class list** <span class="fh-tag">FH</span> — Acrobatics · Animal Handling · Athletics · History · Insight · Intimidation · Persuasion · **Delve** · **Vigilance** · Survival.
+>
+> **Heroic Warrior** *(level 10, Champion)* <span class="fh-tag">FH</span> — Fate's Hand has no Heroic Inspiration. Once per
+> round during combat, you can reroll any die immediately after rolling it, and you must use the new
+> roll.
 
 <p class="fh-srd-cite__attr">This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.</p>
 
