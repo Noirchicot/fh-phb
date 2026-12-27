@@ -14,8 +14,8 @@ const texte = (n) => (n == null || n === false ? [] : Array.isArray(n) ? n.flatM
    le numéro d'après le dernier, XXII, dont l'image sur le site est le dos de carte (site.mjs). */
 const DOS = "XXII";
 /** La carte au format de la table. */
-export function pli({ kind = "spell", title, sub = "", facts = [], body, text, foot = "", table = [], img }) {
-  return { kind, title, sub, arcana: "", n: F.arc || DOS, by: F.nom, fields: (facts || []).map(([k, v]) => [k, String(v)]), text: des(text ?? texte(body).join("\n\n")), table, note: "", foot, ...(img ? { img } : {}) };
+export function pli({ kind = "spell", title, sub = "", facts = [], body, text, foot = "", table = [], img, pics }) {
+  return { kind, title, sub, arcana: "", n: F.arc || DOS, by: F.nom, fields: (facts || []).map(([k, v]) => [k, String(v)]), text: des(text ?? texte(body).join("\n\n")), table, note: "", foot, ...(img ? { img } : {}), ...(pics ? { pics } : {}) };
 }
 /* la table range par prénom et le montre dans AboveVTT ; elle ne prend que des lettres, des chiffres, l'espace, _ et -.
    L'apostrophe devient sa jumelle qui compte pour une lettre (ʼ), et « St. » emmène le mot suivant : DʼArtagnan, St John. */

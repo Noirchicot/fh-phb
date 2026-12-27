@@ -44,12 +44,16 @@ function sort(s) {
   return e;
 }
 
+/* « Light and Medium armor and Shields », « Simple weapons and Martial weapons that have the Light property » : une phrase du SRD,
+   une ligne par mot sur la fiche, dans les mots que la montée de niveau et le calcul de l'attaque reconnaissent */
+const motsDArmure = (t) => { const l = ["Light", "Medium", "Heavy"].filter((a) => t.toLowerCase().includes(a.toLowerCase())).map((a) => a + " Armor").concat(/shield/i.test(t) ? ["Shields"] : []); return l.length ? l : [t]; };
+const motsDArme = (t) => { const p = /that have the ([\w ]+?) propert/i.exec(t)?.[1], l = [...(/simple/i.test(t) ? ["Simple Weapons"] : []), ...(/martial weapons/i.test(t) ? ["Martial Weapons" + (p ? ` (${p})` : "")] : [])]; return l.length ? l : [t]; };
 /** @returns {object|null} le bloc que la fiche dessine ; null tant que la classe et les six scores manquent. */
 export function ficheDe(doc) {
   const r = doc.resolved, id = r?.identity;
   if (!r?.abilities || !r.vitals?.hpMax || !id?.classes?.length) return null;
   const lvl = id.level || 1, abil = ORDRE.map((k) => r.abilities[k].score), sc = r.spellcasting && !Array.isArray(r.spellcasting) ? r.spellcasting : (r.spellcasting || [])[0], sources = [...(sc ? [sc] : []), ...(r.spellSources || [])];
-  const choix = (p) => doc.build.choices.find((c) => c.path === p);
+  const choix = (p) => doc.build.choices.find((c) => c.path === p), srd = !doc.build.layers.some((l) => /^fh-/.test(l.id));
 
   /* les sorts, une fois chacun, dans la bibliothèque de la page */
   const tousSorts = [...new Map(sources.flatMap((s) => s.spells || []).map((s) => [s.name, s])).values()];
@@ -57,14 +61,15 @@ export function ficheDe(doc) {
   const mags = sources[0], slots = Object.entries(sc?.slots || {}).sort(([a], [b]) => a - b).map(([, v]) => v.max);
 
   /* les compteurs : les dés de vie ont leur place à part */
-  const dv = (r.resources || []).filter((x) => x.die && /hit-point-di|hit-di/.test(x.id)), res = (r.resources || []).filter((x) => !dv.includes(x)).map((x) => ({ k: x.id, n: x.name, max: x.max, sr: x.recharge === "short" ? x.max : x.shortRegain || 0, ...(x.max < 5 ? { strip: x.name } : {}) }));
+  /* Heroic Inspiration a sa case sur la fiche : ici on ne retient que « il la regagne à chaque Long Rest » (Resourceful) */
+  const INSP = "heroic-inspiration", dv = (r.resources || []).filter((x) => x.die && /hit-point-di|hit-di/.test(x.id)), res = (r.resources || []).filter((x) => !dv.includes(x) && x.id !== INSP).map((x) => ({ k: x.id, n: x.name, max: x.max, sr: x.recharge === "short" ? x.max : x.shortRegain || 0, ...(x.max < 5 ? { strip: x.name } : {}) }));
 
   /* les traits, rangés par origine ; le texte du document fait foi */
   const actions = (r.actions || []).filter((a) => a.category !== "attack"), groupes = new Map(), vus = new Set();
   const pose = (titre, nom, texte, o) => { if (texte) TRAITS[nom] = { x: texte }; if (!TRAITS[nom]) return; vus.add(nom); if (!groupes.has(titre)) groupes.set(titre, []); groupes.get(titre).push([nom, o.a || "", o]); };
   for (const t of r.traits || []) {
     const a = actions.find((x) => x.name === t.name || x.id === t.id), k = t.resourceId || a?.resourceId || res.find((x) => x.n === t.name)?.k;
-    pose(t.source?.split(" — ")[0] || (t.category === "feat" || /feat/.test(t.id) ? "Feats" : "Traits"), t.name.replace(/ \(fh\)$/, ""), t.text, { ...(k && res.some((x) => x.k === k) ? { res: k } : {}), ...(a ? { a: ECO[a.economy] } : {}) });
+    pose(t.source?.split(" — ")[0] || (t.category === "feat" || /feat/.test(t.id) ? "Feats" : t.category === "weapon-mastery" ? "Weapon Mastery" : "Traits"), t.name.replace(/ \(fh\)$/, ""), t.text, { ...(k && res.some((x) => x.k === k) ? { res: k } : {}), ...(a ? { a: ECO[a.economy] } : {}) });
   }
   for (const a of actions) if (!vus.has(a.name)) pose("Actions", a.name, a.text, { a: ECO[a.economy], ...(a.resourceId && res.some((x) => x.k === a.resourceId) ? { res: a.resourceId } : {}) });
 
@@ -78,18 +83,19 @@ export function ficheDe(doc) {
 
   /* l'Arcane et le Score de Destiny : Fate's Hand seulement */
   const arcane = choix("fh.destiny.arcana"), nomArc = arcane && (arcane.label || arcane.ref?.id.split(":").pop().replace(/-/g, " ")), cle = (t) => String(t || "").toLowerCase().replace(/^the /, "");
-  const texte = (l) => uniques((l || []).map((x) => x.text).filter((t) => t && t !== "None")), outils = r.tools || [];
+  const textes = (l, mots) => uniques((l || []).map((x) => x.text).filter((t) => t && t !== "None").flatMap(mots)), outils = r.tools || [];
+  const armures = textes(r.training?.armor, motsDArmure), toutesArmes = textes(r.training?.weapons, motsDArme), armes = toutesArmes.filter((t) => !(t.startsWith("Martial Weapons (") && toutesArmes.includes("Martial Weapons")));
   const tours = tousSorts.filter((s) => s.level === 0 && SORTS[s.name].atk && SORTS[s.name].dm).map((s) => tourDe(s.name, SORTS[s.name], lvl, { hit: mags.attackBonus }));
   return {
-    ...(doc.build.layers.some((l) => /^fh-/.test(l.id)) ? {} : { rules: "srd" }), esp: id.species || "", cls: id.classes.map((c) => `${c.name} ${c.level}`).join(", "), sub: uniques(id.classes.map((c) => c.subclass)).join(", "), lvl, pb: r.proficiency, init: r.initiative?.bonus ?? r.abilities.dex.mod, ac: r.ac, speed: r.speeds?.walk ?? 30, max: r.vitals.hpMax,
+    ...(srd ? { rules: "srd" } : {}), esp: id.species || "", cls: id.classes.map((c) => `${c.name} ${c.level}`).join(", "), sub: uniques(id.classes.map((c) => c.subclass)).join(", "), lvl, pb: r.proficiency, init: r.initiative?.bonus ?? r.abilities.dex.mod, ac: r.ac, speed: r.speeds?.walk ?? 30, max: r.vitals.hpMax,
     hd: dv.length ? dv.map((x) => [+x.die.replace(/^\d*d/, ""), x.max]) : [[8, lvl]], abil, save: ORDRE.map((k) => r.saves[k].bonus), prof: ORDRE.flatMap((k, i) => (r.saves[k].proficient ? [i] : [])),
     sk: Object.fromEntries((r.skills || []).map((s) => [s.name, [s.bonus, MAITRISE[s.proficiency], s.ability.toUpperCase()]])),
-    tools: [...outils.map((t) => [t.name, t.ability?.toUpperCase() || "INT", t.bonus, MAITRISE[t.proficiency]]), ...[...texte(r.training?.armor), ...texte(r.training?.weapons)].map((t) => [t])],
-    train: [texte(r.training?.armor).join(", ") || "None", texte(r.training?.weapons).join(", ") || "None", outils.map((t) => t.name).join(", ") || "None", (r.languages || []).map((l) => l.name).join(", ") || "None"],
+    tools: [...outils.map((t) => [t.name, t.ability?.toUpperCase() || "INT", t.bonus, MAITRISE[t.proficiency]]), ...[...armures, ...armes].map((t) => [t])],
+    train: [armures.join(", ") || "None", armes.join(", ") || "None", outils.map((t) => t.name).join(", ") || "None", (r.languages || []).map((l) => l.name).join(", ") || "None"],
     att: [...(r.actions || []).filter((a) => a.category === "attack" && a.economy === "action" && a.damage).map(attaque), ...tours],
     mag: mags ? { dc: mags.dc, hit: mags.attackBonus, mod: r.abilities[mags.ability]?.mod ?? 0, slots } : null,
     spells: mags ? { cantrips: tousSorts.filter((s) => s.level === 0).map((s) => s.name), known: tousSorts.filter((s) => s.level > 0).map((s) => s.name) } : null,
-    res, traits: [...groupes], arc: arcane ? Object.values(ARCANES).find((a) => cle(a.name) === cle(nomArc))?.n || null : null, score: (r.stats || []).find((s) => s.id === "fh:destiny")?.value || 1, gear: { or: { ...r.currency }, boites, pack }
+    res, insp: (r.resources || []).some((x) => x.id === INSP), traits: [...groupes], arc: arcane ? Object.values(ARCANES).find((a) => cle(a.name) === cle(nomArc))?.n || null : null, score: srd ? 0 : (r.stats || []).find((s) => s.id === "fh:destiny")?.value || 1, gear: { or: { ...r.currency }, boites, pack }
   };
 }
 

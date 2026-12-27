@@ -19,13 +19,18 @@ export const rnd = (f) => { const a = new Uint32Array(1); crypto.getRandomValues
 
 /* ── le plateau ── */
 let timer = 0, reveal = 0, tenue = 0;
+/* l'offre de Heroic Inspiration (inspiration.js) vit et part avec le bandeau du jet */
+let sinon = null;
+const sansOffre = () => { $("relance").hidden = true; sinon = null; }, part = () => { $("mat").hidden = true; sansOffre(); }, sansChoix = () => { const f = sinon; part(); f?.(); };
+/** Laisse le bandeau du jet en place, le temps de choisir ; f : ce qui arrive s'il part sans qu'on ait choisi. */
+export const tiens = (ms, f = null) => { clearTimeout(timer); sinon = f; timer = setTimeout(sansChoix, ms); };
 /** Le journal de la table s'y branche (gamelog.js) : `jet` entend chaque lancer, `bouton` donne celui d'une carte. */
 export const journal = { jet: null, bouton: null };
 /* le bandeau se pose sur l'identité, jamais sur le menu, sauf si la page a défilé ; Gear seul à l'écran n'a pas d'identité : sous le menu */
 const pose = (m) => { const a = m.parentNode, r = a.getBoundingClientRect(), t = a.querySelector(".head"); a.style.setProperty("--mt", Math.max((t.offsetHeight ? t.offsetTop : a.querySelector(".main .rail").offsetHeight + 6) - 1, (8 - r.top) / (r.height / a.offsetHeight || 1)) + "px"); };
 export function show(label, formula, total, dies, state = "", after = null) {
   const mat = $("mat");
-  clearTimeout(timer); clearTimeout(reveal);
+  clearTimeout(timer); clearTimeout(reveal); sansOffre();
   $("dice").querySelectorAll(".fh-cd-static-die").forEach(rendreLeContexte);
   pose(mat); $("avis").hidden = true; mat.hidden = false; mat.className = "mat ink";
   const n = dies.reduce((t, d) => t + (d.sides === 100 ? 1.5 : 1), 0), px = n <= 3 ? 62 : n <= 4 ? 50 : 32;
@@ -36,15 +41,15 @@ export function show(label, formula, total, dies, state = "", after = null) {
   mount($("dice"));
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || !dies.length;
   reveal = setTimeout(() => { $("rt").textContent = String(total); mat.classList.add("done"); if (state) mat.classList.add(state); after?.(); }, calm ? 0 : rollDurationMs + 60);
-  timer = setTimeout(() => { mat.hidden = true; }, 6000);
+  tiens(6000);
   if (dies.length) journal.jet?.({ label, formula, total });
 }
-$("mat").addEventListener("click", () => { if ($("mat").classList.contains("done")) { clearTimeout(timer); $("mat").hidden = true; } });
+$("mat").addEventListener("click", () => { if ($("mat").classList.contains("done")) { clearTimeout(timer); sansChoix(); } });
 
 /* le même bandeau pour dire ce qui vient de changer, avec ce qu'on peut faire ensuite */
 export function avis({ ico, ton = "", titre, sous, acts = [] }) {
   const a = $("avis"), ferme = () => { a.hidden = true; };
-  clearTimeout(tenue); clearTimeout(timer); clearTimeout(reveal); $("mat").hidden = true; pose(a);
+  clearTimeout(tenue); clearTimeout(timer); clearTimeout(reveal); part(); pose(a);
   a.replaceChildren(encre(ico, "enc " + ton), el("span", { cls: "txt" }, el("b", {}, titre), el("span", {}, sous)), ...acts.map(([mot, f]) => el("button", { cls: "btn", on: () => { ferme(); f(); } }, mot)));
   a.hidden = false; tenue = setTimeout(ferme, 8000);
   /* là où il couvre la page, le toucher suivant le range, et fait ce qu'il venait faire */
@@ -52,7 +57,7 @@ export function avis({ ico, ton = "", titre, sous, acts = [] }) {
 }
 
 /** Ranger le bandeau, pour ouvrir autre chose à sa place. */
-export function range() { clearTimeout(timer); clearTimeout(tenue); clearTimeout(reveal); $("mat").hidden = $("avis").hidden = true; }
+export function range() { clearTimeout(timer); clearTimeout(tenue); clearTimeout(reveal); part(); $("avis").hidden = true; }
 /** Toucher à côté ferme, et rien d'autre : ce tap ne lance pas ce qui se trouve dessous. */
 export function dehors(ouvert, garde, ferme) {
   let t = 0;

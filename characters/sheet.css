@@ -64,6 +64,7 @@ h2,.h2{font-size:17px;font-weight:700;color:var(--text);letter-spacing:.03em}
 .rd{width:10px;height:10px;border-radius:50%;border:1.3px dotted var(--faible);flex:none}
 .rd[data-t="½"]{border:1.4px solid var(--text);background:linear-gradient(90deg,var(--text) 50%,transparent 50%)}
 .rd[data-t="1"]{border:0;background:var(--text)}
+.rd[data-t="2"]{border:0;background:var(--text);box-shadow:0 0 0 1.6px var(--fond),0 0 0 2.9px var(--text)}
 /* le choix courant : encre pleine, sans couleur */
 .grp button,.fil button,.sw button{border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--fin);font-size:16px;color:var(--soft);white-space:nowrap}
 .grp [aria-selected=true],.fil [aria-pressed=true],.sw [aria-selected=true]{background:var(--text)!important;color:var(--fond);box-shadow:none}
@@ -205,7 +206,7 @@ h1{font:700 27px/1 var(--titre);letter-spacing:.015em;white-space:nowrap}
 .rw:first-child{border:0}
 .rw .lb{width:62px;flex:none}.def .rw .lb{width:82px}
 .rw .v{overflow:hidden;text-overflow:ellipsis;letter-spacing:-.015em}.rw .no{color:var(--faible)}
-.def .rw:not(:last-child){margin-right:88px}.cds{display:flex;gap:5px;flex:1;height:100%;align-items:center;text-align:left;border-radius:4px}
+.def:has(.slot:not([hidden])) .rw:not(:last-child){margin-right:88px}.cds{display:flex;gap:5px;flex:1;height:100%;align-items:center;text-align:left;border-radius:4px}
 .pill{height:18px;line-height:18px;flex:none;border-radius:4px;padding:0 7px;font-size:var(--t0);font-weight:500;letter-spacing:-.01em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft);box-shadow:inset 0 0 0 1.2px var(--fin)}
 .pill.on{color:var(--rouge);box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--rouge) 60%,transparent)}
 .def .rw:last-child .lb{width:66px}
@@ -276,7 +277,7 @@ h1{font:700 27px/1 var(--titre);letter-spacing:.015em;white-space:nowrap}
 .pas{display:flex;justify-content:space-between;align-items:baseline;padding:0 1px;font-size:var(--t0);color:var(--soft);white-space:nowrap;line-height:1}
 .pas b{font-size:19px;color:var(--text);margin-left:5px}.pas .lb{color:var(--text);font-size:15px}
 .grp{display:grid;grid-template-columns:repeat(4,1fr) 1.3fr;gap:6px;flex:1 1 40px;max-height:46px;min-height:40px}
-.sks{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;flex:4 1 auto;grid-template-rows:15px repeat(4,1fr);grid-auto-flow:column}
+.sks{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;flex:4 1 auto;grid-template-rows:15px repeat(var(--n,4),1fr);grid-auto-flow:column}
 .skh,.sk{display:grid;grid-template-columns:20px 34px 1fr 46px;align-items:center}
 .skh{font:400 14px/1 var(--titre);color:var(--faible);letter-spacing:.03em}.skh span:last-child{text-align:center}
 .sk{min-height:33.4px;max-height:38px;width:100%;border-top:1px solid var(--fin);font-size:var(--t1);text-align:left;color:var(--soft)}
@@ -284,7 +285,7 @@ h1{font:700 27px/1 var(--titre);letter-spacing:.015em;white-space:nowrap}
 .sk .n{white-space:nowrap}.sk.on{color:var(--text)}.sk.on .n{font-weight:600}.sk.on small{color:var(--soft)}
 .sk .r{width:46px;height:26px;font-size:19px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--fin)}
 .sk.on .r{box-shadow:inset 0 0 0 1.4px var(--text)}
-.sk.tr{cursor:default}.sk.tr em{font:400 15px/1 var(--titre);color:var(--soft);grid-column:3/5;text-align:right;grid-row:1}.sk.tr .n{grid-column:2/4;grid-row:1}
+.sk.tr{cursor:default}.sk.tr em{font:400 15px/1 var(--titre);color:var(--soft);grid-column:4;text-align:right;grid-row:1}.sk.tr .n{grid-column:2/4;grid-row:1;white-space:normal;line-height:1.15}.sk .n.lg{letter-spacing:-.035em}
 
 /* ── les autres pages ── */
 .page{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
@@ -365,6 +366,10 @@ h1{font:700 27px/1 var(--titre);letter-spacing:.015em;white-space:nowrap}
 
 .avis{gap:12px;padding:0 16px 0 20px}.avis>.enc{width:36px;height:36px;flex:none;background:var(--soft)}.avis>.enc.ok{background:var(--vert)}.avis>.enc.ko{background:var(--rouge)}
 .avis .btn{padding:0 13px;height:42px;font-size:16.5px}
+
+/* Heroic Inspiration : les dés qu'on peut relancer, juste sous le bandeau du jet */
+.relance{top:calc(var(--mt,0px) + 74px);height:60px;gap:8px;padding:0 14px 0 20px}.relance>span{flex:1;font:400 17px/1.1 var(--titre);letter-spacing:.02em}.relance>span small{display:block;font:400 var(--t0)/1.2 var(--corps,inherit);letter-spacing:0;margin-top:3px}
+.relance .btn{padding:0 11px;height:44px;font-size:16px;white-space:nowrap}.relance .btn b{font-size:19px}.relance small{color:var(--soft)}
 
 /* ── le parchemin ── */
 .veil{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;overflow:auto}

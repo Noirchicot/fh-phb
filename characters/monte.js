@@ -287,7 +287,7 @@ export function monte(f0, choix, livres) {
   const parNiveau = (trait(f0, "Tough") ? 2 : 0) + (trait(f0, "Dwarven Toughness") ? 1 : 0) + (trait(f0, "Draconic Resilience") && c.nom === "Sorcerer" ? 1 : 0);
   f.max += Math.max(1, (choix.pv || k.de / 2 + 1) + m[2]) + parNiveau;
   const de = f.hd.find(([d]) => d === k.de); if (de) de[1]++; else f.hd.push([k.de, 1]);
-  f.score = f0.score + pb - f0.pb;
+  f.score = f0.score && f0.score + pb - f0.pb; // zéro : un personnage SRD, qui n'a pas de Destin
 
   /* les capacités : leur texte, leurs boutons, leurs compteurs */
   const groupe = (titre) => { let g = f.traits.find(([t]) => cle(t) === cle(titre)); if (!g) { const i = f.traits.findIndex(([t]) => !avant.some((c) => t === c.nom || t.startsWith(c.sous || "?"))); f.traits.splice(i < 0 ? f.traits.length : i, 0, g = [titre, []]); } return g[1]; };
@@ -322,7 +322,7 @@ export function monte(f0, choix, livres) {
   if (poing) { f.speed += pas(c) - (neuve ? 0 : pas({ ...c, n: c.n - 1 })); const i = m[1] >= m[0] ? 1 : 0; f.att = f.att.map((a) => { if (a.ico !== "unarmed") return a; const { flat, str, ...r } = a; return { ...r, hit: Math.max(a.hit, m[i] + pb), dmg: [[poing[0], poing[1], m[i]]], ...(i ? {} : { str: 1 }) }; }); }
 
   /* une seconde classe : ce que « As a Multiclass Character » donne, rien de plus */
-  if (neuve && k.multi) { const la = /training with (.*)$/.exec(k.multi)?.[1] || ""; entraine(f, 0, ["Light", "Medium", "Heavy"].filter((a) => la.includes(a)).map((a) => a + " Armor").concat(/Shields/.test(la) ? ["Shields"] : [])); if (/Martial weapons/.test(k.multi)) entraine(f, 1, ["Martial Weapons"]); const o = outilLie(f0, c.nom, EXPERTS(apres, f0.lvl + 1)); if (o.plus) outil(o.n, o.plus); }
+  if (neuve && k.multi) { const la = /training with (.*)$/.exec(k.multi)?.[1] || ""; entraine(f, 0, ["Light", "Medium", "Heavy"].filter((a) => la.includes(a)).map((a) => a + " Armor").concat(/Shields/.test(la) ? ["Shields"] : [])); if (/Martial weapons/.test(k.multi)) entraine(f, 1, ["Martial Weapons"]); const o = outilLie(f0, c.nom, f0.rules === "srd" ? () => false : EXPERTS(apres, f0.lvl + 1)); if (o.plus) outil(o.n, o.plus); }
 
   /* dons, style, métamagie, invocations */
   const pourDon = (nom, origine) => { const d = donDe(nom, livres); if (!d) return; const cleD = "d-" + cle(nom).replace(/\W+/g, "-"), u = d.uses?.map((u) => saitDuLivre({ uses: u, name: nom }, cleD, x).r)[0]; pose("Feats", nom, origine, d.x + (d.livre ? `\n\n${d.livre}` : ""), u ? { res: u[0] } : {}, d.own); if (u) ressource(u); EFFETS[nom]?.(f, x); if (nom === "Resilient" && pris.scores?.[0]) { const i = AB.indexOf(pris.scores[0]); f.prof.push(i); f.save[i] += pb; } sortsDon(nom); };
@@ -390,7 +390,7 @@ export function monte(f0, choix, livres) {
   /* un sort de sous-classe que personne n'a sur son étagère garde au moins son rang : celui que la classe atteint ce niveau-là */
   function ecrit(n, ab) { const du = apres.flatMap((k) => sortsPrets(k, livres).filter(([, l]) => l.includes(n)).map(([q]) => rangMax({ ...k, n: q })))[0], e = sortDe(n, livres, du || 1); if (!SORTS[n]?.x || SORTS[n].x !== e.x) textes.sorts[n] = e; if (ab !== undefined && f.mag && ab !== incante(f)) f.spells.par = { ...f.spells.par, [n]: ab }; return e; }
   function apprend(n, ab, libre, seul) {
-    const sp = f.spells, e = ecrit(n, ab), charge = !seul && sp.only.find((x) => cle(x) === cle(n)); // connu par un objet seulement : il devient un vrai sort
+    const sp = f.spells; sp.only ||= []; sp.free ||= {}; const e = ecrit(n, ab), charge = !seul && sp.only.find((x) => cle(x) === cle(n)); // connu par un objet seulement : il devient un vrai sort
     if (charge) { sp.only = sp.only.filter((x) => x !== charge); sp.known.push(charge); }
     const mien = [...sp.cantrips, ...sp.known, ...sp.only].find((x) => cle(x) === cle(n)) || n;
     if (mien === n && ![...sp.cantrips, ...sp.known, ...sp.only].includes(n)) { (e.l ? (seul ? sp.only : sp.known) : sp.cantrips).push(n); if (!e.l && e.atk && e.dm && !f.att.some((a) => a.name === n)) { const i = f.att.findIndex((a) => a.ico === "unarmed"), t = tourDe(n, e, lvl, { hit: m[ab] + pb, ab }); f.att.splice(i < 0 ? f.att.length : i, 0, t); } }
