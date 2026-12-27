@@ -332,12 +332,13 @@ h1{font:700 27px/1 var(--titre);letter-spacing:.015em;white-space:nowrap}
 .page>.gear,.gear.fantome{
   --dalle-inter:transparent;--verre-lisere:transparent;--text:inherit;--text-soft:var(--soft);--surface:var(--fond);--accent:var(--a);--accent-wash:color-mix(in srgb,var(--a) 12%,transparent);
   --creux:inset 0 0 0 .8px var(--fin);--relief:inset 0 0 0 .8px var(--case);--border-strong:transparent;--jeton-teinte:color-mix(in srgb,currentColor 4%,transparent);--organe-rayon:4px;--radius-md:4px;
-  --bouton-corps:transparent;--bouton-aretes:inset 0 0 0 .8px var(--case);--bouton-encre:currentColor;--bouton-ombre:none;--bouton-face:var(--fond);--bouton-rayon:3.5px;--positive:transparent;--info:transparent;--magie:currentColor;--filigrane:.2}
+  --bouton-corps:transparent;--bouton-aretes:inset 0 0 0 .8px var(--case);--bouton-encre:currentColor;--bouton-ombre:none;--bouton-face:var(--fond);--bouton-rayon:3.5px;--positive:transparent;--info:transparent;--magie:currentColor;--filigrane:.2;--destination-fond:color-mix(in srgb,#396496 20%,transparent)}
+[data-lum=nuit] .page>.gear{--destination-fond:color-mix(in srgb,#5f90c7 24%,transparent)}
 .gear.fantome{position:fixed;width:auto;height:auto;margin:0;overflow:visible;pointer-events:none;z-index:60;color:var(--ink,inherit);--surface:var(--fond)}.gear.fantome>*{background-color:var(--fond)!important;box-shadow:0 0 0 1px var(--a),0 6px 14px #0005!important}
 .qt{align-items:center;gap:10px}.qt>span{flex:1}.qt>b{min-width:34px;text-align:center}.qt .tch{width:44px;height:40px;font-size:20px}.qt small{color:var(--soft)}
 .ch-l{align-items:center;gap:12px}.ch-l select{font:400 17px/1 var(--titre);height:44px;min-width:200px;padding:0 12px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:5px}
 .gear .attend{position:absolute;inset:0;display:grid;place-items:center;margin:0;font:400 15px/1.2 var(--titre);color:var(--faible)}
-.gear>.wares,.gear>.sac{position:absolute;left:0;top:0;width:375px;height:495px}
+.gear>.wares,.gear>.sac{position:absolute;left:0;top:0;width:375px;height:495px;overflow:clip} /* clip : un chevron atteint au clavier ne fait pas glisser tout l'écran */
 .gear .wares-dalle,.gear .sac-dalle,.gear .sac>.sac-bande{--cr:7px;background:none;box-shadow:none;border-radius:0}.gear .sac>.sac-bande{position:absolute}
 .gear .wares-porte{font:400 15px/1 var(--titre);letter-spacing:.03em;isolation:isolate}.gear .wares-porte::after{display:none}
 .gear .sac-cran,.gear .wares-cran{font:400 12.5px/1.05 var(--titre);letter-spacing:.02em}.gear .sac-outil{font:400 14px/1 var(--titre)}
@@ -346,7 +347,13 @@ h1{font:700 27px/1 var(--titre);letter-spacing:.015em;white-space:nowrap}
 @keyframes ecart{0%{opacity:0;translate:0 6px}12%,75%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -12px}}
 @media (prefers-reduced-motion:reduce){.bourse-ecart{animation:none}}
 .gear .aide{position:absolute!important;left:338px;top:455px;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 .8px var(--case);font:400 15px/1 var(--titre)}.gear .aide::before{content:"";position:absolute;inset:-7px}
-.gear [data-occupe]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.gear [data-occupe],.gear [data-glissable="true"]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* la lune qui ouvre une page à côté : à sa place du builder, sous le corps */
+.gear>[data-organe="lune"]{position:absolute;box-sizing:border-box;left:0;top:348px;width:44px;height:44px;border-width:7px 10px 7px 4px}
+/* le sac commun : la teinte dit « au groupe », sans pavé de couleur ; la fiche éteint --info, d'où ses propres encres */
+.gear .sac-cran[data-lieu="party"]{--party-encre:#396496;--party-fond:transparent}
+[data-lum=nuit] .gear .sac-cran[data-lieu="party"]{--party-encre:#7fb0e6}
+.gear .sac .sac-cran[data-lieu="party"][data-dominant="oui"]{box-shadow:inset 0 0 var(--halo-epais) var(--halo-fin) var(--belt-halo)}
 
 /* les étiquettes prennent les titres de la fiche, dans les boîtes du builder */
 .gear>.gear-dalle{position:absolute;--cr:7px;background:none;box-shadow:none}

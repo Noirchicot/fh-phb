@@ -7,7 +7,7 @@ import TRAITS from "./traits.js";
 import SORTS from "./sorts.js";
 import { F, S, mods, uses, spent, ouvre, malus } from "./etat.js";
 import { D, initDestiny, paintDestiny, restDestiny, restCourt, twiceBorn, parRepos, vibrate } from "./destiny.js";
-import { gearScreen } from "./gear.js";
+import { gearScreen, paintGear } from "./gear.js";
 import { G, initGear } from "./coffre.js";
 import { initHP, fermer } from "./hitpoints.js";
 import { porte, carteCampagne, gardePortrait, enclume } from "./campagne.js";
@@ -154,49 +154,61 @@ function page() {
   reserves(); bandeau();
   const p = $("page"), t = TABS[cur()], keep = p.dataset.t === t ? p.querySelector(".rouleau")?.scrollTop : 0;
   p.dataset.t = t; if (!dbl && t === "Skills") return p.replaceChildren();
-  p.replaceChildren(t === "Gear" ? gearScreen({ attaque: (n) => F.att.find((x) => x.name === n), carte: weaponCard, redessiner, chiffres }) : el("section", { cls: "p pan" }, el("div", { cls: "rouleau" }, PAGES[t]())));
+  if (t === "Gear") {
+    const { droite, gauche } = gearScreen({ attaque: (n) => F.att.find((x) => x.name === n), carte: weaponCard, redessiner, chiffres, grand, surVoisine: (v) => { S.sat = v; arrange(); } });
+    p.replaceChildren(droite); $("sat").replaceChildren(gauche); return paintGear();
+  }
+  p.replaceChildren(el("section", { cls: "p pan" }, el("div", { cls: "rouleau" }, PAGES[t]())));
   if (keep) p.querySelector(".rouleau").scrollTop = keep;
 }
 
 /* ══ UN OU DEUX ÉCRANS ═════════════════════════════════════════════════════ */
-let dbl = null;
+/* grand : la fenêtre a la place de deux écrans. prete : le second n'est là que pour la page ouverte à côté de Gear (S.sat) ;
+   en quittant Gear, la fiche redevient comme avant. */
+let dbl = null, grand = false, prete = false;
 const root = document.documentElement;
 function rail() {
   $("tabs").replaceChildren(...TABS.map((t, i) => el("button", { role: "tab", "aria-selected": String(i === cur()), "aria-controls": "page", on: () => { S[dbl ? "side" : "tab"] = i; if (D.open && !dbl) { D.open = false; paintDestiny(); } arrange(); } }, t)));
 }
-function arrange() {
+const arrange = () => layout(true);
+function pose() {
   fermer(); fermerDes();
-  const t = TABS[S.tab], m = $("main"), seul = !dbl && t !== "Skills", gear = !dbl && t === "Gear";
-  root.classList.toggle("dbl", dbl); root.classList.toggle("dopen", D.open && !srd()); root.classList.toggle("gear1", gear);
+  const t = TABS[S.tab], m = $("main"), cote = dbl && aCote(), seul = cote || (!dbl && t !== "Skills"), gear = !dbl && t === "Gear";
+  root.classList.toggle("dbl", dbl); root.classList.toggle("dopen", D.open && !srd() && !cote); root.classList.toggle("gear1", gear);
   if (dbl) $("side").append($("rail"), $("page")); else { m.prepend($("rail")); m.append($("page")); }
-  m.querySelector(".head").hidden = gear; $("abil").hidden = seul; m.querySelector(".vital").hidden = gear; m.querySelector(".duo").hidden = seul; $("dest").hidden = gear || srd(); $("dpan").hidden = gear || srd() || !D.open; $("skills").hidden = seul; $("page").hidden = !dbl && !seul;
-  m.classList.toggle("seul", seul); $("res").hidden = seul && t !== "Actions"; $("ciel").hidden = !veilleur() || gear || (seul && t === "Traits");
+  m.querySelector(".head").hidden = gear; $("abil").hidden = seul; m.querySelector(".vital").hidden = gear || cote; m.querySelector(".duo").hidden = seul; $("dest").hidden = gear || cote || srd(); $("dpan").hidden = gear || cote || srd() || !D.open; $("skills").hidden = seul; $("page").hidden = !dbl && !seul; $("sat").hidden = !cote;
+  m.classList.toggle("seul", seul); $("res").hidden = cote || (seul && t !== "Actions"); $("ciel").hidden = !veilleur() || gear || cote || (seul && t === "Traits");
   $("lune").firstChild.textContent = dbl ? "Single screen" : "Double screen";
   rail(); page();
 }
 /* `volet` : la fenêtre de l'app est dépliée ; `fige` : la largeur où la fiche tient sa forme pendant que la fenêtre glisse */
 let volet = Boolean(APP?.deplie), fige = 0, bouge = false;
-function layout() {
+const aCote = () => grand && Boolean(S.sat) && TABS[cur()] === "Gear";
+function layout(refaire) {
   /* dans l'app, la fenêtre se déplie avec le volet : c'est elle qui fait la place, pas l'inverse */
-  const w = fige || root.clientWidth, h = innerHeight, can = w >= 820, d = (volet && w >= 700) || (can && (S.mode ? S.mode === "double" : w > h * 1.05)), W = d ? 1132 : 560;
+  const w = fige || root.clientWidth, h = innerHeight, etait = grand, ouvert = volet && w >= 700; grand = ouvert || w >= 820;
+  const voulu = ouvert || (grand && (S.mode ? S.mode === "double" : w > h * 1.05)), d = voulu || aCote(), W = d ? 1132 : 560;
   let H = 836 + (veilleur() ? (d ? 6 : 38) : 0), k = Math.min((w - 16) / W, (h - 16) / H);
   if (w < 700) { k = (w - 8) / W; H = Math.max(H, Math.min(940, (h - 16) / k)); }
   else k = Math.min(1.9, Math.max(k, Math.min(d ? 0.8 : 0.9, (w - 16) / W)));
   root.style.setProperty("--k", k.toFixed(4)); root.style.setProperty("--H", H.toFixed(1) + "px"); root.style.setProperty("--kv", Math.max(1, Math.min(1.4, 0.95 / k)).toFixed(3)); root.style.setProperty("--kp", Math.max(0.9, Math.min(k, 1.4)).toFixed(3));
-  $("lune").hidden = !can && !d && !APP?.peut;
+  $("lune").hidden = !grand && !APP?.peut;
   /* une fenêtre qui bouge avant qu'une fiche soit ouverte (un clavier, un écran qu'on tourne) ne dessine rien */
-  if (F.nom && d !== dbl) { dbl = d; arrange(); }
+  if (!F.nom || (d === dbl && grand === etait && !refaire)) return;
+  if (d !== dbl && d && !voulu) S.side = S.tab; else if (d !== dbl && prete) S.tab = S.side; // l'onglet ouvert suit d'un écran à l'autre
+  prete = d && !voulu; dbl = d; pose();
 }
 /* la lune : le second écran se déplie, ou se replie (volet.js) */
 $("lune").onclick = async () => {
   if (bouge) return; bouge = true;
   const ouvre = !dbl, large = APP?.cible(ouvre); fermer(); fermerDes();
+  if (!ouvre && S.sat) { S.sat = null; arrange(); } // la page à côté de Gear se referme d'abord : la moitié qui reste est la fiche
   if (large) {
     /* la fiche prend d'abord sa forme à deux écrans, calée à gauche ; la fenêtre l'emporte en glissant, et le bord droit la découvre */
     volet = true; fige = ouvre ? large : root.clientWidth; root.classList.add("glisse"); layout();
     const suit = await APP.volet(ouvre); volet = suit === ouvre; fige = 0; root.classList.remove("glisse"); if (!suit && !ouvre) S.mode = "single";
   } else if (ouvre) { const de = place(); volet = Boolean(APP); S.mode = "double"; layout(); await glisse(de); }
-  else { await glisse(repliee(), true); volet = false; S.mode = "single"; layout(); arrete(); }
+  else { if (dbl) await glisse(repliee(), true); volet = false; S.mode = "single"; layout(); arrete(); }
   layout(); bouge = false;
 };
 addEventListener("resize", () => fige || layout());

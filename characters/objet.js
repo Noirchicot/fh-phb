@@ -76,17 +76,17 @@ export function preciser(nom, suite) {
   card({ title: nom, sub: "Which one?", body: [b, n].filter(Boolean), acts: [btn("Choose", "ok", () => suite(a.plus ? `${b ? lu(b) : bases[0] || court} +${lu(n)}` : `${nom}, ${lu(b)}`)), btn("Cancel", "", close)] });
 }
 export const prixNeuf = (nom) => { const v = valeur(nom); return v == null ? null : Math.round(v * (article(nom)?.lot || 1)); };
-const arrive = { backpack: "in the backpack", gear: "on you", party: "in the party bag" };
+const arrive = { backpack: "in the backpack", gear: "on you", sol: "on the ground", party: "in the party bag" };
 /** Livre un achat déjà payé, là où il doit aller. */
 export async function livrer(nom, n, dest) {
   if (dest === "party" && aUnCommun() && !article(nom)?.dedans && (await deposer({ nom, qte: n * (article(nom)?.lot || 1) }))) return "party";
   const o = recevoir(nom, n); return dest === "gear" && sePorte(o) && porter(o) ? "gear" : "backpack";
 }
-/** « Buy this item for 15 GP? » : la question du builder, avec sa quantité. */
+/** « Buy this item for 15 GP? » : la question du builder, avec sa quantité. `dest` : un des lieux, ou ce qui livre à l'endroit choisi. */
 export function acheter(nom, dest, fini) {
   const p = prixNeuf(nom), lot = article(nom)?.lot || 1; let n = 1;
   const fait_ = async (c) => {
-    if (c && !payer(c)) return; close(); const ou = await livrer(nom, n, dest); fini?.(); change(); if (c) annoncerLEcart(-c);
+    if (c && !payer(c)) return; close(); const ou = await (typeof dest === "function" ? dest(nom, n) : livrer(nom, n, dest)); fini?.(); change(); if (c) annoncerLEcart(-c);
     const o = ou === "backpack" && G.sacs.backpack.find((x) => x.nom === nom); avis({ ico: "ico-heal", titre: `${nom}${n * lot > 1 ? ` ×${n * lot}` : ""}, ${c ? "bought" : "found"}`, sous: `Now ${arrive[ou]}${c ? `, ${direPrix(c)} paid` : ""}`, acts: o && sePorte(o) ? [["Wear it", () => met(o)]] : [] });
   };
   const oui = btn("", "ok", () => fait_(p * n)), q = el("p", {}), dit = () => { const c = p * n, ok = p != null && peut(c); oui.textContent = p == null ? "Buy" : `Buy for ${direPrix(c)}`; oui.disabled = !ok; q.textContent = p == null ? "No known price: the DM sets it. Found keeps the purse as it is." : ok ? "Found adds it without touching the purse." : "Not enough coin in the purse."; };

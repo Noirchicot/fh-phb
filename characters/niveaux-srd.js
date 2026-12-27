@@ -8,6 +8,9 @@ export default {
   "Bard": {
    "Expertise": "You gain Expertise (see “Rules Glossary”) in two of your skill proficiencies of your choice. Performance and Persuasion are recommended if you have proficiency in them.\n\nAt Bard level 9, you gain Expertise in two more of your skill proficiencies of your choice."
   },
+  "Fighter": {
+   "Heroic Warrior": "The thrill of battle drives you toward victory. During combat, you can give yourself Heroic Inspiration whenever you start your turn without it."
+  },
   "Ranger": {
    "Deft Explorer": "Thanks to your travels, you gain the following benefits.\n\nExpertise. Choose one of your skill proficiencies with which you lack Expertise. You gain Expertise in that skill.\n\nLanguages. You know two languages of your choice from the language tables in “Character Creation.”",
    "Expertise": "Choose two of your skill proficiencies with which you lack Expertise. You gain Expertise in those skills."

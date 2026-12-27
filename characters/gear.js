@@ -4,16 +4,15 @@ import { ORGANES } from "./gear-disposition.js";
 import { corpsDuJeton, motDuJeton } from "./jeton-objet.js";
 import { portesCarrees } from "./porte-carree.js";
 import { destinationDEnvoi } from "./collecteur-envoi.js";
+import { armerJeton, armerImmobile, fantome, MAINTIEN_EQUIPEMENT_MS } from "./appuis.js";
 import { el, open, card, close, btn } from "./ui.js";
-import { F, habille } from "./etat.js";
+import { F, S, habille } from "./etat.js";
 import { fait } from "./calcul.js";
-import { optAttaque } from "./jets.js";
-import { avec } from "./menu.js";
-import { G, total, libre, ranger, boutique, aUnCommun } from "./coffre.js";
-import { ctx, carteObjet, carte, boire, motBoire, donner } from "./objet.js";
+import { G, total, ranger, rendre, article, boutique, aUnCommun } from "./coffre.js";
+import { ctx, carteObjet, carte, boire, motBoire, donner, acheter, livrer } from "./objet.js";
 import { popupBourse } from "./bourse.js";
 import { ecranWares, tally } from "./wares.js";
-import { ecranPack, ouvrirPack } from "./pack.js";
+import { ecranPack, ouvrirPack, dansLeSac, livrerIci } from "./pack.js";
 
 const CLEF = { "BODY FORGING": "forge1", "BODY FORGING opt": "forge2", "HEAD/NECK 1": "tete1", "HEAD/NECK 2": "tete2", "TORSO/BACK 1": "torse1", "TORSO/BACK 2": "torse2", "TORSO/BACK 3": "torse3",
   "ARM/HAND 1": "fourreau1", "ARM/HAND 2": "fourreau2", BELT: "ceinture", "POCKET/WEAPON 1": "fourreau3", "POCKET/WEAPON 2": "fourreau4", "FOOT/LEG 1": "pied1", "FOOT/LEG 2": "pied2",
@@ -21,12 +20,18 @@ const CLEF = { "BODY FORGING": "forge1", "BODY FORGING opt": "forge2", "HEAD/NEC
 const DEST = () => [{ valeur: "backpack", mot: "Backpack", actif: true }, { valeur: "party", mot: "Party bag", actif: aUnCommun() }];
 const mot = (n) => n.replace(/\s+opt$/, "").replace(/\s+\d+$/, ""), num = (n) => (/\s+(\d+)$/.exec(n) || [])[1];
 
-let root = null, vue = "gear", pret = false;
+let pret = false;
 const at = (k) => (k === "collecteur" ? G.col : G.boites[k]);
 function put(k, v) { if (k === "collecteur") G.col = v; else if (v) G.boites[k] = v; else delete G.boites[k]; }
 /** Le corps a changé : la classe d'armure, les attaques et les sauvegardes se relisent. */
 const bouge = () => { ctx.chiffres(); paintGear(); };
-function move(from, to) { if (from === to) return; const a = at(from), b = at(to); put(to, a); put(from, b || null); bouge(); }
+function move(from, to) {
+  if (from === to) return;
+  const a = at(from), b = at(to);
+  if (from === "collecteur" && b) { rendre(); return bouge(); } // sur une case prise : il retourne d'où il vient
+  put(to, a); put(from, b || null); if (to === "collecteur") G.colDe = from; else if (from === "collecteur") G.colDe = null;
+  bouge();
+}
 const harmonises = () => Object.values(G.boites).filter((o) => o?.attuned).length;
 
 function fiche(k) {
@@ -41,68 +46,88 @@ function recap() {
   open(el("h3", {}, "Gear"), el("div", { cls: "st" }, `Armor Class ${F.ac}, ${total()} gp in the purse`), el("hr"), el("div", { cls: "long" }, l.map((o) => el("div", { cls: "ln" }, el("span", {}, o.nom), el("b", {}, G.boites[CLEF[o.nom]].nom))), el("div", { cls: "ln" }, el("span", {}, "BACKPACK"), el("b", {}, G.sacs.backpack.map((o) => o.nom + (o.qte > 1 ? ` ×${o.qte}` : "")).join(", ") || "Empty")), F.gear?.note && el("p", {}, F.gear.note)),
     el("div", { cls: "row" }, btn("Done", "ok", close)));
 }
-function aide() { card({ title: "Gear", sub: "How it works", body: [el("p", {}, "Tap an item to read its card; right-click or hold a weapon for its roll options. Drag it to another place to move it; two items trade places."), el("p", {}, "What you wear counts at once: Armor Class, attacks and saves follow. An item on the ground, not equipped, or waiting for attunement counts for nothing."), el("p", {}, "To send something away, drop it on the Send collector, choose a destination and press Send. Pack holds the rest and Wares is the shop.")], acts: [btn("OK", "ok", close)] }); }
+function aide() {
+  card({ title: "Gear", sub: "How it works", body: [
+    el("p", {}, el("b", {}, "Mouse."), " Click an item to pick it up: the free places turn blue, click one to put it there. Right-click opens its card."),
+    el("p", {}, el("b", {}, "Finger."), " Hold an item to pick it up, then tap a blue place. A tap opens its card."),
+    el("p", {}, "Dragging works too, and on another item the two trade places. To change your mind, click the item again or anywhere else."),
+    el("p", {}, "What you wear counts at once: Armor Class, attacks and saves follow. An item on the ground, not equipped, or waiting for attunement counts for nothing."),
+    el("p", {}, "To send something away, put it on the Send collector, choose a destination and press Send. Dropped outside, it goes back to its place."),
+    grand && el("p", {}, "The moon opens Pack or Wares beside Gear: drag from one to the other.")].filter(Boolean), acts: [btn("OK", "ok", close)] });
+}
 
-/* taper lit la carte, glisser déplace */
+/** Le geste du builder : clic droit ou toucher pour voir, clic ou appui long pour prendre, puis on pose. Seules les cases libres
+    s'allument ; lâché sur un autre objet, les deux échangent leurs places. */
 function armer(n, k) {
-  let glisse = false; // le clic qui suit un glisser n'ouvre pas la carte
-  n.tabIndex = 0; n.setAttribute("role", "button");
-  n.addEventListener("click", () => { if (!glisse) fiche(k); });
-  n.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fiche(k); } });
-  n.addEventListener("pointerdown", (e) => {
-    if (e.button) return;
-    const x0 = e.clientX, y0 = e.clientY, z = n.getBoundingClientRect().width / n.offsetWidth || 1; let on = false, vise = null;
-    n.setPointerCapture(e.pointerId);
-    const cible = (x, y) => { n.style.pointerEvents = "none"; const c = document.elementFromPoint(x, y)?.closest?.("[data-creneau]"); n.style.pointerEvents = ""; return c && c !== n && root.contains(c) ? c : null; };
-    const bouge = (m) => {
-      if (!on && Math.hypot(m.clientX - x0, m.clientY - y0) < 7) return;
-      if (at(k).locked) return;
-      on = true; n.dataset.leve = "oui"; n.style.translate = `${(m.clientX - x0) / z}px ${(m.clientY - y0) / z}px`;
-      const c = cible(m.clientX, m.clientY); if (c !== vise) { if (vise) vise.dataset.vise = "false"; if (c) c.dataset.vise = "true"; vise = c; }
-    };
-    const fin = (m) => {
-      n.removeEventListener("pointermove", bouge); n.removeEventListener("pointerup", fin); n.removeEventListener("pointercancel", fin);
-      n.style.translate = ""; delete n.dataset.leve;
-      if (m.type === "pointercancel") return vise && (vise.dataset.vise = "false");
-      if (!on) return;
-      glisse = true; setTimeout(() => { glisse = false; });
-      const but = vise && vise.dataset.creneau; if (vise) vise.dataset.vise = "false";
-      if (but && !at(but)?.locked) move(k, but);
-    };
-    n.addEventListener("pointermove", bouge); n.addEventListener("pointerup", fin); n.addEventListener("pointercancel", fin);
-  });
+  const onVoir = () => fiche(k);
+  if (at(k).locked) return armerImmobile(n, { onVoir });
+  armerJeton(n, { grammaire: true, maintien: MAINTIEN_EQUIPEMENT_MS, cle: `gear:${k}`, onVoir, accepte: (c) => !c.dataset.occupe,
+    onLever: (x, y) => fantome.lever(n, x, y), onBouger: (x, y) => fantome.suivre(x, y), onPoser: () => fantome.ranger(),
+    onDepot: (c) => move(k, c), onDepotVoisin: (c, cible) => versLeSac(k, c, cible), onHorsCible: k === "collecteur" ? () => { rendre(); bouge(); } : undefined });
 }
 function place(o) {
   const k = CLEF[o.nom], p = G.boites[k], e = el("div", { cls: "gear-emplacement" }), n = num(o.nom), nom = mot(o.nom) + (n ? " " + n : "");
   e.dataset.organe = k; if (k === "forge2") e.dataset.optionnelle = "oui";
-  if (!k.startsWith("forge")) { e.dataset.creneau = k; e.dataset.vise = "false"; }
-  if (p) { e.dataset.occupe = "oui"; if (p.locked) e.dataset.verrouille = "oui"; e.append(...corpsDuJeton(p)); e.setAttribute("aria-label", `${nom}: ${motDuJeton(p)}`); armer(e, k); const a = ctx.attaque(p.nom); return a ? avec(e, () => optAttaque(a)) : e; }
+  if (!k.startsWith("forge") && !p?.locked) { e.dataset.creneau = k; e.dataset.vise = "false"; if (!p && voisine()) e.dataset.recoitVoisin = "true"; }
+  if (p) { e.dataset.occupe = "oui"; if (p.locked) e.dataset.verrouille = "oui"; e.append(...corpsDuJeton(p)); e.setAttribute("aria-label", `${nom}: ${motDuJeton(p)}`); armer(e, k); return e; }
   const s = el("span", { cls: "gear-nom" }); mot(o.nom).split("/").forEach((x, i) => { if (i) s.append("/", document.createElement("wbr")); s.append(x); });
   if (n) s.append(" ", el("span", { cls: "gear-numero" }, n));
   e.append(s); e.setAttribute("aria-label", nom + ", empty"); return e;
 }
+/** Un seul objet à la fois : plein, il n'est plus une destination. */
 function collecteur() {
-  const c = el("div", { cls: "gear-collecteur" }); c.dataset.organe = "collecteur"; c.dataset.creneau = "collecteur"; c.dataset.vise = "false"; c.dataset.compte = G.col ? "1" : "0";
-  if (G.col) { c.dataset.occupe = "oui"; c.append(el("span", { cls: "jeton-nom" }, G.col.nom)); c.setAttribute("aria-label", "Send collector: " + G.col.nom); armer(c, "collecteur"); }
-  else { c.append(el("span", { cls: "gear-nom" }, "Send collector")); c.setAttribute("aria-label", "Send collector, empty"); }
-  return c;
+  const c = el("div", { cls: "gear-collecteur" }); c.dataset.organe = "collecteur"; c.dataset.compte = G.col ? "1" : "0";
+  if (G.col) { c.dataset.occupe = "oui"; c.append(el("span", { cls: "jeton-nom" }, G.col.nom)); c.setAttribute("aria-label", "Send collector: " + G.col.nom); armer(c, "collecteur"); return c; }
+  c.dataset.creneau = "collecteur"; c.dataset.vise = "false"; if (voisine()) c.dataset.recoitVoisin = "true";
+  c.append(el("span", { cls: "gear-nom" }, "Send collector")); c.setAttribute("aria-label", "Send collector, empty"); return c;
 }
 async function envoyer() {
-  if (!G.col) return card({ title: "Nothing to send", sub: "The collector is empty", body: [el("p", {}, "Drag an item onto the Send collector first.")], acts: [btn("OK", "ok", close)] });
-  const o = G.col; if (G.dest === "party") { G.sacs.backpack.push(o); G.col = null; await donner(o); } else { ranger(o); G.col = null; }
+  if (!G.col) return card({ title: "Nothing to send", sub: "The collector is empty", body: [el("p", {}, "Put an item on the Send collector first.")], acts: [btn("OK", "ok", close)] });
+  const o = G.col; G.col = G.colDe = null; if (G.dest === "party") { G.sacs.backpack.push(o); await donner(o); } else ranger(o);
   bouge();
 }
-/** Gear, Pack ou Wares. La boutique se charge la première fois qu'on ouvre l'équipement ; Gear n'attend pas après elle. */
-function va(p) { vue = p; G.bourse = false; if (p === "backpack") ouvrirPack(); paintGear(); }
 
-export function paintGear() {
-  if (!root) return;
-  root.dataset.vue = vue;
-  if (vue === "gear") return corps();
-  if (!pret) return root.replaceChildren(el("p", { cls: "attend", role: "status" }, "Opening the shop…"));
-  const { noeud, poser } = (vue === "wares" ? ecranWares : ecranPack)(va); root.replaceChildren(noeud); poser();
+/* ── deux pages côte à côte ──
+   À droite, la page que les portes pilotent. Sur un grand écran, sa lune en ouvre une autre à gauche (S.sat), qui a ses propres
+   portes ; un objet glissé de l'une à l'autre y va. */
+const PAGES = { gear: "Gear", backpack: "Backpack", wares: "Wares" }, demis = { droite: null, gauche: null };
+let vue = "gear", grand = false, surVoisine = null, ouvertes = [];
+/** La page de gauche, ou null. Deux fois la même ne servirait à rien : Gear prend alors sa place, ou le sac à côté de Gear. */
+const voisine = () => (!grand || !S.sat ? null : S.sat !== vue ? S.sat : vue === "gear" ? "backpack" : "gear");
+function va(cote, p) { if (cote === "gauche") S.sat = p; else vue = p; G.bourse = false; paintGear(); }
+function lune(cote) {
+  if (!grand || cote === "gauche") return null;
+  const v = voisine(), s = el("select", { cls: "lune-ecrans", "aria-label": "Second screen" }, el("option", { value: "", disabled: true, hidden: true, selected: true }), Object.keys(PAGES).filter((p) => p !== vue && p !== v).map((p) => el("option", { value: p }, PAGES[p])), v && el("option", { value: "close" }, "Close side screen"));
+  s.dataset.organe = "lune"; if (v) s.dataset.actif = "true"; s.value = "";
+  s.addEventListener("change", () => { const p = s.value; s.blur(); if (p) surVoisine(p === "close" ? null : p); }); return s;
 }
-function corps() {
+/** Un objet de Gear lâché dans Pack, à côté. */
+async function versLeSac(k, creneau, cible) { const o = at(k); put(k, null); if (k === "collecteur") G.colDe = null; const fini = dansLeSac(o, creneau, cible); bouge(); await fini; ctx.repeindre(); }
+/** Un article de Wares lâché à côté : la question du prix, puis il est là où on l'a posé. */
+function acheterIci(nom, cible, fini) {
+  const c = cible.dataset.creneau;
+  acheter(nom, (x, n) => {
+    if (cible.closest(".sac")) return livrerIci(x, n, c, cible);
+    if (c === "collecteur" || G.boites[c] || article(x)?.dedans) return livrer(x, n, "backpack");
+    G.boites[c] = { nom: x, qte: n * (article(x)?.lot || 1), equipped: true, attuned: false, locked: false }; return /^sol/.test(c) ? "sol" : "gear";
+  }, fini);
+}
+
+/** Redessine les pages ouvertes. */
+export function paintGear() {
+  if (!demis.droite) return;
+  const avant = ouvertes; ouvertes = [vue, voisine()]; if (ouvertes.includes("backpack") && !avant.includes("backpack")) ouvrirPack();
+  dessine("droite", vue); dessine("gauche", voisine());
+}
+/* La boutique se charge la première fois qu'on ouvre l'équipement ; Gear n'attend pas après elle. */
+function dessine(cote, page) {
+  const root = demis[cote], double = Boolean(voisine()); if (!page) return root.replaceChildren();
+  root.dataset.vue = page; root.setAttribute("aria-label", PAGES[page]); if (double) root.dataset.demiEcran = cote; else delete root.dataset.demiEcran;
+  if (page === "gear") return corps(root, cote);
+  if (!pret) return root.replaceChildren(el("p", { cls: "attend", role: "status" }, "Opening the shop…"));
+  const { noeud, poser } = (page === "wares" ? ecranWares : ecranPack)((p) => va(cote, p), { lune: lune(cote), acheterIci: double ? acheterIci : null, double }); root.replaceChildren(noeud); poser();
+}
+function corps(root, cote) {
   const b = (cls, organe, label, on, ...k) => { const x = el("button", { cls, "aria-label": label, on }, ...k); x.dataset.organe = organe; return x; };
   const dalle = (n) => { const d = el("div", { cls: "gear-dalle", "aria-hidden": "true" }); d.dataset.dalle = n; return d; };
   const done = b("gear-porte", "done", "Done, read the summary", recap, "Done"); done.dataset.porte = "done";
@@ -110,13 +135,15 @@ function corps() {
   const liste = b("gear-bouton", "tally", "Tally", tally), party = b("gear-bouton", "party-tally", "Party Tally, not here yet"); party.disabled = true; liste.dataset.compte = G.tally.length;
   const send = b("gear-porte", "", "Send, clears the collector", envoyer, "Send"); send.dataset.porte = "send"; delete send.dataset.organe;
   const montant = el("div", { cls: "gear-montant", "aria-hidden": "true" }, `${total()} gp`); montant.dataset.organe = "montant";
-  const rang = el("div", { cls: "gear-rangee" }, el("div", { cls: "rangee-majeurs" }, portesCarrees({ courant: "gear", surPorte: va }), send)); rang.dataset.rangee = "gear"; rang.dataset.pied = "equipement";
-  root.replaceChildren(dalle("corps"), dalle("pied"), el("div", { cls: "gear-pantin", "aria-hidden": "true" }), ...ORGANES.filter((o) => CLEF[o.nom]).map(place), collecteur(),
-    b("gear-bouton", "purse", `Purse, ${total()} gp`, () => { G.bourse = true; paintGear(); }), montant, liste, party, destinationDEnvoi({ destinations: DEST(), destination: G.dest, surDestination: (v) => { G.dest = v; }, organe: "send-to" }), done, comp, rang, el("button", { cls: "aide", "aria-label": "Guide", on: aide }, "?"), ...(G.bourse ? [popupBourse(G)] : []));
+  const rang = el("div", { cls: "gear-rangee" }, el("div", { cls: "rangee-majeurs" }, portesCarrees({ courant: "gear", surPorte: (p) => va(cote, p) }), send)); rang.dataset.rangee = "gear"; rang.dataset.pied = "equipement";
+  root.replaceChildren(...[dalle("corps"), dalle("pied"), el("div", { cls: "gear-pantin", "aria-hidden": "true" }), ...ORGANES.filter((o) => CLEF[o.nom]).map(place), collecteur(),
+    b("gear-bouton", "purse", `Purse, ${total()} gp`, () => { G.bourse = "gear"; paintGear(); }), montant, liste, party, destinationDEnvoi({ destinations: DEST(), destination: G.dest, surDestination: (v) => { G.dest = v; }, organe: "send-to" }), done, comp, rang, lune(cote), el("button", { cls: "aide", "aria-label": "Guide", on: aide }, "?"), G.bourse === "gear" && popupBourse(G)].filter(Boolean));
 }
+/** Les deux moitiés, vides : la page les pose, puis `paintGear` les remplit (un sac ouvert à sa troisième page a besoin d'être là).
+    @param {{grand:boolean, surVoisine:(page:string|null) => void}} o ce que la fiche prête ; `grand` : la fenêtre a la place de deux écrans */
 export function gearScreen(o) {
-  Object.assign(ctx, o, { repeindre: paintGear, chiffres: () => { habille(G.boites); o.chiffres(); } });
-  root = el("section", { cls: "gear dalle-intermediaire", "aria-label": "Gear" }); root.dataset.cesure = "true"; paintGear();
-  if (!pret) boutique().then(() => { pret = true; paintGear(); }, () => { if (vue !== "gear") root.replaceChildren(el("p", { cls: "attend", role: "status" }, "The shop did not load. Check the connection, then open this screen again.")); });
-  return root;
+  ({ grand, surVoisine } = o); Object.assign(ctx, o, { repeindre: paintGear, chiffres: () => { habille(G.boites); o.chiffres(); } });
+  for (const cote of ["droite", "gauche"]) { demis[cote] = el("section", { cls: "gear dalle-intermediaire" }); demis[cote].dataset.cesure = "true"; }
+  if (!pret) boutique().then(() => { pret = true; paintGear(); }, () => { for (const r of Object.values(demis)) if (r.dataset.vue && r.dataset.vue !== "gear") r.replaceChildren(el("p", { cls: "attend", role: "status" }, "The shop did not load. Check the connection, then open this screen again.")); });
+  return demis;
 }

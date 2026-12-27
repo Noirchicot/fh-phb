@@ -1,5 +1,5 @@
-/* Wares : la boutique du builder, ouverte depuis la fiche. Toucher un article le lit ; le glisser dans le collecteur, puis
-   Send, l'achète. Rien n'est payé avant la question « Buy this item? ». */
+/* Wares : la boutique du builder, ouverte depuis la fiche. Toucher un article le lit ; le poser dans le collecteur, puis
+   Send, l'achète ; le lâcher sur la page d'à côté aussi. Rien n'est payé avant la question « Buy this item? ». */
 import { el, card, close, btn } from "./ui.js";
 import { construireLesWares, poserLesRoues, PAR_PAGE } from "./wares-ecran.js";
 import { annoncerLEcart } from "./monnaie.js";
@@ -17,7 +17,7 @@ function lire(ref) {
   carte(carteObjet({ nom: ref, qte: 1 }, { neuf: true }), btn("Buy…", "ok", () => preciser(ref, (nom) => acheter(nom, W.dest === "tally" ? "backpack" : W.dest))), btn("Add to the tally", "", () => preciser(ref, (nom) => { note(nom); close(); ctx.repeindre(); })));
 }
 function envoyer() {
-  if (!W.col) return card({ title: "Nothing to send", sub: "The collector is empty", body: [el("p", {}, "Drag an item onto the Send collector first, or tap it to read it and buy it.")], acts: [btn("OK", "ok", close)] });
+  if (!W.col) return card({ title: "Nothing to send", sub: "The collector is empty", body: [el("p", {}, "Put an item on the Send collector first, or open its card to buy it.")], acts: [btn("OK", "ok", close)] });
   if (W.dest === "tally") { note(W.col); return va({ col: null }); }
   acheter(W.col, W.dest, vide);
 }
@@ -29,13 +29,14 @@ export function tally() {
     acts: [G.tally.length > 0 && btn("Buy it all", "ok", tout, !total || !peut(total)), G.tally.length > 0 && btn("Clear the list", "", () => { G.tally = []; ctx.repeindre(); tally(); }), btn("Close", "", close)].filter(Boolean) });
 }
 
-export function ecranWares(porte) {
+export function ecranWares(porte, { lune, acheterIci }) {
   const R = rayons(), r = R[W.rayon], poids = encombrement(), max = capacite();
   const { noeud } = construireLesWares({ categories: R, categorie: W.rayon, sousCategories: r.sous, sousCategorie: W.sous, page: W.page,
     plaques: r.sous.map((s, k) => { const d = k === W.sous ? W.page * PAR_PAGE : 0; return { nom: s.nom, compte: s.objets.length, pages: Math.ceil(s.objets.length / PAR_PAGE), objets: s.objets.slice(d, d + PAR_PAGE).map((n) => ({ ref: n, nom: n })) }; }),
-    compteTally: G.tally.reduce((t, l) => t + l.qte, 0), sections: DEST(), destination: W.dest, retenu: W.col && { nom: W.col }, bourseOuverte: G.bourse, encombrement: `Encumbrance ${lb(poids)}${poids > max ? ", too heavy" : ` of ${max}`}`,
+    compteTally: G.tally.reduce((t, l) => t + l.qte, 0), sections: DEST(), destination: W.dest, retenu: W.col && { nom: W.col }, bourseOuverte: G.bourse === "wares", lune, encombrement: `Encumbrance ${lb(poids)}${poids > max ? ", too heavy" : ` of ${max}`}`,
     surCategorie: (i) => va({ rayon: i, sous: 0, page: 0 }), surSousCategorie: (i) => va({ sous: i, page: 0 }), surPage: (s) => { const n = Math.ceil(r.sous[W.sous].objets.length / PAR_PAGE); va({ page: (W.page + s + n) % n }); },
-    surJeton: lire, surDepot: (ref) => preciser(ref, (nom) => { close(); va({ col: nom }); }), surRetenu: () => lire(W.col), surVider: () => va({ col: null }), surDestination: (v) => { W.dest = v; },
-    surPorte: (p) => (p === "send" ? envoyer() : porte(p)), surBouton: (b) => { if (b === "purse") { G.bourse = true; ctx.repeindre(); } else tally(); } });
+    surJeton: lire, surDepot: (ref) => preciser(ref, (nom) => { close(); va({ col: nom }); }), surRetenu: () => lire(W.col), surVider: () => va({ col: null }),
+    surDepotVoisin: acheterIci && ((ref, cible) => preciser(ref, (nom) => acheterIci(nom, cible))), surRetenuVoisin: acheterIci && ((cible) => acheterIci(W.col, cible, vide)), accepteVoisin: () => true, surDestination: (v) => { W.dest = v; },
+    surPorte: (p) => (p === "send" ? envoyer() : porte(p)), surBouton: (b) => { if (b === "purse") { G.bourse = "wares"; ctx.repeindre(); } else tally(); } });
   return { noeud, poser: poserLesRoues };
 }

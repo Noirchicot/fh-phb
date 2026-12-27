@@ -1,19 +1,25 @@
-/* Ce que Wares et Pack demandent à la coquille du builder, tenu ici par les organes de la fiche : le glisser et son
-   fantôme, la bourse, l'échelle. Leurs écrans, eux, sont ceux du builder (outils/equipement.mjs). */
+/* Ce que Gear, Pack et Wares demandent à la coquille du builder, tenu ici par les organes de la fiche : la copie qui suit le
+   doigt, la bourse, l'échelle. Le geste (armer, puis poser) est celui du builder, dans glisser.js ; leurs écrans aussi
+   (outils/equipement.mjs). */
+import * as geste from "./glisser.js";
 import { total, G } from "./coffre.js";
 import { popupBourse } from "./bourse.js";
 
-export const versionQuery = () => "", MAINTIEN_EQUIPEMENT_MS = 500;
+export { MAINTIEN_EQUIPEMENT_MS } from "./glisser.js";
+export const versionQuery = () => "";
 /** L'agrandissement de l'écran : la fiche entière est mise à l'échelle d'un bloc. */
 const zoomDe = (n) => n.getBoundingClientRect().width / n.offsetWidth || 1;
 export const facteurZoomCourant = () => { const n = document.querySelector(".gear"); return n ? zoomDe(n) : 1; };
 
 /* ── le fantôme : une copie qui suit le doigt, au-dessus de tout ── */
+/* ce que le geste écrit sur l'objet tenu dit qu'il est pris ; la copie, elle, n'en porte rien et reste opaque */
+const DU_GESTE = ["glisse", "glissable", "deplacement", "destination", "flash", "vise", "creneau", "recoitVoisin"];
 let copie = null, k = 1;
 export const fantome = {
   lever(n, x, y) {
     this.ranger(); k = zoomDe(n);
-    const c = n.cloneNode(true); c.style.cssText = `position:static;translate:none;inline-size:${n.offsetWidth}px;block-size:${n.offsetHeight}px;margin:0`;
+    const c = n.cloneNode(true); for (const d of DU_GESTE) delete c.dataset[d];
+    c.style.cssText = `position:static;translate:none;inline-size:${n.offsetWidth}px;block-size:${n.offsetHeight}px;margin:0`;
     copie = document.createElement("div"); copie.className = "gear fantome"; copie.setAttribute("aria-hidden", "true"); copie.style.zoom = k; copie.append(c); document.body.append(copie);
     this.demi = [n.offsetWidth / 2, n.offsetHeight / 2]; this.suivre(x, y);
   },
@@ -21,34 +27,27 @@ export const fantome = {
   ranger() { copie?.remove(); copie = null; }
 };
 
-/** Toucher lit, glisser déplace. Un dépôt hors de toute case rend l'objet, ou le lâche si l'écran le veut. */
-export function armerJeton(n, o) {
-  let glisse = false; n.style.touchAction = "none"; if (n.tagName !== "BUTTON") { n.tabIndex = 0; n.setAttribute("role", "button"); }
-  n.addEventListener("click", () => { if (!glisse) o.onVoir?.(); });
-  n.addEventListener("keydown", (e) => { if (n.tagName !== "BUTTON" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); o.onVoir?.(); } });
-  n.addEventListener("pointerdown", (e) => {
-    if (e.button) return;
-    const x0 = e.clientX, y0 = e.clientY, racine = n.closest(".gear"); let on = false, vise = null;
-    n.setPointerCapture(e.pointerId);
-    const cible = (x, y) => { const c = document.elementsFromPoint(x, y).map((z) => z.closest?.("[data-creneau]")).find(Boolean); return c && c !== n && racine.contains(c) ? c : null; };
-    const montre = (c) => { if (c === vise) return; if (vise) vise.dataset.vise = "false"; if (c) c.dataset.vise = "true"; vise = c; };
-    const bouge = (m) => {
-      if (!on) { if (Math.hypot(m.clientX - x0, m.clientY - y0) < 7) return; on = true; n.dataset.leve = "oui"; o.onLever?.(m.clientX, m.clientY); }
-      o.onBouger?.(m.clientX, m.clientY); montre(cible(m.clientX, m.clientY));
-    };
-    const fin = (m) => {
-      n.removeEventListener("pointermove", bouge); n.removeEventListener("pointerup", fin); n.removeEventListener("pointercancel", fin); delete n.dataset.leve;
-      if (!on) return;
-      glisse = true; setTimeout(() => { glisse = false; });
-      const but = vise?.dataset.creneau; montre(null); o.onPoser?.();
-      if (m.type === "pointercancel") return;
-      if (but) o.onDepot?.(but); else o.onHorsCible?.();
-    };
-    n.addEventListener("pointermove", bouge); n.addEventListener("pointerup", fin); n.addEventListener("pointercancel", fin);
-  });
+/* ── le geste ── */
+/* Il répond quand le doigt se lève ; après un toucher, le navigateur envoie un clic au même endroit, donc sur la carte qui
+   vient de s'ouvrir, et la refermerait. Ce clic-là ne compte pas. Un objet qu'on a porté, lui, n'en est pas suivi. */
+let toucher = false;
+addEventListener("pointerdown", (e) => { toucher = e.pointerType !== "mouse"; }, true);
+const sansClic = (f) => f && ((...a) => {
+  if (toucher) { const avale = (e) => { e.stopPropagation(); e.preventDefault(); }; document.addEventListener("click", avale, { capture: true, once: true }); setTimeout(() => document.removeEventListener("click", avale, true), 350); }
+  return f(...a);
+});
+/** Au clavier, Entrée ou Espace lit l'objet, comme le clic droit et le toucher. */
+function auClavier(n, onVoir) {
+  if (n.tagName === "BUTTON") return n.addEventListener("click", (e) => { if (!e.detail) onVoir?.(); });
+  n.tabIndex = 0; n.setAttribute("role", "button");
+  n.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onVoir?.(); } });
 }
-/** Un objet verrouillé se lit et ne bouge pas. */
-export function armerImmobile(n, { onVoir } = {}) { n.tabIndex = 0; n.setAttribute("role", "button"); n.addEventListener("click", () => onVoir?.()); n.addEventListener("keydown", (e) => { if (e.key === "Enter") onVoir?.(); }); }
+export function armerJeton(n, o) {
+  auClavier(n, o.onVoir);
+  geste.armerJeton(n, { ...o, onLever: (x, y) => { toucher = false; o.onLever?.(x, y); }, onVoir: sansClic(o.onVoir), onDepot: sansClic(o.onDepot), onDepotVoisin: sansClic(o.onDepotVoisin) });
+}
+/** Un objet verrouillé se lit et ne bouge pas : la souris qui veut le prendre reçoit un refus. */
+export function armerImmobile(n, { onVoir } = {}) { auClavier(n, onVoir); geste.armerImmobile(n, { onVoir }); }
 
 /* ── la bourse ── */
 export function montantDeLaBourse() {
