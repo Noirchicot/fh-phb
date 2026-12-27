@@ -39,11 +39,13 @@ Flanking and high ground are edges, so two of them together are **Advantage**, n
 
 ---
 ## Exhaustion
-*Fate's Hand uses the standard **Exhaustion** condition (2024 rules) everywhere — older texts saying "fatigue" mean Exhaustion levels.*
+*Fate's Hand uses its own house scale for **Exhaustion**, the same everywhere — older texts saying "fatigue" mean Exhaustion levels.*
 
 - The **Chaos Effect** generates Exhaustion — or much worse in certain cases.
-- You may, only once until you have fully recovered, remove 1 Exhaustion level after a short rest.
-- After that, normal rules apply: lose one Exhaustion level per long rest.
+- Each level gives **−1 to every d20 test**: ability checks, attacks and saving throws. Levels stack, so level 3 is −3. That is the whole penalty: your speed is not reduced.
+- **Level 6** is death.
+- **Long rest:** you remove 1 level.
+- **Short rest:** you remove 1 level, once per long rest.
 - **Strangling** generates Exhaustion.
 
 ---
@@ -78,11 +80,11 @@ If you hit with an **unarmed strike**, you may inflict **Damage**, a **Shove**, 
 **Round 2+** (continue as an attack action on your turn)
 
 - The target is **grappled**, gains 1 exhaustion, and is **silenced** until the end of its next turn.
-- To free itself: **Athletics**, **Might** or **Acrobatics** check at −2 (exhaustion).
+- To free itself: **Athletics**, **Might** or **Acrobatics** check at −1 (exhaustion).
 **Further rounds**
 
 - Target grappled, 2 exhaustion (round 3), silenced until end of its next turn.
-- To free itself: the same check at −4 (exhaustion).
+- To free itself: the same check at −2 (exhaustion).
 **The end** — strangling ends when:
 
 - the target frees itself, or
