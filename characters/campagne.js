@@ -13,6 +13,7 @@ import { champ, chezSoi, seConnecter } from "./compte.js";
 import { ficheDe, persosIci } from "./du-builder.js";
 import { joue } from "./regles-jeu.js";
 import { applique, ecranModifie } from "./modifie.js";
+import { voyant } from "./voyant.js";
 import { aRejouer, classesDites, lisJournal, sansNiveaux } from "./journal.js";
 import { G } from "./coffre.js";
 import SORTS from "./sorts.js";
@@ -292,7 +293,7 @@ const renomme = async (o, nom) => (o.local ? "This character lives in the builde
 
 /** Le bouton Campaign de la fiche. */
 export function carteCampagne() {
-  card({ title: vu?.campaign?.title || F.nom, sub: `${vu?.campaign ? `Campaign ${vu.campaign.code}` : vu ? "On its own, in no campaign" : "On this device, in no campaign"}`, body: [vu?.campaign && livres(vu.books || []), el("div", { cls: "ln" }, el("span", {}, "Rolls and spells go to the game log"), el("button", { cls: "btn", role: "switch", "aria-checked": String(S.auto), on: () => { S.auto = !S.auto; carteCampagne(); } }, S.auto ? "On" : "Off")),
+  card({ title: vu?.campaign?.title || F.nom, sub: `${vu?.campaign ? `Campaign ${vu.campaign.code}` : vu ? "On its own, in no campaign" : "On this device, in no campaign"}`, body: [vu?.campaign && livres(vu.books || []), voyant(vu?.role === "dm"), el("div", { cls: "ln" }, el("span", {}, "Rolls and spells go to the game log"), el("button", { cls: "btn", role: "switch", "aria-checked": String(S.auto), on: () => { S.auto = !S.auto; carteCampagne(); } }, S.auto ? "On" : "Off")),
       el("p", {}, `Rules: ${F.rules === "srd" ? "SRD" : "Fate’s Hand"}.`, vu?.campaign?.rules && vu.campaign.rules !== (F.rules || "fh") && el("b", {}, " This campaign plays other rules: this character no longer fits it.")), el("p", {}, "Any card can also be sent by hand, with its Send to game log button.", DEMO && " In this demo the log stays in this browser; on the site it is the AboveVTT log of the table.")].filter(Boolean),
     acts: [DEMO && btn("See the game log", "info", DEMO.voir), lien("Rules", REGLES), btn(vu?.role === "dm" ? "The table" : "My characters", "", sortir), btn("Close", "", close)].filter(Boolean) });
 }

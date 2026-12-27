@@ -248,7 +248,7 @@ const start = (doc, garde) => {
   ouvre(doc, garde?.S); initGear(garde?.G);
   if (S.lum) fhLum.set(S.lum); fhTon.set(S.ton || F.ton || "Bronze");
   brancher({ pips, redessiner });
-  initDestiny({ garde: garde?.D, saves: () => AB.map((n, i) => [n, F.save[i]]), exhaust: () => { S.exh = Math.min(6, S.exh + 1); paint(); }, onToggle: arrange });
+  initDestiny({ garde: garde?.D, saves: () => AB.map((n, i) => [n, F.save[i]]), exhaust: (n) => { S.exh = Math.max(0, Math.min(6, S.exh + n)); paint(); }, onToggle: arrange });
   initHP({ S, get MAX() { return F.max; }, paint, concentration: F.mag ? concentration : null }); initDice({ S, paint: redessiner });
   identite(); caracs(); skills(); paint(); layout();
 };

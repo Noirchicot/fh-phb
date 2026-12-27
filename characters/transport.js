@@ -38,3 +38,12 @@ export async function poster(pseudo, card) {
     return { ok: r.ok };
   } catch { adresse = null; return { ok: false }; }
 }
+/** Où en est la table : « live » (AboveVTT écoute), « open » (la table tourne, le pont du DM n'y est pas branché), « closed ».
+    On demande à la table elle-même ; le serveur ne sert qu'à la retrouver. null : pas de réseau, on ne sait pas. */
+export async function sonde() {
+  const { code } = table; if (!code) return null;
+  const sante = async () => { try { const r = await fetch(`${adresse}/health`, { cache: "no-store", signal: AbortSignal.timeout(6000) }), d = r.ok && await r.json(); return d && d.code === code ? (d.ws > 0 ? "live" : "open") : null; } catch { return null; } };
+  if (adresse && pour === code) { const e = await sante(); if (e) return e; }
+  try { adresse = await trouve(code); pour = code; } catch { adresse = null; return null; }
+  return adresse ? (await sante()) || "closed" : "closed";
+}
