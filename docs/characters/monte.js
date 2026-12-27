@@ -1,0 +1,368 @@
+/* ══ UN NIVEAU DE PLUS ══════════════════════════════════════════════════════════
+   Eric, 27/12 : « Manage permet de level up un perso. » Ici, le calcul seul : ce qu'un niveau demande de choisir
+   (`etapes`), et la fiche qui en sort (`monte`). Aucun écran, aucun réseau : manage.js s'en charge.
+   Les règles viennent du SRD et du site (niveaux.js, sorts-srd.js), les options d'un livre viennent de la campagne.
+
+   choix : { classe, pris: { étape: [noms] }, points: { compétence: rangs montés }, pv: null | le dé lancé }
+   livres : { dons, sorts, sous } par nom, remplis par manage.js à mesure qu'on choisit */
+import N from "./niveaux.js";
+import SRD from "./sorts-srd.js";
+import SORTS from "./sorts.js";
+import TRAITS from "./traits.js";
+import { AB, GROUPS, NOMS, RANGS, evolue, incante, mod, tourDe, INCANTE } from "./calcul.js";
+import { CHOIX, COPISTES, ECOLES, EFFETS, INVOCATIONS, LIES, LIGNEES, POINTS, SAIT, SORTS_DES_DONS, entraine, optionsDe, saitDuLivre } from "./capacites.js";
+
+export const cle = (t) => t.replace(/['’]/g, "’").toLowerCase();
+const pareil = (l, n) => l.some((x) => cle(x) === cle(n)), sans = (l, m) => l.filter((x) => !pareil(m, x));
+const PLEIN = ["Bard", "Cleric", "Druid", "Sorcerer", "Wizard"], DEMI = ["Paladin", "Ranger"], JOUR = ["Cleric", "Druid"]; // JOUR : la liste entière, choisie chaque jour
+const APPRENTIS = /^(Araag|Elestu)/; // Fast Learner : +2 aux niveaux 3 et 6
+const traits = (f) => f.traits.flatMap(([, l]) => l), trait = (f, n) => traits(f).find(([x]) => cle(x) === cle(n));
+const ligneDe = (c) => ({ res: {}, dit: {}, ...N.classes[c.nom].niv[c.n - 1] });
+export const maitrise = (n) => 2 + Math.floor((n - 1) / 4);
+
+/* ── qui il est ── */
+/** @returns {{nom:string, n:number, sous?:string, groupe?:string}[]} ses classes ; le groupe : la lune, la terre de sa sous-classe */
+export function classes(f) {
+  if (f.prog) return structuredClone(f.prog.classes);
+  const l = f.cls.split(", ").map((c) => { const [, nom, n] = /^(.*) (\d+)$/.exec(c); return { nom, n: Number(n) }; }).filter((c) => N.classes[c.nom]), dits = traits(f).map(([, d]) => cle(d || ""));
+  for (const s of (f.sub || "").split(", ").filter(Boolean)) { const c = l.find((c) => !c.sous && N.classes[c.nom].sous.some(([x]) => cle(x) === cle(s))) || l.find((c) => !c.sous && c.n >= 3); if (c) c.sous = s; }
+  for (const c of l) { const g = Object.keys(N.classes[c.nom].sous.find(([x]) => c.sous && cle(x) === cle(c.sous))?.[3] || {}).find((g) => g && dits.some((d) => d.startsWith(cle(g)))); if (g) c.groupe = g; }
+  return l;
+}
+/** Une sous-classe, d'où qu'elle vienne : { nom, de, caps: [[niveau, nom, texte, ligne du livre?]], sorts: {groupe: {niveau: [noms]}}, page? } */
+function sousDe(c, livres) {
+  if (!c.sous) return null;
+  const s = N.classes[c.nom].sous.find(([x]) => cle(x) === cle(c.sous)); if (s) return { nom: s[0], de: s[1], caps: s[2], sorts: s[3] };
+  const b = Object.entries(livres.sous).find(([n]) => cle(n) === cle(c.sous))?.[1]; if (!b) return { nom: c.sous, de: "", caps: [], sorts: {}, vide: 1 };
+  const sorts = {}; for (const x of b.features || []) for (const [n, l] of Object.entries(x.spells || {})) sorts[n] = [...(sorts[n] || []), ...l];
+  return { nom: c.sous, de: b.livre, page: b.page, caps: (b.features || []).map((x) => [x.level, x.name, x.text, x]), sorts: Object.keys(sorts).length ? { "": sorts } : {}, vide: !b.features?.length };
+}
+const SANS_TEXTE = /^(Ability Score Improvement|Epic Boon|Spellcasting|Weapon Mastery|Metamagic|Eldritch Invocations|Expertise|Fighting Style|Additional Fighting Style|Languages)$|Subclass$/;
+/** Les capacités gagnées exactement à ce niveau de la classe : [nom, texte, de la sous-classe ?, ligne du livre] */
+const gagne = (c, livres) => [...N.classes[c.nom].cap.filter(([n]) => n === c.n).map(([, nom, x]) => [nom, x, false]), ...(sousDe(c, livres)?.caps || []).filter(([n]) => n === c.n).map(([, nom, x, b]) => [nom, x, true, b])];
+const a = (c, mot) => ligneDe(c).f.some((x) => x.startsWith(mot)) || N.classes[c.nom].cap.some(([n, nom]) => n === c.n && nom === mot);
+
+/* ── les emplacements ── */
+const copiste = (c) => COPISTES[c.sous];
+const lance = (c) => PLEIN.includes(c.nom) || DEMI.includes(c.nom) || c.nom === "Warlock" || (copiste(c) && c.n >= 3);
+export function emplacements(cl) {
+  const l = cl.filter((c) => lance(c) && c.nom !== "Warlock" && !copiste(c)?.rang), seul = l.length === 1;
+  const rang = l.reduce((t, c) => t + (PLEIN.includes(c.nom) ? c.n : DEMI.includes(c.nom) ? Math.ceil(c.n / 2) : seul ? Math.ceil(c.n / 3) : Math.floor(c.n / 3)), 0);
+  return rang ? N.classes.Bard.niv[Math.min(20, rang) - 1].slots.slice() : [];
+}
+/** Le plus haut rang de sort que cette classe, seule, sait préparer. */
+export const rangMax = (c) => (!lance(c) ? 0 : c.nom === "Warlock" ? ligneDe(c).pacte[1] : copiste(c)?.rang ? copiste(c).rang(c.n) : emplacements([c]).length);
+const caracDe = (c) => (copiste(c) ? 3 : INCANTE[c.nom]);
+const compte = (c, quoi) => (c.n < 1 ? 0 : copiste(c) ? copiste(c)[quoi](c.n) : lance(c) ? ligneDe(c)[quoi] || 0 : 0);
+
+/* ── les sorts ── */
+const duLivre = (d) => ({ l: d.level, t: d.casting_time, r: d.range.replace(/ feet\b| foot\b/, " ft."), c: d.components.replace(/ \(.*/, ""), d: d.duration, ...(d.save_ability ? { s: d.save_ability.toUpperCase() } : {}), ...(d.cast_type === "attack" ? { atk: 1 } : {}), ...(d.ritual ? { rit: 1 } : {}),
+  ...(d.damage?.[0] && /^\d+d\d+$/.test(d.damage[0].dice) ? { dm: d.damage.slice(0, 2).filter((x) => /^\d+d\d+$/.test(x.dice)).map((x) => [...x.dice.split("d").map(Number), x.types[0], 0]) } : {}), k: d.school_key[0].toUpperCase() + d.school_key.slice(1), own: 1, x: d.description });
+/** La ligne d'un sort telle que la fiche l'écrit ; sans texte quand ni le SRD ni un livre ouvert ne l'a. */
+export function sortDe(nom, livres, rang = 1) {
+  const de = (o) => o[nom] || Object.entries(o).find(([n]) => cle(n) === cle(nom))?.[1], s = de(SRD); if (s) { const { de_, ...e } = s; return e; }
+  const b = de(livres.sorts); if (b?.description) return duLivre(b); const d = de(SORTS); if (d?.x) return d;
+  return { l: b?.level ?? rang, t: "Action", r: "See the book", c: "", d: "See the book", x: `Neither the SRD nor a book shared in this campaign has its text. Your DM can say where ${nom} is printed.` };
+}
+/** Ce qu'une classe peut apprendre : [nom, rang, école, rituel, action, livre?] */
+function lesSorts(listes, livres, { min = 1, max, ecoles, rituel, action } = {}) {
+  const ok = (l, k, r, t) => l >= min && l <= max && (!ecoles || ecoles.includes(k)) && (!rituel || r) && (!action || /^Action/.test(t)), l = [];
+  for (const [n, s] of Object.entries(SRD)) if (s.de_.some((c) => listes.includes(c)) && ok(s.l, s.k, s.rit, s.t)) l.push({ nom: n, rang: s.l, sous: [s.k, s.t, s.d.startsWith("Conc") && "Concentration", s.rit && "Ritual"].filter(Boolean).join(", "), x: s.x });
+  for (const [n, s] of Object.entries(livres.sorts)) if ((s.class_keys || []).some((c) => listes.includes(c)) && s.level >= min && s.level <= max && !l.some((x) => cle(x.nom) === cle(n)) && (s.school_key ? ok(s.level, s.school_key[0].toUpperCase() + s.school_key.slice(1), s.ritual, s.casting_time) : !(ecoles || rituel || action))) l.push({ nom: n, rang: s.level, sous: s.livre, livre: s.livre, x: s.description });
+  return l.sort((x, y) => x.rang - y.rang || x.nom.localeCompare(y.nom));
+}
+
+/* ── les conditions d'un don, d'une invocation ── */
+/** @returns {string} ce qui manque ; vide quand tout y est. Ce qu'on ne sait pas lire est laissé au DM. */
+export function manque(pre, f, { lvl = f.lvl, sorcier = 0 } = {}) {
+  if (!pre) return "";
+  for (const p of pre.split(/[,;] (?=Level|a |[A-Z][\w ’]+(?:Feature|Training|Invocation|Tactician)|(?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)\b)/)) {
+    let m; const c = NOMS.map((n, i) => (p.includes(n) ? i : -1)).filter((i) => i >= 0);
+    if ((m = /Level (\d+)\+ Warlock/.exec(p)) && sorcier < Number(m[1])) return p;
+    if ((m = /Level (\d+)\+$/.exec(p)) && lvl < Number(m[1])) return p;
+    if (/13\+/.test(p) && c.length && !c.some((i) => f.abil[i] >= 13)) return p;
+    if (/Spellcasting/.test(p) && !f.mag) return p;
+    if ((m = /(Light|Medium|Heavy|Shield)( Armor)? Training/.exec(p)) && !f.train[0].includes(m[1])) return p;
+    if ((m = /^(.*) Invocation$/.exec(p)) && !trait(f, m[1])) return p;
+    if (/Battlefield Tactician/.test(p) && !trait(f, p)) return p;
+    if (/Cantrip That Deals Damage/.test(p) && !toursADegats(f, /Attack Roll/.test(p)).length) return p;
+  }
+  return "";
+}
+const toursADegats = (f, jet) => (f.spells?.cantrips || []).filter((n) => { const e = SORTS[n] || SRD[n]; return e?.dm && (!jet || e.atk); });
+
+/* ── ce que chaque don sait donner ── */
+const donDe = (nom, livres) => { const d = N.dons[nom]; if (d) return { ...d, de: d.de || (/one ability score of your choice by 1/.test(d.x) ? [0, 1, 2, 3, 4, 5] : /Increase your ([\w, ]+?) score by 1/.test(d.x) ? NOMS.map((n, i) => (/Increase your ([\w, ]+?) score by 1/.exec(d.x)[1].includes(n) ? i : -1)).filter((i) => i >= 0) : null) };
+  const b = livres.dons[nom]; return b && { cat: b.category, pre: b.prerequisite, x: b.description, own: 1, livre: b.livre, uses: b.sheet_uses, de: b.ability_increase ? b.ability_increase.from.map((k) => AB.indexOf(k.toUpperCase())) : null }; };
+const ASI = "Ability Score Improvement";
+/** Les dons d'une catégorie : ceux du SRD, de Fate's Hand et des livres ouverts, avec ce qui manque pour les prendre. */
+function lesDons(cats, f, livres, lvl) {
+  const eu = (n) => trait(f, n) && !/^(Skilled|Magic Initiate|Elemental Adept)$/.test(n), l = [];
+  for (const [n, d] of Object.entries(N.dons)) if (cats.includes(d.cat) && n !== ASI) l.push({ nom: n, sous: [d.fh && "Fate’s Hand", d.pre?.replace(/^Fighting Style Feature$/, "")].filter(Boolean).join(", "), x: d.x, non: eu(n) ? "Already taken" : manque(d.pre, f, { lvl }) });
+  for (const [n, d] of Object.entries(livres.dons)) if (cats.includes(d.category) && !N.dons[n]) l.push({ nom: n, sous: [d.livre, d.prerequisite?.replace(/^Fighting Style Feature$/, "")].filter(Boolean).join(", "), livre: d.livre, x: d.description, non: eu(n) ? "Already taken" : manque(d.prerequisite, f, { lvl }) });
+  return l.sort((x, y) => Boolean(x.non) - Boolean(y.non) || x.nom.localeCompare(y.nom));
+}
+
+/* ══ CE QU'IL FAUT CHOISIR ══════════════════════════════════════════════════════ */
+/** Le personnage au niveau d'après, dans la classe choisie : { avant, apres: les classes, c: celle qui monte, n: son niveau } */
+export function cible(f, choix) {
+  const avant = classes(f), apres = structuredClone(avant); let c = apres.find((x) => x.nom === choix.classe); const neuve = !c;
+  if (neuve) apres.push(c = { nom: choix.classe, n: 0 }); c.n++;
+  const p = choix.pris; if (p.sous?.[0]) c.sous = p.sous[0]; if (p.groupe?.[0]) c.groupe = p.groupe[0];
+  return { avant, apres, c, neuve, n: f.lvl + 1 };
+}
+/** Les classes qu'il peut monter ou ajouter : [{ nom, n, non }] ; non : le 13 qui manque. */
+export function classesOuvertes(f) {
+  const l = classes(f), treize = (nom) => { const k = N.classes[nom], i = k.prim.map((x) => AB.indexOf(x.toUpperCase())), bon = k.mode === "any" ? i.some((j) => f.abil[j] >= 13) : i.every((j) => f.abil[j] >= 13); return bon ? "" : `${k.prim.map((x) => NOMS[AB.indexOf(x.toUpperCase())]).join(k.mode === "any" ? " or " : " and ")} 13`; };
+  const siens = l.map((c) => treize(c.nom)).find(Boolean);
+  return { siennes: l, autres: Object.keys(N.classes).filter((n) => !l.some((c) => c.nom === n)).map((nom) => ({ nom, non: siens ? `Your ${l.find((c) => treize(c.nom)).nom} levels ask for ${siens} first` : treize(nom) && `Asks for ${treize(nom)}` })) };
+}
+const EXPERTS = (cl, lvl) => lvl >= 4 || cl.some((c) => (c.nom === "Bard" && c.n >= 2) || (c.nom === "Ranger" && c.n >= 2) || c.nom === "Rogue");
+export const COUT = { "": 0, "½": 1, "1": 2, "2": 4 }, RANG = ["", "½", "1", "2"], MOTS = { "": "Untrained", "½": "Novice", "1": "Adept", "2": "Expert" };
+
+/** Les étapes, dans l'ordre ; elles changent avec les choix déjà faits. Une étape :
+    { id, titre, mot, genre: "liste" | "scores" | "points" | "pv", n: combien, liste: [{nom, sous, x, non}], oubli?: étape facultative, bon: est-elle finie } */
+export function etapes(f, choix, livres) {
+  const { avant, apres, c, neuve, n: lvl } = cible(f, choix), k = N.classes[c.nom], l = [], pris = choix.pris;
+  const liste = (id, titre, mot, combien, options, plus = {}) => { if (combien < 1 || !options.length) return null; const p = (pris[id] || []).filter((n) => options.some((o) => o.nom === n)).slice(0, combien), e = { id, titre, mot, genre: "liste", n: combien, liste: options, pris: p, bon: p.length === Math.min(combien, options.filter((o) => !o.non).length), ...plus }; l.push(e); return e; };
+  const s = sousDe(c, livres), caps = gagne(c, livres);
+
+  if (c.n === 3 || (c.n > 3 && !avant.find((x) => x.nom === c.nom)?.sous)) liste("sous", `${c.nom} subclass`, "It shapes every level to come.", 1, [...k.sous.map(([nom, de, sc]) => ({ nom, sous: de, x: sc.filter(([n]) => n === 3).map(([, n, x]) => `${n}. ${x}`).join("\n\n") })), ...Object.entries(livres.sous).filter(([, b]) => b.class_keys?.includes(c.nom)).map(([nom, b]) => ({ nom, sous: b.livre, livre: b.livre, x: b.features?.length ? b.features.filter((x) => x.level === 3).map((x) => `${x.name}. ${x.text}`).join("\n\n") : null }))]);
+  const groupes = Object.keys(s?.sorts || {}).filter(Boolean);
+  if (groupes.length && !avant.find((x) => x.nom === c.nom)?.groupe) liste("groupe", s.nom === "Moonkeeper" ? "Your moon" : "Your land", s.nom === "Moonkeeper" ? "Its spells are always ready." : "Its spells are always ready. The rules let you change land after a Long Rest; the sheet keeps this one.", 1, groupes.map((nom) => ({ nom, sous: Object.values(s.sorts[nom])[0].join(", "), x: Object.entries(s.sorts[nom]).map(([n, m]) => `Level ${n}. ${m.join(", ")}`).join("\n\n") })));
+
+  /* caractéristiques ou don */
+  const boon = a(c, "Epic Boon"), hausse = boon || a(c, ASI);
+  if (hausse) {
+    liste("hausse", boon ? "Epic boon" : "Ability scores or a feat", boon ? "Or any other feat you qualify for." : "Two points in your scores, or a feat.", 1, [...(boon ? lesDons(["epic-boon"], f, livres, lvl) : []), { nom: ASI, sous: "One score by 2, or two scores by 1", x: N.dons[ASI].x }, ...lesDons(["general", "origin"], f, livres, lvl)]);
+    const d = pris.hausse?.[0], don = d && d !== ASI && donDe(d, livres), plafond = don?.cat === "epic-boon" ? 30 : 20;
+    if (d === ASI) l.push({ id: "scores", titre: "Your scores", mot: "Two points: both in one score, or one in two.", genre: "scores", n: 2, max: 20, abil: f.abil, pris: pris.scores || [], bon: (pris.scores || []).length === 2 });
+    else if (don?.de?.length) liste("scores", `${d}: one score`, `Up by 1, to a maximum of ${plafond}.`, 1, don.de.map((i) => ({ nom: AB[i], sous: `${NOMS[i]}, ${f.abil[i]} to ${Math.min(plafond, f.abil[i] + 1)}`, non: f.abil[i] >= plafond ? "Already at its maximum" : d === "Resilient" && f.prof.includes(i) ? "You are proficient in this save already" : "" })));
+    if (d) sortsDuDon(d);
+  }
+  /* style de combat, options d'une capacité */
+  if (caps.some(([n]) => /Fighting Style$/.test(n))) {
+    const extra = { Ranger: "Druidic Warrior", Paladin: "Blessed Warrior" }[c.nom], txt = k.cap.find(([, n]) => n === "Fighting Style")?.[2] || "";
+    liste("style", "Fighting style", "A feat for the way you fight.", 1, [...lesDons(["fighting-style"], f, livres, lvl), ...(extra ? [{ nom: extra, sous: c.nom, x: optionsDe(txt).find(([n]) => n === extra)?.[1] || "" }] : [])]);
+    if (SORTS_DES_DONS[pris.style?.[0]]) sortsDuDon(pris.style[0]);
+  }
+  for (const [nom, x] of caps) if (CHOIX.test(x)) liste(`option:${nom}`, nom, /Rest/.test(x.split(/\n/)[0]) ? "You can change it after a rest." : "One of these, for good.", 1, optionsDe(x).map(([nom, x]) => ({ nom, sous: "", x })));
+    else if (nom === "Elemental Affinity") liste(`option:${nom}`, nom, "The damage type of your dragon.", 1, ["Acid", "Cold", "Fire", "Lightning", "Poison"].map((nom) => ({ nom, sous: "Resistance to it, and more damage with it" })));
+  /* métamagie, invocations */
+  const metas = c.nom === "Sorcerer" && a(c, "Metamagic") ? 2 : 0, invoc = c.nom === "Warlock" ? ligneDe(c).invocations - (c.n > 1 ? k.niv[c.n - 2].invocations : 0) : 0;
+  liste("meta", "Metamagic", "Two ways to bend your spells.", metas, Object.entries(N.metamagies).filter(([n]) => !connaitMeta(f, n)).map(([nom, m]) => ({ nom, sous: `${m.cout} Sorcery Point${m.cout > 1 ? "s" : ""}`, x: m.x })));
+  const futur = { ...f, traits: [...f.traits, ["", (pris.invoc || []).map((n) => [n, ""])]] };
+  liste("invoc", "Eldritch invocations", invoc > 1 ? `${invoc} more secrets of your patron.` : "One more secret of your patron.", invoc, Object.entries(N.invocations).filter(([n]) => !trait(f, n)).map(([nom, i]) => ({ nom, sous: i.pre || "", x: i.x, non: manque(i.pre, futur, { sorcier: c.n }) })).sort((x, y) => Boolean(x.non) - Boolean(y.non)));
+  for (const n of pris.invoc || []) if (SORTS_DES_DONS[n]) sortsDuDon(n);
+  if ((pris.invoc || []).includes("Lessons of the First Ones")) { liste("lecon", "Lessons of the First Ones", "An origin feat.", 1, lesDons(["origin"], f, livres, lvl)); if (SORTS_DES_DONS[pris.lecon?.[0]]) sortsDuDon(pris.lecon[0]); }
+
+  /* tours et sorts */
+  if (lance(c)) {
+    const deja = [...(f.spells?.cantrips || []), ...(f.spells?.known || []), ...(f.spells?.livre || []), ...(f.spells?.only || [])], prets = sortsPrets(c, livres).flatMap(([, m]) => m), av = { ...c, n: neuve ? 0 : c.n - 1 }, cl = copiste(c) ? ["Wizard"] : [c.nom], max = rangMax(c);
+    const secrets = c.nom === "Bard" && c.n >= 10 ? ["Bard", "Cleric", "Druid", "Wizard"] : cl, sorts = compte(c, "sorts") - (copiste(c) && c.n === 3 ? 0 : compte(av, "sorts")), option = [pris["option:Primal Order"]?.[0], pris["option:Divine Order"]?.[0]].some((o) => /^(Magician|Thaumaturge)$/.test(o)) ? 1 : 0;
+    const tours = compte(c, "cantrips") - (copiste(c) && c.n === 3 ? 0 : compte(av, "cantrips")) + option, oubliT = !neuve && c.n > 1 && (f.spells?.cantrips || []).filter((n) => (SRD[n]?.de_ || []).some((x) => cl.includes(x))), rend = pris["oubli:tours"]?.length || 0;
+    liste("tours", "Cantrips", `From the ${cl[0]} list. They cost no slot.`, tours + rend, sans2(lesSorts(cl, livres, { min: 0, max: 0 }), [...sans(deja, pris["oubli:tours"] || []), ...prets, ...(copiste(c)?.fixes || [])]), tours && oubliT?.length ? { oubli: { id: "oubli:tours", titre: "Swap a cantrip", liste: oubliT.map((nom) => ({ nom })), pris: pris["oubli:tours"] || [] } } : {});
+    if (c.nom === "Wizard") {
+      liste("sorts", "Your spellbook", "Two spells join the book. You prepare from it every day.", neuve ? 6 : 2, sans2(lesSorts(["Wizard"], livres, { max }), deja));
+      const ecole = ECOLES[c.sous], neuf = max > (c.n > 1 ? rangMax({ ...c, n: c.n - 1 }) : 0); if (ecole && (c.n === 3 || (c.n > 3 && neuf))) liste("ecole", `${ecole} spells`, "Free, for your spellbook.", c.n === 3 ? 2 : 1, sans2(lesSorts(["Wizard"], livres, { max: c.n === 3 ? 2 : max, ecoles: [ecole] }), [...deja, ...(pris.sorts || [])]));
+      const livre = [...(f.spells?.livre || f.spells?.known || []), ...(pris.sorts || [])], duRang = (r, act) => livre.filter((n) => { const e = sortDe(n, livres); return e.l === r && (!act || e.t === "Action"); }).map((nom) => ({ nom, sous: "In your spellbook" }));
+      if (c.n === 18) { liste("maitre1", "Spell Mastery, level 1", "Cast at will, at its lowest level.", 1, duRang(1, 1)); liste("maitre2", "Spell Mastery, level 2", "Cast at will, at its lowest level.", 1, duRang(2, 1)); }
+      if (c.n === 20) liste("signature", "Signature spells", "Two level 3 spells, each cast once per rest without a slot.", 2, duRang(3));
+    } else if (!JOUR.includes(c.nom)) {
+      const rendS = pris["oubli:sorts"]?.length || 0, oubliS = !neuve && (f.spells?.known || []).filter((n) => !pareil(prets, n) && !/^(lune|nr|smite|fe|steed)$/.test(f.spells.free?.[n] || "") && (SRD[n]?.de_ || livres.sorts[n]?.class_keys || []).some((x) => secrets.includes(x)));
+      const doubles = neufsPrets(c, livres).filter((n) => pareil(f.spells?.known || [], n) && SRD[n]?.de_.includes(c.nom)).length; // un sort appris qui devient toujours prêt laisse sa place
+      liste("sorts", "Spells", `Up to level ${max}, from the ${secrets.length > 1 ? "Bard, Cleric, Druid and Wizard lists" : `${secrets[0]} list`}.`, sorts + doubles + rendS, sans2(lesSorts(secrets, livres, { max }), [...sans(deja, pris["oubli:sorts"] || []), ...prets]), oubliS?.length ? { oubli: { id: "oubli:sorts", titre: "Swap a spell", liste: oubliS.map((nom) => ({ nom, sous: `Level ${sortDe(nom, livres).l}` })), pris: pris["oubli:sorts"] || [] } } : {});
+      if (caps.some(([n]) => n === "Magical Discoveries")) liste("trouvailles", "Magical Discoveries", "From the Cleric, Druid or Wizard list, always ready.", 2, sans2(lesSorts(["Cleric", "Druid", "Wizard"], livres, { min: 0, max }), [...deja, ...(pris.sorts || [])]));
+      const arcane = c.nom === "Warlock" && { 11: 6, 13: 7, 15: 8, 17: 9 }[c.n]; if (arcane) liste("arcane", "Mystic Arcanum", `One level ${arcane} spell, cast once per Long Rest without a slot.`, 1, lesSorts(["Warlock"], livres, { min: arcane, max: arcane }));
+    }
+  }
+  /* compétences : les points de Fate's Hand */
+  const dons = [pris.hausse?.[0], pris.lecon?.[0]].filter(Boolean), [libres, lies] = k.pts[c.n - 1], multi = neuve && { Bard: 1, Ranger: 1, Rogue: 1 }[c.nom];
+  const libre = (f.prog?.points || 0) + (multi ? 0 : libres) + (lvl % 4 === 0 ? 2 : 0) + (APPRENTIS.test(f.esp) && (lvl === 3 || lvl === 6) ? 2 : 0) + (POINTS[c.sous]?.[c.n] || 0) + dons.reduce((t, d) => t + (typeof POINTS[d] === "number" ? POINTS[d] : 0), 0);
+  const lie = multi ? 2 : lies || (c.nom === "Wizard" && c.n === 2 ? 2 : 0);
+  if (libre + lie) l.push(pointsDe(f, choix, { libre, lie, parmi: multi ? k.comp : LIES[c.nom] || [], mot: multi ? `one skill of the ${c.nom} list` : c.nom === "Barbarian" ? "Primal Knowledge" : "Scholar", expert: EXPERTS(apres, lvl), langues: true }));
+  if (c.nom === "Ranger" && c.n === 2) liste("langues", "Languages", "Deft Explorer gives you two.", 2, langues(f));
+  l.push({ id: "pv", titre: "Hit Points", mot: "", genre: "pv", de: k.de, con: null, bon: choix.pv !== undefined });
+  return l;
+
+  function sortsDuDon(d) {
+    const x = SORTS_DES_DONS[d]; if (!x) return; const deja = [...(f.spells?.cantrips || []), ...(f.spells?.known || []), ...(pris.tours || []), ...(pris.sorts || [])], toutes = ["Bard", "Cleric", "Druid", "Sorcerer", "Warlock", "Wizard"];
+    if (x.listes?.length > 1) liste(`liste:${d}`, `${d}: the list`, "Your two cantrips and your spell come from it.", 1, x.listes.map((nom) => ({ nom })));
+    const de = x.listes?.length > 1 ? pris[`liste:${d}`] : x.listes || toutes; if (!de?.length) return;
+    if (x.tours) liste(`tours:${d}`, `${d}: cantrips`, "", x.tours, sans2(lesSorts(de, livres, { min: 0, max: 0 }), deja));
+    if (x.un) liste(`un:${d}`, `${d}: ${x.un.n > 1 ? "spells" : "one spell"}`, x.un.rituel ? "Level 1, with the Ritual tag." : "Level 1. Once per Long Rest without a slot.", x.un.n, sans2(lesSorts(de, livres, { max: 1, ecoles: x.un.ecoles, rituel: x.un.rituel }), [...deja, ...(x.fixes || [])]));
+  }
+}
+const sans2 = (l, m) => l.filter((o) => !pareil(m, o.nom));
+const connaitMeta = (f, n) => trait(f, n) || new RegExp(n.replace(/ Spell$/, "")).test(trait(f, "Metamagic Adept")?.[1] || "");
+const langues = (f) => N.langues.filter((n) => !f.train[3].split(", ").includes(n)).map((nom) => ({ nom, sous: "Language" }));
+/** Les sorts toujours prêts de la sous-classe, jusqu'à ce niveau : [[niveau, [noms]]] */
+const sortsPrets = (c, livres) => { const s = sousDe(c, livres), g = s && (s.sorts[c.groupe] || s.sorts[""]); return g ? Object.entries(g).map(([n, m]) => [Number(n), m]).filter(([n]) => n <= c.n) : []; };
+const neufsPrets = (c, livres) => sortsPrets(c, livres).filter(([n]) => n === c.n || (c.n === 3 && n < 3)).flatMap(([, m]) => m);
+
+/* ── les points ── une ligne par compétence ou outil : son rang, et ce qu'on y ajoute */
+function pointsDe(f, choix, { libre, lie, parmi, mot, expert }) {
+  const p = choix.points || {}, rang = (n) => RANG.indexOf((f.sk[n]?.[1] ?? f.tools.find((t) => t[0] === n)?.[3]) || ""), prix = (n, plus) => COUT[RANG[rang(n) + plus]] - COUT[RANG[rang(n)]];
+  let dans = 0, hors = 0; for (const [n, plus] of Object.entries(p)) { if (N.langues.includes(n)) hors += plus; else if (parmi.includes(n)) dans += prix(n, plus); else hors += prix(n, plus); }
+  const reste = libre - hors - Math.max(0, dans - lie), resteLie = Math.max(0, lie - dans);
+  const une = (n, genre, ab) => { const r = rang(n), plus = p[n] || 0, suite = r + plus + 1, cout = suite < 4 ? COUT[RANG[suite]] - COUT[RANG[suite - 1]] : 0; return { nom: n, ab, genre, r, plus, cout, monte: suite < 4 && (suite < 3 || expert) && cout <= reste + (parmi.includes(n) ? resteLie : 0), non: suite === 3 && !expert ? "Expert from level 4" : "" }; };
+  const outils = [...new Set([...f.tools.filter((t) => t.length > 2).map((t) => t[0]), ...Object.keys(N.outils)])];
+  return { id: "points", titre: "Skill points", genre: "points", libre, lie, parmi, mot, reste, resteLie, bon: reste >= 0, pris: Object.keys(p).filter((n) => p[n]),
+    groupes: !libre ? [["", parmi.map((n) => une(n, "skill", f.sk[n]?.[2] || GROUPS.flatMap(([, l]) => l || []).find(([x]) => x === n)[1]))]] : [...GROUPS.filter(([, l]) => l).map(([t, l]) => [t, l.map(([n, ab]) => une(n, "skill", f.sk[n]?.[2] || ab))]), ["Tools", outils.map((n) => une(n, "tool", f.tools.find((t) => t[0] === n)?.[1] || N.outils[n]))],
+      ["Languages", langues(f).map(({ nom }) => ({ nom, genre: "language", r: 0, plus: p[nom] || 0, cout: 1, monte: !p[nom] && reste >= 1 }))]] };
+}
+
+/* ══ LA FICHE QUI EN SORT ═══════════════════════════════════════════════════════ */
+/** Tout ce que ses classes comptent : clé de capacité → { o, r, s, plus }, pour une fiche donnée. */
+function compteurs(cl, f, livres) {
+  const m = f.abil.map(mod), tout = new Map();
+  for (const c of cl) { const s = sousDe(c, livres), x = { n: c.n, m, t: ligneDe(c), pb: f.pb, sous: c.sous };
+    for (const [n, nom, , b] of [...N.classes[c.nom].cap, ...(s?.caps || [])]) if (n <= c.n) { const d = SAIT[c.nom][nom]?.(x) || (b && saitDuLivre(b, "l-" + cle(nom).replace(/\W+/g, "-"), x)); if (d) tout.set(`${c.nom}:${nom}`, d); } }
+  return tout;
+}
+/** Le builder calcule ce que sa classe change, mais ne liste pas ses capacités : on les pose, avec leur texte, leurs boutons et
+    leurs compteurs. Un choix déjà posé (« Divine Order: Protector ») n'est pas redit, un compteur du builder garde son nom. */
+export function acquis(f) {
+  const cl = classes(f), vide = { dons: {}, sorts: {}, sous: {} }, tous = compteurs(cl, f, vide), devant = [];
+  for (const c of cl) {
+    const s = sousDe(c, vide), poser = (titre, caps) => {
+      const g = f.traits.find(([t]) => cle(t) === cle(titre)) || [titre, []], neufs = [];
+      for (const [n, nom, texte] of caps) {
+        if (n > c.n || SANS_TEXTE.test(nom) || traits(f).some(([x]) => cle(x) === cle(nom) || cle(x).startsWith(cle(nom) + ":")) || neufs.some(([x]) => x === nom)) continue;
+        const d = tous.get(`${c.nom}:${nom}`), o = { ...d?.o }; TRAITS[nom] ||= { x: texte };
+        for (const [i, r] of [d?.r, ...(d?.plus || [])].entries()) if (r) { const la = f.res.find((x) => x.k === r[0] || cle(x.n) === cle(r[1])); if (!la) f.res.push({ k: r[0], n: r[1], max: r[2], ...(r[3] ? { sr: r[3] } : {}), ...(r[4] ? { strip: r[4] } : {}) }); if (!i) o.res = la ? la.k : r[0]; }
+        neufs.push([nom, `${c.nom} ${n}${o.a ? `, ${o.a}` : ""}`, o]);
+      }
+      g[1].unshift(...neufs); if (g[1].length) devant.push(g);
+    };
+    poser(c.nom, N.classes[c.nom].cap); if (s?.caps.length) poser(s.de === "Fate’s Hand" ? `${s.nom}, Fate’s Hand` : s.nom, s.caps);
+    if (c.nom === "Barbarian") f.rage ||= Number(/\d+/.exec(ligneDe(c).dit["Rage damage"])[0]);
+  }
+  f.traits = [...devant, ...f.traits.filter((g) => !devant.includes(g))];
+  return f;
+}
+/** @returns {{fiche: object, prets: string[]}} un bloc `fiche` neuf, et les sorts d'hier qu'il faut remettre dans la préparation du jour */
+export function monte(f0, choix, livres) {
+  const { avant, apres, c, neuve, n: lvl } = cible(f0, choix), k = N.classes[c.nom], pris = choix.pris, caps = gagne(c, livres), pb = maitrise(lvl), s = sousDe(c, livres), prets = [];
+  const abil = f0.abil.slice(), don = pris.hausse?.[0] && pris.hausse[0] !== ASI ? pris.hausse[0] : null, plafond = don && donDe(don, livres)?.cat === "epic-boon" ? 30 : 20;
+  for (const x of pris.scores || []) { const i = AB.indexOf(x); abil[i] = Math.max(abil[i], Math.min(plafond, abil[i] + 1)); }
+  for (const [n, l] of [["Primal Champion", [0, 2]], ["Body and Mind", [1, 4]]]) if (caps.some(([x]) => x === n)) for (const i of l) abil[i] = Math.max(abil[i], Math.min(25, abil[i] + 4));
+
+  const f = structuredClone(evolue(f0, { abil, pb, lvl })), m = abil.map(mod), x = { n: c.n, m, t: ligneDe(c), pb, sous: c.sous }, textes = f.textes ||= {}; textes.sorts ||= {}; textes.traits ||= {};
+  /* points de vie et dés de vie : le niveau gagné, avec ce que chaque niveau ajoute d'autre */
+  const parNiveau = (trait(f0, "Tough") ? 2 : 0) + (trait(f0, "Dwarven Toughness") ? 1 : 0) + (trait(f0, "Draconic Resilience") && c.nom === "Sorcerer" ? 1 : 0);
+  f.max += Math.max(1, (choix.pv || k.de / 2 + 1) + m[2]) + parNiveau;
+  const de = f.hd.find(([d]) => d === k.de); if (de) de[1]++; else f.hd.push([k.de, 1]);
+  f.score = f0.score + pb - f0.pb;
+
+  /* les capacités : leur texte, leurs boutons, leurs compteurs */
+  const groupe = (titre) => { let g = f.traits.find(([t]) => cle(t) === cle(titre)); if (!g) { const i = f.traits.findIndex(([t]) => !avant.some((c) => t === c.nom || t.startsWith(c.sous || "?"))); f.traits.splice(i < 0 ? f.traits.length : i, 0, g = [titre, []]); } return g[1]; };
+  const connu = (n) => TRAITS[n]?.x ?? textes.traits[n]?.x;
+  const pose = (titre, nom, sous, texte, o = {}, own) => { const d = trait(f, nom); let cleT = nom; if (texte && connu(nom) !== texte) { if (connu(nom) !== undefined || d) cleT = `${nom}, ${c.nom}`; textes.traits[cleT] = { x: texte, ...(own ? { own: 1 } : {}) }; } groupe(titre).push([nom, sous, { ...o, ...(cleT === nom ? {} : { x: cleT }) }]); };
+  const titreSous = s && (s.de === "Fate’s Hand" ? `${s.nom}, Fate’s Hand` : s.nom), dejaSous = s && f.traits.find(([t]) => t.startsWith(s.nom))?.[0], act = (o) => (o?.a ? `, ${o.a}` : "");
+  const vieux = compteurs(avant, f0, livres), neufs = compteurs(apres, f, livres);
+  for (const [nom, texte, sous, b] of caps) {
+    if (SANS_TEXTE.test(nom)) continue;
+    const opt = pris[`option:${nom}`]?.[0], choisi = opt && (optionsDe(texte).find(([n]) => n === opt)?.[1]), base = /^Improved (.*)$/.exec(nom)?.[1], suite = base && optionsDe(texte).find(([n]) => trait(f, base)?.[1].includes(n));
+    const o = neufs.get(`${c.nom}:${nom}`)?.o || {}, t = choisi ? `${opt}. ${choisi}` : suite ? suite.join(". ") : texte;
+    const lunaire = nom === "Lunar Embodiment" || /^Circle of the Land/.test(nom) ? c.groupe : "";
+    pose(sous ? dejaSous || titreSous : c.nom, nom, [`${c.nom} ${c.n}${act(o)}`, opt || suite?.[0] || lunaire].filter(Boolean).join(", "), t, o, b && 1);
+    EFFETS[nom]?.(f, x, opt); if (opt) EFFETS[opt]?.(f, x);
+  }
+  if (c.n === 3 && s?.vide) pose(titreSous, `${s.nom}, level 3`, `${c.nom} 3`, `Its features are not on the shelf yet: read them in the ${s.de || "book"}${s.page ? `, page ${s.page}` : ""}.`, {}, 1);
+  else if (s?.vide && ligneDe(c).f.some((x) => /Subclass feature/i.test(x))) pose(dejaSous || titreSous, `${s.nom}, level ${c.n}`, `${c.nom} ${c.n}`, `Its features are not on the shelf yet: read them in the ${s.de || "book"}${s.page ? `, page ${s.page}` : ""}.`, {}, 1);
+  /* ce qu'il avait déjà grandit : par différence, pour garder ce que la fiche avait en propre */
+  const ressource = ([cleR, nom, max, sr = 0, strip], v) => {
+    const r = f.res.find((r) => r.k === cleR) || f.res.find((r) => cle(r.n) === cle(nom));
+    if (!r) return f.res.push({ k: cleR, n: nom, max, ...(sr ? { sr } : {}), ...(strip ? { strip } : {}) });
+    if (r.k !== cleR) { for (const t of traits(f)) if (t[2]?.res === r.k) t[2].res = cleR; r.k = cleR; }
+    r.max = v ? r.max + max - v[2] : max; if (sr) r.sr = sr === max ? r.max : sr;
+  };
+  for (const [nom, d] of neufs) {
+    const v = vieux.get(nom), t = trait(f, nom.split(":")[1]);
+    if (d.r) { ressource(d.r, v?.r); if (t) t[2] = { ...t[2], res: d.r[0] }; } for (const r of d.plus || []) if (!v) ressource(r);
+    if (t && d.o) { const o = t[2] ||= {}; for (const q of ["temp", "roll", "heal", "rend"]) if (d.o[q] && (!v || JSON.stringify(v.o?.[q]) !== JSON.stringify(d.o[q]))) o[q] = d.o[q]; }
+  }
+  const furie = apres.find((c) => c.nom === "Barbarian"); if (furie) f.rage = Number(/\d+/.exec(ligneDe(furie).dit["Rage damage"])[0]);
+  const pas = (c) => Number(/\d+/.exec(c.n ? ligneDe(c).dit["Unarmored movement"] || "0" : "0")[0]), poing = c.nom === "Monk" && ligneDe(c).dit["Martial arts"].split("d").map(Number);
+  if (poing) { f.speed += pas(c) - (neuve ? 0 : pas({ ...c, n: c.n - 1 })); const i = m[1] >= m[0] ? 1 : 0; f.att = f.att.map((a) => { if (a.ico !== "unarmed") return a; const { flat, str, ...r } = a; return { ...r, hit: Math.max(a.hit, m[i] + pb), dmg: [[poing[0], poing[1], m[i]]], ...(i ? {} : { str: 1 }) }; }); }
+
+  /* une seconde classe : ce que « As a Multiclass Character » donne, rien de plus */
+  if (neuve && k.multi) { const la = /training with (.*)$/.exec(k.multi)?.[1] || ""; entraine(f, 0, ["Light", "Medium", "Heavy"].filter((a) => la.includes(a)).map((a) => a + " Armor").concat(/Shields/.test(la) ? ["Shields"] : [])); if (/Martial weapons/.test(k.multi)) entraine(f, 1, ["Martial Weapons"]); if (c.nom === "Rogue") outil("Thieves’ Tools", 2); if (c.nom === "Bard") outil("Musical Instrument", 2); }
+
+  /* dons, style, métamagie, invocations */
+  const pourDon = (nom, origine) => { const d = donDe(nom, livres); if (!d) return; const cleD = "d-" + cle(nom).replace(/\W+/g, "-"), u = d.uses?.map((u) => saitDuLivre({ uses: u, name: nom }, cleD, x).r)[0]; pose("Feats", nom, origine, d.x + (d.livre ? `\n\n${d.livre}` : ""), u ? { res: u[0] } : {}, d.own); if (u) ressource(u); EFFETS[nom]?.(f, x); if (nom === "Resilient" && pris.scores?.[0]) { const i = AB.indexOf(pris.scores[0]); f.prof.push(i); f.save[i] += pb; } sortsDon(nom); };
+  if (don) pourDon(don, `${c.nom} ${c.n}`); if (pris.lecon?.[0]) pourDon(pris.lecon[0], "Lessons of the First Ones");
+  if (pris.style?.[0]) { const st = pris.style[0]; if (N.dons[st] || livres.dons[st]) pourDon(st, "Fighting Style"); else { pose(c.nom, st, `${c.nom} ${c.n}`, optionsDe(k.cap.find(([, n]) => n === "Fighting Style")[2]).find(([n]) => n === st)[1]); sortsDon(st); } }
+  for (const n of pris.meta || []) pose("Sorcerer", n, `Metamagic, ${N.metamagies[n].cout} point${N.metamagies[n].cout > 1 ? "s" : ""}`, N.metamagies[n].x, { res: "sp", ...(N.metamagies[n].cout > 1 ? { cout: N.metamagies[n].cout } : {}) });
+
+  /* la magie */
+  const lanceurs = apres.filter(lance);
+  if (lanceurs.length) {
+    const p = apres.find((c) => c.nom === "Warlock"), v = apres.find((c) => copiste(c)?.rang && c.n >= 3), i = f.mag ? incante(f0) : caracDe(lanceurs[0]);
+    f.mag ||= { dc: 8 + pb + m[i], hit: pb + m[i], mod: m[i], ab: i }; f.mag.slots = emplacements(apres);
+    if (p) [f.mag.pact, f.mag.pactNiv] = ligneDe(p).pacte; else if (v) Object.assign(f.mag, { pact: pb, pactNiv: rangMax(v), pactLong: 1 });
+    f.spells ||= { cantrips: [], known: [], only: [], free: {} }; for (const [q, v] of [["cantrips", []], ["known", []], ["only", []], ["free", {}]]) f.spells[q] ||= v;
+  }
+  if (lance(c)) {
+    const sp = f.spells, ab = caracDe(c);
+    for (const [o, l] of [["oubli:tours", "cantrips"], ["oubli:sorts", "known"]]) for (const n of pris[o] || []) { sp[l] = sp[l].filter((x) => x !== n); if (l === "cantrips") f.att = f.att.filter((a) => a.name !== n); }
+    for (const n of [...(pris.tours || []), ...(c.n === 3 && copiste(c)?.fixes || [])]) apprend(n, ab);
+    if (JOUR.includes(c.nom)) {
+      const n = compte(c, "sorts"); if (sp.jour?.includes(c.nom) || (sp.day && !sp.jour && c.nom === "Druid")) sp.day += n - compte({ ...c, n: c.n - 1 }, "sorts");
+      else { sp.jour = [...(sp.jour || (sp.day ? ["Druid"] : [])), c.nom]; sp.day = (sp.day || 0) + n; if (!neuve) { const siens = new Set(sortsPrets({ ...c, n: 20 }, livres).flatMap(([, m]) => m).map(cle)), jour = sp.known.filter((n) => (SRD[n]?.de_ || []).includes(c.nom) && !siens.has(cle(n)) && !sp.free[n]); sp.known = sp.known.filter((n) => !jour.includes(n)); prets.push(...jour); } }
+      sp.jour ||= [c.nom];
+    } else if (c.nom === "Wizard") {
+      if (!sp.livre) { const siens = neuve ? [] : sp.known.filter((n) => (SRD[n]?.de_ || livres.sorts[n]?.class_keys || []).includes("Wizard") && !sp.free[n]); sp.livre = siens; sp.known = sans(sp.known, siens); prets.push(...siens); sp.day = (sp.day || 0) + compte(c, "sorts"); } else sp.day += compte(c, "sorts") - compte({ ...c, n: c.n - 1 }, "sorts");
+      sp.livre = [...sp.livre, ...(pris.sorts || []), ...(pris.ecole || [])]; for (const n of [...(pris.sorts || []), ...(pris.ecole || [])]) ecrit(n, ab);
+      for (const n of [...(pris.maitre1 || []), ...(pris.maitre2 || [])]) apprend(n, ab, "atwill"); for (const n of pris.signature || []) { const r = "sig-" + cle(n).replace(/\W+/g, "-"); ressource([r, `${n}, no slot`, 1, 1]); apprend(n, ab, r); }
+    } else for (const n of [...(pris.sorts || []), ...(pris.trouvailles || [])]) apprend(n, ab);
+    const libre = s?.nom === "Moonkeeper" ? "lune" : c.groupe && c.nom === "Druid" && c.n >= 6 ? "nr" : null;
+    for (const n of neufsPrets(c, livres)) apprend(n, ab, libre);
+    if (libre === "nr" && c.n === 6) for (const n of sortsPrets(c, livres).flatMap(([, m]) => m)) if (sortDe(n, livres).l && !sp.free[n]) sp.free[n] = "nr";
+    for (const n of pris.arcane || []) { const l = sortDe(n, livres).l, r = `arcane${l}`; ressource([r, `Mystic Arcanum, level ${l}`, 1, 0]); sp.only.push(n); sp.free[n] = r; ecrit(n, ab); }
+    if (caps.some(([n]) => n === "Blessed Strikes" || n === "Elemental Fury") && Object.values(pris).flat().includes("Potent Spellcasting")) puissant([c.nom], ab);
+  }
+  for (const n of pris.invoc || []) {
+    const sort = INVOCATIONS[n]; pose("Warlock", n, "Invocation", N.invocations[n].x); EFFETS[n]?.(f, x); if (SORTS_DES_DONS[n]) sortsDon(n);
+    if (sort) apprend(sort, 5, "atwill", true); if (n === "Gift of the Depths") { ressource(["profondeurs", "Water Breathing, no slot", 1, 0]); apprend("Water Breathing", 5, "profondeurs", true); }
+    if (n === "Agonizing Blast") { const t = f.spells.cantrips.includes("Eldritch Blast") ? "Eldritch Blast" : toursADegats(f)[0]; f.spells.agoni = [...(f.spells.agoni || []), t]; f.att = f.att.map((a) => (a.name === t ? { ...a, dmg: a.dmg.map(([k, d, p]) => [k, d, p + m[5]]), plus: [...(a.plus || []), n] } : a)); trait(f, n)[1] = `Invocation, on ${t}`; }
+    if (n === "Repelling Blast") f.att = f.att.map((a) => (a.name === "Eldritch Blast" ? { ...a, plus: [...(a.plus || []), n] } : a));
+  }
+  /* les sorts qu'une capacité donne d'office, ceux d'une lignée aux niveaux 3 et 5 du personnage */
+  for (const [nom] of caps) for (const [n, r] of neufs.get(`${c.nom}:${nom}`)?.s || []) apprend(n, caracDe(c) ?? 4, r);
+  const lignee = (lvl === 3 || lvl === 5) && traits(f).map(([n, d]) => `${n}, ${d}`).join("|").match(/: (Drow|High Elf|Wood Elf|Abyssal|Chthonic|Infernal)\b/)?.[1];
+  if (lignee) { const n = LIGNEES[lignee][lvl === 3 ? 0 : 1], r = "ligne" + lvl; ressource([r, `${n}, no slot`, 1, 0]); if (!f.mag) { const i = [3, 4, 5].reduce((a, b) => (m[b] > m[a] ? b : a)); f.mag = { dc: 8 + pb + m[i], hit: pb + m[i], mod: m[i], ab: i, slots: [] }; f.spells = { cantrips: [], known: [], only: [], free: {} }; } apprend(n, incante(f), r, !f.mag.slots.length); }
+  if (lvl === 5 && trait(f, "Large Form") && !trait(f, "Large Form")[2]?.res) { ressource(["large", "Large Form", 1, 0, "Large Form"]); trait(f, "Large Form")[2] = { a: "Bonus Action", res: "large" }; }
+  const souffle = trait(f, "Breath Weapon"); if (souffle && [5, 11, 17].includes(lvl)) souffle[2] = { ...souffle[2], roll: [{ 5: 2, 11: 3, 17: 4 }[lvl], 10, 0, "damage"] };
+  if (f.spells?.puissant) puissant(f.spells.puissant.de, f.spells.puissant.ab);
+
+  /* compétences, langues */
+  const langue = (n) => { f.train = f.train.map((t, i) => (i === 3 ? (t === "None" ? n : `${t}, ${n}`) : t)); };
+  for (const [n, plus] of Object.entries(choix.points || {})) if (plus) { if (N.langues.includes(n)) langue(n); else if (f.tools.some((t) => t[0] === n) || N.outils[n]) outil(n, plus); else { const ab = f.sk[n]?.[2] || GROUPS.flatMap(([, l]) => l || []).find(([x]) => x === n)[1], [b = m[AB.indexOf(ab)], r] = f.sk[n] || [], neuf = RANG[RANG.indexOf(r || "") + plus]; f.sk[n] = [b + RANGS[neuf](pb) - (RANGS[r]?.(pb) || 0), neuf, ...(f.sk[n]?.[2] ? [f.sk[n][2]] : [])]; } }
+  for (const n of pris.langues || []) langue(n);
+  if (Object.values(pris).flat().includes("Thaumaturge")) for (const n of ["Arcana", "Religion"]) f.sk[n] = [(f.sk[n]?.[0] ?? m[3]) + Math.max(1, m[4]), f.sk[n]?.[1], ...(f.sk[n]?.[2] ? [f.sk[n][2]] : [])];
+  if (pris["option:Primal Order"]?.[0] === "Magician") for (const n of ["Arcana", "Nature"]) f.sk[n] = [(f.sk[n]?.[0] ?? m[3]) + Math.max(1, m[4]), f.sk[n]?.[1], ...(f.sk[n]?.[2] ? [f.sk[n][2]] : [])];
+
+  f.cls = apres.map((c) => `${c.nom} ${c.n}`).join(", "); f.sub = apres.map((c) => c.sous).filter(Boolean).join(", ");
+  const e = etapes(f0, choix, livres).find((e) => e.id === "points"); f.prog = { classes: apres, points: e ? Math.max(0, e.reste) + e.resteLie : f0.prog?.points || 0 };
+  return { fiche: f, prets };
+
+  function outil(n, plus) { const t = f.tools.find((t) => t[0] === n), ab = t?.[1] || N.outils[n], r = t?.[3] || "", neuf = RANG[Math.min(3, RANG.indexOf(r) + plus)], b = t?.[2] ?? m[AB.indexOf(ab)], l = [n, ab, b + (RANGS[neuf]?.(pb) || 0) - (RANGS[r]?.(pb) || 0), neuf]; if (t) f.tools = f.tools.map((x) => (x === t ? l : x)); else { f.tools = [l, ...f.tools]; f.train = f.train.map((v, i) => (i === 2 ? (v === "None" ? n : `${v}, ${n}`) : v)); } }
+  /* un sort de sous-classe que personne n'a sur son étagère garde au moins son rang : celui que la classe atteint ce niveau-là */
+  function ecrit(n, ab) { const du = apres.flatMap((k) => sortsPrets(k, livres).filter(([, l]) => l.includes(n)).map(([q]) => rangMax({ ...k, n: q })))[0], e = sortDe(n, livres, du || 1); if (!SORTS[n]?.x || SORTS[n].x !== e.x) textes.sorts[n] = e; if (ab !== undefined && f.mag && ab !== incante(f)) f.spells.par = { ...f.spells.par, [n]: ab }; return e; }
+  function apprend(n, ab, libre, seul) {
+    const sp = f.spells, e = ecrit(n, ab), charge = !seul && sp.only.find((x) => cle(x) === cle(n)); // connu par un objet seulement : il devient un vrai sort
+    if (charge) { sp.only = sp.only.filter((x) => x !== charge); sp.known.push(charge); }
+    const mien = [...sp.cantrips, ...sp.known, ...sp.only].find((x) => cle(x) === cle(n)) || n;
+    if (mien === n && ![...sp.cantrips, ...sp.known, ...sp.only].includes(n)) { (e.l ? (seul ? sp.only : sp.known) : sp.cantrips).push(n); if (!e.l && e.atk && e.dm && !f.att.some((a) => a.name === n)) { const i = f.att.findIndex((a) => a.ico === "unarmed"), t = tourDe(n, e, lvl, { hit: m[ab] + pb, ab }); f.att.splice(i < 0 ? f.att.length : i, 0, t); } }
+    if (libre && e.l) sp.free[mien] ||= libre;
+  }
+  function puissant(de, ab) { const sp = f.spells, l = sp.cantrips.filter((n) => (SRD[n]?.de_ || livres.sorts[n]?.class_keys || SORTS[n]?.de_ || (SORTS[n]?.druid ? ["Druid"] : [])).some((c) => de.includes(c))), neufs = l.filter((n) => !sp.puissant?.l.includes(n)); f.att = f.att.map((a) => (neufs.includes(a.name) && a.name !== "Shillelagh" ? { ...a, dmg: a.dmg.map(([k, d, p]) => [k, d, p + m[ab]]) } : a)); sp.puissant = { de, ab, l }; }
+  function sortsDon(d) {
+    const x = SORTS_DES_DONS[d]; if (!x) return; const lu = pris[`liste:${d}`]?.[0] || x.listes?.[0], ab = { Cleric: 4, Druid: 4, Wizard: 3 }[lu] ?? (pris.scores?.[0] && /Touched|Tele|Ritual/.test(d) ? AB.indexOf(pris.scores[0]) : f.mag ? incante(f) : 5);
+    if (!f.mag) f.mag = { dc: 8 + pb + m[ab], hit: pb + m[ab], mod: m[ab], ab, slots: [] }; f.spells ||= { cantrips: [], known: [], only: [], free: {} }; for (const q of ["only", "free"]) f.spells[q] ||= q === "free" ? {} : [];
+    for (const n of pris[`tours:${d}`] || []) apprend(n, ab);
+    for (const n of [...(x.fixes || []), ...(pris[`un:${d}`] || [])]) { const e = sortDe(n, livres); let r = null; if (x.libre && e.l) { r = "don-" + cle(n).replace(/\W+/g, "-"); ressource([r, `${n}, no slot`, 1, 0]); } apprend(n, ab, r, !f.mag.slots.length && !f.mag.pact); }
+  }
+}

@@ -15,6 +15,12 @@ export async function appel(moi, method, path, body) {
   return { ok: r.ok, status: r.status, body: await r.json().catch(() => ({ error: "The campaign server did not answer as expected." })) };
 }
 
+/** Le sac commun de la campagne, celui de la page Party inventory et de l'atelier de Soulforge : les mêmes objets, partout. */
+export async function reserve(method, chemin, body) {
+  const envoi = body && JSON.stringify(body), r = await fetch(`${SERVEUR}/inv/${encodeURIComponent(table.code)}${chemin}`, { method, headers: envoi ? { "Content-Type": "application/json" } : {}, body: envoi, cache: "no-store" });
+  return { ok: r.ok, status: r.status, body: await r.json().catch(() => ({})) };
+}
+
 /* le journal : la table du DM se retrouve par le code (comme le Destiny Tracker), puis la carte part vers AboveVTT */
 let adresse = null, pour = null;
 async function trouve(code) {

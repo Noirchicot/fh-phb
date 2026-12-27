@@ -5,6 +5,7 @@
 import SORTS from "./sorts.js";
 import TRAITS from "./traits.js";
 import ARCANES from "./arcanes.js";
+import { tourDe } from "./calcul.js";
 
 const ORDRE = ["str", "dex", "con", "int", "wis", "cha"], MAITRISE = { novice: "½", adept: "1", expert: "2" };
 const TYPES = "Acid|Bludgeoning|Cold|Fire|Force|Lightning|Necrotic|Piercing|Poison|Psychic|Radiant|Slashing|Thunder";
@@ -18,7 +19,7 @@ const uniques = (l) => [...new Set(l.filter(Boolean))];
 const DISTANCE = /bow|sling|crossbow|blowgun|pistol|musket|rifle/i;
 const encre = (n) => (/bow/i.test(n) ? "ink-bow-l" : /staff|club|mace/i.test(n) ? "ink-quarterstaff-l" : /axe/i.test(n) ? "ink-axe-l" : /greatsword|maul/i.test(n) ? "ink-greatsword-l" : /spear|javelin|trident|pike|halberd|glaive|lance/i.test(n) ? "ink-spear-l" : "ink-longsword-l");
 function attaque(a) {
-  if (a.id === "unarmed-strike") return { ico: "unarmed", ink: "ico-unarmed-t", name: a.name, sub: "Melee Attack", rg: "5 ft.", rs: "Reach", hit: a.bonus, ...degats(a), str: 1, type: "bludgeoning", notes: "Melee Attack" };
+  if (a.id === "unarmed-strike") return { ico: "unarmed", ink: "ico-unarmed-t", name: a.name, sub: "Melee Attack", rg: "5 ft.", rs: "Reach", hit: a.bonus, ...degats(a), ...(a.ability === "dex" ? {} : { str: 1 }), type: "bludgeoning", notes: "Melee Attack" };
   const props = a.properties || [], loin = DISTANCE.test(a.name), jet = props.some((p) => /^Thrown/.test(p)), [court, long] = (/(\d+)\s*\/\s*(\d+)/.exec(`${a.range || ""} ${props.join(" ")}`) || []).slice(1);
   const regles = uniques([...props.map((p) => p.replace(/\s*\(.*/, "")), a.mastery]).filter((r) => TRAITS[r]);
   return { ico: loin ? "ranged" : "melee", ink: encre(a.name), name: a.name, sub: loin ? "Ranged Weapon" : jet ? "Melee or thrown" : "Melee Weapon", rg: loin ? `${court || 30} ft.` : props.includes("Reach") ? "10 ft." : "5 ft.",
@@ -63,7 +64,7 @@ export function ficheDe(doc) {
   const pose = (titre, nom, texte, o) => { if (texte) TRAITS[nom] = { x: texte }; if (!TRAITS[nom]) return; vus.add(nom); if (!groupes.has(titre)) groupes.set(titre, []); groupes.get(titre).push([nom, o.a || "", o]); };
   for (const t of r.traits || []) {
     const a = actions.find((x) => x.name === t.name || x.id === t.id), k = t.resourceId || a?.resourceId || res.find((x) => x.n === t.name)?.k;
-    pose(t.source || (t.category === "feat" || /feat/.test(t.id) ? "Feats" : "Traits"), t.name, t.text, { ...(k && res.some((x) => x.k === k) ? { res: k } : {}), ...(a ? { a: ECO[a.economy] } : {}) });
+    pose(t.source?.split(" — ")[0] || (t.category === "feat" || /feat/.test(t.id) ? "Feats" : "Traits"), t.name.replace(/ \(fh\)$/, ""), t.text, { ...(k && res.some((x) => x.k === k) ? { res: k } : {}), ...(a ? { a: ECO[a.economy] } : {}) });
   }
   for (const a of actions) if (!vus.has(a.name)) pose("Actions", a.name, a.text, { a: ECO[a.economy], ...(a.resourceId && res.some((x) => x.k === a.resourceId) ? { res: a.resourceId } : {}) });
 
@@ -78,7 +79,7 @@ export function ficheDe(doc) {
   /* l'Arcane et le Score de Destiny : Fate's Hand seulement */
   const arcane = choix("fh.destiny.arcana"), nomArc = arcane && (arcane.label || arcane.ref?.id.split(":").pop().replace(/-/g, " ")), cle = (t) => String(t || "").toLowerCase().replace(/^the /, "");
   const texte = (l) => uniques((l || []).map((x) => x.text).filter((t) => t && t !== "None")), outils = r.tools || [];
-  const tours = tousSorts.filter((s) => s.level === 0 && SORTS[s.name].atk && SORTS[s.name].dm).map((s) => { const e = SORTS[s.name], [k, f, type, , plus = 0] = e.dm[0], n = lvl >= 17 ? 4 : lvl >= 11 ? 3 : lvl >= 5 ? 2 : 1; return { ico: "spell", ink: "ico-spell-t", name: s.name, spell: 1, sub: "Cantrip", rg: e.r, rs: e.c || "Spell", hit: mags.attackBonus, dmg: [[e.rays ? k : k * n, f, plus]], type, notes: e.rays && n > 1 ? `Cantrip, ${n} beams, one roll each` : "Cantrip" }; });
+  const tours = tousSorts.filter((s) => s.level === 0 && SORTS[s.name].atk && SORTS[s.name].dm).map((s) => tourDe(s.name, SORTS[s.name], lvl, { hit: mags.attackBonus }));
   return {
     esp: id.species || "", cls: id.classes.map((c) => `${c.name} ${c.level}`).join(", "), sub: uniques(id.classes.map((c) => c.subclass)).join(", "), lvl, pb: r.proficiency, init: r.initiative?.bonus ?? r.abilities.dex.mod, ac: r.ac, speed: r.speeds?.walk ?? 30, max: r.vitals.hpMax,
     hd: dv.length ? dv.map((x) => [+x.die.replace(/^\d*d/, ""), x.max]) : [[8, lvl]], abil, save: ORDRE.map((k) => r.saves[k].bonus), prof: ORDRE.flatMap((k, i) => (r.saves[k].proficient ? [i] : [])),

@@ -1,0 +1,132 @@
+/* ══ LES NOMBRES QUI BOUGENT ════════════════════════════════════════════════════
+   Le document porte les nombres du personnage, équipé comme le jour où il a été écrit. Ici on en DÉDUIT les autres :
+   ce que change un objet qu'on met ou qu'on retire, une caractéristique qui monte, un bonus de maîtrise qui grandit.
+   Toujours par différence avec le document : ce que la fiche ne sait pas expliquer (un don maison, un objet bricolé)
+   reste dans le nombre au lieu de disparaître. */
+import A from "./arsenal.js";
+import TRAITS from "./traits.js";
+
+/* Les 26 compétences FH, rangées comme dans ses règles. Sans mention dans le personnage, le modificateur seul. */
+export const NOMS = ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"], AB = NOMS.map((n) => n.slice(0, 3).toUpperCase());
+export const GROUPS = [
+  ["Knowledge", [["Academics", "INT"], ["Appraise", "INT"], ["Arcana", "INT"], ["History", "INT"], ["Medicine", "WIS"], ["Nature", "INT"], ["Religion", "INT"], ["Tactics", "INT"]]],
+  ["Social", [["Deception", "CHA"], ["Insight", "WIS"], ["Intimidation", "CHA"], ["Leadership", "CHA"], ["Performance", "CHA"], ["Persuasion", "CHA"], ["Streetwise", "CHA"]]],
+  ["Exploration", [["Animal Handling", "WIS"], ["Delve", "WIS"], ["Hunting", "WIS"], ["Investigation", "INT"], ["Survival", "WIS"], ["Vigilance", "WIS"]]],
+  ["Physical", [["Acrobatics", "DEX"], ["Athletics", "STR"], ["Might", "STR"], ["Sleight of Hand", "DEX"], ["Stealth", "DEX"]]],
+  ["Tools & Trainings", null]];
+const CARAC = Object.fromEntries(GROUPS.flatMap(([, l]) => l || []));
+
+export const mod = (s) => Math.floor((s - 10) / 2);
+export const RANGS = { "½": (pb) => Math.floor(pb / 2), "1": (pb) => pb, "2": (pb) => pb * 2 };
+const rang = (r, pb) => RANGS[r]?.(pb) || 0;
+const force = (lvl) => (lvl >= 17 ? 4 : lvl >= 11 ? 3 : lvl >= 5 ? 2 : 1);
+const trait = (f, n) => f.traits.flatMap(([, l]) => l).find(([x]) => x === n);
+/** La caractéristique d'incantation : celle que le document nomme, sinon celle de la première classe qui lance des sorts. */
+export const INCANTE = { Bard: 5, Cleric: 4, Druid: 4, Paladin: 5, Ranger: 4, Sorcerer: 5, Warlock: 5, Wizard: 3 };
+export const incante = (f) => f.mag?.ab ?? INCANTE[f.cls.split(", ").map((c) => c.replace(/ \d+$/, "")).find((c) => c in INCANTE)] ?? 3;
+/* ce qui se compte en bonus de maîtrise */
+const PAR_MAITRISE = /^(Stone’s Endurance|Hidden Step|Blessing of the Raven Queen|Luck Points|Breath Weapon|Adrenaline Rush)$/;
+/** Un tour de magie qui se lance comme une attaque, tel que la page Actions le montre. `e` : sa ligne dans sorts.js.
+    @param {{hit:number, mod?:number}} m son bonus d'attaque, et ce que sa caractéristique ajoute aux dégâts quand une capacité le veut */
+export function tourDe(nom, e, lvl, { hit, mod: plus = 0, ab }) {
+  const [k, f, type, , fixe = 0] = e.dm[0], n = force(lvl);
+  return { ico: "spell", ink: "ico-spell-t", name: nom, spell: 1, sub: "Cantrip", rg: e.r, rs: e.c || "Spell", hit, dmg: [[e.rays ? k : k * n, f, fixe + plus]], type, notes: e.rays && n > 1 ? `Cantrip, ${n} beams, one roll each` : "Cantrip", ...(ab === undefined ? {} : { ab }) };
+}
+
+/** Le même personnage, avec d'autres caractéristiques, un autre bonus de maîtrise ou un autre niveau.
+    Les points de vie suivent la Constitution ; ceux du niveau gagné s'ajoutent ailleurs (manage.js).
+    @returns {object} un bloc `fiche` neuf ; celui qu'on donne n'est pas touché */
+export function evolue(f, { abil = f.abil, pb = f.pb, lvl = f.lvl } = {}) {
+  const d = abil.map((s, i) => mod(s) - mod(f.abil[i])), dpb = pb - f.pb;
+  if (!dpb && lvl === f.lvl && !d.some(Boolean)) return { ...f, abil };
+  const i = (a) => AB.indexOf(a), sage = /Magician/.test(trait(f, "Primal Order")?.[1] || "") ? Math.max(1, mod(abil[4])) - Math.max(1, mod(f.abil[4])) : 0;
+  const m = f.mag && incante(f), dm = f.mag ? d[m] + dpb : 0, n = force(lvl) / force(f.lvl), aura = trait(f, "Aura of Protection") ? Math.max(1, mod(abil[5])) - Math.max(1, mod(f.abil[5])) : 0;
+  const arme = (a) => {
+    if (a.spell) { const m = a.ab ?? incante(f), dm = d[m] + dpb; return { ...a, hit: a.hit + dm, dmg: a.dmg.map(([k, v, plus]) => (a.name === "Shillelagh" ? [...[[1, 8], [1, 10], [1, 12], [2, 6]][force(lvl) - 1], plus + d[m]] : [a.name === "Eldritch Blast" ? k : k * n, v, plus ? plus + d[m] : 0])), ...(a.name === "Eldritch Blast" && force(lvl) > 1 ? { notes: `${["Two", "Three", "Four"][force(lvl) - 2]} beams, one roll each` } : {}) }; }
+    const c = caracArme(abil, a) , dc = mod(abil[c]) - mod(f.abil[caracArme(f.abil, a)]);
+    return { ...a, hit: a.hit + dc + dpb, ...(a.dmg ? { dmg: a.dmg.map(([k, v, plus]) => [k, v, plus + dc]) } : { flat: a.flat + dc }), ...(a.heavy ? { heavy: pb } : {}) };
+  };
+  return { ...f, abil, pb, lvl, init: f.init + d[1] + (trait(f, "Alert") ? dpb : 0), max: f.max + d[2] * f.lvl, save: f.save.map((s, k) => s + d[k] + (f.prof.includes(k) ? dpb : 0) + aura),
+    sk: Object.fromEntries(Object.entries(f.sk).map(([k, [b, r, a]]) => [k, [b + d[i(a || CARAC[k])] + rang(r, pb) - rang(r, f.pb) + (/^(Arcana|Nature)$/.test(k) ? sage : 0), r, ...(a ? [a] : [])]])),
+    tools: f.tools.map((t) => (t.length < 3 ? t : [t[0], t[1], t[2] + d[i(t[1])] + rang(t[3], pb) - rang(t[3], f.pb), t[3]])),
+    mag: f.mag && { ...f.mag, dc: f.mag.dc + dm, hit: f.mag.hit + dm, mod: f.mag.mod + d[m] }, att: f.att.map(arme),
+    res: f.res.map((r) => (PAR_MAITRISE.test(r.n) ? { ...r, max: r.max + dpb } : r)),
+    traits: f.traits.map(([t, l]) => [t, l.map((x) => (x[0] === "Stone’s Endurance" && x[2]?.roll ? [x[0], x[1], { ...x[2], roll: [1, 12, mod(abil[2]), x[2].roll[3]] }] : x))]) };
+}
+/** Force, ou Dextérité : à distance, la meilleure des deux pour une arme de Finesse, ou celle d'un moine (l'attaque ne porte pas `str`). */
+function caracArme(abil, a) { return a.ico === "ranged" ? 1 : /Finesse/.test(a.notes) ? (abil[1] > abil[0] ? 1 : 0) : a.str ? 0 : 1; }
+
+/* ── ce que vaut un objet ── */
+/** Le nom dit tout : « Longsword +1 », « Flame Tongue, Longsword », « Shield, second ».
+    @returns {{base:string, arme?:object, armure?:object, bouclier:boolean, plus:number, magie?:object, at?:number, rare:boolean}} */
+export function fait(o) {
+  const entier = o.nom.replace(/, second$/, ""), [, nom, n] = /^(.*?)(?:,? \+(\d))?$/.exec(entier), i = nom.lastIndexOf(", "), tete = i > 0 ? nom.slice(0, i) : nom, b = A.baties[nom] || A.baties[tete];
+  const base = b?.base || (i > 0 && A.baties[tete] ? nom.slice(i + 2) : nom), magie = A.magie[nom];
+  return { base, arme: A.armes[base], armure: A.armures[base] || A.armures[base + " Armor"], bouclier: base === "Shield", plus: Number(n || 0) + (b?.plus || 0), magie, at: b?.at || magie?.at, rare: Boolean(b || magie || n) };
+}
+const agit = (o, x = fait(o)) => !x.at || o.attuned; // un objet qui demande l'harmonisation ne donne rien sans elle
+export const portes = (boites) => Object.entries(boites).filter(([k, o]) => o && o.equipped !== false && !/^(forge|sol)/.test(k)).map(([, o]) => o);
+const TORSE = /^torse/;
+
+/* ── la classe d'armure ── */
+/** @returns {{ac:number, detail:[string,number][], sv:number, alertes:string[]}} */
+function armure(f, boites, ecart) {
+  const l = portes(boites), dex = mod(f.abil[1]), faits = l.map((o) => [o, fait(o)]), bouclier = faits.find(([, x]) => x.bouclier), alertes = [];
+  let detail = null;
+  const vues = faits.filter(([, x]) => x.armure).map(([o, x]) => [o, x.armure, agit(o, x) ? x.plus : 0]);
+  if (ecart?.nom && l.some((o) => o.nom === ecart.nom)) vues.push([{ nom: ecart.nom }, { ac: ecart.ac, cat: "Light" }, 0]);
+  for (const [o, a, plus] of vues) {
+    const d = [[o.nom, a.ac + plus], ...(Math.min(dex, a.dex ?? 9) ? [["Dexterity", Math.min(dex, a.dex ?? 9)]] : [])];
+    if (!detail || somme(d) > somme(detail)) { detail = d; detail.arm = a; }
+  }
+  if (!detail) {
+    const defense = trait(f, "Unarmored Defense"), moine = defense && /Monk/.test(f.cls) && !/Barbarian/.test(f.cls), robe = faits.find(([o, x]) => x.magie?.base && agit(o, x));
+    const pistes = [[["No armor", 10], ["Dexterity", dex]], ...(defense && !(moine && bouclier) ? [[["No armor", 10], ["Dexterity", dex], [`${moine ? "Wisdom" : "Constitution"}, Unarmored Defense`, mod(f.abil[moine ? 4 : 2])]]] : []),
+      ...(trait(f, "Draconic Resilience") ? [[["Draconic Resilience", 10], ["Dexterity", dex], ["Charisma", mod(f.abil[5])]]] : []), ...(robe ? [[[robe[0].nom, 15], ["Dexterity", dex]]] : [])];
+    detail = pistes.reduce((a, b) => (somme(b) > somme(a) ? b : a)).filter(([, n], i) => !i || n);
+  } else {
+    const a = detail.arm; if (trait(f, "Defense")) detail.push(["Defense style", 1]);
+    if (a.cat && !new RegExp(a.cat).test(f.train[0])) alertes.push(`No training with ${a.cat} armor: Disadvantage on every d20 with Strength or Dexterity, and no spells.`);
+    if (a.str > f.abil[0]) alertes.push(`This armor asks for Strength ${a.str}: Speed is 10 feet lower.`);
+    if (a.stealth) alertes.push("This armor gives Disadvantage on Stealth.");
+  }
+  if (bouclier) { detail.push([bouclier[0].nom, 2 + (agit(...bouclier) ? bouclier[1].plus : 0)]); if (!/Shield/.test(f.train[0])) alertes.push("No training with Shields: Disadvantage on every d20 with Strength or Dexterity, and no spells."); }
+  let sv = 0; const vus = new Set();
+  for (const [o, x] of faits) if (x.magie && agit(o, x) && !vus.has(x.base) && !(x.magie.nu && (vues.length || bouclier))) { vus.add(x.base); sv += x.magie.sv || 0; if (x.magie.ac) detail.push([o.nom, x.magie.ac]); }
+  if (ecart?.plus) detail.push(["Other bonuses", ecart.plus]);
+  return { ac: somme(detail), detail, sv, alertes };
+}
+const somme = (d) => d.reduce((t, [, n]) => t + n, 0);
+/** Ce que le document compte et que ses objets n'expliquent pas : une armure inconnue sur le torse, ou un bonus d'ailleurs. */
+function ecartDe(f, boites) {
+  const d = f.ac - armure(f, boites, null).ac; if (!d) return null;
+  const [, o] = Object.entries(boites).find(([k, o]) => TORSE.test(k) && o && o.equipped !== false && !fait(o).armure && !fait(o).magie) || [];
+  return o && d > 0 && !portes(boites).some((x) => fait(x).armure) ? { nom: o.nom, ac: 10 + d } : { plus: d };
+}
+
+/* ── les attaques ── */
+const ENCRE = [[/bow/i, "bow"], [/staff|club|mace|maul|hammer|flail|morningstar/i, "quarterstaff"], [/axe|halberd/i, "axe"], [/greatsword/i, "greatsword"], [/spear|javelin|trident|pike|lance|glaive/i, "spear"]];
+const encre = (n) => `ink-${(ENCRE.find(([r]) => r.test(n)) || [0, "longsword"])[1]}-l`;
+/** L'attaque d'une arme portée que le document ne décrit pas : les règles du SRD, et les capacités du personnage qui la touchent. */
+export function attaqueDe(f, o) {
+  const x = fait(o), a = x.arme; if (!a) return null;
+  const loin = a.loin === 1, notes = [a.cat, ...a.p.filter((p) => !/^(Ammunition|Range)/.test(p)), a.m].join(", "), ico = loin ? "ranged" : "melee", moine = trait(f, "Martial Arts") && !loin && (a.cat === "Simple" || a.p.includes("Light")) && f.abil[1] > f.abil[0], c = caracArme(f.abil, { ico, notes, str: moine ? 0 : 1 }), m = mod(f.abil[c]);
+  const sait = new RegExp(`${a.cat} (?:Weapons|and Martial weapons)`, "i").test(f.train[1]) || (a.cat === "Martial" && /Martial weapons that have the ([\w ]+) propert/i.test(f.train[1]) && a.p.some((p) => f.train[1].includes(p))) || f.train[1].includes(x.base);
+  const plus = agit(o, x) ? x.plus : 0, des = (t) => (/d/.test(t) ? t.split("d").map(Number) : [1, Number(t)]), [court, long] = (a.rg || "").split("/");
+  const lourde = a.p.includes("Heavy") && trait(f, "Great Weapon Master"), mains = !loin && (a.p.includes("Two-Handed") || a.v) && trait(f, "Great Weapon Fighting"), duel = !loin && !a.p.includes("Two-Handed") && trait(f, "Dueling") ? 2 : 0;
+  return { ico, ink: encre(x.base), name: o.nom, ...(x.rare ? { magic: 1 } : {}), sub: loin ? "Ranged Weapon" : a.p.includes("Thrown") ? "Melee or thrown" : "Melee Weapon", rg: loin ? `${court} ft.` : a.p.includes("Reach") ? "10 ft." : "5 ft.", rs: loin ? `Long ${long}` : a.p.includes("Thrown") ? `Thrown ${a.rg}` : "Reach",
+    hit: m + (sait ? f.pb : 0) + plus + (loin && trait(f, "Archery") ? 2 : 0), ...(/d/.test(a.d) ? { dmg: [a.d, ...(a.v ? [a.v] : [])].map((t, i) => [...des(t), m + plus + (i ? 0 : duel)]) } : { flat: 1 + m + plus }), type: a.t, ...(c ? {} : { str: 1 }), ...(lourde ? { heavy: f.pb } : {}), ...(mains ? { gwf: 1 } : {}),
+    notes, rules: [...a.p, ...(loin ? ["Range"] : []), a.m].filter((r, i, l) => TRAITS[r] && l.indexOf(r) === i), ...(sait ? {} : { sans: 1 }) };
+}
+
+/** Le personnage tel qu'il est équipé maintenant.
+    @param {object} base le bloc `fiche` du document @param {object} boites ce qu'il porte, emplacement par emplacement */
+export function vivant(base, boites) {
+  const depart = base.gear?.boites || {}, siens = new Set([...Object.values(depart), ...(base.gear?.pack || [])].map((o) => o.nom));
+  const abil = base.abil.slice(); for (const o of portes(boites)) { const x = fait(o); if (x.magie?.abil && agit(o, x)) abil[x.magie.abil[0]] = Math.max(abil[x.magie.abil[0]], x.magie.abil[1]); }
+  const f = evolue(base, { abil }), { ac, detail, sv, alertes } = armure(f, boites, ecartDe(base, depart)), sv0 = armure(base, depart, null).sv;
+  const l = portes(boites), mains = new Set(l.map((o) => o.nom)), connues = new Set(f.att.map((a) => a.name));
+  const att = f.att.filter((a) => a.spell || !siens.has(a.name) || mains.has(a.name)), neuves = l.filter((o, i) => !connues.has(o.nom) && l.findIndex((x) => x.nom === o.nom) === i).map((o) => attaqueDe(f, o)).filter(Boolean);
+  const ou = att.findIndex((a) => a.ico === "unarmed"); att.splice(ou < 0 ? att.length : ou, 0, ...neuves);
+  return { ...f, ac, detail, alertes, att, save: f.save.map((s) => s + sv - sv0) };
+}

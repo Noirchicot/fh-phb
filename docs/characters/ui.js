@@ -21,8 +21,8 @@ export const rnd = (f) => { const a = new Uint32Array(1); crypto.getRandomValues
 let timer = 0, reveal = 0, tenue = 0;
 /** Le journal de la table s'y branche (gamelog.js) : `jet` entend chaque lancer, `bouton` donne celui d'une carte. */
 export const journal = { jet: null, bouton: null };
-/* le bandeau se pose sur l'identité, jamais sur le menu, sauf si la page a défilé */
-const pose = (m) => { const a = m.parentNode, r = a.getBoundingClientRect(), t = a.querySelector(".head"); a.style.setProperty("--mt", Math.max(t.hidden ? 0 : t.offsetTop - 1, (8 - r.top) / (r.height / a.offsetHeight || 1)) + "px"); };
+/* le bandeau se pose sur l'identité, jamais sur le menu, sauf si la page a défilé ; Gear seul à l'écran n'a pas d'identité : sous le menu */
+const pose = (m) => { const a = m.parentNode, r = a.getBoundingClientRect(), t = a.querySelector(".head"); a.style.setProperty("--mt", Math.max((t.offsetHeight ? t.offsetTop : a.querySelector(".main .rail").offsetHeight + 6) - 1, (8 - r.top) / (r.height / a.offsetHeight || 1)) + "px"); };
 export function show(label, formula, total, dies, state = "", after = null) {
   const mat = $("mat");
   clearTimeout(timer); clearTimeout(reveal);
@@ -47,6 +47,8 @@ export function avis({ ico, ton = "", titre, sous, acts = [] }) {
   clearTimeout(tenue); clearTimeout(timer); clearTimeout(reveal); $("mat").hidden = true; pose(a);
   a.replaceChildren(encre(ico, "enc " + ton), el("span", { cls: "txt" }, el("b", {}, titre), el("span", {}, sous)), ...acts.map(([mot, f]) => el("button", { cls: "btn", on: () => { ferme(); f(); } }, mot)));
   a.hidden = false; tenue = setTimeout(ferme, 8000);
+  /* là où il couvre la page, le toucher suivant le range, et fait ce qu'il venait faire */
+  if (!a.parentNode.querySelector(".head").offsetHeight) addEventListener("pointerdown", (e) => { if (!a.contains(e.target)) ferme(); }, { once: true, capture: true });
 }
 
 /** Ranger le bandeau, pour ouvrir autre chose à sa place. */
