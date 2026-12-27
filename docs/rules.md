@@ -24,10 +24,12 @@ hide:
      ⭐ CINQ PORTES EN LIGNE — Eric, 2026-12-12 : « un 5e bouton entre Draw a tarot card et
      Soulforge workshop », puis « y'a déjà marqué Rules Reference [le h1], donc tu peux aligner
      les 5 boutons ». Le h2 reste dans la page (ancre `rules-reference` de fh-nav.js) mais
-     caché à l'œil (`fh-sr`) ; les cinq portes sont une seule rangée (extra.css). -->
+     caché à l'œil (`fh-sr`) ; les cinq portes sont une seule rangée (extra.css).
+     ⭐ « MY CHARACTERS » À LA PLACE DE « CHARACTER CREATION » — Eric, 2026-12-27 : « Character
+     creation sur home page devrait être “my characters” ». On y crée aussi un personnage. -->
 <div class="fh-rules-head">
   <h2 id="rules-reference" class="fh-section-title fh-sr">Rules Reference</h2>
-  <a class="fh-rules-door" href="https://noirchicot.github.io/fhpc/ui/builder/" data-fh-widget>Character creation</a>
+  <a class="fh-rules-door" href="../characters/">My characters</a>
   <a class="fh-rules-door" href="../tarot.html">Draw a tarot card</a>
   <a class="fh-rules-door fh-rules-door--mid" href="../destiny/">Destiny Tracker</a>
   <a class="fh-rules-door" href="../soulforge-workshop.html">Soulforge workshop</a>
@@ -53,7 +55,7 @@ hide:
 
 -   <span class="fh-card-hero"><img src="../assets/img/card-tools.jpg" alt="At the Table"><span class="fh-card-title">At the Table</span></span>
 
-    - [**Player Companion**](player.md){ .fh-hot }
+    - [**My characters**](characters/index.html){ .fh-hot }
     - [**Destiny Tracker**](destiny/index.html){ .fh-hot }
     - [Leveling up](chapters/leveling-up.md)
     - [Feats](chapters/feats.md)

@@ -2469,7 +2469,7 @@ def ensure_h1(text: str, title: str) -> str:
 # file). Injecting it on every sync is what stops a plain copy from quietly
 # shipping two tool pages with no way back to the handbook.
 TOOL_CSS = '<link rel="stylesheet" href="stylesheets/tool-ui.css">'
-TOOLBAR_LEAD = [("./", "Handbook"), ("player/", "Character")]
+TOOLBAR_LEAD = [("./", "Handbook"), ("characters/", "Character")]
 TOOLBAR_TAIL = [("party-inventory.html", "Inventory"),
                 ("soulforge-tool.html", "Soulforge")]
 _BODY_RE = re.compile(r"^<body([^>]*)>([ \t]*\n+)", re.MULTILINE)
