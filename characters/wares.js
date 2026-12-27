@@ -33,7 +33,7 @@ export function ecranWares(porte, { lune, acheterIci }) {
   const R = rayons(), r = R[W.rayon], poids = encombrement(), max = capacite();
   const { noeud } = construireLesWares({ categories: R, categorie: W.rayon, sousCategories: r.sous, sousCategorie: W.sous, page: W.page,
     plaques: r.sous.map((s, k) => { const d = k === W.sous ? W.page * PAR_PAGE : 0; return { nom: s.nom, compte: s.objets.length, pages: Math.ceil(s.objets.length / PAR_PAGE), objets: s.objets.slice(d, d + PAR_PAGE).map((n) => ({ ref: n, nom: n })) }; }),
-    compteTally: G.tally.reduce((t, l) => t + l.qte, 0), sections: DEST(), destination: W.dest, retenu: W.col && { nom: W.col }, bourseOuverte: G.bourse === "wares", lune, encombrement: `Encumbrance ${lb(poids)}${poids > max ? ", too heavy" : ` of ${max}`}`,
+    compteTally: G.tally.reduce((t, l) => t + l.qte, 0), sections: DEST(), destination: W.dest, retenu: W.col && { nom: W.col }, bourseOuverte: G.bourse === "wares", lune, encombrement: `Encumbrance : ${lb(poids)}${poids > max ? ", too heavy" : ` of ${max}`}`,
     surCategorie: (i) => va({ rayon: i, sous: 0, page: 0 }), surSousCategorie: (i) => va({ sous: i, page: 0 }), surPage: (s) => { const n = Math.ceil(r.sous[W.sous].objets.length / PAR_PAGE); va({ page: (W.page + s + n) % n }); },
     surJeton: lire, surDepot: (ref) => preciser(ref, (nom) => { close(); va({ col: nom }); }), surRetenu: () => lire(W.col), surVider: () => va({ col: null }),
     surDepotVoisin: acheterIci && ((ref, cible) => preciser(ref, (nom) => acheterIci(nom, cible))), surRetenuVoisin: acheterIci && ((cible) => acheterIci(W.col, cible, vide)), accepteVoisin: () => true, surDestination: (v) => { W.dest = v; },

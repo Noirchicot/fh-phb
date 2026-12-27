@@ -34,12 +34,12 @@ h1,h2,h3,h4,p,dl,dd,ul{margin:0;padding:0}ul{list-style:none}
 .sky{position:fixed;inset:0;z-index:-2;background:var(--bg) 60% 54%/cover}
 
 /* ── le cadre : un fond presque plein aux coins creusés, un trait et un filet ── */
-.p,.dest,.dpan,.mat,.gear>.gear-dalle,.gear .wares-dalle,.gear .sac>.sac-bande,.gear .sac-dalle{position:relative;isolation:isolate;--cr:10px}
-.p::before,.dest::before,.dpan::before,.mat::before,.gear>.gear-dalle::before,.gear .wares-dalle::before,.gear .sac>.sac-bande::before,.gear .sac-dalle::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--voile);
+.p,.dest,.dpan,.mat{position:relative;isolation:isolate;--cr:10px}
+.p::before,.dest::before,.dpan::before,.mat::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--voile);
   --m:#0000 calc(var(--cr) - .4px),#000 calc(var(--cr) + .4px);
   -webkit-mask:radial-gradient(circle at 0 0,var(--m)) 0 0/60% 60% no-repeat,radial-gradient(circle at 100% 0,var(--m)) 100% 0/60% 60% no-repeat,radial-gradient(circle at 0 100%,var(--m)) 0 100%/60% 60% no-repeat,radial-gradient(circle at 100% 100%,var(--m)) 100% 100%/60% 60% no-repeat;
   mask:radial-gradient(circle at 0 0,var(--m)) 0 0/60% 60% no-repeat,radial-gradient(circle at 100% 0,var(--m)) 100% 0/60% 60% no-repeat,radial-gradient(circle at 0 100%,var(--m)) 0 100%/60% 60% no-repeat,radial-gradient(circle at 100% 100%,var(--m)) 100% 100%/60% 60% no-repeat}
-.p::after,.dest::after,.dpan::after,.mat::after,.gear>.gear-dalle::after,.gear .wares-dalle::after,.gear .sac>.sac-bande::after,.gear .sac-dalle::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border:calc(var(--cr)*2) solid transparent;border-image:var(--cadre) 40 / calc(var(--cr)*2) stretch}
+.p::after,.dest::after,.dpan::after,.mat::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border:calc(var(--cr)*2) solid transparent;border-image:var(--cadre) 40 / calc(var(--cr)*2) stretch}
 .mat::before{background:var(--noir)}
 .dest::after,.dpan::after{border-image-source:var(--cadre-or)}.mat::after{border-image-source:var(--cadre-nuit)}
 .ab::after,.vital .stat::after,.res::after{border-image-source:var(--cadre-s)}
@@ -327,47 +327,27 @@ h1{font:700 27px/1 var(--titre);letter-spacing:.015em;white-space:nowrap}
 .tout>div{display:flex;flex-direction:column}.tout h2{padding:14px 0 6px}.tout h2:first-child{padding-top:2px}
 .tout .sk{flex:0 0 33.4px}
 
-/* ── Gear : les cotes du builder, l'habit de la fiche ── */
+/* ── Gear, Pack et Wares : les écrans du builder, avec leur habit (builder-gear.css, equipement.css). Ici, seulement leur place dans la fiche ── */
 .page>.gear{zoom:1.493333;width:375px;height:500px;flex:none;margin:0;isolation:isolate}
-.page>.gear,.gear.fantome{
-  --dalle-inter:transparent;--verre-lisere:transparent;--text:inherit;--text-soft:var(--soft);--surface:var(--fond);--accent:var(--a);--accent-wash:color-mix(in srgb,var(--a) 12%,transparent);
-  --creux:inset 0 0 0 .8px var(--fin);--relief:inset 0 0 0 .8px var(--case);--border-strong:transparent;--jeton-teinte:color-mix(in srgb,currentColor 4%,transparent);--organe-rayon:4px;--radius-md:4px;
-  --bouton-corps:transparent;--bouton-aretes:inset 0 0 0 .8px var(--case);--bouton-encre:currentColor;--bouton-ombre:none;--bouton-face:var(--fond);--bouton-rayon:3.5px;--positive:transparent;--info:transparent;--magie:currentColor;--filigrane:.2;--destination-fond:color-mix(in srgb,#396496 20%,transparent)}
-[data-lum=nuit] .page>.gear{--destination-fond:color-mix(in srgb,#5f90c7 24%,transparent)}
-.gear.fantome{position:fixed;width:auto;height:auto;margin:0;overflow:visible;pointer-events:none;z-index:60;color:var(--ink,inherit);--surface:var(--fond)}.gear.fantome>*{background-color:var(--fond)!important;box-shadow:0 0 0 1px var(--a),0 6px 14px #0005!important}
+/* le texte garde sa taille, comme dans le builder : chaque cran est divisé par l'agrandissement de l'écran, là où le moteur agrandit aussi le texte (appuis.js) */
+.sonde-texte{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;white-space:nowrap;font:16px/1 monospace}.sonde-texte>div{display:inline-block}.sonde-texte>.sonde-zoome{zoom:2}
+.page>.gear{--zoom-ecran:calc(1.493333*var(--k,1))}
+.page>.gear,.gear.fantome{--compense-texte:1;--t0:calc(8px/var(--compense-texte));--t1:calc(10px/var(--compense-texte));--t2:calc(12px/var(--compense-texte));--t3:calc(14px/var(--compense-texte));--t4:calc(16px/var(--compense-texte));--t5:calc(18px/var(--compense-texte));--t6:calc(22px/var(--compense-texte))}
+[data-texte-suit-zoom=oui] :is(.page>.gear,.gear.fantome){--compense-texte:var(--zoom-ecran,1)}
+/* la copie qu'on tient : le jeton du builder, plein, hors de tout écran */
+.gear.fantome{position:fixed;width:auto;height:auto;margin:0;overflow:visible;pointer-events:none;z-index:60;--jeton-teinte:color-mix(in srgb,var(--accent) 20%,var(--surface))}
 .qt{align-items:center;gap:10px}.qt>span{flex:1}.qt>b{min-width:34px;text-align:center}.qt .tch{width:44px;height:40px;font-size:20px}.qt small{color:var(--soft)}
 .ch-l{align-items:center;gap:12px}.ch-l select{font:400 17px/1 var(--titre);height:44px;min-width:200px;padding:0 12px;color:inherit;background:transparent;border:1px solid currentColor;border-radius:5px}
-.gear .attend{position:absolute;inset:0;display:grid;place-items:center;margin:0;font:400 15px/1.2 var(--titre);color:var(--faible)}
-.gear>.wares,.gear>.sac{position:absolute;left:0;top:0;width:375px;height:495px;overflow:clip} /* clip : un chevron atteint au clavier ne fait pas glisser tout l'écran */
-.gear .wares-dalle,.gear .sac-dalle,.gear .sac>.sac-bande{--cr:7px;background:none;box-shadow:none;border-radius:0}.gear .sac>.sac-bande{position:absolute}
-.gear .wares-porte{font:400 15px/1 var(--titre);letter-spacing:.03em;isolation:isolate}.gear .wares-porte::after{display:none}
-.gear .sac-cran,.gear .wares-cran{font:400 12.5px/1.05 var(--titre);letter-spacing:.02em}.gear .sac-outil{font:400 14px/1 var(--titre)}
-.gear .sac-poids[data-organe=poids-total]{font:400 14px/1.1 var(--titre)}.gear .wares-compte,.gear .wares-encombrement{font-family:var(--titre)}
 .bourse-ecart{position:absolute;z-index:70;left:50%;top:100%;margin-top:4px;transform:translateX(-50%);pointer-events:none;white-space:nowrap;font:600 14px/1 var(--titre);padding:3px 6px;border-radius:4px;background:var(--fond);animation:ecart 1s ease-out forwards}.bourse-ecart[data-place=haut]{position:fixed;top:96px}
 @keyframes ecart{0%{opacity:0;translate:0 6px}12%,75%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -12px}}
 @media (prefers-reduced-motion:reduce){.bourse-ecart{animation:none}}
-.gear .aide{position:absolute!important;left:338px;top:455px;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 .8px var(--case);font:400 15px/1 var(--titre)}.gear .aide::before{content:"";position:absolute;inset:-7px}
+.gear .attend{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-size:var(--t3);color:var(--text-soft)}
+.gear>.wares,.gear>.sac{position:absolute;left:0;top:0;width:375px;height:495px;overflow:clip} /* clip : un chevron atteint au clavier ne fait pas glisser tout l'écran */
 .gear [data-occupe],.gear [data-glissable="true"]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 /* la lune qui ouvre une page à côté : à sa place du builder, sous le corps */
 .gear>[data-organe="lune"]{position:absolute;box-sizing:border-box;left:0;top:348px;width:44px;height:44px;border-width:7px 10px 7px 4px}
-/* le sac commun : la teinte dit « au groupe », sans pavé de couleur ; la fiche éteint --info, d'où ses propres encres */
-.gear .sac-cran[data-lieu="party"]{--party-encre:#396496;--party-fond:transparent}
-[data-lum=nuit] .gear .sac-cran[data-lieu="party"]{--party-encre:#7fb0e6}
-.gear .sac .sac-cran[data-lieu="party"][data-dominant="oui"]{box-shadow:inset 0 0 var(--halo-epais) var(--halo-fin) var(--belt-halo)}
-
-/* les étiquettes prennent les titres de la fiche, dans les boîtes du builder */
-.gear>.gear-dalle{position:absolute;--cr:7px;background:none;box-shadow:none}
-.gear .gear-nom{font:400 11.5px/1.05 var(--titre);letter-spacing:.03em;text-transform:none;color:var(--faible)}.gear .gear-numero{font-size:10px}
-.gear .jeton-nom{font-weight:500;line-height:1.08;padding-bottom:1px}
-.gear .gear-porte{font:400 15px/1 var(--titre);letter-spacing:.03em}
-.gear .gear-porte,.gear .porte-carree{isolation:isolate}.gear .gear-porte::after,.gear .porte-carree::after{display:none}
-.gear .gear-emplacement,.gear .gear-collecteur{background-clip:padding-box!important}
-.gear .porte-carree-mot{font:400 11px/1 var(--titre);letter-spacing:.02em;text-shadow:0 0 2px var(--fond),0 0 2px var(--fond),0 0 3px var(--fond)}
-.gear .porte-carree-image{background:color-mix(in srgb,var(--soft) 42%,transparent)}.gear button.porte-carree[aria-current=page]::before{filter:none;box-shadow:inset 0 0 0 1.2px currentColor}
-.gear .destination-mot{font:400 11px/1 var(--titre)}.gear .sac-destination>.pipeline-dropdown{font:400 14px/1 var(--titre);letter-spacing:.02em;background:transparent;box-shadow:inset 0 0 0 .8px var(--case);border-radius:3.5px}
-.gear .jeton-marque[data-marque=equipe]{box-shadow:inset 0 0 0 1px currentColor;width:9px;height:9px;top:4px;right:6px}.gear .jeton-marque[data-marque=harmonise]{width:5px;height:5px;top:6px;right:8px}
-.gear .gear-collecteur:not([data-compte="0"]){border-color:var(--case)}
-.gear .gear-bourse-titre,.gear .gear-monnaie-mot,.gear .gear-bourse-total-valeur,.gear .gear-monnaie-compte{font-family:var(--titre);font-weight:400;letter-spacing:.03em}.gear .gear-bourse{box-shadow:inset 0 0 0 1px var(--a)}
+/* le « ? » de la fiche, à la place et dans l'habit du point de guide du builder */
+.gear .aide{position:absolute;right:var(--sp-8);bottom:var(--sp-8);width:var(--touch);height:var(--touch);display:grid;place-items:center;border:0;background:transparent;color:var(--text-soft);font:inherit;font-size:var(--t3);cursor:pointer}.gear .aide::before{content:"";position:absolute;width:22px;height:22px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--border-strong)}
 
 /* ── le plateau de dés : il se pose sur le bandeau et ne cache ni ce qu'on vient de toucher ni la suite ── */
 .mat{position:absolute;left:0;top:var(--mt,0);z-index:50;width:560px;height:68px;display:flex;align-items:center;gap:14px;padding:0 26px 0 16px;text-align:left;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}

@@ -46,8 +46,11 @@ function recap() {
   open(el("h3", {}, "Gear"), el("div", { cls: "st" }, `Armor Class ${F.ac}, ${total()} gp in the purse`), el("hr"), el("div", { cls: "long" }, l.map((o) => el("div", { cls: "ln" }, el("span", {}, o.nom), el("b", {}, G.boites[CLEF[o.nom]].nom))), el("div", { cls: "ln" }, el("span", {}, "BACKPACK"), el("b", {}, G.sacs.backpack.map((o) => o.nom + (o.qte > 1 ? ` ×${o.qte}` : "")).join(", ") || "Empty")), F.gear?.note && el("p", {}, F.gear.note)),
     el("div", { cls: "row" }, btn("Done", "ok", close)));
 }
-function aide() {
-  card({ title: "Gear", sub: "How it works", body: [
+const boutonAide = (page) => el("button", { cls: "aide", "aria-label": "Guide", on: () => aide(page) }, "?");
+function aide(page = "gear") {
+  card({ title: PAGES[page], sub: "How it works", body: [
+    page === "wares" && el("p", {}, el("b", {}, "The shop."), " The two wheels choose a shelf: click an arrow or a neighbouring tile, roll the mouse wheel on an arrow, or slide a finger. To buy, put an item on the Send collector, choose where it goes and press Send: nothing is paid before you confirm."),
+    page === "backpack" && el("p", {}, el("b", {}, "The pack."), " The wheel at the top goes from one bag to the next. Sort tidies the bag you are looking at."),
     el("p", {}, el("b", {}, "Mouse."), " Click an item to pick it up: the free places turn blue, click one to put it there. Right-click opens its card."),
     el("p", {}, el("b", {}, "Finger."), " Hold an item to pick it up, then tap a blue place. A tap opens its card."),
     el("p", {}, "Dragging works too, and on another item the two trade places. To change your mind, click the item again or anywhere else."),
@@ -125,7 +128,7 @@ function dessine(cote, page) {
   root.dataset.vue = page; root.setAttribute("aria-label", PAGES[page]); if (double) root.dataset.demiEcran = cote; else delete root.dataset.demiEcran;
   if (page === "gear") return corps(root, cote);
   if (!pret) return root.replaceChildren(el("p", { cls: "attend", role: "status" }, "Opening the shop…"));
-  const { noeud, poser } = (page === "wares" ? ecranWares : ecranPack)((p) => va(cote, p), { lune: lune(cote), acheterIci: double ? acheterIci : null, double }); root.replaceChildren(noeud); poser();
+  const { noeud, poser } = (page === "wares" ? ecranWares : ecranPack)((p) => va(cote, p), { lune: lune(cote), acheterIci: double ? acheterIci : null, double }); root.replaceChildren(noeud, boutonAide(page)); poser();
 }
 function corps(root, cote) {
   const b = (cls, organe, label, on, ...k) => { const x = el("button", { cls, "aria-label": label, on }, ...k); x.dataset.organe = organe; return x; };
@@ -137,7 +140,7 @@ function corps(root, cote) {
   const montant = el("div", { cls: "gear-montant", "aria-hidden": "true" }, `${total()} gp`); montant.dataset.organe = "montant";
   const rang = el("div", { cls: "gear-rangee" }, el("div", { cls: "rangee-majeurs" }, portesCarrees({ courant: "gear", surPorte: (p) => va(cote, p) }), send)); rang.dataset.rangee = "gear"; rang.dataset.pied = "equipement";
   root.replaceChildren(...[dalle("corps"), dalle("pied"), el("div", { cls: "gear-pantin", "aria-hidden": "true" }), ...ORGANES.filter((o) => CLEF[o.nom]).map(place), collecteur(),
-    b("gear-bouton", "purse", `Purse, ${total()} gp`, () => { G.bourse = "gear"; paintGear(); }), montant, liste, party, destinationDEnvoi({ destinations: DEST(), destination: G.dest, surDestination: (v) => { G.dest = v; }, organe: "send-to" }), done, comp, rang, lune(cote), el("button", { cls: "aide", "aria-label": "Guide", on: aide }, "?"), G.bourse === "gear" && popupBourse(G)].filter(Boolean));
+    b("gear-bouton", "purse", `Purse, ${total()} gp`, () => { G.bourse = "gear"; paintGear(); }), montant, liste, party, destinationDEnvoi({ destinations: DEST(), destination: G.dest, surDestination: (v) => { G.dest = v; }, organe: "send-to" }), done, comp, rang, lune(cote), boutonAide("gear"), G.bourse === "gear" && popupBourse(G)].filter(Boolean));
 }
 /** Les deux moitiés, vides : la page les pose, puis `paintGear` les remplit (un sac ouvert à sa troisième page a besoin d'être là).
     @param {{grand:boolean, surVoisine:(page:string|null) => void}} o ce que la fiche prête ; `grand` : la fenêtre a la place de deux écrans */

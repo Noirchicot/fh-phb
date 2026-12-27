@@ -11,6 +11,21 @@ export const versionQuery = () => "";
 const zoomDe = (n) => n.getBoundingClientRect().width / n.offsetWidth || 1;
 export const facteurZoomCourant = () => { const n = document.querySelector(".gear"); return n ? zoomDe(n) : 1; };
 
+/* ── le texte garde sa taille (builder, NORMES §0 bis) ── */
+/* Les boîtes suivent l'agrandissement, le texte non. Un moteur qui agrandit aussi le texte (Mac, PC, Android) le voit donc
+   compensé ; Safari sur iPad ne l'agrandit pas, et rien ne se compense. On le mesure, comme le builder (echelle.mjs) : le même
+   texte avec et sans zoom 2. */
+{
+  const sonde = document.createElement("div"); sonde.className = "sonde-texte"; sonde.setAttribute("aria-hidden", "true");
+  for (const c of ["sonde-zoome", "sonde-temoin"]) { const b = document.createElement("div"), s = document.createElement("span"); b.className = c; s.textContent = "0000000000"; b.append(s); sonde.append(b); }
+  const mesure = () => {
+    if (!sonde.isConnected) document.body.append(sonde);
+    const a = sonde.children[0].firstElementChild.getBoundingClientRect().width, b = sonde.children[1].firstElementChild.getBoundingClientRect().width;
+    if (a > 0 && b > 0) document.documentElement.dataset.texteSuitZoom = a / b > 1.5 ? "oui" : "non";
+  };
+  if (document.body) mesure(); else addEventListener("DOMContentLoaded", mesure, { once: true });
+}
+
 /* ── le fantôme : une copie qui suit le doigt, au-dessus de tout ── */
 /* ce que le geste écrit sur l'objet tenu dit qu'il est pris ; la copie, elle, n'en porte rien et reste opaque */
 const DU_GESTE = ["glisse", "glissable", "deplacement", "destination", "flash", "vise", "creneau", "recoitVoisin"];
@@ -20,7 +35,7 @@ export const fantome = {
     this.ranger(); k = zoomDe(n);
     const c = n.cloneNode(true); for (const d of DU_GESTE) delete c.dataset[d];
     c.style.cssText = `position:static;translate:none;inline-size:${n.offsetWidth}px;block-size:${n.offsetHeight}px;margin:0`;
-    copie = document.createElement("div"); copie.className = "gear fantome"; copie.setAttribute("aria-hidden", "true"); copie.style.zoom = k; copie.append(c); document.body.append(copie);
+    copie = document.createElement("div"); copie.className = "gear fantome"; copie.setAttribute("aria-hidden", "true"); copie.style.zoom = k; copie.style.setProperty("--zoom-ecran", k); copie.append(c); document.body.append(copie);
     this.demi = [n.offsetWidth / 2, n.offsetHeight / 2]; this.suivre(x, y);
   },
   suivre(x, y) { if (copie) { copie.style.left = x / k - this.demi[0] + "px"; copie.style.top = y / k - this.demi[1] + "px"; } },

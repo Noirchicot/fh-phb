@@ -85,9 +85,28 @@ function tourner(doc, groupe, depuis, angle) {
     }
   }
 }
+let tenu = null;
+const veilles = new WeakSet();
+const cleDuChevron = (c, groupe) => `${groupe}/${(c.dataset && c.dataset.sens) || ""}`;
+export function chevronTenu() { return tenu; }
+function veillerLaSouris(doc) {
+  if (!doc || typeof doc.addEventListener !== "function" || veilles.has(doc)) return;
+  veilles.add(doc);
+  doc.addEventListener("pointermove", (ev) => {
+    if (!tenu) return;
+    const c = ev && ev.target && typeof ev.target.closest === "function" ? ev.target.closest("[data-engrenage]") : null;
+    if (c && cleDuChevron(c, c.dataset.engrenage) === tenu) return;
+    tenu = null;
+    if (typeof doc.querySelectorAll === "function") for (const n of doc.querySelectorAll('[data-tenu="oui"]')) delete n.dataset.tenu;
+  }, { passive: true });
+}
 export function armerEngrenage(chevron, { groupe = "belt", avancer } = {}) {
   if (!chevron || !groupe || typeof avancer !== "function") return chevron;
   chevron.dataset.engrenage = groupe;
+  const cle = cleDuChevron(chevron, groupe);
+  if (tenu === cle) chevron.dataset.tenu = "oui";
+  veillerLaSouris(chevron.ownerDocument || (typeof document !== "undefined" ? document : null));
+  chevron.addEventListener("pointerenter", (ev) => { if (ev && ev.pointerType === "mouse") tenu = cle; });
   if (lueurs.has(groupe)) chevron.dataset.direction = lueurs.get(groupe).cote;
   const roue = construireLEngrenage(chevron.ownerDocument || undefined);
   if (roue) {
