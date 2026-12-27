@@ -32,21 +32,21 @@ A rogue doesn't overpower a fight, they end it early—one clean opening turns a
 <tr><td>3</td><td>+2</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l3-rogue-subclass">Rogue Subclass</a>, <a class="fh-lien" href="#l3-steady-aim">Steady Aim</a></td><td>2d6</td><td>14</td><td>6</td><td>1</td></tr>
 <tr><td>4</td><td>+2</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l4-ability-score-improvement">Ability Score Improvement</a></td><td>2d6</td><td>16</td><td>6</td><td>1</td></tr>
 <tr><td>5</td><td>+3</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l5-cunning-strike">Cunning Strike</a>, <a class="fh-lien" href="#l5-uncanny-dodge">Uncanny Dodge</a></td><td>3d6</td><td>16</td><td>6</td><td>1</td></tr>
-<tr><td>6</td><td>+3</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l1-expertise">Expertise</a></td><td>3d6</td><td>16</td><td>6</td><td>1</td></tr>
-<tr><td>7</td><td>+3</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l7-evasion">Evasion</a>, <a class="fh-lien" href="#l7-reliable-talent">Reliable Talent</a></td><td>4d6</td><td>16</td><td>6</td><td>1</td></tr>
-<tr><td>8</td><td>+3</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l4-ability-score-improvement">Ability Score Improvement</a></td><td>4d6</td><td>18</td><td>6</td><td>1</td></tr>
-<tr><td>9</td><td>+4</td><td class="fh-pcfh__feat">Subclass feature</td><td>5d6</td><td>18</td><td>6</td><td>1</td></tr>
-<tr><td>10</td><td>+4</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l4-ability-score-improvement">Ability Score Improvement</a></td><td>5d6</td><td>18</td><td>6</td><td>1</td></tr>
-<tr><td>11</td><td>+4</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l11-improved-cunning-strike">Improved Cunning Strike</a></td><td>6d6</td><td>18</td><td>6</td><td>1</td></tr>
-<tr><td>12</td><td>+4</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l4-ability-score-improvement">Ability Score Improvement</a></td><td>6d6</td><td>20</td><td>6</td><td>1</td></tr>
-<tr><td>13</td><td>+5</td><td class="fh-pcfh__feat">Subclass feature</td><td>7d6</td><td>20</td><td>6</td><td>1</td></tr>
-<tr><td>14</td><td>+5</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l14-devious-strikes">Devious Strikes</a></td><td>7d6</td><td>20</td><td>6</td><td>1</td></tr>
-<tr><td>15</td><td>+5</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l15-slippery-mind">Slippery Mind</a></td><td>8d6</td><td>20</td><td>6</td><td>1</td></tr>
-<tr><td>16</td><td>+5</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l4-ability-score-improvement">Ability Score Improvement</a></td><td>8d6</td><td>22</td><td>6</td><td>1</td></tr>
-<tr><td>17</td><td>+6</td><td class="fh-pcfh__feat">Subclass feature</td><td>9d6</td><td>22</td><td>6</td><td>1</td></tr>
-<tr><td>18</td><td>+6</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l18-elusive">Elusive</a></td><td>9d6</td><td>22</td><td>6</td><td>1</td></tr>
-<tr><td>19</td><td>+6</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l19-epic-boon">Epic Boon</a></td><td>10d6</td><td>22</td><td>6</td><td>1</td></tr>
-<tr><td>20</td><td>+6</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l20-stroke-of-luck">Stroke of Luck</a></td><td>10d6</td><td>24</td><td>6</td><td>1</td></tr>
+<tr><td>6</td><td>+3</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l1-expertise">Expertise</a></td><td>3d6</td><td>20</td><td>6</td><td>1</td></tr>
+<tr><td>7</td><td>+3</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l7-evasion">Evasion</a>, <a class="fh-lien" href="#l7-reliable-talent">Reliable Talent</a></td><td>4d6</td><td>20</td><td>6</td><td>1</td></tr>
+<tr><td>8</td><td>+3</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l4-ability-score-improvement">Ability Score Improvement</a></td><td>4d6</td><td>22</td><td>6</td><td>1</td></tr>
+<tr><td>9</td><td>+4</td><td class="fh-pcfh__feat">Subclass feature</td><td>5d6</td><td>22</td><td>6</td><td>1</td></tr>
+<tr><td>10</td><td>+4</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l4-ability-score-improvement">Ability Score Improvement</a></td><td>5d6</td><td>22</td><td>6</td><td>1</td></tr>
+<tr><td>11</td><td>+4</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l11-improved-cunning-strike">Improved Cunning Strike</a></td><td>6d6</td><td>22</td><td>6</td><td>1</td></tr>
+<tr><td>12</td><td>+4</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l4-ability-score-improvement">Ability Score Improvement</a></td><td>6d6</td><td>24</td><td>6</td><td>1</td></tr>
+<tr><td>13</td><td>+5</td><td class="fh-pcfh__feat">Subclass feature</td><td>7d6</td><td>24</td><td>6</td><td>1</td></tr>
+<tr><td>14</td><td>+5</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l14-devious-strikes">Devious Strikes</a></td><td>7d6</td><td>24</td><td>6</td><td>1</td></tr>
+<tr><td>15</td><td>+5</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l15-slippery-mind">Slippery Mind</a></td><td>8d6</td><td>24</td><td>6</td><td>1</td></tr>
+<tr><td>16</td><td>+5</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l4-ability-score-improvement">Ability Score Improvement</a></td><td>8d6</td><td>26</td><td>6</td><td>1</td></tr>
+<tr><td>17</td><td>+6</td><td class="fh-pcfh__feat">Subclass feature</td><td>9d6</td><td>26</td><td>6</td><td>1</td></tr>
+<tr><td>18</td><td>+6</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l18-elusive">Elusive</a></td><td>9d6</td><td>26</td><td>6</td><td>1</td></tr>
+<tr><td>19</td><td>+6</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l19-epic-boon">Epic Boon</a></td><td>10d6</td><td>26</td><td>6</td><td>1</td></tr>
+<tr><td>20</td><td>+6</td><td class="fh-pcfh__feat"><a class="fh-lien" href="#l20-stroke-of-luck">Stroke of Luck</a></td><td>10d6</td><td>28</td><td>6</td><td>1</td></tr>
 </tbody></table>
 <p class="fh-pcfh__note">The last three columns are Fate's Hand. They show your <b>running total</b> at that level, not the gain — you keep every step you passed through.</p>
 <h3 class="fh-pcfh__feature" id="l1-expertise">Level 1: Expertise</h3>
@@ -137,6 +137,9 @@ A rogue doesn't overpower a fight, they end it early—one clean opening turns a
 > first bound budget large enough to buy an **Expert** and still have something left, which is why
 > the Rogue is the only class whose printed layout reaches past Novice. *(The layouts are in
 > [Skills & Tools — Player Guide](../skills-and-tools.md).)*
+>
+> **Expertise** *(level 6)* <span class="fh-tag">FH</span> — **+4 free points**. The permission is already yours; this is
+> the budget to use it on two more skills.
 >
 > **Two subclasses more than the base game** <span class="fh-tag">FH</span> — beside the roguish archetypes printed above,
 > Fate's Hand adds two, and both carry an entry price:

@@ -185,9 +185,11 @@ early Expertise.
 | Feature | Level | Points | |
 |---|---|---|---|
 | **Bard — Expertise** | 2 | +4 free | *(and the +1 of the ladder — two separate gains)* |
+| **Bard — Expertise** | 9 | +4 free | |
 | **Ranger — Deft Explorer** | 2 | +2 free, plus 2 languages | |
 | **Ranger — Expertise** | 9 | +4 free | |
 | **Rogue — Expertise** | 1 | — *(already inside his bound placements)* | may buy Expertise from level 1 |
+| **Rogue — Expertise** | 6 | +4 free | |
 | **Wizard — Scholar** | 2 | 2 points, bound to **Arcana** · **History** · **Investigation** · **Medicine** · **Nature** · **Religion** | may buy Expertise from Wizard level 2 in these six skills; in any other, from level 4 |
 | **Barbarian — Primal Knowledge** | 3 | 2 points, bound to **Survival** · **Hunting** · **Vigilance** | *Same shape as the elf's Keen Senses, not the same list: the barbarian has **Hunting** where the elf has **Delve**. Delve reads built and urban spaces, and a primal knowledge is not a knowledge of cities.* |
 
