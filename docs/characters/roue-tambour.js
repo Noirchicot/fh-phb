@@ -2,6 +2,22 @@
 export function coteDeLaCale({ piste, tuile, pas }) {
   return piste / 2 - tuile / 2 - (pas - tuile);
 }
+export function placeDeLaPlaque(piste, n) {
+  if (!n) return 0;
+  const lu = typeof n.offsetLeft === "number" ? n.offsetLeft : 0;
+  const premiere = piste && piste.firstElementChild;
+  if (!premiere || typeof getComputedStyle !== "function" || typeof n.getBoundingClientRect !== "function") return lu;
+  const style = getComputedStyle(piste);
+  let large = parseFloat(style.width);
+  if (style.boxSizing !== "border-box") {
+    for (const cote of ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"]) large += parseFloat(style[cote]) || 0;
+  }
+  if (!(large > 0)) return lu;
+  const facteurZoom = piste.getBoundingClientRect().width / large;
+  if (!(facteurZoom > 0)) return lu;
+  const depart = typeof premiere.offsetLeft === "number" ? premiere.offsetLeft : 0;
+  return Math.round(depart + (n.getBoundingClientRect().left - premiere.getBoundingClientRect().left) / facteurZoom);
+}
 export function monterLeTambour(o) {
   const roue = o.roue;
   const ruban = o.ruban;
