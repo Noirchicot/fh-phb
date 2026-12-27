@@ -28,6 +28,16 @@ html,body{margin:0}html{overflow-x:clip}
 body{font:var(--t1)/1.3 Inter,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:var(--sunken);overflow-x:clip;-webkit-text-size-adjust:100%;padding:8px 0 0}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* ── Au toucher : la fiche suit la taille de la fenêtre, pas les doigts (Eric, 27/12). Ni pincement ni double tape, nulle part ;
+   une fiche ouverte ne défile pas, seuls ses défilements internes bougent, sans entraîner la page au bout de leur course.
+   Chaque défileur redit son geste : Safari rend tous les gestes à un défileur qui ne dit rien ── */
+html{touch-action:pan-x pan-y}
+.jr,.pan>.rouleau,.veil,.pop .long,.pop .liste,.journal{touch-action:pan-y;overscroll-behavior:contain}
+.onglets{touch-action:pan-x;overscroll-behavior:contain}
+@media (pointer:coarse){
+  html:not(.seuil),html:not(.seuil) body{overflow:hidden;overscroll-behavior:none;height:100%}
+  html:not(.seuil):not(.glisse) body{position:fixed;inset:0;width:100%;box-sizing:border-box}
+}
 h1,h2,h3,h4,p,dl,dd,ul{margin:0;padding:0}ul{list-style:none}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
 [hidden]{display:none!important}

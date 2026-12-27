@@ -4,7 +4,7 @@ import {
   RENDU_GRILLE, RANGEE, PAR_PAGE, COLONNES_GRILLE, RANGEES_GRILLE, FOND, CLEF_DE,
   ORGANES, JOUR, pistesDuPied,
 } from "./wares-disposition.js";
-import { monterLeTambour, coteDeLaCale } from "./roue-tambour.js";
+import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.js";
 import { REPOS_MS } from "./sac-ecran.js";
 import { corpsDuJeton, motDuJeton } from "./jeton-objet.js";
 import { ORGANES_D_ECHANGE } from "./sac-ecran.js";
@@ -240,7 +240,7 @@ export function construireLesWares(o = {}) {
   const suivre = (p) => {
     if (piste.isConnected === false) return;
     const xs = [];
-    for (const n of piste.children) xs.push(typeof n.offsetLeft === "number" ? n.offsetLeft : 0);
+    for (const n of piste.children) xs.push(placeDeLaPlaque(piste, n));
     if (xs.length) piste.scrollLeft = placeDeLaPiste(p, xs);
   };
   const tambour = el("div", "wares-tambour wares-dalle");
@@ -283,7 +283,7 @@ export function construireLesWares(o = {}) {
     poser() {
       if (piste.isConnected === false) return false;
       const n = piste.children[courante];
-      if (n && typeof n.offsetLeft === "number") piste.scrollLeft = n.offsetLeft;
+      if (n && typeof n.offsetLeft === "number") piste.scrollLeft = placeDeLaPlaque(piste, n);
       return true;
     },
   };

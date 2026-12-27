@@ -181,6 +181,10 @@ function pose() {
   $("lune").firstChild.textContent = dbl ? "Single screen" : "Double screen";
   rail(); page();
 }
+/* Au toucher (Eric, 27/12) : la fiche suit la taille de la fenêtre, pas les doigts. Elle ne défile pas et ne se pince pas ;
+   seuls ses défilements internes bougent (sheet.css). Safari pince par ses propres événements, que `touch-action` ne couvre pas partout. */
+const TACTILE = matchMedia("(pointer: coarse)").matches;
+for (const geste of ["gesturestart", "gesturechange"]) addEventListener(geste, (e) => e.preventDefault(), { passive: false });
 /* `volet` : la fenêtre de l'app est dépliée ; `fige` : la largeur où la fiche tient sa forme pendant que la fenêtre glisse */
 let volet = Boolean(APP?.deplie), fige = 0, bouge = false;
 const aCote = () => grand && Boolean(S.sat) && TABS[cur()] === "Gear";
@@ -191,6 +195,8 @@ function layout(refaire) {
   let H = 836 + (veilleur() ? (d ? 6 : 38) : 0), k = Math.min((w - 16) / W, (h - 16) / H);
   if (w < 700) { k = (w - 8) / W; H = Math.max(H, Math.min(940, (h - 16) / k)); }
   else k = Math.min(1.9, Math.max(k, Math.min(d ? 0.8 : 0.9, (w - 16) / W)));
+  /* au toucher la fiche ne défile pas : elle tient toujours entière dans la fenêtre, quitte à rapetisser */
+  if (TACTILE) k = Math.min(k, (h - 16) / H);
   root.style.setProperty("--k", k.toFixed(4)); root.style.setProperty("--H", H.toFixed(1) + "px"); root.style.setProperty("--kv", Math.max(1, Math.min(1.4, 0.95 / k)).toFixed(3)); root.style.setProperty("--kp", Math.max(0.9, Math.min(k, 1.4)).toFixed(3));
   $("lune").hidden = !grand && !APP?.peut;
   /* une fenêtre qui bouge avant qu'une fiche soit ouverte (un clavier, un écran qu'on tourne) ne dessine rien */

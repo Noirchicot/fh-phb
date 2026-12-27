@@ -2,7 +2,7 @@
 import { DALLE, DALLES, EDITION, MARGE, JETON, ROUE, COLONNES, RANGEES, ORGANES, FOND } from "./sac-disposition.js";
 import { versionQuery } from "./appuis.js";
 import { corpsDuJeton, motDuJeton } from "./jeton-objet.js";
-import { monterLeTambour, coteDeLaCale } from "./roue-tambour.js";
+import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.js";
 import { armerJeton, armerImmobile, fantome, MAINTIEN_EQUIPEMENT_MS } from "./appuis.js";
 import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./appuis.js";
 import { portesCarrees } from "./porte-carree.js";
@@ -473,7 +473,7 @@ export function construireLeSac(options = {}) {
   const largeurDalle = () => (largeurCache || (largeurCache = piste.clientWidth || DALLE.l));
   const xDeLaDalle = (k) => {
     const n = piste.children[Math.max(0, Math.min(piste.children.length - 1, k))];
-    return (n && typeof n.offsetLeft === "number") ? n.offsetLeft : largeurDalle() * k;
+    return (n && typeof n.offsetLeft === "number") ? placeDeLaPlaque(piste, n) : largeurDalle() * k;
   };
   const premiereDalleDe = (section) => {
     const k = dalles.findIndex((d) => (d.section | 0) === section);
