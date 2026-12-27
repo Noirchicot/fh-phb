@@ -1,0 +1,33 @@
+/* Qui répond à la porte, et qui reçoit les cartes du journal : le serveur de la campagne, et la table du DM.
+   Le code, le nom et la clé voyagent en en-têtes, jamais dans une adresse. */
+const SERVEUR = "https://fh-builds.noirchicot.workers.dev";
+/** La table à qui parle le journal : celle de la campagne ouverte. */
+export const table = { code: null };
+export const DEMO = null;
+
+/** @returns {Promise<{ok:boolean,status:number,body:object}>} jette quand le serveur ne répond pas */
+export async function appel(moi, method, path, body) {
+  const headers = { "X-FH-Code": moi.code, "X-FH-Name": encodeURIComponent(moi.name) }, envoi = body && JSON.stringify(body);
+  if (moi.key) headers.Authorization = "Bearer " + moi.key;
+  if (envoi) headers["Content-Type"] = "application/json";
+  /* keepalive : le dernier geste part même si la page se ferme ; le navigateur le refuse au-delà de 64 Kio */
+  const r = await fetch(SERVEUR + "/campaign" + path, { method, headers, body: envoi, cache: "no-store", keepalive: Boolean(envoi) && envoi.length < 60000 });
+  return { ok: r.ok, status: r.status, body: await r.json().catch(() => ({ error: "The campaign server did not answer as expected." })) };
+}
+
+/* le journal : la table du DM se retrouve par le code (comme le Destiny Tracker), puis la carte part vers AboveVTT */
+let adresse = null, pour = null;
+async function trouve(code) {
+  const r = await fetch(`${SERVEUR}/table/${encodeURIComponent(code)}`, { cache: "no-store" }), d = await r.json();
+  return r.ok && d.live && d.url ? d.url.replace(/\/+$/, "") : null;
+}
+export async function poster(pseudo, card) {
+  const { code } = table; if (!code) return { ok: false };
+  try {
+    if (!adresse || pour !== code) { adresse = await trouve(code); pour = code; }
+    if (!adresse) return { ok: false };
+    const r = await fetch(`${adresse}/destiny/${encodeURIComponent(code)}/${encodeURIComponent(pseudo)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "share", client: "sheet", card }) });
+    if (!r.ok) adresse = null;
+    return { ok: r.ok };
+  } catch { adresse = null; return { ok: false }; }
+}

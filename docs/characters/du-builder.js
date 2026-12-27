@@ -1,0 +1,113 @@
+/* ══ UN PERSONNAGE NÉ AU BUILDER ═══════════════════════════════════════════════
+   Son document porte déjà tout ce que la fiche montre : le builder l'a calculé (`resolved`). Ici on TRADUIT ces
+   nombres dans le bloc que la fiche dessine ; on n'en recalcule aucun. Les textes (sorts, traits) viennent du même
+   document et rejoignent les bibliothèques de la page, par nom. */
+import SORTS from "./sorts.js";
+import TRAITS from "./traits.js";
+import ARCANES from "./arcanes.js";
+
+const ORDRE = ["str", "dex", "con", "int", "wis", "cha"], MAITRISE = { novice: "½", adept: "1", expert: "2" };
+const TYPES = "Acid|Bludgeoning|Cold|Fire|Force|Lightning|Necrotic|Piercing|Poison|Psychic|Radiant|Slashing|Thunder";
+const ECO = { bonus: "Bonus Action", reaction: "Reaction", action: "Action" };
+/** « 1d8+3 » → [1, 8, 3] ; un nombre seul → ce nombre. */
+const des = (t) => { const m = /^(\d+)d(\d+)\s*(?:([+-])\s*(\d+))?$/.exec(String(t).replace(/−/g, "-").trim()); return m ? [+m[1], +m[2], m[4] ? +(m[3] + m[4]) : 0] : Number(t) || 0; };
+const pieds = (t) => String(t || "").replace(/ feet\b/, " ft.").replace(/ foot\b/, " ft.");
+const uniques = (l) => [...new Set(l.filter(Boolean))];
+
+/* ── les armes et les attaques ── */
+const DISTANCE = /bow|sling|crossbow|blowgun|pistol|musket|rifle/i;
+const encre = (n) => (/bow/i.test(n) ? "ink-bow-l" : /staff|club|mace/i.test(n) ? "ink-quarterstaff-l" : /axe/i.test(n) ? "ink-axe-l" : /greatsword|maul/i.test(n) ? "ink-greatsword-l" : /spear|javelin|trident|pike|halberd|glaive|lance/i.test(n) ? "ink-spear-l" : "ink-longsword-l");
+function attaque(a) {
+  if (a.id === "unarmed-strike") return { ico: "unarmed", ink: "ico-unarmed-t", name: a.name, sub: "Melee Attack", rg: "5 ft.", rs: "Reach", hit: a.bonus, ...degats(a), str: 1, type: "bludgeoning", notes: "Melee Attack" };
+  const props = a.properties || [], loin = DISTANCE.test(a.name), jet = props.some((p) => /^Thrown/.test(p)), [court, long] = (/(\d+)\s*\/\s*(\d+)/.exec(`${a.range || ""} ${props.join(" ")}`) || []).slice(1);
+  const regles = uniques([...props.map((p) => p.replace(/\s*\(.*/, "")), a.mastery]).filter((r) => TRAITS[r]);
+  return { ico: loin ? "ranged" : "melee", ink: encre(a.name), name: a.name, sub: loin ? "Ranged Weapon" : jet ? "Melee or thrown" : "Melee Weapon", rg: loin ? `${court || 30} ft.` : props.includes("Reach") ? "10 ft." : "5 ft.",
+    rs: loin ? (long ? `Long ${long}` : "Range") : jet && court ? `Thrown ${court}/${long}` : "Reach", hit: a.bonus, ...degats(a), type: a.damage?.[0]?.type || "bludgeoning", ...(a.ability === "str" ? { str: 1 } : {}), notes: uniques([...props.map((p) => p.replace(/\s*\(.*/, "")), a.mastery]).join(", ") || "Weapon", ...(regles.length ? { rules: regles } : {}) };
+}
+function degats(a) {
+  const l = [...(a.damage || []).slice(0, 1), ...(a.twoHandedDamage || []).slice(0, 1)].map((d) => des(d.dice));
+  return l.length && l.every(Array.isArray) ? { dmg: l } : { flat: Number(l[0]) || 0 };
+}
+
+/* ── les sorts : ceux de la bibliothèque gardent leurs dés relus, les autres se lisent dans leur texte ── */
+function sort(s) {
+  const x = s.text || "", e = { l: s.level, t: s.castingTime || "Action", r: pieds(s.range), c: "", d: s.concentration && !/^Concentration/.test(s.duration) ? `Concentration, ${(s.duration || "").replace(/^Up/, "up")}` : s.duration || "", x };
+  const jet = /(?:ranged|melee) spell attack/i.test(x), sauve = s.saveAbility || (/\b(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/.exec(x) || [])[1];
+  if (jet || s.castType === "attack") e.atk = 1;
+  if (sauve) e.s = sauve.slice(0, 3).toUpperCase();
+  if (s.ritual) e.rit = 1;
+  const d = new RegExp(`(\\d+)d(\\d+)(?: \\+ (\\d+))? (${TYPES}) damage`).exec(x), h = /Hit Points equal to (\d+)d(\d+) plus your spellcasting/.exec(x), up = /increases by (\d+)d\d+ for each spell slot level above/.exec(x);
+  if (d) e.dm = [[+d[1], +d[2], d[4].toLowerCase(), 0, +d[3] || 0]];
+  if (h) e.h = [+h[1], +h[2]];
+  if (up) e.up = +up[1];
+  return e;
+}
+
+/** @returns {object|null} le bloc que la fiche dessine ; null tant que la classe et les six scores manquent. */
+export function ficheDe(doc) {
+  const r = doc.resolved, id = r?.identity;
+  if (!r?.abilities || !r.vitals?.hpMax || !id?.classes?.length) return null;
+  const lvl = id.level || 1, abil = ORDRE.map((k) => r.abilities[k].score), sc = r.spellcasting && !Array.isArray(r.spellcasting) ? r.spellcasting : (r.spellcasting || [])[0], sources = [...(sc ? [sc] : []), ...(r.spellSources || [])];
+  const choix = (p) => doc.build.choices.find((c) => c.path === p);
+
+  /* les sorts, une fois chacun, dans la bibliothèque de la page */
+  const tousSorts = [...new Map(sources.flatMap((s) => s.spells || []).map((s) => [s.name, s])).values()];
+  for (const s of tousSorts) SORTS[s.name] ||= sort(s);
+  const mags = sources[0], slots = Object.entries(sc?.slots || {}).sort(([a], [b]) => a - b).map(([, v]) => v.max);
+
+  /* les compteurs : les dés de vie ont leur place à part */
+  const dv = (r.resources || []).filter((x) => x.die && /hit-point-di|hit-di/.test(x.id)), res = (r.resources || []).filter((x) => !dv.includes(x)).map((x) => ({ k: x.id, n: x.name, max: x.max, sr: x.recharge === "short" ? x.max : x.shortRegain || 0, ...(x.max < 5 ? { strip: x.name } : {}) }));
+
+  /* les traits, rangés par origine ; le texte du document fait foi */
+  const actions = (r.actions || []).filter((a) => a.category !== "attack"), groupes = new Map(), vus = new Set();
+  const pose = (titre, nom, texte, o) => { if (texte) TRAITS[nom] = { x: texte }; if (!TRAITS[nom]) return; vus.add(nom); if (!groupes.has(titre)) groupes.set(titre, []); groupes.get(titre).push([nom, o.a || "", o]); };
+  for (const t of r.traits || []) {
+    const a = actions.find((x) => x.name === t.name || x.id === t.id), k = t.resourceId || a?.resourceId || res.find((x) => x.n === t.name)?.k;
+    pose(t.source || (t.category === "feat" || /feat/.test(t.id) ? "Feats" : "Traits"), t.name, t.text, { ...(k && res.some((x) => x.k === k) ? { res: k } : {}), ...(a ? { a: ECO[a.economy] } : {}) });
+  }
+  for (const a of actions) if (!vus.has(a.name)) pose("Actions", a.name, a.text, { a: ECO[a.economy], ...(a.resourceId && res.some((x) => x.k === a.resourceId) ? { res: a.resourceId } : {}) });
+
+  /* le corps et le sac */
+  const libres = ["fourreau1", "fourreau2", "fourreau3", "fourreau4"], boites = {}, pack = [];
+  for (const g of r.gear || []) {
+    const arme = (r.actions || []).some((a) => a.gearId === g.id), armure = /armor|leather|mail|plate|breastplate|hide\b/i.test(g.name) && !/kit|tool/i.test(g.name), o = { nom: g.name, qte: g.quantity || 1, equipped: Boolean(g.equipped), attuned: Boolean(g.attuned), locked: false };
+    const place = g.equipped && (armure && !boites.torse1 ? "torse1" : (arme || /^shield\b/i.test(g.name)) && libres.length ? libres.shift() : null);
+    if (place) boites[place] = o; else pack.push({ ...o, equipped: false, ...(arme || armure || g.equipped ? { porte: true } : {}) });
+  }
+
+  /* l'Arcane et le Score de Destiny : Fate's Hand seulement */
+  const arcane = choix("fh.destiny.arcana"), nomArc = arcane && (arcane.label || arcane.ref?.id.split(":").pop().replace(/-/g, " ")), cle = (t) => String(t || "").toLowerCase().replace(/^the /, "");
+  const texte = (l) => uniques((l || []).map((x) => x.text).filter((t) => t && t !== "None")), outils = r.tools || [];
+  const tours = tousSorts.filter((s) => s.level === 0 && SORTS[s.name].atk && SORTS[s.name].dm).map((s) => { const e = SORTS[s.name], [k, f, type, , plus = 0] = e.dm[0], n = lvl >= 17 ? 4 : lvl >= 11 ? 3 : lvl >= 5 ? 2 : 1; return { ico: "spell", ink: "ico-spell-t", name: s.name, spell: 1, sub: "Cantrip", rg: e.r, rs: e.c || "Spell", hit: mags.attackBonus, dmg: [[e.rays ? k : k * n, f, plus]], type, notes: e.rays && n > 1 ? `Cantrip, ${n} beams, one roll each` : "Cantrip" }; });
+  return {
+    esp: id.species || "", cls: id.classes.map((c) => `${c.name} ${c.level}`).join(", "), sub: uniques(id.classes.map((c) => c.subclass)).join(", "), lvl, pb: r.proficiency, init: r.initiative?.bonus ?? r.abilities.dex.mod, ac: r.ac, speed: r.speeds?.walk ?? 30, max: r.vitals.hpMax,
+    hd: dv.length ? dv.map((x) => [+x.die.replace(/^\d*d/, ""), x.max]) : [[8, lvl]], abil, save: ORDRE.map((k) => r.saves[k].bonus), prof: ORDRE.flatMap((k, i) => (r.saves[k].proficient ? [i] : [])),
+    sk: Object.fromEntries((r.skills || []).map((s) => [s.name, [s.bonus, MAITRISE[s.proficiency], s.ability.toUpperCase()]])),
+    tools: [...outils.map((t) => [t.name, t.ability?.toUpperCase() || "INT", t.bonus, MAITRISE[t.proficiency]]), ...[...texte(r.training?.armor), ...texte(r.training?.weapons)].map((t) => [t])],
+    train: [texte(r.training?.armor).join(", ") || "None", texte(r.training?.weapons).join(", ") || "None", outils.map((t) => t.name).join(", ") || "None", (r.languages || []).map((l) => l.name).join(", ") || "None"],
+    att: [...(r.actions || []).filter((a) => a.category === "attack" && a.economy === "action" && a.damage).map(attaque), ...tours],
+    mag: mags ? { dc: mags.dc, hit: mags.attackBonus, mod: r.abilities[mags.ability]?.mod ?? 0, slots } : null,
+    spells: mags ? { cantrips: tousSorts.filter((s) => s.level === 0).map((s) => s.name), known: tousSorts.filter((s) => s.level > 0).map((s) => s.name) } : null,
+    res, traits: [...groupes], arc: arcane ? Object.values(ARCANES).find((a) => cle(a.name) === cle(nomArc))?.n || null : null, score: (r.stats || []).find((s) => s.id === "fh:destiny")?.value || 1, gear: { or: { ...r.currency }, boites, pack }
+  };
+}
+
+/* ── les personnages que le builder garde dans ce navigateur ──
+   Même adresse, donc même mémoire. On lit et on referme tout de suite : une base tenue ouverte bloquerait le builder
+   le jour où il la fait grandir. Rien n'y est jamais écrit d'ici, et une base absente n'est pas créée.
+   @returns {Promise<{doc:object, code:string|null}[]>} code : la campagne à laquelle le builder l'a rattaché */
+export function persosIci() {
+  return new Promise((fini) => {
+    let demande; try { demande = indexedDB.open("fhpc"); } catch { return fini([]); }
+    demande.onupgradeneeded = () => demande.transaction.abort();
+    demande.onerror = (e) => { e.preventDefault(); fini([]); };
+    demande.onsuccess = () => {
+      const base = demande.result, rend = (l) => { base.close(); fini(l); };
+      try {
+        const t = base.transaction(["personnages", "reglages"]), lus = t.objectStore("personnages").getAll(), liens = t.objectStore("reglages").get("campagne-personnages");
+        t.onabort = () => rend([]);
+        t.oncomplete = () => rend(lus.result.flatMap((v) => { try { const doc = JSON.parse(v.texte); return typeof doc.id === "string" ? [{ doc, code: liens.result?.[doc.id]?.code || null }] : []; } catch { return []; } }).sort((a, b) => String(b.doc.modified).localeCompare(String(a.doc.modified))));
+      } catch { rend([]); }
+    };
+  });
+}
