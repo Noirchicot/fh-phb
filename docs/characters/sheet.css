@@ -261,6 +261,14 @@ h1{font:700 27px/1 var(--titre);letter-spacing:.015em;white-space:nowrap}
 .vb button{width:100%;height:100%;min-height:0;padding:0 9px;font-size:var(--t0)}
 .vb i{font-style:normal;color:var(--soft);flex:none;font:400 14.5px/1 var(--titre)}.vb b{font-size:var(--t0);font-weight:500;letter-spacing:-.01em;white-space:nowrap}.vb .far{opacity:.5}.vb .own{box-shadow:inset 0 0 0 1.2px var(--or)}.vb small{margin-left:auto;color:var(--or-t);font-weight:600}
 .jr{flex:1;margin-top:8px;overflow:auto;font-size:var(--t0);scrollbar-width:thin}.jr li{padding:6px 2px;border-top:1px solid var(--fin)}.jr li:first-child{border:0}.jr .vide{color:var(--faible)}
+/* corriger à la main (corrige.js) : le bouton du volet, puis le parchemin */
+.cz-t{display:flex;align-items:center;justify-content:space-between;gap:8px}.cz-t .btn{height:32px;padding:0 12px;font-size:15px}
+.cz-n{width:92px;height:42px;border:0;padding:0;text-align:center;border-radius:var(--c);background:color-mix(in srgb,#fff 34%,transparent);box-shadow:inset 0 0 0 1.2px var(--case);color:var(--encre);font:400 24px/1 var(--titre)}
+[data-lum=nuit] .cz-n{background:color-mix(in srgb,#fff 9%,transparent)}.cz-n:focus{outline:2px solid var(--encre);outline-offset:1px}
+.cz-des{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.cz-des button{display:grid;justify-items:center;align-content:center;gap:4px;height:88px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--fin)}
+.cz-des button[aria-checked=true]{box-shadow:inset 0 0 0 1.6px var(--or)}.cz-des button[aria-checked=false] .cz-de{filter:grayscale(1);opacity:.4}
+.cz-des b{font-size:13px;font-weight:600}.cz-des small{font:400 13px/1 var(--titre);color:var(--encre2)}
 .dopen .skills,.dopen .main>.page{display:none}
 
 /* ── les compétences : noir et blanc (ligne de 33,4 de haut, 14 px, case 46 × 26) ── */

@@ -4,6 +4,7 @@
 import { btn, journal } from "./ui.js";
 import { S, F } from "./etat.js";
 import { poster, DEMO } from "./transport.js";
+import { parti } from "./voyant.js";
 
 /* les dés d'un texte deviennent des jets ; « 1d10 + 5 » garde son bonus */
 export const des = (t) => String(t).replace(/\b(\d+d\d+)(?:\s*([+−-])\s*(\d+))?/g, (_, d, s, n) => `[[${d}${s ? (s === "+" ? "+" : "-") + n : ""}]]`);
@@ -19,7 +20,7 @@ export function pli({ kind = "spell", title, sub = "", facts = [], body, text, f
 /* la table range par prénom et le montre dans AboveVTT ; elle ne prend que des lettres, des chiffres, l'espace, _ et -.
    L'apostrophe devient sa jumelle qui compte pour une lettre (ʼ), et « St. » emmène le mot suivant : DʼArtagnan, St John. */
 const prenom = (nom) => { const m = nom.trim().split(/\s+/), n = m.findIndex((x) => !x.endsWith(".")) + 1; return m.slice(0, n || m.length).map((x) => x.replace(/['’‘`´]/g, "ʼ").replace(/[^\p{L}\p{N}_-]/gu, "")).filter(Boolean).join(" ").slice(0, 40).trim() || "Sheet"; };
-export async function envoyer(c) { const r = await poster(prenom(F.nom), pli(c)); return r.ok; }
+export async function envoyer(c) { const r = await poster(prenom(F.nom), pli(c)); parti(r.ok); return r.ok; }
 
 /** Le bouton de chaque carte : il dit ce qui s'est passé, et la carte reste ouverte. */
 export function bouton(c) {
