@@ -17,6 +17,7 @@ import { voyant } from "./voyant.js";
 import { aRejouer, classesDites, lisJournal, sansNiveaux } from "./journal.js";
 import { G } from "./coffre.js";
 import SORTS from "./sorts.js";
+import { APP } from "./volet.js";
 
 const BUILDER = "https://noirchicot.github.io/fhpc/ui/builder/index.html", REGLES = "https://noirchicot.github.io/fh-phb/";
 /* le builder s'ouvre comme partout sur le site : dans sa fenêtre, à sa taille (fh-widget.js) ; un onglet sur iPad */
@@ -32,14 +33,27 @@ let ouverte = null;               // la fiche ouverte : { id, name, doc, brev, r
 /* où vit la fiche ouverte : par son numéro dans un compte, par son nom à l'ancienne porte */
 const ici_ = (o, quoi) => `/sheets/${moi.player ? o.id : encodeURIComponent(o.name)}/${quoi}`;
 /* la page se recharge entre deux fiches, et revient du builder par « Retour » : ce qui était ouvert se rouvre */
-const PORTE = "fh-porte";
-const reprendra = (x) => { try { x ? sessionStorage.setItem(PORTE, JSON.stringify(x)) : sessionStorage.removeItem(PORTE); } catch { /* la porte se redemandera */ } };
-const aReprendre = () => { if (performance.getEntriesByType("navigation")[0]?.type === "navigate") return null; try { return JSON.parse(sessionStorage.getItem(PORTE)); } catch { return null; } };
+const PORTE = "fh-porte", PORTE_APP = "fh-porte-app";
+const reprendra = (x) => { try { const ou = APP ? localStorage : sessionStorage, cle = APP ? PORTE_APP : PORTE; x ? ou.setItem(cle, JSON.stringify(x)) : ou.removeItem(cle); } catch { /* la porte se redemandera */ } };
+/* l'app (volet.js) se rouvre sur la fiche qu'on y a laissée ; un onglet neuf, sur la liste */
+const aReprendre = () => { if (APP) try { return JSON.parse(localStorage.getItem(PORTE_APP)); } catch { return null; } if (performance.getEntriesByType("navigation")[0]?.type === "navigate") return null; try { return JSON.parse(sessionStorage.getItem(PORTE)); } catch { return null; } };
 /* le builder (fhpc, sheet-hub.mjs) ouvre une fiche par son adresse : #open=<id>, suivi de « &builder » quand elle est
    dans son Sheet, et de « &anvil » pour l'enclume. Là, elle lui rend la main au lieu de changer de page. Avec « &levels »,
    elle ne montre rien : elle compte les niveaux pour les écrans du builder (niveaux-pont.js). */
 const lien_ = () => { const m = /^#open=([^&]+)(&builder)?(&anvil)?(&levels)?$/.exec(location.hash); try { return m && { id: decodeURIComponent(m[1]), enclume: Boolean(m[3]), niveaux: Boolean(m[4]) }; } catch { return null; } };
 const DEDANS = window.parent !== window && /&builder/.test(location.hash), auxParents = (fh, plus) => parent.postMessage({ fh, ...plus }, location.origin);
+/* Eric, 27/12, 19:23 : « pouvoir transformer en app pour pouvoir réduire la fiche latéralement ». L'app vit chez le builder (fhpc,
+   ui/app/) : installée, ou dans une fenêtre étroite qui se range d'elle-même à droite de l'écran. Au doigt, le système tient les
+   fenêtres : il ne reste que l'installation. */
+const APPLI = BUILDER.replace("builder/index.html", "app/"), ONGLET = !APP && !DEDANS && !DEMO, ETROITE = ONGLET && !matchMedia("(pointer: coarse)").matches;
+async function enFenetre() {
+  const w = window.open("", "sowlreach", `popup,width=420,height=${Math.min(760, screen.availHeight)},left=${(screen.availLeft || 0) + screen.availWidth - 420},top=${screen.availTop || 0}`);
+  if (!w) return card({ title: "Narrow window", sub: "Your browser blocked it", body: [el("p", {}, "Allow pop-ups for this site, then try again.")], acts: [btn("Close", "", close)] });
+  const o = ouverte; if (!o && w.sowlreach) return w.focus(); /* déjà ouverte : elle revient devant telle qu'elle est */
+  if (o) { await enregistrer(); try { localStorage.setItem(PORTE_APP, sessionStorage.getItem(PORTE)); } catch { /* elle s'ouvrira sur la liste */ } }
+  w.location.href = APPLI; w.focus(); if (o) sortir();
+}
+const fenetre = () => ONGLET && el("p", { cls: "libre" }, "Sowlreach beside your map: ", ETROITE && [el("button", { type: "button", on: enFenetre }, "open a narrow window"), " or "], el("a", { href: APPLI, target: "_blank", rel: "noopener" }, ETROITE ? "install the app" : "Install the app"), ".");
 const dehorsEncore = () => document.documentElement.classList.contains("seuil");
 
 /* ── l'accueil « My characters » ──
@@ -48,7 +62,7 @@ const dehorsEncore = () => document.documentElement.classList.contains("seuil");
 const lune = () => el("button", { cls: "astre", id: "astre2", "aria-label": "Switch between day and night", on: () => $("astre").click() }, el("span"));
 let brouillon = { code: "", name: "" };
 /* tout en haut : le titre, ce qu'on fait ici, et la sortie dès que cet appareil retient quelque chose */
-const tete = (titre, sous, bas) => el("header", { cls: "ink" }, el("div", {}, el("a", { cls: "chez", href: "../" }, "Fate’s Hand"), el("h1", {}, titre), el("p", {}, sous)), el("div", { cls: "droite" }, (compte() || lignes().length > 0) && btn("Sign out", "", partir), lune()), bas);
+const tete = (titre, sous, bas) => el("header", { cls: "ink" }, el("div", {}, el("div", { cls: "chemin" }, !DEDANS && el("a", { cls: "chez", href: "../", ...(APP && { target: "_blank", rel: "noopener" }) }, "Fate’s Hand"), el("span", { cls: "marque" }, "Sowlreach")), el("h1", {}, titre), el("p", {}, sous)), el("div", { cls: "droite" }, (compte() || lignes().length > 0) && btn("Sign out", "", partir), lune()), bas);
 function partir() {
   const c = compte();
   card({ title: "Sign out?", sub: c ? c.player : "On this device", body: [el("p", {}, `This device forgets ${c?.role === "dm" ? "your name, the DM key" : c ? "your name, your code" : "the codes, the DM key if it was given"} and the campaigns it opened. Nothing is deleted: signing in brings everything back.`)],
@@ -85,7 +99,7 @@ const ote = (x, nom) => card({ title: `Remove ${nom}?`, sub: "From this device o
 /* la clé du DM retenue avant les comptes : elle ouvre la table */
 const enDM = (x) => outils.entre({ player: x.name, code: x.key || "" });
 const tuileMJ = (x) => el("div", { cls: "p perso mj" }, el("button", { cls: "va", "aria-label": `Open ${x.title} as the DM`, on: () => enDM(x) }, el("span", { cls: "im" }, el("img", { src: "img/back.webp", alt: "" })), el("b", { cls: "nom" }, x.title), el("span", { cls: "quoi" }, "Characters, players, books"), el("span", { cls: "table" }, "Dungeon Master")), el("button", { cls: "oter", "aria-label": `Remove ${x.title} from this device`, on: () => ote(x, x.title) }, "×"));
-const libre = () => el("p", { cls: "libre" }, "No campaign? The ", el("a", { href: BUILDER, target: "_blank", rel: "noopener" }, "builder"), " and the ", el("a", { href: REGLES, target: "_blank", rel: "noopener" }, "rules"), " are open to everyone, with the SRD and Fate’s Hand.");
+const libre = () => el("p", { cls: "libre" }, "No campaign? The ", el("a", { href: BUILDER, "data-fh-widget": "", target: "_blank", rel: "noopener" }, "builder"), " and the ", el("a", { href: REGLES, target: "_blank", rel: "noopener" }, "rules"), " are open to everyone, with the SRD and Fate’s Hand.");
 function accueil(faute = "", porte = "") {
   if (outils.vue) return void outils.vue(faute || porte);
   if (compte()) return void chezSoi({ ...outils, faute });
@@ -95,13 +109,13 @@ function accueil(faute = "", porte = "") {
     !vide && el("div", { cls: "persos" }, mj.map(tuileMJ), persos.map(tuile), el("button", { cls: "perso neuf", on: () => outils.nouveau(null) }, el("span", { cls: "im" }, el("i", {}, "+")), el("b", { cls: "nom" }, "New character"), el("span", { cls: "quoi" }, "Built step by step"))),
     !vide && seConnecter(outils, porte),
     el("details", { cls: "ancienne", open: Boolean(faute) }, el("summary", {}, "I only have a campaign code"), rejoindre(faute, false)),
-    libre(),
+    libre(), fenetre(),
     DEMO && el("div", { cls: "demo" }, "Demo shortcuts. Nothing leaves this browser.", el("div", { cls: "row" },
       DEMO.joueurs.map((j) => essai(`${j.player}, ${j.code}`, () => outils.entre(j))), essai("Eric, with the key", () => outils.entre({ player: "Eric", code: DEMO.key })), essai("A wrong code", () => outils.entre({ player: "Player 1", code: "NOPE" })), essai(`${DEMO.code} + ${DEMO.sansJoueur}`, () => entrer({ code: DEMO.code, name: DEMO.sansJoueur }))))].filter(Boolean));
 }
 /* ce que le compte demande à la porte */
 const outils = {
-  tete, libre, DEMO, local: () => ici, peint: () => dehorsEncore(),
+  tete, libre, fenetre, DEMO, local: () => ici, peint: () => dehorsEncore(),
   accueil, entre: null, // posé par compte.js
   async ouvre(id) {
     moi = compte(); let r; try { r = await appel(moi, "GET", `/sheets/${id}`); } catch { return accueil("The campaign server did not answer. Nothing was changed; try again."); }
@@ -245,6 +259,7 @@ export async function gardePortrait(portrait, leger) {
 export function enclume() {
   const o = ouverte; if (!o) return; const mj = vu?.role === "dm", va = (mot, sous, on) => el("button", { cls: "opt va-la", on }, el("b", {}, mot), el("span", {}, sous));
   open(el("h3", {}, F.nom), el("div", { cls: "st" }, F.cls), el("hr"), va("Level up", F.lvl < 20 ? `To level ${F.lvl + 1}: what it changes, then your choices` : "Undo the last level", monter), mj && va("Cheat", "Only you: name, scores, hit points, skills, by hand", modifier),
+    ETROITE && va("Narrow window", "This sheet alone, at the right of your screen", enFenetre),
     va(mj ? "The table" : "My characters", mj ? "Every character, campaign and player" : "Open another one, or make a new one", sortir), el("p", { cls: "aide", id: "garde-dit" }, ditGarde), el("div", { cls: "row" }, btn("Close", "", close)));
 }
 const auBuilder = () => (ouverte.doc.fiche ? null : () => { close(); aller("#open=" + encodeURIComponent(ouverte.doc.id)); });
@@ -314,13 +329,15 @@ async function pont(id) {
   const o = s && { id: s.id, name: s.name, doc: s.build, brev: s.buildRevision };
   (await import("./niveaux-pont.js")).sert({ id, faute, s, livres: vu?.books || [], etagere: s ? etagere(s) : async () => null, dessine, ecrireDoc: (doc) => ecrireDoc(o, doc), dit: auxParents });
 }
+/* le builder, dans l'app, revient ici sur la liste, quelle que soit la fiche laissée ouverte */
+const LISTE = "#characters", sansAncre = () => history.replaceState(null, "", location.pathname + location.search);
 /** Appelée par la fiche une fois prête : elle attend derrière la porte. */
 export function porte(f) {
   fiche = f;
   /* la même fenêtre, une autre fiche : seule l'adresse change, rien ne se rechargerait */
-  addEventListener("hashchange", () => { if (lien_()) location.reload(); });
+  addEventListener("hashchange", () => { if (lien_()) location.reload(); else if (location.hash === LISTE) { sansAncre(); if (ouverte) sortir(); } });
   if (DEDANS) addEventListener("message", (e) => { if (e.source === parent && e.origin === location.origin && e.data?.fh === "enclume" && ouverte && $("veil").hidden) enclume(); });
-  const demande = lien_();
+  const demande = lien_(); if (location.hash === LISTE) { sansAncre(); reprendra(null); }
   outils.entre = (x) => seConnecter(outils) && outils.entre(x);
   if (demande) { if (!DEDANS) accueil(); addEventListener("focus", relireIci); return void ouvrirParLien(demande); }
   const repris = aReprendre();

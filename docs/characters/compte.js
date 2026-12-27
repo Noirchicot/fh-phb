@@ -68,7 +68,7 @@ function peins(faute = "") {
   const ONGLETS = { Characters: persosDuMJ, Campaigns: campagnes, Players: joueurs, Books: livres };
   const barre = mj && el("div", { cls: "onglets", role: "tablist", "aria-label": "The table" }, Object.keys(ONGLETS).map((t) => el("button", { role: "tab", "aria-selected": String(t === onglet), on: () => { onglet = t; peins(); } }, t)));
   $("accueil").replaceChildren(...[mj ? o.tete("The table", `${chez.name}, Dungeon Master`, barre) : o.tete("My characters", `${chez.name}, ${n} of ${chez.max}`),
-    faute && el("p", { cls: "faute seule", role: "alert" }, faute), ...(mj ? ONGLETS[onglet]() : mesPersos()), ...(mj ? [] : lesIci()), !mj && o.libre()].flat().filter(Boolean));
+    faute && el("p", { cls: "faute seule", role: "alert" }, faute), ...(mj ? ONGLETS[onglet]() : mesPersos()), ...(mj ? [] : lesIci()), !mj && o.libre(), o.fenetre()].flat().filter(Boolean));
 }
 
 /* ── les personnages ── */

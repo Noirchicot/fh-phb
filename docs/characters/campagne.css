@@ -103,8 +103,11 @@
 .mg-cl .ln{min-height:62px}.pop .ln>span:not(.pas-a-pas)>b{display:block;font-size:var(--t1);color:var(--encre);text-align:left}.pop .ln>span>small{display:block;font-size:var(--t0);color:var(--encre2)}
 .mg-plus{margin-top:10px;border-top:1px solid var(--fin)}.mg-plus summary{display:flex;align-items:center;min-height:46px;font:400 20px/1 var(--titre);cursor:pointer}.mg-plus summary::after{content:"+";margin-left:auto;font-size:24px}.mg-plus[open] summary::after{content:"−"}
 .pop .faute:empty{display:none}.pop .ln b>i{font-weight:400;font-style:normal;color:var(--encre2)}
-/* le site, d'où l'on vient */
-.accueil header .chez{display:inline-flex;align-items:center;min-height:32px;margin:-8px 0 -2px;font:600 13px/1 Inter,sans-serif;letter-spacing:.02em;color:inherit;opacity:.72;text-decoration:none}.accueil header .chez::before{content:"‹";margin-right:6px;font-size:17px;line-height:0}.accueil header .chez:hover,.accueil header .chez:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:3px}
+/* le site, d'où l'on vient, puis le nom de l'app où l'on est */
+.chemin{display:flex;align-items:center;gap:14px;margin:-8px 0 -2px;font:600 13px/1 Inter,sans-serif}.chemin .marque{letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.chez{display:inline-flex;align-items:center;min-height:32px;letter-spacing:.02em;color:inherit;opacity:.8;text-decoration:none}.chez::before{content:"‹";margin-right:6px;font-size:17px;line-height:0}.chez:hover,.chez:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:3px}
+.chez+.marque{padding-left:14px;border-left:1px solid color-mix(in srgb,var(--a) 60%,transparent);line-height:15px}
+.libre button{padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px}
 /* ══ Le compte : le joueur chez lui, le DM à sa table ══ */
 .accueil>header{flex-wrap:wrap}.accueil header .droite{display:flex;align-items:center;gap:12px}
 .onglets{flex:1 0 100%;display:flex;gap:4px;margin:4px 0 -17px;overflow-x:auto;scrollbar-width:none}.onglets::-webkit-scrollbar{display:none}

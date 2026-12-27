@@ -20,6 +20,7 @@ import { pageSorts } from "./page-sorts.js";
 import { brancher, pageTraits, liste, parAction, opportunite, tous } from "./page-traits.js";
 import { choisir, sure } from "./portrait.js";
 import { bandeau, brancherCiel, aube, veilleur } from "./ciel.js";
+import { APP, arrete, glisse, place, repliee } from "./volet.js";
 
 const srd = () => F.rules === "srd", GROUPES = () => groupesDe(F.rules), PASSIFS = () => (srd() ? ["Perception", "Insight", "Investigation"] : ["Vigilance", "Delve", "Survival", "Insight", "Investigation"]);
 const COMBAT = ["Attack", "Dash", "Disengage", "Dodge", "Grapple", "Help", "Hide", "Improvise", "Influence", "Magic", "Ready", "Search", "Shove", "Study", "Utilize"];
@@ -173,18 +174,32 @@ function arrange() {
   $("lune").firstChild.textContent = dbl ? "Single screen" : "Double screen";
   rail(); page();
 }
+/* `volet` : la fenêtre de l'app est dépliée ; `fige` : la largeur où la fiche tient sa forme pendant que la fenêtre glisse */
+let volet = Boolean(APP?.deplie), fige = 0, bouge = false;
 function layout() {
-  const w = root.clientWidth, h = innerHeight, can = w >= 820, d = can && (S.mode ? S.mode === "double" : w > h * 1.05), W = d ? 1132 : 560;
+  /* dans l'app, la fenêtre se déplie avec le volet : c'est elle qui fait la place, pas l'inverse */
+  const w = fige || root.clientWidth, h = innerHeight, can = w >= 820, d = (volet && w >= 700) || (can && (S.mode ? S.mode === "double" : w > h * 1.05)), W = d ? 1132 : 560;
   let H = 836 + (veilleur() ? (d ? 6 : 38) : 0), k = Math.min((w - 16) / W, (h - 16) / H);
   if (w < 700) { k = (w - 8) / W; H = Math.max(H, Math.min(940, (h - 16) / k)); }
   else k = Math.min(1.9, Math.max(k, Math.min(d ? 0.8 : 0.9, (w - 16) / W)));
   root.style.setProperty("--k", k.toFixed(4)); root.style.setProperty("--H", H.toFixed(1) + "px"); root.style.setProperty("--kv", Math.max(1, Math.min(1.4, 0.95 / k)).toFixed(3)); root.style.setProperty("--kp", Math.max(0.9, Math.min(k, 1.4)).toFixed(3));
-  $("lune").hidden = !can;
+  $("lune").hidden = !can && !d && !APP?.peut;
   /* une fenêtre qui bouge avant qu'une fiche soit ouverte (un clavier, un écran qu'on tourne) ne dessine rien */
   if (F.nom && d !== dbl) { dbl = d; arrange(); }
 }
-$("lune").onclick = () => { S.mode = dbl ? "single" : "double"; layout(); };
-addEventListener("resize", layout);
+/* la lune : le second écran se déplie, ou se replie (volet.js) */
+$("lune").onclick = async () => {
+  if (bouge) return; bouge = true;
+  const ouvre = !dbl, large = APP?.cible(ouvre); fermer(); fermerDes();
+  if (large) {
+    /* la fiche prend d'abord sa forme à deux écrans, calée à gauche ; la fenêtre l'emporte en glissant, et le bord droit la découvre */
+    volet = true; fige = ouvre ? large : root.clientWidth; root.classList.add("glisse"); layout();
+    const suit = await APP.volet(ouvre); volet = suit === ouvre; fige = 0; root.classList.remove("glisse"); if (!suit && !ouvre) S.mode = "single";
+  } else if (ouvre) { const de = place(); volet = Boolean(APP); S.mode = "double"; layout(); await glisse(de); }
+  else { await glisse(repliee(), true); volet = false; S.mode = "single"; layout(); arrete(); }
+  layout(); bouge = false;
+};
+addEventListener("resize", () => fige || layout());
 
 /* ══ L'ÉTAT ════════════════════════════════════════════════════════════════ */
 /* autant de noms entiers que la ligne en tient, puis le reste en nombre */
@@ -236,7 +251,7 @@ function portrait() {
 function identite() {
   const f = facePetit(); $("face").setAttribute("aria-label", `${F.nom}, open the portrait`); $("face").replaceChildren(f ? el("img", { src: f, alt: "" }) : initiale());
   $("nom").textContent = F.nom; $("esp").replaceChildren(...(F.cls.includes(",") ? [] : [F.esp, el("i")])); $("cls").replaceChildren(...F.cls.split(", ").flatMap((x, i) => [i ? ", " : "", el("span", {}, x)]));
-  document.title = `${F.nom}, Fate’s Hand`;
+  document.title = `${F.nom}, Sowlreach`;
   $("pb").textContent = F.pb; $("ac").textContent = F.ac; $("ecu").setAttribute("aria-label", `Armor Class ${F.ac}, see what makes it`); $("max").textContent = F.max; $("vinit").replaceChildren(num(F.init)); $("init").setAttribute("aria-label", `Roll initiative, ${dit(F.init)}`);
 }
 $("face").onclick = portrait;
