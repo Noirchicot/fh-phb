@@ -2,6 +2,7 @@
    Tant qu'il est ouvert, toucher un bonus de la fiche (compétence, sauvegarde, attaque, dégâts) le met dans la main.
    Eric, 27/12 : « Clic droit sur un item, avantage edge Destiny ou autre en popup » : `prepare` l'ouvre avec ce jet et ses options.
    L'échelle des Edges est celle du livre (Skills & Synergies) : +2, puis Avantage, puis Avantage + 2, et rien au-dessus. */
+import { F, malus } from "./etat.js";
 import { $, el, sg, rnd, show, range, dehors, close } from "./ui.js";
 import { pickerImage } from "./dice3d.js";
 import { habilleEnParchemin } from "./parchemin.js";
@@ -57,7 +58,7 @@ function options() {
 const terme = (d) => (d.n > 1 || d.f === 100 ? d.n : "") + "d" + d.f;
 /* un terme se touche : il passe en négatif, puis il sort. Le d20 et le d100 sortent tout de suite. */
 function termes() {
-  const r = echelle(main.pente, main.edges), t = [], pen = a20() ? c.S.exh : 0;
+  const r = echelle(main.pente, main.edges), t = [], pen = a20() ? malus() : 0;
   const jeton = (texte, dit, on, cls = "") => t.push(el(on ? "button" : "span", { cls: "jt " + cls, "aria-label": dit, on: on && (() => { on(); lire(); }) }, texte));
   main.des.forEach((d, i) => jeton([(d.m ? "− " : i ? "+ " : "") + terme(d), d.f === 20 && r.mode ? el("small", {}, r.mode > 0 ? "Advantage" : "Disadvantage") : ""], `${terme(d)}, tap to ${d.m || d.f >= 20 ? "drop" : "subtract"} it`, () => { if (d.m || d.f >= 20) main.des.splice(main.des.indexOf(d), 1); else d.m = true; }, d.m ? "ko" : ""));
   if (main.jet) jeton([sg(main.jet.mod).replace(/(.)/, "$1 "), el("small", {}, main.jet.nom)], `${main.jet.nom}, tap to drop it`, () => { main.jet = null; });
@@ -83,7 +84,7 @@ function lire() {
 /* ── le jet ── */
 function lancer() {
   if (!main.des.length) return;
-  const m = main, r = a20() ? echelle(m.pente, m.edges) : { mode: 0, plus: 0 }, pen = a20() ? c.S.exh : 0, vus = [];
+  const m = main, r = a20() ? echelle(m.pente, m.edges) : { mode: 0, plus: 0 }, pen = a20() ? malus() : 0, vus = [];
   let t = m.plus + (m.jet ? m.jet.mod : 0) + r.plus - pen, nat = 0;
   for (const d of m.des) for (let i = 0; i < d.n * (m.crit && d.f < 20 ? 2 : 1); i++) {
     const a = d.f < 20 ? Math.max(m.bas, rnd(d.f)) : rnd(d.f), b = d.f === 20 && r.mode ? rnd(20) : null, v = b == null ? a : r.mode > 0 ? Math.max(a, b) : Math.min(a, b);
@@ -123,7 +124,7 @@ function ouvrir() {
     el("div", { cls: "lc-h" }, el("div", { cls: "lc-main", "aria-live": "polite" }), derniere && el("button", { cls: "tch mot", on: () => { main = { ...derniere, des: derniere.des.map((d) => ({ ...d })) }; lire(); } }, "Last roll"), el("button", { cls: "tch mot", on: () => { main = { ...neuve(), des: [] }; lire(); } }, "Clear")),
     el("div", { cls: "lc-ds" }, FACES.map(de)),
     el("div", { cls: "lc-l" }, el("div", { cls: "lc-seg", role: "group", "aria-label": "Advantage" }, seg(-1, "Disadvantage"), seg(0, "Normal"), seg(1, "Advantage")),
-      el("div", { cls: "lc-ed", role: "group", "aria-label": "Edges" }, el("span", { cls: "lc-t" }, "Edge"), [1, 2, 3].map((n) => el("button", { cls: "lc-e", "aria-label": `${n} edge${n > 1 ? "s" : ""}`, on: () => { main.edges = main.edges === n ? n - 1 : n; lire(); } }, el("i"))))),
+      F.rules !== "srd" && el("div", { cls: "lc-ed", role: "group", "aria-label": "Edges" }, el("span", { cls: "lc-t" }, "Edge"), [1, 2, 3].map((n) => el("button", { cls: "lc-e", "aria-label": `${n} edge${n > 1 ? "s" : ""}`, on: () => { main.edges = main.edges === n ? n - 1 : n; lire(); } }, el("i"))))),
     el("div", { cls: "lc-x", role: "group", "aria-label": "Options for this roll" }),
     el("p", { cls: "lc-mot", "aria-live": "polite" }),
     el("div", { cls: "lc-l bas" }, el("div", { cls: "lc-pm", role: "group", "aria-label": "Bonus or malus" }, el("span", { cls: "lc-t" }, "Malus"), pas(-5), pas(-1), el("output", { cls: "lc-plus" }), pas(1), pas(5), el("span", { cls: "lc-t" }, "Bonus")),

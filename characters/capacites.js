@@ -120,4 +120,9 @@ export const EFFETS = {
 export const POINTS = { "College of Lore": { 3: 6 }, Skilled: 6, "Skill Expert": 4 };
 export const LIES = { Barbarian: ["Survival", "Hunting", "Vigilance"], Wizard: ["Arcana", "History", "Investigation", "Medicine", "Nature", "Religion"] };
 /* les sorts d'une lignée, aux niveaux 3 et 5 du personnage */
+/** Ce qu'une espèce ne donne qu'au niveau 5 : le builder ne le met pas sur une fiche de niveau 1. (SRD 5.2.1) */
+export const A_CINQ = [
+  { espece: /Goliath/, du: /^giant-ancestry$/, nom: "Large Form", res: "large", x: "Starting at character level 5, you can change your size to Large as a Bonus Action if you’re in a big enough space. This transformation lasts for 10 minutes or until you end it (no action required). For that duration, you have Advantage on Strength checks, and your Speed increases by 10 feet. Once you use this trait, you can’t use it again until you finish a Long Rest." },
+  { espece: /Dragonborn/, du: /^breath-weapon$/, nom: "Draconic Flight", res: "wings", x: "When you reach character level 5, you can channel draconic magic to give yourself temporary flight. As a Bonus Action, you sprout spectral wings on your back that last for 10 minutes or until you retract the wings (no action required) or have the Incapacitated condition. During that time, you have a Fly Speed equal to your Speed. Your wings appear to be made of the same energy as your Breath Weapon. Once you use this trait, you can’t use it again until you finish a Long Rest." },
+];
 export const LIGNEES = { Drow: ["Faerie Fire", "Darkness"], "High Elf": ["Detect Magic", "Misty Step"], "Wood Elf": ["Longstrider", "Pass without Trace"], Abyssal: ["Ray of Sickness", "Hold Person"], Chthonic: ["False Life", "Ray of Enfeeblement"], Infernal: ["Hellish Rebuke", "Darkness"] };

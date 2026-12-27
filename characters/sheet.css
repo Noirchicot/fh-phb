@@ -57,8 +57,8 @@ h2,.h2{font-size:17px;font-weight:700;color:var(--text);letter-spacing:.03em}
 .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 16px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--li,var(--case));color:var(--te,var(--text));font-size:17px;text-decoration:none;white-space:nowrap;transition:background .12s}
 .btn.ok{--li:color-mix(in srgb,var(--vert) 62%,transparent);--te:var(--vert)}.btn.ko{--li:color-mix(in srgb,var(--rouge) 62%,transparent);--te:var(--rouge)}
 .ln-b{display:flex;align-items:center;gap:7px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--fin);text-align:left;line-height:1;transition:background .12s}
-:is(.btn:not(:disabled),.r,.ln-b,.sk,.tabs button,.grp button,.fil button,.sw button,.camp,.cds,.slot):active{background:color-mix(in srgb,var(--text) 12%,transparent)}
-@media(hover:hover){:is(.btn:not(:disabled),button.r,.ln-b,.camp):hover{background:color-mix(in srgb,var(--text) 6%,transparent);box-shadow:inset 0 0 0 1.2px var(--li,var(--soft))}.sk:not(.tr):hover .r{background:color-mix(in srgb,var(--text) 8%,transparent)}}
+:is(.btn:not(:disabled),.r,.ln-b,.sk,.tabs button,.grp button,.fil button,.sw button,.cds,.slot):active{background:color-mix(in srgb,var(--text) 12%,transparent)}
+@media(hover:hover){:is(.btn:not(:disabled),button.r,.ln-b):hover{background:color-mix(in srgb,var(--text) 6%,transparent);box-shadow:inset 0 0 0 1.2px var(--li,var(--soft))}.sk:not(.tr):hover .r{background:color-mix(in srgb,var(--text) 8%,transparent)}}
 .btn:disabled{opacity:.45;cursor:default}
 /* la maîtrise se lit au noir : pointillé, moitié, plein */
 .rd{width:10px;height:10px;border-radius:50%;border:1.3px dotted var(--faible);flex:none}
@@ -93,8 +93,6 @@ h1{font:700 27px/1 var(--titre);letter-spacing:.015em;white-space:nowrap}
 .tile{flex-direction:column;gap:2px;width:60px;height:52px;padding:0}
 .tile span:not(.enc){font-size:15px;letter-spacing:.02em}.tile .enc{width:26px;height:26px;background:var(--soft)}
 .gl{width:26px;height:26px;fill:var(--soft)}.gl .st{fill:none;stroke:var(--soft);stroke-width:1.5;stroke-linecap:round}
-.camp{width:72px;height:52px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--case);display:grid;align-content:center;gap:5px;text-align:center;font-family:var(--titre);line-height:1;white-space:nowrap}
-.camp span{font-size:14px;color:var(--soft)}.camp b{font-size:16px;font-weight:400;letter-spacing:.01em}
 .astre,.lune{width:44px;height:44px;border-radius:50%;flex:none;font-size:11.5px;font-weight:700;box-shadow:0 0 5px 0 rgba(255,255,255,.22)}
 .astre{background:url(img/croissant.webp) center/contain;color:#f4f3f8;margin-left:2px}
 .astre span::before{content:"Night"}

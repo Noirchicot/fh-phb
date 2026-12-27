@@ -3,11 +3,10 @@ import { pickerImage } from "./dice3d.js";
 import { $, el, rnd, sg, show, card, close, btn, prose } from "./ui.js";
 import ARCANES from "./arcanes.js";
 import { F } from "./etat.js";
+import { DES as SIDES, potency, slots } from "./destinee.js";
 
-const SIDES = [4, 6, 8, 10, 12], OPEN_AT = [1, 5, 8, 10, 12];
+const OPEN_AT = [1, 5, 8, 10, 12];
 const TRACKER = "https://noirchicot.github.io/fh-phb/destiny/", CHAOS = "https://noirchicot.github.io/fh-phb/chapters/chaos-tables/";
-const potency = (s) => (s <= 4 ? 1 : s <= 7 ? 2 : s <= 9 ? 3 : s <= 11 ? 4 : s <= 13 ? 5 : 6);
-const slots = (s) => Math.min(5, potency(s));
 export const D = { score: 1, pts: 1, dice: [], vibs: [], power: true, born: false, open: false, tab: 0, log: [], groupe: 4 };
 /* sans Arcane encore : le dos de la carte, ni pouvoir ni Vibration */
 /* un personnage peut n'avoir aucun Arcane : il garde ses Points et ses dés, sans pouvoir ni Vibrations */
@@ -76,7 +75,7 @@ export function useDie(i) {
   if (!D.dice[i]) return info(`d${s} is spent`, "Destiny Dice", "It comes back when your Points rise to or past an even number. Put it back by hand only to correct a mistake.", [btn("Put it back", "info", () => { D.dice[i] = true; paintDestiny(); close(); }), btn("Cancel", "", close)]);
   info(`Destiny d${s}`, `You have ${D.pts} Point${D.pts === 1 ? "" : "s"}`, "Roll after seeing the d20, before the GM gives the verdict. The bonus you roll is the price you pay.\n1: you may accept the failure for 1 Point, or invoke Chaos. Highest face: the test counts as a Natural 20 for 1 Point.", [btn(`Roll the d${s}`, "ok", () => { close(); roll(i); }), btn("Cancel", "", close)]);
 }
-export const enMain = () => SIDES.map((s, i) => ({ i, s })).filter(({ i }) => D.dice[i]);
+export const enMain = () => F.rules === "srd" ? [] : SIDES.map((s, i) => ({ i, s })).filter(({ i }) => D.dice[i]);
 /** Le dé choisi dans les options d'un jet : il suit le d20 et s'ajoute à son total. */
 export const ajouteDestin = (i, nom, total) => D.dice[i] && roll(i, { nom, total });
 function roll(i, test) {
