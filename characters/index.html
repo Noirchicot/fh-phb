@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" class="seuil">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="img/croissant.webp">
+<title>My characters, Fate’s Hand</title>
+<meta name="description" content="Your Fate’s Hand character sheets: open them with your campaign code, or create a new character.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="cadre.js"></script>
+<link rel="stylesheet" href="dice3d.css">
+<link rel="stylesheet" href="builder-gear.css">
+<link rel="stylesheet" href="sheet.css">
+<link rel="stylesheet" href="campagne.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+
+<main class="accueil" id="accueil" aria-label="My characters"></main>
+<div class="app" id="app">
+<section class="main" id="main">
+  <nav class="rail ink" id="rail" aria-label="Screens">
+    <button class="d20" id="d20" aria-label="Choose dice to roll"></button>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <button class="lune" id="lune"><span></span></button>
+  </nav>
+
+  <header class="head ink">
+    <button class="face" id="face"></button>
+    <div class="who"><h1 id="nom"></h1><p><span id="esp"></span><span id="cls"></span></p></div>
+    <a id="manage" data-fh-widget class="btn tile" href="https://noirchicot.github.io/fhpc/ui/builder/index.html"><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 7.2h5.3V5.5H21v1.8c0 2.9-2.7 4.5-5.6 4.9v2.3c1.7.4 2.9 1.5 3.2 3.5H7.7c.3-2 1.5-3.1 3.2-3.5v-2.2C6.7 11.9 3.5 10.3 2.5 7.2z"/></svg><span>Manage</span></a>
+    <button class="btn tile" id="short"><span class="enc" style="-webkit-mask-image:url(img/ico-short-rest.webp);mask-image:url(img/ico-short-rest.webp)" aria-hidden="true"></span><span>Short Rest</span></button>
+    <button class="btn tile" id="long"><span class="enc" style="-webkit-mask-image:url(img/ico-long-rest.webp);mask-image:url(img/ico-long-rest.webp)" aria-hidden="true"></span><span>Long Rest</span></button>
+    <button class="camp" id="camp"><span id="garde" role="status">Campaign</span><b>Fate’s Hand</b></button>
+    <button class="astre" id="astre" aria-label="Switch between day and night"><span></span></button>
+  </header>
+
+  <section class="abil" id="abil" aria-label="Abilities and saving throws"></section>
+
+  <section class="vital" id="vital">
+    <div class="p stat"><span class="lb">Proficiency</span><b class="big"><i>+</i><span id="pb"></span></b><span class="cap">Bonus</span></div>
+    <div class="p stat"><span class="lb">Walking</span><b class="big"><span id="speed"></span><small>ft.</small></b><span class="cap">Speed</span></div>
+    <button class="stat hex" id="init"><span class="enc" style="-webkit-mask-image:url(img/ico-initiative.webp);mask-image:url(img/ico-initiative.webp)" aria-hidden="true"></span><span class="lb">Initiative</span><b class="r" id="vinit"></b></button>
+    <div class="stat ecu"><span class="lb">Armor</span><b class="big" id="ac"></b><span class="cap">Class</span></div>
+    <div class="p hp" aria-label="Hit Points">
+      <div class="hpc">
+        <button class="btn sm ok" id="heal"><span class="enc" style="-webkit-mask-image:url(img/ico-heal.webp);mask-image:url(img/ico-heal.webp)" aria-hidden="true"></span>Heal</button>
+        <button class="btn sm" id="keys" aria-label="Open the Hit Points keypad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 1l3 3l-3 3l-3-3z"/><path d="M12 1l3 3l-3 3l-3-3z"/><path d="M20 1l3 3l-3 3l-3-3z"/><path d="M4 9l3 3l-3 3l-3-3z"/><path d="M12 9l3 3l-3 3l-3-3z"/><path d="M20 9l3 3l-3 3l-3-3z"/><path d="M4 17l3 3l-3 3l-3-3z"/><path d="M12 17l3 3l-3 3l-3-3z"/><path d="M20 17l3 3l-3 3l-3-3z"/></svg></button>
+        <button class="btn sm ko" id="hurt"><span class="enc" style="-webkit-mask-image:url(img/ico-damage.webp);mask-image:url(img/ico-damage.webp)" aria-hidden="true"></span>Damage</button>
+      </div>
+      <div class="hpn" id="life">
+        <div><span>Current</span><b id="hp"></b></div><em>/</em>
+        <div><span>Max</span><b id="max"></b></div>
+        <div class="tmp"><span>Temp</span><button id="temp" aria-label="Temporary Hit Points, open the keypad">0</button></div>
+        <div class="bar"><i id="bar"></i><u id="ghost"></u><s id="grip"></s></div>
+        <div class="hpf"><strong>Hit Points</strong><span>Hit Dice <b id="hd"></b></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="duo">
+    <div class="p tab"><h2>Proficiencies &amp; Training</h2><div id="prof"></div></div>
+    <div class="p tab def"><h2>Defenses &amp; Conditions</h2><div id="defs"></div>
+      <button id="insp" class="slot" aria-pressed="false" aria-label="Heroic Inspiration"><span>Heroic Inspiration</span><img src="img/back.webp" alt=""></button>
+    </div>
+  </section>
+
+  <button class="p res" id="res" aria-label="Spell slots and limited uses, open to change them"></button>
+  <section class="dest" id="dest" aria-label="Destiny"></section>
+  <section class="dpan" id="dpan" aria-label="Destiny Tracker" hidden></section>
+  <section class="p skills" id="skills" aria-label="Skills"></section>
+</section>
+<aside class="side" id="side" aria-label="Second screen"></aside>
+<button class="mat ink" id="mat" hidden aria-label="Dismiss the roll">
+  <span class="dice" id="dice"></span>
+  <span class="txt"><b id="rl"></b><span id="rf"></span></span>
+  <output id="rt" aria-live="polite"></output>
+</button>
+<div class="mat ink avis" id="avis" role="status" hidden></div>
+</div>
+<div class="page" id="page" role="tabpanel"></div>
+
+<p class="srd">Rules text from the System Reference Document 5.2.1 by Wizards of the Coast LLC, <a href="https://creativecommons.org/licenses/by/4.0/legalcode">CC BY 4.0</a>. Your code and name go to the campaign server and nowhere else; characters in no campaign stay in this browser.</p>
+
+
+<div class="veil" id="veil" hidden><div class="pop" id="pop" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+
+<script src="../javascripts/fh-widget.js"></script>
+<script type="module" src="sheet.js"></script>
+</body>
+</html>

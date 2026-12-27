@@ -1,0 +1,35 @@
+/* Les capacités : classe, sous-classe, espèce, dons. Celles qui se comptent portent leurs losanges et leur jet. */
+import { el, card, close, btn, prose, show, avis } from "./ui.js";
+import { F, S, uses, left, spent, spend } from "./etat.js";
+import { damage, fmt, optDegats } from "./jets.js";
+import { avec } from "./menu.js";
+import TRAITS from "./traits.js";
+
+let outils = null; // { pips, redessiner }
+export const brancher = (o) => { outils = o; };
+export const tous = () => F.traits.flatMap(([, l]) => l);
+
+function carte([n, sub, o = {}]) {
+  const t = TRAITS[o.x || n], r = o.res && uses(o.res), reste = r && left(o.res), prix = o.cout || 1, fait = (f) => () => { f(); close(); outils.redessiner(); }, acts = [];
+  if (o.rage) acts.push(S.rage ? btn("End the Rage", "ko", fait(() => { S.rage = false; })) : btn("Rage", "ok", fait(() => { spend("rage"); S.rage = true; S.conc = null; }), !reste));
+  else if (o.heal) acts.push(btn(`Use it, ${fmt(o.heal)}`, "ok", fait(() => { spend(o.res); S.hp = Math.min(F.max, S.hp + damage(n, o.heal, "healing")); }), !reste));
+  else if (o.roll) acts.push(avec(btn(`${r ? "Use it, " : "Roll "}${fmt(o.roll)}`, "ok", fait(() => { if (r) spend(o.res); damage(n, o.roll.slice(0, 3), o.roll[3]); }), r && !reste), () => optDegats(n, o.roll)));
+  else if (o.font) acts.push(...[[1, 2], [2, 3]].map(([niv, c]) => btn(`Level ${niv} slot, ${c} points`, "ok", fait(() => { spend("sp", c); S.slots[niv - 1]--; }), reste < c || !S.slots[niv - 1])));
+  else if (r) acts.push(btn(prix > 1 ? `Spend ${prix}` : "Use one", "ok", fait(() => { spend(o.res, prix); if (o.temp) S.temp = Math.max(S.temp, o.temp); if (o.pact) S.pact = Math.max(0, S.pact - 1); }), reste < prix));
+  card({ title: n, sub: [sub, t.own && "in our own words"].filter(Boolean).join(", "), facts: r ? [[r.n, `${reste} of ${r.max}`], ...(o.temp ? [["Temporary Hit Points", o.temp]] : [])] : null, body: prose(t.x), log: true, acts: [...acts, btn("Close", "", close)] });
+}
+/** Une ligne : le nom ouvre la carte ; un compteur se touche tout de suite. */
+export const ligne = (t) => {
+  const [n, sub, o = {}] = t, r = o.res && uses(o.res), ouvre = () => carte(t), on = o.rage && S.rage;
+  return avec(el("div", { cls: (r ? "large" : "") + (on ? " vit" : "") }, el("button", { cls: "nw", on: ouvre }, n, el("small", {}, on ? "Raging: +2 damage with Strength, Resistance to weapon damage" : sub)), r && compteur(o.res)), ouvre);
+};
+export function compteur(k) {
+  const r = uses(k);
+  if (r.max < 5) return outils.pips(r.max, spent(k), (v) => { S.used[k] = v; }, r.n);
+  const pas = (n, mot) => el("button", { cls: "tch", "aria-label": `${mot} ${r.n}`, disabled: n > 0 ? !left(k) : !spent(k), on: () => { spend(k, n); outils.redessiner(); } }, n > 0 ? "−" : "+");
+  return el("span", { cls: "pas-a-pas" }, pas(1, "Spend one of"), el("b", {}, `${left(k)}/${r.max}`), pas(-1, "Give back one of"));
+}
+export const liste = (l) => el("div", { cls: "slots trs" }, l.map(ligne));
+export const pageTraits = () => F.traits.map(([titre, l]) => [el("h2", {}, titre), liste(l)]).flat();
+export const parAction = (a) => tous().filter(([, , o]) => o?.a === a);
+export const opportunite = () => el("div", { cls: "slots trs" }, ligne(["Opportunity Attack", "Reaction, one melee attack"]));
