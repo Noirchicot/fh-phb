@@ -1,43 +1,63 @@
 /* ══ LA PORTE DE LA CAMPAGNE ═══════════════════════════════════════════════════
    Eric, 27/12 : « Code de campagne, nom du personnage = accès à la fiche. Code de campagne, nom du DM =
    accès à toutes les fiches. » Ce fichier demande le code et le nom, ouvre la fiche, puis enregistre l'état
-   de jeu au serveur quand il change. Il ne connaît aucune règle d'accès : c'est le serveur qui répond. */
-import { $, el, open, close, btn, card } from "./ui.js";
+   de jeu au serveur quand il change. Il ne connaît aucune règle d'accès : c'est le serveur qui répond.
+   Le même jour, 13:43 : « le DM décide du nom du joueur et du code perso ». Qui se connecte ainsi a un compte (compte.js) ;
+   le code de campagne et le nom du personnage n'ouvrent plus que les fiches sans joueur. */
+import { $, el, open, close, btn, card, journal } from "./ui.js";
 import { appel, table, DEMO } from "./transport.js";
 import { S, F } from "./etat.js";
 import { sure } from "./portrait.js";
-import { lignes, retiens, oublie, entreDans, sors } from "./carnet.js";
+import { lignes, retiens, oublie, entreDans, naissance, compte, deconnecte } from "./carnet.js";
+import { champ, chezSoi, seConnecter } from "./compte.js";
 import { ficheDe, persosIci } from "./du-builder.js";
+import { joue } from "./regles-jeu.js";
+import { applique, ecranModifie } from "./modifie.js";
+import { aRejouer, classesDites, lisJournal, sansNiveaux } from "./journal.js";
+import { G } from "./coffre.js";
 import SORTS from "./sorts.js";
-import TRAITS from "./traits.js";
 
 const BUILDER = "https://noirchicot.github.io/fhpc/ui/builder/index.html", REGLES = "https://noirchicot.github.io/fh-phb/";
 /* le builder s'ouvre comme partout sur le site : dans sa fenêtre, à sa taille (fh-widget.js) ; un onglet sur iPad */
-const aller = (ou) => { const a = el("a", { href: BUILDER + ou, "data-fh-widget": "", ...(DEMO ? { target: "_blank", rel: "noopener" } : {}) }); document.body.append(a); a.click(); a.remove(); };
+const aller = (ou) => { if (DEDANS) return void auxParents("au-builder"); const a = el("a", { href: BUILDER + ou, "data-fh-widget": "", ...(DEMO ? { target: "_blank", rel: "noopener" } : {}) }); document.body.append(a); a.click(); a.remove(); };
 const lien = (mot, href) => el("a", { cls: "btn info", href, target: "_blank", rel: "noopener" }, mot);
 const mots = (slug) => slug && slug.split("-").map((m) => m[0].toUpperCase() + m.slice(1)).join(" ");
 const qui = (r) => [mots(r.species), mots(r.class), r.level && `level ${r.level}`].filter(Boolean).join(", ") || "Just created";
 
 let fiche = null;                 // { start, etat } : ce que la fiche nous tend
-let moi = null;                   // { code, name, key } : ce que la personne a dit
+let moi = null;                   // { player, code } : son compte ; ou { code, name, key } : l'ancienne porte
 let vu = null;                    // la dernière réponse du serveur
-let ouverte = null;               // la fiche ouverte : { name, doc, brev, rev, texte, local }
+let ouverte = null;               // la fiche ouverte : { id, name, doc, brev, rev, texte, local }
+/* où vit la fiche ouverte : par son numéro dans un compte, par son nom à l'ancienne porte */
+const ici_ = (o, quoi) => `/sheets/${moi.player ? o.id : encodeURIComponent(o.name)}/${quoi}`;
 /* la page se recharge entre deux fiches, et revient du builder par « Retour » : ce qui était ouvert se rouvre */
 const PORTE = "fh-porte";
 const reprendra = (x) => { try { x ? sessionStorage.setItem(PORTE, JSON.stringify(x)) : sessionStorage.removeItem(PORTE); } catch { /* la porte se redemandera */ } };
 const aReprendre = () => { if (performance.getEntriesByType("navigation")[0]?.type === "navigate") return null; try { return JSON.parse(sessionStorage.getItem(PORTE)); } catch { return null; } };
+/* le builder (fhpc, sheet-hub.mjs) ouvre une fiche par son adresse : #open=<id>, suivi de « &builder » quand elle est
+   dans son Sheet, et de « &anvil » pour l'enclume. Là, elle lui rend la main au lieu de changer de page. Avec « &levels »,
+   elle ne montre rien : elle compte les niveaux pour les écrans du builder (niveaux-pont.js). */
+const lien_ = () => { const m = /^#open=([^&]+)(&builder)?(&anvil)?(&levels)?$/.exec(location.hash); try { return m && { id: decodeURIComponent(m[1]), enclume: Boolean(m[3]), niveaux: Boolean(m[4]) }; } catch { return null; } };
+const DEDANS = window.parent !== window && /&builder/.test(location.hash), auxParents = (fh, plus) => parent.postMessage({ fh, ...plus }, location.origin);
 const dehorsEncore = () => document.documentElement.classList.contains("seuil");
 
 /* ── l'accueil « My characters » ──
    Eric, 27/12 : « au lieu de create character, mets plutôt my characters dans le menu du site », puis « remodifie
    l'accueil derrière ». Qui revient trouve ses personnages d'abord, à un toucher ; qui arrive trouve la campagne d'abord. */
-const champ = (nom, attrs, aide) => { const i = el("input", { autocomplete: "off", spellcheck: "false", ...attrs }); return [i, el("label", { cls: "champ" }, nom, i, aide && el("small", {}, aide))]; };
 const lune = () => el("button", { cls: "astre", id: "astre2", "aria-label": "Switch between day and night", on: () => $("astre").click() }, el("span"));
 let brouillon = { code: "", name: "" };
+/* tout en haut : le titre, ce qu'on fait ici, et la sortie dès que cet appareil retient quelque chose */
+const tete = (titre, sous, bas) => el("header", { cls: "ink" }, el("div", {}, el("a", { cls: "chez", href: "../" }, "Fate’s Hand"), el("h1", {}, titre), el("p", {}, sous)), el("div", { cls: "droite" }, (compte() || lignes().length > 0) && btn("Sign out", "", partir), lune()), bas);
+function partir() {
+  const c = compte();
+  card({ title: "Sign out?", sub: c ? c.player : "On this device", body: [el("p", {}, `This device forgets ${c?.role === "dm" ? "your name, the DM key" : c ? "your name, your code" : "the codes, the DM key if it was given"} and the campaigns it opened. Nothing is deleted: signing in brings everything back.`)],
+    acts: [btn("Stay", "", close), btn("Sign out", "ko", () => { deconnecte(); outils.vue = null; reprendra(null); moi = null; vu = null; brouillon = { code: "", name: "" }; close(); accueil(); })] });
+}
+/* l'ancienne porte, pour les fiches qui n'ont pas encore de joueur */
 function rejoindre(faute, seul) {
   const [code, lc] = champ("Campaign code", { value: brouillon.code, autocapitalize: "characters", maxlength: 24 });
-  const [nom, ln] = champ("Your name", { value: brouillon.name, maxlength: 60 });
-  const f = el("form", { cls: "p rejoindre" }, el("h2", {}, "Join a campaign"), el("p", {}, "The code comes from your DM. Then your character’s first name, or the DM’s own name."),
+  const [nom, ln] = champ("Character’s name", { value: brouillon.name, maxlength: 60 });
+  const f = el("form", { cls: "p rejoindre" }, el("h2", {}, "Open with a campaign code"), el("p", {}, "For a character that has no player yet: the campaign’s code, then the character’s first name."),
     el("div", { cls: "champs" }, lc, ln, el("button", { cls: "btn ok", type: "submit" }, "Open")), faute && el("p", { cls: "faute", role: "alert" }, faute));
   f.addEventListener("submit", (e) => { e.preventDefault(); brouillon = { code: code.value, name: nom.value }; if (!code.value.trim() || !nom.value.trim()) return accueil("Both the code and the name are needed."); entrer(brouillon); });
   if (faute || seul) setTimeout(() => (code.value && !faute.includes("code") ? nom : code).focus({ preventScroll: true }));
@@ -45,7 +65,7 @@ function rejoindre(faute, seul) {
 }
 /* une carte par personnage : le portrait, le nom, la classe, la table où il joue */
 function tuile(x) {
-  const s = x.sheet, face = sure(s.face), va = () => (x.local ? ouvrirIci(s.id) : entrer(x));
+  const s = x.sheet, face = sure(s.face), va = () => (x.local ? ouvrirIci(s.id) : x.role === "dm" ? enDM(x) : entrer(x));
   return el("div", { cls: "p perso", style: `--ton:${fhTon.couleur(s.ton || "Bronze")}` },
     el("button", { cls: "va", "aria-label": `Open ${s.name}`, on: va }, el("span", { cls: "im" }, face ? el("img", { src: face, alt: "" }) : el("b", { cls: "mono" }, s.name[0])), el("b", { cls: "nom" }, s.name), el("span", { cls: "quoi" }, s.quoi), el("span", { cls: "table" }, x.title)),
     !x.tenu && el("button", { cls: "oter", "aria-label": `Remove ${s.name} from this device`, on: () => ote(x, s.name) }, "×"));
@@ -56,53 +76,54 @@ function lesPersos(l) {
   const joues = l.filter((x) => x.role === "player" && x.sheet).map((x) => ({ ...x, tenu: ici.some((p) => p.doc.id === x.sheet.id) }));
   const seuls = ici.filter((p) => !joues.some((x) => x.sheet.id === p.doc.id)).map(({ doc, code }) => {
     const mj = code && l.find((x) => x.role === "dm" && x.code === code), sheet = { id: doc.id, name: doc.name, quoi: ditDe(doc, avecNiveaux(doc).fiche || ficheDe(doc)), face: null };
-    return mj ? { ...mj, sheet, ouvre: doc.name, tenu: true } : { local: true, tenu: true, title: "Only on this device", sheet };
+    return mj ? { ...mj, sheet, tenu: true } : { local: true, tenu: true, title: "Only on this device", sheet };
   });
   return [...joues, ...seuls];
 }
 const ote = (x, nom) => card({ title: `Remove ${nom}?`, sub: "From this device only", body: [el("p", {}, "The sheet stays in the campaign. The same code and name bring it back.")], acts: [btn("Remove", "ko", () => { oublie(x); close(); accueil(); }), btn("Keep", "", close)] });
-const tuileMJ = (x) => el("div", { cls: "p perso mj" }, el("button", { cls: "va", "aria-label": `Open ${x.title} as the DM`, on: () => entrer(x) }, el("span", { cls: "im" }, el("img", { src: "img/back.webp", alt: "" })), el("b", { cls: "nom" }, x.title), el("span", { cls: "quoi" }, "All sheets, books, names"), el("span", { cls: "table" }, "Dungeon Master")), el("button", { cls: "oter", "aria-label": `Remove ${x.title} from this device`, on: () => ote(x, x.title) }, "×"));
-function accueil(faute = "") {
-  const l = lignes(), persos = lesPersos(l), mj = l.filter((x) => x.role === "dm"), vide = !l.length && !persos.length;
-  const essai = (mot, v) => el("button", { type: "button", on: () => entrer(v) }, mot), campagne = rejoindre(faute, vide);
-  $("accueil").replaceChildren(...[el("header", { cls: "ink" }, el("div", {}, el("a", { cls: "chez", href: "../" }, "Fate’s Hand"), el("h1", {}, "My characters"), el("p", {}, vide ? "Your sheets will wait for you here" : "Tap one to open its sheet")), lune()),
-    vide && campagne,
-    el("div", { cls: "persos" }, mj.map(tuileMJ), persos.map(tuile), el("button", { cls: "perso neuf", on: nouveau }, el("span", { cls: "im" }, el("i", {}, "+")), el("b", { cls: "nom" }, "New character"), el("span", { cls: "quoi" }, "Built step by step"))),
-    !vide && campagne,
-    el("p", { cls: "libre" }, "No campaign? The ", el("a", { href: BUILDER, target: "_blank", rel: "noopener" }, "builder"), " and the ", el("a", { href: REGLES, target: "_blank", rel: "noopener" }, "rules"), " are open to everyone, with the SRD and Fate’s Hand."),
+/* la clé du DM retenue avant les comptes : elle ouvre la table */
+const enDM = (x) => outils.entre({ player: x.name, code: x.key || "" });
+const tuileMJ = (x) => el("div", { cls: "p perso mj" }, el("button", { cls: "va", "aria-label": `Open ${x.title} as the DM`, on: () => enDM(x) }, el("span", { cls: "im" }, el("img", { src: "img/back.webp", alt: "" })), el("b", { cls: "nom" }, x.title), el("span", { cls: "quoi" }, "Characters, players, books"), el("span", { cls: "table" }, "Dungeon Master")), el("button", { cls: "oter", "aria-label": `Remove ${x.title} from this device`, on: () => ote(x, x.title) }, "×"));
+const libre = () => el("p", { cls: "libre" }, "No campaign? The ", el("a", { href: BUILDER, target: "_blank", rel: "noopener" }, "builder"), " and the ", el("a", { href: REGLES, target: "_blank", rel: "noopener" }, "rules"), " are open to everyone, with the SRD and Fate’s Hand.");
+function accueil(faute = "", porte = "") {
+  if (outils.vue) return void outils.vue(faute || porte);
+  if (compte()) return void chezSoi({ ...outils, faute });
+  const l = lignes(), persos = lesPersos(l), mj = l.filter((x) => x.role === "dm"), vide = !l.length && !persos.length, essai = (mot, f) => el("button", { type: "button", on: f }, mot);
+  $("accueil").replaceChildren(...[tete("My characters", vide ? "Your sheets will wait for you here" : "Tap one to open its sheet"),
+    vide && seConnecter(outils, porte),
+    !vide && el("div", { cls: "persos" }, mj.map(tuileMJ), persos.map(tuile), el("button", { cls: "perso neuf", on: () => outils.nouveau(null) }, el("span", { cls: "im" }, el("i", {}, "+")), el("b", { cls: "nom" }, "New character"), el("span", { cls: "quoi" }, "Built step by step"))),
+    !vide && seConnecter(outils, porte),
+    el("details", { cls: "ancienne", open: Boolean(faute) }, el("summary", {}, "I only have a campaign code"), rejoindre(faute, false)),
+    libre(),
     DEMO && el("div", { cls: "demo" }, "Demo shortcuts. Nothing leaves this browser.", el("div", { cls: "row" },
-      DEMO.noms.map((n) => essai(n, { code: DEMO.code, name: n })), essai("Someone else", { code: DEMO.code, name: "Sorrel" }), essai("Eric, no key", { code: DEMO.code, name: "Eric" }), essai("Eric, with the key", { code: DEMO.code, name: "Eric", key: DEMO.key })))].filter(Boolean));
+      DEMO.joueurs.map((j) => essai(`${j.player}, ${j.code}`, () => outils.entre(j))), essai("Eric, with the key", () => outils.entre({ player: "Eric", code: DEMO.key })), essai("A wrong code", () => outils.entre({ player: "Player 1", code: "NOPE" })), essai(`${DEMO.code} + ${DEMO.sansJoueur}`, () => entrer({ code: DEMO.code, name: DEMO.sansJoueur }))))].filter(Boolean));
 }
-/* un nouveau personnage naît dans le builder, dans une campagne ou seul : c'est la campagne où l'on est qui le lui dit */
-function nouveau() {
-  const tables = [...new Map(lignes().sort((a, b) => (a.role === "dm") - (b.role === "dm")).map((x) => [x.code, x])).values()]; // le DM y crée en DM
-  card({ title: "New character", sub: "Where will they play?", body: [el("p", {}, tables.length ? "In a campaign, the sheet is saved there, its DM can read it, and the books they shared are open to you." : "Join your campaign first and the character is saved there, with the books your DM shared. Or build one on its own.")],
-    acts: [...tables.map((x) => btn(`In ${x.title}`, "ok", () => dansLaCampagne(x))), btn("On its own", "info", () => { close(); sors(); aller("#new"); }), btn("Cancel", "", close)] });
-}
-function dansLaCampagne(x) {
-  if (x.role === "dm") { close(); entreDans(x); return aller("#new"); }
-  const [nom, ln] = champ("Character’s name", { maxlength: 60 }, "The name your DM is waiting for."), f = el("form", {}, ln, el("div", { cls: "row" }, el("button", { cls: "btn ok", type: "submit" }, "Continue"), btn("Cancel", "", close)));
-  f.addEventListener("submit", (e) => { e.preventDefault(); if (nom.value.trim()) { close(); entrer({ code: x.code, name: nom.value }); } });
-  open(el("h3", {}, `New character in ${x.title}`), el("hr"), f); nom.focus({ preventScroll: true });
-}
-/* la clé du DM, demandée une fois par appareil */
-function demandeCle(faute = "") {
-  const [k, lk] = champ("DM key", { type: "password", autocomplete: "current-password" }, "Asked once on each device."), f = el("form", {}, lk, faute && el("p", { cls: "faute", role: "alert" }, faute), el("div", { cls: "row" }, el("button", { cls: "btn ok", type: "submit" }, "Open"), btn("Cancel", "", close)));
-  f.addEventListener("submit", (e) => { e.preventDefault(); entrer({ ...moi, key: k.value }); });
-  open(el("h3", {}, "Dungeon Master"), el("div", { cls: "st" }, `Campaign ${moi.code}`), el("hr"), f); k.focus({ preventScroll: true });
-}
+/* ce que le compte demande à la porte */
+const outils = {
+  tete, libre, DEMO, local: () => ici, peint: () => dehorsEncore(),
+  accueil, entre: null, // posé par compte.js
+  async ouvre(id) {
+    moi = compte(); let r; try { r = await appel(moi, "GET", `/sheets/${id}`); } catch { return accueil("The campaign server did not answer. Nothing was changed; try again."); }
+    if (!r.ok) return accueil(r.body.error);
+    vu = r.body; table.code = vu.campaign?.code || null; montrer(vu.sheet);
+  },
+  ouvreIci: (id) => ouvrirIci(id), dit: (doc) => ditDe(doc, avecNiveaux(doc).fiche || ficheDe(doc)), document: (doc) => avecNiveaux(doc),
+  /* la page qui prend la place de l'accueil : la création d'un personnage (compte.js), ou rien */
+  vue: null, nouveau: null,
+  /* le builder s'ouvre avec ces choix, et y range le personnage qu'il crée ; la démo, elle, le crée sans lui */
+  builder: (choix) => { naissance(choix); aller("#new"); },
+};
 async function entrer(v) {
   moi = { code: v.code.trim().toUpperCase(), name: v.name.trim(), key: v.key || "" }; table.code = moi.code;
   let r; try { r = await appel(moi, "GET", ""); } catch { return accueil("The campaign server did not answer. Nothing was changed; try again."); }
-  if (r.status === 401) return demandeCle(r.body.needKey ? "" : "This is not the DM’s key.");
+  if (r.status === 401) return accueil("", "The DM signs in here, with the DM key.");
   if (r.status === 404) return accueil("The campaign server is not online yet. Your own characters still open here.");
-  if (r.status === 403) return accueil(/name/.test(r.body.error) ? "The DM has not added this name to the campaign. Check the spelling, or ask them." : "This campaign code is unknown.");
+  if (r.status === 403) return accueil(r.body.signIn || /own code/.test(r.body.error) ? "This character has a player now: sign in above with your name and your own code." : /name/.test(r.body.error) ? "The DM has not added this name to the campaign. Check the spelling, or ask them." : "This campaign code is unknown.");
   if (!r.ok) return accueil(r.body.error);
   vu = r.body; close();
-  if (vu.role !== "player") entreDans({ role: vu.role === "dm" ? "dm" : "player", code: moi.code, name: moi.name });
+  if (vu.role !== "player") entreDans({ role: "player", code: moi.code, name: moi.name });
   brouillon = { code: "", name: "" };
   if (vu.role === "guest") { if (dehorsEncore()) accueil(); return inconnu(); }
-  if (vu.role === "dm") { retiens({ role: "dm", code: moi.code, name: moi.name, key: moi.key, title: vu.campaign.title }); if (dehorsEncore()) accueil(); return v.ouvre ? uneFiche(v.ouvre) : ecranMJ(); }
   montrer(vu.sheet);
 }
 /* un personnage qui n'est dans aucune campagne : la même fiche, son état de jeu et ses niveaux gardés dans ce navigateur */
@@ -117,7 +138,7 @@ async function ouvrirIci(id) {
   moi = null; vu = null; montrer({ name: doc.name, build: doc, play, local: true });
 }
 /* retour à l'accueil : la page se recharge, la fiche suivante part d'un écran neuf */
-async function sortir() { await enregistrer(); reprendra(null); ouverte = null; if (demarree) return location.reload(); close(); accueil(); }
+async function sortir() { await enregistrer(); if (DEDANS) { close(); return auxParents("mes-persos"); } reprendra(null); ouverte = null; if (demarree) return location.reload(); close(); accueil(); }
 
 /* ── un nom que la campagne attend, sans fiche encore ── */
 function inconnu() {
@@ -131,11 +152,11 @@ async function creer() {
   vu = { ...vu, role: "player", sheet: r.body }; montrer(r.body);
 }
 /** Ce que l'accueil montrera de lui la prochaine fois. */
-const souvenir = (s, f) => { if (vu?.role !== "player") return; const x = { role: "player", code: moi.code, name: s.name, title: vu.campaign.title }; entreDans(x);
+const souvenir = (s, f) => { /* f : sa fiche au départ ; les niveaux gagnés sont dans le document */ if (vu?.role !== "player" || moi.player) return; const x = { role: "player", code: moi.code, name: s.name, title: vu.campaign.title }; entreDans(x);
   retiens({ ...x, sheet: { id: s.build.id, name: s.name, face: s.play?.S?.portrait?.grand || s.build.portrait?.grand || null, ton: s.play?.S?.ton || f?.ton || null, quoi: ditDe(s.build, f), fiche: Boolean(s.build.fiche) } }); };
 /** « Elf Wizard 1 » ; sans classe encore, ce que ses choix en disent. */
 function ditDe(doc, f) {
-  if (f) return `${f.cls.includes(",") ? "" : f.esp + " "}${f.cls}`;
+  if (f) { const cls = classesDites(f.cls, doc); return `${cls.includes(",") ? "" : f.esp + " "}${cls}`; }
   const de = (p) => doc.build.choices.find((x) => x.path === p); return qui({ species: de("species")?.ref?.id.split(":").pop(), class: de("class")?.ref?.id.split(":").pop(), level: de("class") && de("level")?.value });
 }
 const livres = (l) => el("p", {}, l.length ? ["Books shared by the DM: ", el("b", {}, l.map((b) => b.name).join(", ")), "."] : "The DM has not shared any book yet: SRD and Fate’s Hand only.");
@@ -150,29 +171,33 @@ async function bibliotheque(f) {
   for (const [n, e] of Object.entries((await import("./sorts-srd.js")).default)) { if (SORTS[n]) SORTS[n].de_ ||= e.de_; else SORTS[n] = e; }
 }
 /* né au builder : la fiche qu'on tire de son document, avec les capacités de sa classe, que le builder ne liste pas */
-async function dessine(doc) { const f = ficheDe(doc); return f && (await import("./monte.js")).acquis(f); }
+async function dessine(doc) { const f = ficheDe(doc); if (f) joue(f.rules); return f && (await import("./monte.js")).acquis(f); }
 async function montrer(s) {
   /* Recopié de Beyond, le document porte son dessin ; né au builder, la fiche se dessine de ce qu'il a calculé. */
-  const dessin = s.build.fiche || await dessine(s.build); souvenir(s, dessin);
-  if (!dessin) return pasFinie(s.build);
-  reprendra(s.local ? { local: s.build.id } : { ...moi, ouvre: vu.role === "dm" ? s.name : null });
+  const base = s.build.fiche || await dessine(s.build); souvenir(s, base);
+  if (!base) return pasFinie(s.build);
+  reprendra(s.local ? { local: s.build.id } : moi.player ? { id: s.id } : moi);
   if (demarree) return location.reload();
-  await bibliotheque(dessin); fiche.start({ ...s.build, fiche: dessin }, s.play); demarree = true;
-  ouverte = { name: s.name, doc: s.build, brev: s.buildRevision, rev: s.playRevision, texte: null, local: s.local };
-  ouverte.texte = JSON.stringify(fiche.etat());
-  document.documentElement.classList.remove("seuil"); close(); scrollTo(0, 0); garde("Saved");
+  /* les niveaux gagnés se rejouent sur ce départ */
+  const m = aRejouer(s.build) ? await (await import("./rejoue.js")).ficheMontee(s.build, base, { livres: vu?.books || [], etagere: etagere(s) }, s.play?.S?.livres) : { fiche: base, prets: [] };
+  await bibliotheque(m.fiche); fiche.start({ ...s.build, fiche: m.fiche, depart: base, prets: m.prets }, s.play); demarree = true;
+  ouverte = { id: s.id, name: s.name, doc: s.build, brev: s.buildRevision, rev: s.playRevision, texte: null, local: s.local, base, fiche: m.fiche };
+  ouverte.texte = JSON.stringify(fiche.etat()); if (m.livres) S.livres = m.livres;
+  document.documentElement.classList.remove("seuil"); close(); scrollTo(0, 0); garde("Saved"); dispatchEvent(new Event("fh-ouverte"));
 }
 let demarree = false;
 /* sans classe ni scores, il n'y a pas de fiche à montrer : on ramène là où il s'est arrêté */
 function pasFinie(doc) {
   if (dehorsEncore()) accueil(); const mj = vu?.role === "dm";
   card({ title: doc.name, sub: ditDe(doc, null), body: [el("p", {}, `This character is not finished. ${mj ? "Its sheet" : "The sheet"} appears once the builder has a class and the six ability scores.`)],
-    acts: [...(mj ? [btn("All sheets", "", relireMJ)] : [btn("Continue in the builder", "ok", () => { close(); aller("#open=" + encodeURIComponent(doc.id)); }), btn("Close", "", close)])] });
+    acts: [...(mj ? [btn("Close", "", close)] : [btn("Continue in the builder", "ok", () => { close(); aller("#open=" + encodeURIComponent(doc.id)); }), btn("Close", "", close)])] });
 }
 
 /* ── l'enregistrement : un envoi groupé, deux secondes après le dernier geste ── */
-let attente = 0, envoi = null, dernier = "";
-const garde = (mot, ton = "") => { $("garde").textContent = mot; $("garde").dataset.ton = ton; };
+let attente = 0, envoi = null, dernier = "", ditGarde = "";
+/* Eric, 27/12, 15:28 : « S'il y a un save c'est dans Manage, mais je suppose que tout est sauvegardé en live. » Tout l'est : le
+   bouton dit Manage, et ne dit autre chose que si rien ne part. L'enclume, elle, le dit toujours. */
+const garde = (mot, ton = "") => { ditGarde = { Saved: "Everything is saved as you play.", "Saving…": "Saving what you just did…" }[mot] || `${mot}: this screen tries again by itself.`; $("garde").textContent = ton ? mot : "Manage"; $("garde").dataset.ton = ton; const l = $("garde-dit"); if (l) l.textContent = ditGarde; };
 setInterval(() => {
   if (!ouverte || envoi || ouverte.arret) return;
   const t = JSON.stringify(fiche.etat());
@@ -185,7 +210,7 @@ function enregistrer() {
   const o = ouverte, etat = fiche.etat(), t = JSON.stringify(etat);
   if (t === o.texte) return null;
   if (o.local) { try { localStorage.setItem(JEU(o.doc.id), t); o.texte = t; garde("Saved"); } catch { garde("Not saved", "ko"); } return null; }
-  envoi = appel(moi, "PUT", `/sheets/${encodeURIComponent(o.name)}/play`, { play: etat, revision: o.rev }).then((r) => {
+  envoi = appel(moi, "PUT", ici_(o, "play"), { play: etat, revision: o.rev }).then((r) => {
     if (r.ok) { o.rev = r.body.playRevision; o.texte = t; garde("Saved"); }
     else if (r.status === 409) { o.arret = true; garde("Not saved", "ko"); ailleurs(o, r.body.current); }
     else { garde("Not saved", "ko"); attente = setTimeout(enregistrer, 10000); }
@@ -204,7 +229,7 @@ addEventListener("visibilitychange", () => { if (document.hidden) enregistrer();
 export async function gardePortrait(portrait, leger) {
   const o = ouverte;
   if (!o.doc.fiche || o.local) { S.portrait = leger; await enregistrer(); souvenir({ name: o.name, build: o.doc, play: { S } }, ficheDe(o.doc)); return leger; }
-  const envoi = () => appel(moi, "PUT", `/sheets/${encodeURIComponent(o.name)}/build`, { document: { ...o.doc, portrait }, revision: o.brev });
+  const envoi = () => appel(moi, "PUT", ici_(o, "build"), { document: { ...o.doc, portrait }, revision: o.brev });
   try {
     let r = await envoi();
     if (r.status === 409 && r.body.current) { o.doc = r.body.current.build; o.brev = r.body.current.buildRevision; r = await envoi(); }
@@ -213,64 +238,92 @@ export async function gardePortrait(portrait, leger) {
   } catch { return null; }
 }
 
-/* ── Manage : un niveau de plus (manage.js), chargé quand on le demande ── */
-export async function gerer() {
-  const { ecranManage } = await import("./manage.js"); if (!ouverte) return;
-  ecranManage({ fiche: await deLui(), builder: ouverte.doc.fiche ? null : () => { close(); aller("#open=" + encodeURIComponent(ouverte.doc.id)); }, livres: vu?.books || [], etagere: (chemin) => appel(moi, "GET", "/books" + chemin), ecrire });
+/* ── l'enclume ──
+   Eric, 27/12, 14:27 : « un bouton avec une enclume. Je suggère qu'un popup en sorte : level up, my characters. » 15:28 : « le modify,
+   c'est un cheat (faut l'appeler comme ça), mets-le côté DM uniquement ». */
+export function enclume() {
+  const o = ouverte; if (!o) return; const mj = vu?.role === "dm", va = (mot, sous, on) => el("button", { cls: "opt va-la", on }, el("b", {}, mot), el("span", {}, sous));
+  open(el("h3", {}, F.nom), el("div", { cls: "st" }, F.cls), el("hr"), va("Level up", F.lvl < 20 ? `To level ${F.lvl + 1}: what it changes, then your choices` : "Undo the last level", monter), mj && va("Cheat", "Only you: name, scores, hit points, skills, by hand", modifier),
+    va(mj ? "The table" : "My characters", mj ? "Every character, campaign and player" : "Open another one, or make a new one", sortir), el("p", { cls: "aide", id: "garde-dit" }, ditGarde), el("div", { cls: "row" }, btn("Close", "", close)));
 }
-/* Né au builder, il n'avait pas de bloc `fiche` : le premier niveau gagné ici l'écrit, avec tous ses textes. */
-async function deLui() {
-  if (ouverte.doc.fiche) return ouverte.doc.fiche;
-  const f = await dessine(ouverte.doc), sp = f.spells, pris = (o, l) => Object.fromEntries(l.filter((n) => o[n]).map((n) => [n, o[n]]));
-  return { ...f, textes: { sorts: pris(SORTS, sp ? [...sp.cantrips, ...sp.known] : []), traits: pris(TRAITS, f.traits.flatMap(([, l]) => l.map(([n, , o]) => o?.x || n))) } };
+const auBuilder = () => (ouverte.doc.fiche ? null : () => { close(); aller("#open=" + encodeURIComponent(ouverte.doc.id)); });
+/** Les livres ouverts à ce personnage : leurs noms, ou une ligne (serveur, readBook). */
+const etagere = (s) => (chemin) => appel(moi, "GET", (moi.player ? `/sheets/${s.id}` : "") + "/books" + chemin);
+const AILLEURS = "This character changed on another screen since you opened it. Close it and open it again; nothing was changed.";
+/** Le document neuf, sur la révision qu'on a ouverte. Rend un mot quand rien n'a été écrit. */
+async function ecrireDoc(o, doc) {
+  let r; try { r = await appel(moi, "PUT", ici_(o, "build"), { document: doc, revision: o.brev }); } catch { return "The campaign server did not answer. Nothing was changed; try again."; }
+  if (r.status === 409 && r.body.current) return AILLEURS;
+  if (!r.ok) return r.body.error;
+  o.doc = doc; o.brev = r.body.buildRevision; return null;
 }
-/** Écrit la fiche neuve, puis l'état de jeu qui va avec, et rouvre. Rend un mot quand rien n'a été écrit.
-    `nu` : revenu au niveau où le builder l'a laissé, il redevient le document du builder, sans bloc `fiche`. */
-async function ecrire(neuve, jeu, nu) {
-  const o = ouverte; await enregistrer(); if (o.arret) return "This sheet changed on another screen. Close this one and open it again.";
-  if (o.local) { try { nu ? localStorage.removeItem(MONTE(o.doc.id)) : localStorage.setItem(MONTE(o.doc.id), JSON.stringify(neuve)); } catch { return "This browser has no room left. Nothing was changed."; } }
-  else {
-    const choices = o.doc.build.choices.map((c) => (c.path === "level" ? { ...c, value: neuve.lvl, ...(c.label ? { label: `Level ${neuve.lvl}` } : {}) } : c));
-    let r; try { r = await appel(moi, "PUT", `/sheets/${encodeURIComponent(o.name)}/build`, { document: { ...o.doc, build: { ...o.doc.build, choices }, fiche: nu ? undefined : neuve }, revision: o.brev }); } catch { return "The campaign server did not answer. Nothing was changed; try again."; }
-    if (r.status === 409) return "This character changed on another screen since you opened it. Close it and open it again; nothing was changed.";
-    if (!r.ok) return r.body.error;
-    o.brev = r.body.buildRevision;
-  }
-  jeu(S); await enregistrer(); location.reload(); return null;
+/* un niveau de plus (manage.js) : la fiche de résumé, puis Expert (le builder) ou Easy (ici) */
+async function monter() {
+  const { ecranManage } = await import("./manage.js"), o = ouverte; if (!o) return; const mien = !o.doc.fiche, dit = (doc) => ({ id: o.doc.id, choix: doc.build.choices.filter((c) => !sansNiveaux([c]).length) });
+  ecranManage({ doc: o.doc, base: o.base, livres: vu?.books || [], etagere: etagere(o), garde: S.livres, boites: G.boites, jet: (x) => journal.jet?.(x), retour: enclume,
+    expert: DEMO ? { non: "On the site: the builder, with all its steps" } : !o.local && !moi.player ? { non: "The builder asks for your player name and code: your DM gives you one" } : { va: (classe) => { close(); DEDANS ? auxParents("monter", { id: o.doc.id, classe }) : aller(`#level=${encodeURIComponent(o.doc.id)}&class=${classe}`); } },
+    facile: o.local && !DEDANS ? "Save this character in your account first" : null,
+    note: (doc) => (DEDANS && mien ? auxParents("niveaux-choix", { ...dit(doc), suite: false }) : o.local ? null : ecrireDoc(o, doc)),
+    async ecrire(doc, livres) {
+      S.livres = livres; await enregistrer(); if (o.arret) return AILLEURS;
+      /* dans le builder, c'est lui qui tient ce document : il y écrit les choix, puis rouvre la fiche */
+      if (DEDANS && mien) { auxParents("niveaux-choix", { ...dit(doc), suite: true }); return null; }
+      const m = await ecrireDoc(o, doc); if (m) return m; location.reload(); return null;
+    }, ancien });
 }
+/** Défaire un niveau gagné avant le journal des niveaux (27/12, le matin) : la fiche entière d'avant était gardée dans la neuve.
+    Revenu là où le builder l'avait laissé, il redevient le document du builder, sans bloc `fiche`. */
+async function ancien() {
+  const o = ouverte, { fiche: f, builder, main } = o.doc.fiche.avant, nu = builder && !f.avant; await enregistrer(); if (o.arret) return AILLEURS;
+  if (o.local) { try { nu ? localStorage.removeItem(MONTE(o.doc.id)) : localStorage.setItem(MONTE(o.doc.id), JSON.stringify({ ...f, textes: o.doc.fiche.textes })); } catch { return "This browser has no room left. Nothing was changed."; } }
+  else { const choices = o.doc.build.choices.map((c) => (c.path === "level" ? { ...c, value: f.lvl, ...(c.label ? { label: `Level ${f.lvl}` } : {}) } : c)), m = await ecrireDoc(o, { ...o.doc, build: { ...o.doc.build, choices }, fiche: nu ? undefined : { ...f, textes: o.doc.fiche.textes } }); if (m) return m; }
+  if (builder && main) S.main = main; await enregistrer(); location.reload(); return null;
+}
+async function modifier() {
+  const { fiche } = ouverte;
+  ecranModifie({ fiche, main: S.main, nom: ouverte.doc.name, builder: auBuilder(), dedans: DEDANS, retour: enclume, ecrire: async (d, nom) => {
+    const o = ouverte; await enregistrer(); if (o.arret) return "This sheet changed on another screen. Close this one and open it again.";
+    if (nom !== o.doc.name) { const m = await renomme(o, nom); if (m) return m; }
+    const avant = F.max; S.main = d; S.hp = Math.max(1, S.hp + applique(fiche, d).max - avant); await enregistrer(); location.reload(); return null;
+  } });
+}
+/** Le nom vit dans le document : c'est lui que la liste, la campagne et le builder lisent. */
+const renomme = async (o, nom) => (o.local ? "This character lives in the builder of this device: change its name there." : ecrireDoc(o, { ...o.doc, name: nom }));
 
 /** Le bouton Campaign de la fiche. */
 export function carteCampagne() {
-  card({ title: vu?.campaign.title || F.nom, sub: `${vu ? `Campaign ${vu.campaign.code}` : "On this device, in no campaign"}, ${$("garde").textContent.toLowerCase()}`, body: [vu && livres(vu.books || []), el("div", { cls: "ln" }, el("span", {}, "Rolls and spells go to the game log"), el("button", { cls: "btn", role: "switch", "aria-checked": String(S.auto), on: () => { S.auto = !S.auto; carteCampagne(); } }, S.auto ? "On" : "Off")),
-      el("p", {}, "Any card can also be sent by hand, with its Send to game log button.", DEMO && " In this demo the log stays in this browser; on the site it is the AboveVTT log of the table.")].filter(Boolean),
-    acts: [vu?.role === "dm" && btn("All sheets", "info", relireMJ), DEMO && btn("See the game log", "info", DEMO.voir), lien("Rules", REGLES), btn("My characters", "", sortir), btn("Close", "", close)].filter(Boolean) });
+  card({ title: vu?.campaign?.title || F.nom, sub: `${vu?.campaign ? `Campaign ${vu.campaign.code}` : vu ? "On its own, in no campaign" : "On this device, in no campaign"}`, body: [vu?.campaign && livres(vu.books || []), el("div", { cls: "ln" }, el("span", {}, "Rolls and spells go to the game log"), el("button", { cls: "btn", role: "switch", "aria-checked": String(S.auto), on: () => { S.auto = !S.auto; carteCampagne(); } }, S.auto ? "On" : "Off")),
+      el("p", {}, `Rules: ${F.rules === "srd" ? "SRD" : "Fate’s Hand"}.`, vu?.campaign?.rules && vu.campaign.rules !== (F.rules || "fh") && el("b", {}, " This campaign plays other rules: this character no longer fits it.")), el("p", {}, "Any card can also be sent by hand, with its Send to game log button.", DEMO && " In this demo the log stays in this browser; on the site it is the AboveVTT log of the table.")].filter(Boolean),
+    acts: [DEMO && btn("See the game log", "info", DEMO.voir), lien("Rules", REGLES), btn(vu?.role === "dm" ? "The table" : "My characters", "", sortir), btn("Close", "", close)].filter(Boolean) });
 }
 
-/* ── le DM ── */
-async function uneFiche(n) { if (ouverte?.name === n) return close(); const r = await appel(moi, "GET", `/sheets/${encodeURIComponent(n)}`); return r.ok ? montrer(r.body) : ecranMJ(r.body.error); }
-async function relireMJ() { await enregistrer(); const r = await appel(moi, "GET", ""); if (r.ok) { vu = r.body; ecranMJ(); } }
-async function ecranMJ(faute = "") {
-  /* Seuls les noms de cette liste entrent : le DM ajoute un personnage avant que son joueur ne vienne. */
-  const noms = async (names) => { const r = await appel(moi, "PUT", "", { code: vu.campaign.code, names }); return r.ok ? relireMJ() : ecranMJ(r.body.error); };
-  const [neuf, ln] = champ("Expect another character", { maxlength: 60 });
-  const ajout = el("form", { cls: "ajout" }, ln, el("button", { cls: "btn", type: "submit" }, "Add"));
-  ajout.addEventListener("submit", (e) => { e.preventDefault(); if (neuf.value.trim()) noms([...vu.campaign.names, neuf.value.trim()]); });
-  const bascule = async (b) => { const ids = vu.available.filter((x) => (x.id === b.id ? !x.open : x.open)).map((x) => x.id); const r = await appel(moi, "PUT", "/books", { books: ids }); if (r.ok) { Object.assign(vu, r.body); ecranMJ(); } };
-  const nouveau = () => card({ title: "Draw a new code?", sub: "Every player will need it", body: [el("p", {}, "The current code stops working at once. Sheets and books do not change.")], acts: [btn("Keep this code", "", () => ecranMJ()), btn("Draw a new one", "ko", async () => { const r = await appel(moi, "PUT", "", { code: vu.campaign.code, newJoinCode: true }); if (r.ok) { moi.code = r.body.campaign.joinCode; relireMJ(); } })] });
-  open(el("h3", {}, vu.campaign.title), el("div", { cls: "st" }, `${moi.name}, Dungeon Master`),
-    el("div", { cls: "codes" }, "Players’ code", el("code", {}, vu.campaign.joinCode), el("button", { on: nouveau }, "Change")), el("hr"),
-    el("h4", {}, "Sheets"), el("ul", { cls: "liste" }, vu.sheets.map((s) => el("li", {}, el("span", {}, el("b", {}, s.name), el("small", {}, qui(s))), el("button", { cls: "btn info", "aria-label": `Open ${s.name}`, on: () => uneFiche(s.name) }, "Open"))),
-      vu.waiting.map((n) => el("li", {}, el("span", {}, el("b", {}, n), el("small", {}, "Expected, no sheet yet")), el("button", { cls: "btn", "aria-label": `Remove ${n}`, on: () => noms(vu.campaign.names.filter((x) => x !== n)) }, "Remove")))),
-    ajout, faute && el("p", { cls: "faute", role: "alert" }, faute),
-    el("h4", {}, "Books shared with the players"), el("ul", { cls: "liste" }, vu.available.map((b) => el("li", {}, el("span", {}, el("b", {}, b.name), el("small", {}, b.open ? "Players can pick from it" : "Only you can see it")), el("button", { cls: "btn", role: "switch", "aria-checked": String(b.open), "aria-label": `Share ${b.name}`, on: () => bascule(b) }, b.open ? "Shared" : "Closed")))),
-    el("div", { cls: "row" }, btn("My characters", "", sortir)));
+/** Un personnage par l'id de son document : celui du compte, sinon celui que le builder garde dans ce navigateur. */
+async function ouvrirParLien({ id, enclume: avec, niveaux }) {
+  if (niveaux) return pont(id);
+  if (avec) { history.replaceState(null, "", location.hash.replace("&anvil", "")); addEventListener("fh-ouverte", enclume, { once: true }); }
+  if (!DEDANS) history.replaceState(null, "", location.pathname + location.search);
+  let r = null; if (compte()) try { r = await appel(compte(), "GET", ""); } catch { /* hors ligne : celui d'ici */ }
+  const la = r?.ok && r.body.sheets.find((s) => s.doc === id && !s.deletedAt);
+  return la ? outils.ouvre(la.id) : ouvrirIci(id);
 }
-
+/** La fiche en coulisse, pour les écrans de niveau du builder : son document au serveur quand il y en a un, ses livres, son sac. */
+async function pont(id) {
+  let s = null, faute = null; moi = compte();
+  if (moi) try { const r = await appel(moi, "GET", ""), la = r.ok && r.body.sheets.find((x) => x.doc === id && !x.deletedAt), une = la && await appel(moi, "GET", `/sheets/${la.id}`); if (une?.ok) { vu = une.body; s = vu.sheet; table.code = vu.campaign?.code || null; } else if (!r.ok) faute = r.body.error; } catch { faute = "The campaign server did not answer."; }
+  const o = s && { id: s.id, name: s.name, doc: s.build, brev: s.buildRevision };
+  (await import("./niveaux-pont.js")).sert({ id, faute, s, livres: vu?.books || [], etagere: s ? etagere(s) : async () => null, dessine, ecrireDoc: (doc) => ecrireDoc(o, doc), dit: auxParents });
+}
 /** Appelée par la fiche une fois prête : elle attend derrière la porte. */
 export function porte(f) {
   fiche = f;
+  /* la même fenêtre, une autre fiche : seule l'adresse change, rien ne se rechargerait */
+  addEventListener("hashchange", () => { if (lien_()) location.reload(); });
+  if (DEDANS) addEventListener("message", (e) => { if (e.source === parent && e.origin === location.origin && e.data?.fh === "enclume" && ouverte && $("veil").hidden) enclume(); });
+  const demande = lien_();
+  outils.entre = (x) => seConnecter(outils) && outils.entre(x);
+  if (demande) { if (!DEDANS) accueil(); addEventListener("focus", relireIci); return void ouvrirParLien(demande); }
   const repris = aReprendre();
-  accueil(); if (repris) repris.local ? ouvrirIci(repris.local) : entrer(repris);
+  if (!(repris?.id && compte())) accueil(); if (repris) repris.local ? ouvrirIci(repris.local) : repris.id ? compte() && outils.ouvre(repris.id) : entrer(repris);
   relireIci();
   /* le builder écrit d'une autre fenêtre : au retour ici, ses personnages ont pu changer */
   addEventListener("focus", relireIci);
@@ -279,7 +332,8 @@ export function porte(f) {
 let peint = "";
 async function relireIci() {
   if (!dehorsEncore()) return;
-  ici = await persosIci(); const t = JSON.stringify([lignes(), ici]);
+  ici = await persosIci(); if (compte()) return void ($("veil").hidden && chezSoi(outils));
+  const t = JSON.stringify([lignes(), ici]);
   if (t === peint || !dehorsEncore() || [...$("accueil").querySelectorAll("input")].some((i) => i.value)) return; // rien de neuf, ou quelqu'un écrit
   if (peint || ici.length) accueil(); peint = t;
 }

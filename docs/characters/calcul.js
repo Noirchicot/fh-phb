@@ -14,7 +14,16 @@ export const GROUPS = [
   ["Exploration", [["Animal Handling", "WIS"], ["Delve", "WIS"], ["Hunting", "WIS"], ["Investigation", "INT"], ["Survival", "WIS"], ["Vigilance", "WIS"]]],
   ["Physical", [["Acrobatics", "DEX"], ["Athletics", "STR"], ["Might", "STR"], ["Sleight of Hand", "DEX"], ["Stealth", "DEX"]]],
   ["Tools & Trainings", null]];
-const CARAC = Object.fromEntries(GROUPS.flatMap(([, l]) => l || []));
+/* Les 18 du SRD, sous les mêmes titres. */
+const GROUPES_SRD = [
+  ["Knowledge", [["Arcana", "INT"], ["History", "INT"], ["Investigation", "INT"], ["Medicine", "WIS"], ["Nature", "INT"], ["Religion", "INT"]]],
+  ["Social", [["Deception", "CHA"], ["Insight", "WIS"], ["Intimidation", "CHA"], ["Performance", "CHA"], ["Persuasion", "CHA"]]],
+  ["Exploration", [["Animal Handling", "WIS"], ["Perception", "WIS"], ["Survival", "WIS"]]],
+  ["Physical", [["Acrobatics", "DEX"], ["Athletics", "STR"], ["Sleight of Hand", "DEX"], ["Stealth", "DEX"]]],
+  ["Tools", null]];
+/** Les compétences que ce personnage peut avoir, rangées. `rules` : "srd", ou rien pour Fate's Hand. */
+export const groupesDe = (rules) => (rules === "srd" ? GROUPES_SRD : GROUPS);
+const CARAC = Object.fromEntries([...GROUPS, ...GROUPES_SRD].flatMap(([, l]) => l || []));
 
 export const mod = (s) => Math.floor((s - 10) / 2);
 export const RANGS = { "½": (pb) => Math.floor(pb / 2), "1": (pb) => pb, "2": (pb) => pb * 2 };
@@ -25,7 +34,9 @@ const trait = (f, n) => f.traits.flatMap(([, l]) => l).find(([x]) => x === n);
 export const INCANTE = { Bard: 5, Cleric: 4, Druid: 4, Paladin: 5, Ranger: 4, Sorcerer: 5, Warlock: 5, Wizard: 3 };
 export const incante = (f) => f.mag?.ab ?? INCANTE[f.cls.split(", ").map((c) => c.replace(/ \d+$/, "")).find((c) => c in INCANTE)] ?? 3;
 /* ce qui se compte en bonus de maîtrise */
-const PAR_MAITRISE = /^(Stone’s Endurance|Hidden Step|Blessing of the Raven Queen|Luck Points|Breath Weapon|Adrenaline Rush)$/;
+const PAR_MAITRISE = /^(Stone’s Endurance|Hidden Step|Blessing of the Raven Queen|Luck Points|Breath Weapon|Adrenaline Rush|Stonecunning)$/;
+/* le builder nomme ces compteurs d’après la lignée (« Cloud Giant ») : leur clef, elle, ne change pas */
+const CLEF_PAR_MAITRISE = /^(giant-ancestry$|gnomish-lineage:)/;
 /** Un tour de magie qui se lance comme une attaque, tel que la page Actions le montre. `e` : sa ligne dans sorts.js.
     @param {{hit:number, mod?:number}} m son bonus d'attaque, et ce que sa caractéristique ajoute aux dégâts quand une capacité le veut */
 export function tourDe(nom, e, lvl, { hit, mod: plus = 0, ab }) {
@@ -46,11 +57,12 @@ export function evolue(f, { abil = f.abil, pb = f.pb, lvl = f.lvl } = {}) {
     const c = caracArme(abil, a) , dc = mod(abil[c]) - mod(f.abil[caracArme(f.abil, a)]);
     return { ...a, hit: a.hit + dc + dpb, ...(a.dmg ? { dmg: a.dmg.map(([k, v, plus]) => [k, v, plus + dc]) } : { flat: a.flat + dc }), ...(a.heavy ? { heavy: pb } : {}) };
   };
-  return { ...f, abil, pb, lvl, init: f.init + d[1] + (trait(f, "Alert") ? dpb : 0), max: f.max + d[2] * f.lvl, save: f.save.map((s, k) => s + d[k] + (f.prof.includes(k) ? dpb : 0) + aura),
+  const corps = f.gear?.boites || {}, dac = armure({ ...f, abil }, corps, null).ac - armure(f, corps, null).ac;
+  return { ...f, abil, pb, lvl, ac: f.ac + dac, init: f.init + d[1] + (trait(f, "Alert") ? dpb : 0), max: f.max + d[2] * f.lvl, save: f.save.map((s, k) => s + d[k] + (f.prof.includes(k) ? dpb : 0) + aura),
     sk: Object.fromEntries(Object.entries(f.sk).map(([k, [b, r, a]]) => [k, [b + d[i(a || CARAC[k])] + rang(r, pb) - rang(r, f.pb) + (/^(Arcana|Nature)$/.test(k) ? sage : 0), r, ...(a ? [a] : [])]])),
     tools: f.tools.map((t) => (t.length < 3 ? t : [t[0], t[1], t[2] + d[i(t[1])] + rang(t[3], pb) - rang(t[3], f.pb), t[3]])),
     mag: f.mag && { ...f.mag, dc: f.mag.dc + dm, hit: f.mag.hit + dm, mod: f.mag.mod + d[m] }, att: f.att.map(arme),
-    res: f.res.map((r) => (PAR_MAITRISE.test(r.n) ? { ...r, max: r.max + dpb } : r)),
+    res: f.res.map((r) => (PAR_MAITRISE.test(r.n) || CLEF_PAR_MAITRISE.test(r.k) ? { ...r, max: r.max + dpb } : r)),
     traits: f.traits.map(([t, l]) => [t, l.map((x) => (x[0] === "Stone’s Endurance" && x[2]?.roll ? [x[0], x[1], { ...x[2], roll: [1, 12, mod(abil[2]), x[2].roll[3]] }] : x))]) };
 }
 /** Force, ou Dextérité : à distance, la meilleure des deux pour une arme de Finesse, ou celle d'un moine (l'attaque ne porte pas `str`). */

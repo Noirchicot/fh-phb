@@ -5,26 +5,26 @@ import { $, el, encre, sg, rnd, show, open, close, card, btn, prose, journal } f
 import SRD from "./srd.js";
 import TRAITS from "./traits.js";
 import SORTS from "./sorts.js";
-import { F, S, mods, uses, spent, ouvre } from "./etat.js";
+import { F, S, mods, uses, spent, ouvre, malus } from "./etat.js";
 import { D, initDestiny, paintDestiny, restDestiny, restCourt, twiceBorn, parRepos, vibrate } from "./destiny.js";
 import { gearScreen } from "./gear.js";
 import { G, initGear } from "./coffre.js";
 import { initHP, fermer } from "./hitpoints.js";
-import { porte, carteCampagne, gardePortrait, gerer } from "./campagne.js";
+import { porte, carteCampagne, gardePortrait, enclume } from "./campagne.js";
 import { initDice, fermer as fermerDes } from "./dice.js";
 import { d20, damage, fmt, num, dit, token, optTest, optAttaque, optDegats } from "./jets.js";
 import { avec } from "./menu.js";
-import { NOMS, AB, GROUPS } from "./calcul.js";
+import { NOMS, AB, groupesDe } from "./calcul.js";
 import { pageSorts } from "./page-sorts.js";
 import { brancher, pageTraits, liste, parAction, opportunite, tous } from "./page-traits.js";
 import { choisir, sure } from "./portrait.js";
 
-const PASSIFS = ["Vigilance", "Delve", "Survival", "Insight", "Investigation"];
+const srd = () => F.rules === "srd", GROUPES = () => groupesDe(F.rules), PASSIFS = () => (srd() ? ["Perception", "Insight", "Investigation"] : ["Vigilance", "Delve", "Survival", "Insight", "Investigation"]);
 const COMBAT = ["Attack", "Dash", "Disengage", "Dodge", "Grapple", "Help", "Hide", "Improvise", "Influence", "Magic", "Ready", "Search", "Shove", "Study", "Utilize"];
 const TABS = ["Spells", "Gear", "Skills", "Traits", "Actions"], FILTERS = ["All", "Attack", "Action", "Bonus Action", "Reaction", "Limited Use"];
 /** Une compétence telle que le personnage l'a : [nom, caractéristique, bonus, maîtrise]. */
 const skill = ([n, ab]) => { const [m, t, a] = F.sk[n] || []; return [n, a || ab, m ?? mods()[AB.indexOf(ab)], t]; };
-const groupe = (i) => (GROUPS[i][1] ? GROUPS[i][1].map(skill) : F.tools);
+const groupe = (i) => (GROUPES()[i][1] ? GROUPES()[i][1].map(skill) : F.tools);
 const GLYPH = { slashing: "M4 20C10 16 16 10 20 3M3 13C7 11 11 7 13 3M11 21c4-2 8-6 10-10", bludgeoning: "M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8M12 10.2a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 0 0 0-3.6", piercing: "M3 21L20 4M20 4l-7 2M20 4l-2 7M4 15l5 5", radiant: "M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" };
 const glyph = (t) => glyphe(GLYPH[t] || GLYPH.radiant), glyphe = (d) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(s.namespaceURI, "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", d); s.append(p); return s; };
 
@@ -45,16 +45,17 @@ function action(n) {
   card({ title: n, sub: u ? "Unarmed Strike option" : "Action", body: prose(n === "Improvise" ? "Anything the other actions don’t cover. Describe what you try; your GM says whether it can work and what to roll." : u ? us(n) : SRD.actions[n]), log: true, acts: [btn("Close", "", close)] });
 }
 /* le barème maison, chapitre Fate's Hand 5.1 */
-const EPUISE = "Each level gives −1 to every d20 test: ability checks, attacks and saving throws. That is the whole penalty in Fate’s Hand.\n\nLevel 6 is death.\n\nA Long Rest removes one level. Once per Long Rest, a Short Rest removes one more.";
+const FATIGUE = "Each level gives −1 to every d20 test: ability checks, attacks and saving throws. That is the whole penalty in Fate’s Hand.\n\nLevel 6 is death.\n\nA Long Rest removes one level. Once per Long Rest, a Short Rest removes one more.";
+const epuise = () => (srd() ? SRD.conditions.Exhaustion.split("\n\n").slice(1).join("\n\n") : FATIGUE);
 let shown = null;
 function conditions() {
   open(el("h3", {}, "Conditions"), el("div", { cls: "st" }, "Tap to add or remove. Exhaustion climbs one level per tap and lowers every d20."), el("hr"),
     el("div", { cls: "toks" }, Object.keys(SRD.conditions).map((n) => {
       const ex = n === "Exhaustion", on = ex ? S.exh > 0 : S.cond.includes(n);
       return el("button", { "aria-pressed": String(on), on: () => { if (ex) S.exh = (S.exh + 1) % 7; else S.cond = on ? S.cond.filter((c) => c !== n) : [...S.cond, n]; shown = n; paint(); conditions(); } }, ex && S.exh ? `Exhaustion ${S.exh}` : n);
-    })), shown && el("div", { cls: "long", style: "max-height:24vh;margin-top:12px" }, el("p", {}, el("b", {}, shown)), shown === "Exhaustion" ? prose(EPUISE) : prose(SRD.conditions[shown]).slice(1)),
+    })), shown && el("div", { cls: "long", style: "max-height:24vh;margin-top:12px" }, el("p", {}, el("b", {}, shown)), shown === "Exhaustion" ? prose(epuise()) : prose(SRD.conditions[shown]).slice(1)),
     S.conc && el("div", { cls: "ln" }, el("span", {}, `Concentrating on ${S.conc}`), btn("End it", "", () => { S.conc = null; paint(); page(); conditions(); })),
-    el("div", { cls: "row" }, shown && journal.bouton({ title: shown === "Exhaustion" && S.exh ? `Exhaustion ${S.exh}` : shown, sub: "Condition", body: prose(shown === "Exhaustion" ? EPUISE : SRD.conditions[shown]) }), btn("Close", "", close)));
+    el("div", { cls: "row" }, shown && journal.bouton({ title: shown === "Exhaustion" && S.exh ? `Exhaustion ${S.exh}` : shown, sub: "Condition", body: prose(shown === "Exhaustion" ? epuise() : SRD.conditions[shown]) }), btn("Close", "", close)));
 }
 const PAS = "ready", PLUS = "used until a Long Rest";
 /* ce que chaque repos rend : les compteurs disent eux-mêmes combien (sr), l'emplacement du Pacte revient entier */
@@ -67,22 +68,22 @@ function repos(court) {
 function shortRest() {
   const con = mods()[2], fini = () => {
     const dit = repos(true); S.rage = false;
-    if (S.exh && !S.sr) { S.exh--; S.sr = true; dit.push("−1 Exhaustion"); }
-    const g = restCourt(F.esp); if (g?.got) dit.push("+1 Destiny Point"); if (g?.back.length) dit.push(g.back.join(", ") + " back");
+    if (!srd() && S.exh && !S.sr) { S.exh--; S.sr = true; dit.push("−1 Exhaustion"); }
+    const g = srd() ? null : restCourt(F.esp); if (g?.got) dit.push("+1 Destiny Point"); if (g?.back.length) dit.push(g.back.join(", ") + " back");
     paint(); page(); close(); show("Short Rest", dit.join(", ") || "Nothing more to recover", S.hp, [], "", () => g && vibrate(g));
   };
   const rend = F.res.filter((r) => r.sr).map((r) => (r.sr >= r.max ? `all ${r.n}` : `one use of ${r.n}`)), pieces = F.hd.map(([f, n], i) => [f, n, i]);
   if (F.mag?.pact && !F.mag.pactLong) rend.push("your Pact slots");
   open(encre("ico-short-rest-t", "enc art"), el("h3", {}, "Short Rest"), el("div", { cls: "st" }, "One hour by the fire"),
     el("p", {}, `Spend Hit Dice one at a time: the die ${sg(con).replace(/(.)/, "$1 ")} Hit Points each. ${pieces.map(([f, n, i]) => `${S.hd[i]} of ${n} d${f}`).join(", ")} left, ${S.hp} of ${F.max} Hit Points.${rend.length ? ` Finishing the rest gives back ${rend.join(" and ")}.` : ""}`),
-    el("div", { cls: "facts" }, el("div", {}, el("span", {}, "One level of Exhaustion"), " ", el("b", {}, S.sr ? PLUS : S.exh ? PAS : "none to remove")),
+    !srd() && el("div", { cls: "facts" }, el("div", {}, el("span", {}, "One level of Exhaustion"), " ", el("b", {}, S.sr ? PLUS : S.exh ? PAS : "none to remove")),
       F.esp === "Human" && el("div", {}, el("span", {}, "Twice-Born, 1 Destiny Point"), " ", el("b", {}, twiceBorn(F.esp) ? PAS : PLUS))), el("hr"),
     el("div", { cls: "row" }, pieces.map(([f, , i]) => btn(`Spend a d${f}`, "ok", () => { S.hd[i]--; S.hp = Math.min(F.max, S.hp + damage("Hit Die", [1, f, con], "healing")); paint(); shortRest(); }, !S.hd[i] || S.hp >= F.max)), btn("Finish the rest", "info", fini)));
 }
 function longRest() {
   const las = S.exh > 0; repos(false); Object.assign(S, { hp: F.max, temp: 0, hd: F.hd.map(([, n]) => n), exh: Math.max(0, S.exh - 1), slots: S.slots.map(() => 0), sr: false, rage: false, conc: null });
-  const g = restDestiny(); paint(); page();
-  show("Long Rest", `Hit Points, Hit Dice${F.mag ? ", spell slots" : ""} and limited uses are back${las ? ", −1 Exhaustion" : ""}${g.got ? `, +${g.got} Destiny Point${g.got > 1 ? "s" : ""} (Potency ${parRepos()})` : ""}`, F.max, [], "", () => vibrate(g));
+  const g = srd() ? { got: 0 } : restDestiny(); paint(); page();
+  show("Long Rest", `Hit Points, Hit Dice${F.mag ? ", spell slots" : ""} and limited uses are back${las ? ", −1 Exhaustion" : ""}${g.got ? `, +${g.got} Destiny Point${g.got > 1 ? "s" : ""} (Potency ${parRepos()})` : ""}`, F.max, [], "", () => g.vibs && vibrate(g));
 }
 const RULES = "https://noirchicot.github.io/fh-phb/";
 const link = (t, h, c = "info") => el("a", { cls: "btn " + c, href: h, target: "_blank", rel: "noopener" }, t);
@@ -101,11 +102,11 @@ function caracs() {
 const skillRow = ([n, ab, m, t]) => m == null ? el("div", { cls: "sk tr on" }, dot("1"), el("span", { cls: "n" }, n), el("em", {}, "Trained"))
   : avec(el("button", { cls: "sk" + (t ? " on" : ""), "aria-label": `Roll ${n}, ${dit(m)}`, on: () => d20(n, m) }, dot(t), el("small", {}, ab), el("span", { cls: "n" }, n), el("span", { cls: "r" }, num(m))), () => optTest(n, m));
 const skh = () => el("div", { cls: "skh", "aria-hidden": "true" }, el("span"), el("span", {}, "Mod"), el("span", {}, "Skill"), el("span", {}, "Bonus"));
-const passives = () => el("div", { cls: "pas" }, el("span", { cls: "lb" }, "Passive"), PASSIFS.map((n) => { const [, , m] = skill(GROUPS.flatMap((g) => g[1] || []).find((x) => x[0] === n)); return el("span", {}, n, el("b", {}, String(10 + m))); }));
+const passives = () => el("div", { cls: "pas" }, el("span", { cls: "lb" }, "Passive"), PASSIFS().map((n) => { const [, , m] = skill(GROUPES().flatMap((g) => g[1] || []).find((x) => x[0] === n)); return el("span", {}, n, el("b", {}, String(10 + m))); }));
 function skills() {
   const l = groupe(S.grp), a = l.slice(0, 4), b = l.slice(4), cell = (x) => (x ? skillRow(x) : el("span"));
   $("skills").replaceChildren(passives(),
-    el("div", { cls: "grp", role: "tablist", "aria-label": "Skill groups" }, GROUPS.map(([g], i) => el("button", { role: "tab", "aria-selected": String(i === S.grp), on: () => { S.grp = i; skills(); } }, g))),
+    el("div", { cls: "grp", role: "tablist", "aria-label": "Skill groups" }, GROUPES().map(([g], i) => el("button", { role: "tab", "aria-selected": String(i === S.grp), on: () => { S.grp = i; skills(); } }, g))),
     el("div", { cls: "sks" }, skh(), [0, 1, 2, 3].map((i) => cell(a[i])), skh(), [0, 1, 2, 3].map((i) => cell(b[i]))));
 }
 
@@ -136,7 +137,7 @@ const attack = (a) => { const dm = a.dmg?.map((d) => rage(a, d)); return avec(el
 const pips = (n, spent, set, what) => Array.from({ length: n }, (_, i) => el("button", { cls: "pip", "aria-pressed": String(i >= n - spent), "aria-label": `${what} ${i + 1}, ${i >= n - spent ? "spent" : "ready"}`, on: () => { set(i >= n - spent ? spent - 1 : spent + 1); page(); } }));
 const PAGES = {
   Spells: () => pageSorts({ glyph, pips, redessiner }),
-  Skills: () => { const col = (...g) => el("div", {}, g.map((i) => [el("h2", {}, GROUPS[i][0]), groupe(i).map(skillRow)])); return [passives(), el("div", { cls: "tout" }, col(0, 1), col(2, 3, 4))]; },
+  Skills: () => { const col = (...g) => el("div", {}, g.map((i) => [el("h2", {}, GROUPES()[i][0]), groupe(i).map(skillRow)])); return [passives(), el("div", { cls: "tout" }, col(0, 1), col(2, 3, 4))]; },
   Traits: pageTraits,
   Actions: () => {
     const f = FILTERS[S.fil], at = el("div", { cls: "ats" }, F.att.map(attack)), ac = parAction("Action"), co = [el("h2", {}, "Actions in combat"), el("div", { cls: "ch" }, COMBAT.map((n) => avec(el("button", { cls: "ln-b", on: () => action(n) }, n), () => action(n)))), ac.length ? liste(ac) : null];
@@ -163,9 +164,9 @@ function rail() {
 function arrange() {
   fermer(); fermerDes();
   const t = TABS[S.tab], m = $("main"), seul = !dbl && t !== "Skills", gear = !dbl && t === "Gear";
-  root.classList.toggle("dbl", dbl); root.classList.toggle("dopen", D.open); root.classList.toggle("gear1", gear);
+  root.classList.toggle("dbl", dbl); root.classList.toggle("dopen", D.open && !srd()); root.classList.toggle("gear1", gear);
   if (dbl) $("side").append($("rail"), $("page")); else { m.prepend($("rail")); m.append($("page")); }
-  m.querySelector(".head").hidden = gear; $("abil").hidden = seul; m.querySelector(".vital").hidden = gear; m.querySelector(".duo").hidden = seul; $("dest").hidden = gear; $("dpan").hidden = gear || !D.open; $("skills").hidden = seul; $("page").hidden = !dbl && !seul;
+  m.querySelector(".head").hidden = gear; $("abil").hidden = seul; m.querySelector(".vital").hidden = gear; m.querySelector(".duo").hidden = seul; $("dest").hidden = gear || srd(); $("dpan").hidden = gear || srd() || !D.open; $("skills").hidden = seul; $("page").hidden = !dbl && !seul;
   m.classList.toggle("seul", seul); $("res").hidden = seul && t !== "Actions";
   $("lune").firstChild.textContent = dbl ? "Single screen" : "Double screen";
   rail(); page();
@@ -196,7 +197,7 @@ function paint() {
   $("hp").textContent = S.hp; $("bar").style.width = $("grip").style.left = (S.hp / F.max) * 100 + "%"; for (const n of ["bar", "hp"]) $(n).classList.toggle("low", S.hp <= F.max / 4);
   $("hd").textContent = `${S.hd.reduce((a, b) => a + b, 0)}/${F.lvl}`; $("temp").textContent = S.temp || "0"; $("temp").classList.toggle("on", !!S.temp);
   $("insp").setAttribute("aria-pressed", String(S.insp));
-  $("speed").textContent = S.cond.some((c) => IMMOBILE.includes(c)) ? 0 : F.speed;
+  $("speed").textContent = S.cond.some((c) => IMMOBILE.includes(c)) ? 0 : Math.max(0, F.speed - (srd() ? 5 * S.exh : 0));
   const all = [...(S.rage ? ["Rage"] : []), ...(S.conc ? [S.conc] : []), ...(S.exh ? [`Exh. ${S.exh}`] : []), ...S.cond];
   const def = [["Resistances", [...(F.def?.r || []), ...(S.rage ? WEAPONS : [])]], ["Immunities", F.def?.i || []], ["Vulnerabilities", F.def?.v || []]];
   $("defs").replaceChildren(...def.map(([n, l]) => el("div", { cls: "rw" }, el("span", { cls: "lb" }, n), el("span", { cls: l.length ? "v" : "no", title: l.join(", ") }, l.length > 2 ? "B, P, S" : l.join(", ") || "none"))),
@@ -212,7 +213,7 @@ function carteArmure() {
 }
 /* Avec l'Avantage (War Caster, Eldritch Mind) : deux d20, le plus haut compte. */
 function concentration(dc) {
-  const r = [rnd(20), ...(F.conc ? [rnd(20)] : [])], pen = S.exh, sv = F.save[2], k = Math.max(...r), t = k + sv - pen, ok = t >= dc, quoi = S.conc || "Concentration";
+  const r = [rnd(20), ...(F.conc ? [rnd(20)] : [])], pen = malus(), sv = F.save[2], k = Math.max(...r), t = k + sv - pen, ok = t >= dc, quoi = S.conc || "Concentration";
   if (!ok) S.conc = null;
   show(`Concentration, DC ${dc}`, `${F.conc ? "2d20 with Advantage, the higher" : "d20"} + ${sv}${pen ? ` − ${pen} exhaustion` : ""}`, t, r.map((x, i) => ({ sides: 20, result: x, material: "ivory", perdu: x !== k || (i && r[0] === r[1]) })), ok ? "crit" : "fumble", () => { $("rl").textContent = `${quoi} ${ok ? "holds" : "is lost"}`; redessiner(); });
 }
@@ -238,7 +239,7 @@ function identite() {
   $("pb").textContent = F.pb; $("ac").textContent = F.ac; $("ecu").setAttribute("aria-label", `Armor Class ${F.ac}, see what makes it`); $("max").textContent = F.max; $("vinit").replaceChildren(num(F.init)); $("init").setAttribute("aria-label", `Roll initiative, ${dit(F.init)}`);
 }
 $("face").onclick = portrait;
-$("camp").onclick = carteCampagne; $("manage").onclick = gerer;
+$("camp").onclick = carteCampagne; $("manage").onclick = enclume;
 let ico = null; try { ico = pickerImage(20, "ivory", 42); } catch { /* repli : le mot */ }
 $("d20").append(ico ? el("img", { src: ico, alt: "" }) : el("b", {}, "d20"));
 

@@ -7,11 +7,12 @@ export const DEMO = null;
 
 /** @returns {Promise<{ok:boolean,status:number,body:object}>} jette quand le serveur ne répond pas */
 export async function appel(moi, method, path, body) {
-  const headers = { "X-FH-Code": moi.code, "X-FH-Name": encodeURIComponent(moi.name) }, envoi = body && JSON.stringify(body);
+  /* connecté : le nom du joueur et son code ; sinon l'ancienne porte, code de campagne et nom du personnage */
+  const headers = moi.player ? { "X-FH-Player": encodeURIComponent(moi.player), Authorization: "Bearer " + moi.code.replace(/[^ -~]/g, "?") } : { "X-FH-Code": moi.code, "X-FH-Name": encodeURIComponent(moi.name) }, envoi = body && JSON.stringify(body);
   if (moi.key) headers.Authorization = "Bearer " + moi.key;
   if (envoi) headers["Content-Type"] = "application/json";
   /* keepalive : le dernier geste part même si la page se ferme ; le navigateur le refuse au-delà de 64 Kio */
-  const r = await fetch(SERVEUR + "/campaign" + path, { method, headers, body: envoi, cache: "no-store", keepalive: Boolean(envoi) && envoi.length < 60000 });
+  const r = await fetch(SERVEUR + (moi.player ? "/account" : "/campaign") + path, { method, headers, body: envoi, cache: "no-store", keepalive: Boolean(envoi) && envoi.length < 60000 });
   return { ok: r.ok, status: r.status, body: await r.json().catch(() => ({ error: "The campaign server did not answer as expected." })) };
 }
 

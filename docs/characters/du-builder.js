@@ -81,7 +81,7 @@ export function ficheDe(doc) {
   const texte = (l) => uniques((l || []).map((x) => x.text).filter((t) => t && t !== "None")), outils = r.tools || [];
   const tours = tousSorts.filter((s) => s.level === 0 && SORTS[s.name].atk && SORTS[s.name].dm).map((s) => tourDe(s.name, SORTS[s.name], lvl, { hit: mags.attackBonus }));
   return {
-    esp: id.species || "", cls: id.classes.map((c) => `${c.name} ${c.level}`).join(", "), sub: uniques(id.classes.map((c) => c.subclass)).join(", "), lvl, pb: r.proficiency, init: r.initiative?.bonus ?? r.abilities.dex.mod, ac: r.ac, speed: r.speeds?.walk ?? 30, max: r.vitals.hpMax,
+    ...(doc.build.layers.some((l) => /^fh-/.test(l.id)) ? {} : { rules: "srd" }), esp: id.species || "", cls: id.classes.map((c) => `${c.name} ${c.level}`).join(", "), sub: uniques(id.classes.map((c) => c.subclass)).join(", "), lvl, pb: r.proficiency, init: r.initiative?.bonus ?? r.abilities.dex.mod, ac: r.ac, speed: r.speeds?.walk ?? 30, max: r.vitals.hpMax,
     hd: dv.length ? dv.map((x) => [+x.die.replace(/^\d*d/, ""), x.max]) : [[8, lvl]], abil, save: ORDRE.map((k) => r.saves[k].bonus), prof: ORDRE.flatMap((k, i) => (r.saves[k].proficient ? [i] : [])),
     sk: Object.fromEntries((r.skills || []).map((s) => [s.name, [s.bonus, MAITRISE[s.proficiency], s.ability.toUpperCase()]])),
     tools: [...outils.map((t) => [t.name, t.ability?.toUpperCase() || "INT", t.bonus, MAITRISE[t.proficiency]]), ...[...texte(r.training?.armor), ...texte(r.training?.weapons)].map((t) => [t])],

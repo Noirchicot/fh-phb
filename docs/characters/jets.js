@@ -2,13 +2,13 @@
 import { el, sg, rnd, show } from "./ui.js";
 import { ouvert, charge, prepare } from "./dice.js";
 import { avec } from "./menu.js";
-import { S, F, uses, left, spend } from "./etat.js";
+import { S, F, malus, uses, left, spend } from "./etat.js";
 
 export const fmt = ([n, f, m]) => `${n}d${f}${m ? sg(m) : ""}`;
-/* L'épuisement suit le barème de Fate's Hand, −1 par niveau. */
+/* L'épuisement s'ôte de chaque d20 (malus, etat.js). */
 export function d20(label, mod, note = "") {
   if (ouvert()) return charge(label, mod);
-  const d = rnd(20), pen = S.exh, state = d === 20 ? "crit" : d === 1 ? "fumble" : "";
+  const d = rnd(20), pen = malus(), state = d === 20 ? "crit" : d === 1 ? "fumble" : "";
   show(label, `d20 ${mod ? sg(mod).replace(/(.)/, "$1 ") : ""}${pen ? ` − ${pen} exhaustion` : ""}${state ? (d === 20 ? ", natural 20" : ", natural 1") : note}`, d + mod - pen, [{ sides: 20, result: d, material: state || "ivory" }], state);
 }
 /* bas : Great Weapon Fighting, un 1 ou un 2 compte 3 */
