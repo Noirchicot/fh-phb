@@ -43,7 +43,8 @@
     "soulforge/": "soulforge-workshop.html",
     "dice-roller/": "stat-roller.html",
     "inventory/": "party-inventory.html",
-    "builder/": "skill-builder.html"
+    "builder/": "skill-builder.html",
+    "player/": "characters/"
   };
   /* ⛔ Les outils du Player Companion (stat-roller, party-inventory,
      soulforge-tool) et le builder ont leur propre barre d'outils : ils ne
