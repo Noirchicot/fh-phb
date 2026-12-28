@@ -11,12 +11,28 @@
         courante est marquée ; son menu s'ouvre seul.
       • à DROITE, « On this page » : les titres h2 / h3 lus dans la PAGE ELLE-
         MÊME (pas dans FH_NAV : ce qu'on lit est ce qui est là). Chaque h2 se
-        déplie sur ses h3 ; le titre en cours s'allume pendant le défilement
-        (scrollspy) et sa section s'ouvre.
+        déplie sur ses h3 AU CLIC ; le titre en cours s'allume pendant le
+        défilement (scrollspy), sans rien ouvrir (règle du pli, plus bas).
       • sous le texte, ← page précédente / page suivante →, dans l'ordre du menu.
       • en dessous de 1280 px la colonne de droite devient un tiroir ; en
         dessous de 1000 px les deux deviennent des tiroirs, ouverts par une barre
         « Sections · On this page » collée sous l'en-tête.
+
+   ⭐ LA RÈGLE DU PLI — Eric, 2026-12-28 : « je n'aime pas qu'on affiche les
+      sous-catégories si on n'a pas cliqué sur le général au premier abord.
+      Exemple : Classes, Sorcerer, Moonkeeper. » Donc, partout :
+      • un rang ne se montre que si l'on a CLIQUÉ son parent (son chevron, ou
+        son nom dans le menu) ;
+      • seule exception, le chemin jusqu'à la page ouverte (« où suis-je ») :
+        ses ANCÊTRES sont dépliés. La page ouverte elle-même ne déplie pas ses
+        filles toute seule : arriver sur Sorcerer par un lien du texte ne
+        montre pas Moonkeeper ;
+      • un seul rang ouvert par fratrie (accordéon) : ouvrir « At the Table »
+        referme « Build a Character ». Le menu reste court ;
+      • le sommaire en cartes du Rules Reference (`.fh-toc`) suit la même
+        règle : Species, Classes (et leurs sous-classes), Soulforging Rules se
+        déplient au chevron. Leurs filles viennent de FH_NAV, pas du markdown.
+      Le pli est animé (`.fhsn-fold`, une grille 0fr → 1fr) ; rien ne saute.
 
    ⛔ PAS SUR LE BUILDER (skill-builder.html) : la page ne charge pas ce script.
    ⛔ Les pages-outils (accueil, lanceur de caracs, inventaire…) passent
@@ -33,7 +49,8 @@
   var NAV = window.FH_NAV || [];
   var SCRIPT = document.currentScript && document.currentScript.src;
   var BASE = SCRIPT ? SCRIPT.replace(/javascripts\/fh-sidenav\.js.*$/, "") : "/";
-  var BASE_PATH = new URL(BASE, location.href).pathname;
+  var BASE_URL = new URL(BASE, location.href);
+  var BASE_PATH = BASE_URL.pathname;
 
   /* Les pages autonomes et les redirections : le menu pointe DIRECTEMENT sur la
      vraie page (pas de détour par une page qui redirige), et une page autonome
@@ -67,9 +84,15 @@
     if (txt != null) e.textContent = txt;
     return e;
   }
+  /* la mémoire de la visite : sessionStorage, et à défaut (navigation privée,
+     cadre sans stockage) un simple objet, qui vaut au moins pour la page. */
+  var MEM = window.__fhsnMem = window.__fhsnMem || {};
   var store = {
-    get: function (k) { try { return JSON.parse(sessionStorage.getItem("fhsn:" + k)); } catch (e) { return null; } },
-    set: function (k, v) { try { sessionStorage.setItem("fhsn:" + k, JSON.stringify(v)); } catch (e) {} }
+    get: function (k) {
+      try { var v = JSON.parse(sessionStorage.getItem("fhsn:" + k)); if (v != null) return v; } catch (e) {}
+      return k in MEM ? MEM[k] : null;
+    },
+    set: function (k, v) { MEM[k] = v; try { sessionStorage.setItem("fhsn:" + k, JSON.stringify(v)); } catch (e) {} }
   };
 
   /* ── où sommes-nous ? ───────────────────────────────────────────────── */
@@ -100,27 +123,61 @@
   });
   var surChemin = function (n) { return !!COURANT && COURANT.chemin.indexOf(n) !== -1; };
 
-  /* ── chevron ────────────────────────────────────────────────────────── */
+  /* ── chevron, pli, mémoire des rangs ouverts ─────────────────────── */
+  var CHEVRON = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.5 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function chevron(ouvert, label) {
     var b = elt("button", "fhsn-chev");
     b.type = "button";
     b.setAttribute("aria-expanded", ouvert ? "true" : "false");
     b.setAttribute("aria-label", (ouvert ? "Collapse " : "Expand ") + label);
-    b.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.5 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    b.innerHTML = CHEVRON;
     return b;
   }
-  function brancher(li, b, cle) {
-    b.addEventListener("click", function () {
-      var ouvert = !li.classList.contains("is-open");
-      li.classList.toggle("is-open", ouvert);
-      b.setAttribute("aria-expanded", ouvert ? "true" : "false");
-      if (cle) { var o = store.get("open") || {}; o[cle] = ouvert; store.set("open", o); }
+  /* Le pli : la liste vit dans une grille d'une rangée, 0fr fermée, 1fr
+     ouverte. C'est ce qui permet de l'animer sans mesurer sa hauteur. */
+  function pli(ul) {
+    var d = elt("div", "fhsn-fold");
+    d.appendChild(ul);
+    return d;
+  }
+  /* Ce que le lecteur a ouvert ou fermé LUI-MÊME, pour la durée de la visite.
+     Clés : « R:titre » pour un menu racine, l'URL pour une page, « T:url »
+     pour une ligne du sommaire en cartes. */
+  var OUVERTS = store.get("open") || {};
+  function noter(cle, ouvert) {
+    if (!cle) return;
+    OUVERTS[cle] = ouvert;
+    store.set("open", OUVERTS);
+  }
+  /* un rang pliable : `li._bouton` est ce qui porte aria-expanded, `li._cle`
+     sa clé de mémoire, `li._titre` son nom (pour l'étiquette du chevron). */
+  function montrer(li, ouvert) {
+    li.classList.toggle("is-open", ouvert);
+    var b = li._bouton;
+    if (!b) return;
+    b.setAttribute("aria-expanded", ouvert ? "true" : "false");
+    if (b.classList.contains("fhsn-chev")) b.setAttribute("aria-label", (ouvert ? "Collapse " : "Expand ") + (li._titre || ""));
+  }
+  function freres(li) {
+    return Array.prototype.filter.call(li.parentNode ? li.parentNode.children : [], function (f) { return f !== li && f._bouton; });
+  }
+  /* le geste du lecteur. `accordeon` : ouvrir un rang referme ses frères. */
+  function basculer(li, ouvert, accordeon) {
+    montrer(li, ouvert);
+    noter(li._cle, ouvert);
+    if (ouvert && accordeon) freres(li).forEach(function (f) {
+      if (f.classList.contains("is-open")) montrer(f, false);
+      if (OUVERTS[f._cle]) noter(f._cle, false);
     });
   }
-  function ouvertPar(cle, defaut) {
-    var o = store.get("open") || {};
-    return cle in o ? o[cle] : defaut;
+  /* à la pose : un seul rang ouvert par fratrie, celui du chemin d'abord. */
+  function unSeul(ul) {
+    var ouverts = Array.prototype.filter.call(ul.children, function (li) { return li.classList.contains("is-open"); });
+    if (ouverts.length < 2) return;
+    var garde = ouverts.filter(function (li) { return li.classList.contains("on-path"); })[0] || ouverts[0];
+    ouverts.forEach(function (li) { if (li !== garde) montrer(li, false); });
   }
+  function clicSimple(e) { return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey; }
 
   /* ── GAUCHE : l'arbre du site ───────────────────────────────────────── */
   function lienPage(n, cls) {
@@ -130,24 +187,45 @@
     if (COURANT && COURANT.n === n) { a.classList.add("is-current"); a.setAttribute("aria-current", "page"); }
     return a;
   }
+  function plate(ul) {            /* une liste sans rang pliable : pas de colonne de chevrons */
+    if (!ul.querySelector(":scope > .has-kids")) ul.classList.add("fhsn-list--flat");
+    return ul;
+  }
   function noeud(n, niveau) {
     var li = elt("li", "fhsn-item fhsn-l" + niveau);
     var ligne = elt("div", "fhsn-row");
-    ligne.appendChild(lienPage(n));
+    var a = lienPage(n);
+    var ici = !!COURANT && COURANT.n === n;
+    ligne.appendChild(a);
     li.appendChild(ligne);
+    if (ici) li.classList.add("is-current");
+    if (surChemin(n)) li.classList.add("on-path");
     var enfants = n.filles || [];
     if (enfants.length) {
-      var ouvert = ouvertPar(n.url, surChemin(n) || niveau >= 3);
+      /* ⭐ la règle du pli : un ANCÊTRE de la page ouverte est déplié ; tout
+         autre rang (la page ouverte comprise) ne l'est que si le lecteur l'a
+         ouvert lui-même. */
+      var ouvert = (surChemin(n) && !ici) || OUVERTS[n.url] === true;
       li.classList.add("has-kids");
-      if (ouvert) li.classList.add("is-open");
       var b = chevron(ouvert, n.titre);
-      ligne.insertBefore(b, ligne.firstChild);
-      brancher(li, b, n.url);
+      li._bouton = b; li._cle = n.url; li._titre = n.titre;
+      if (ouvert) li.classList.add("is-open");
+      ligne.insertBefore(b, a);
+      b.addEventListener("click", function () { basculer(li, !li.classList.contains("is-open"), true); });
+      /* cliquer le NOM d'un rang, c'est « cliquer sur le général » : la page
+         s'ouvre et ses filles se déplient. Sur la page déjà ouverte, le nom
+         plie et déplie sans recharger. */
+      a.addEventListener("click", function (e) {
+        if (!clicSimple(e)) return;
+        if (ici) { e.preventDefault(); basculer(li, !li.classList.contains("is-open"), true); return; }
+        noter(n.url, true);
+        freres(li).forEach(function (f) { if (OUVERTS[f._cle]) noter(f._cle, false); });
+      });
       var ul = elt("ul", "fhsn-list");
       enfants.forEach(function (c) { ul.appendChild(noeud(c, niveau + 1)); });
-      li.appendChild(ul);
+      unSeul(plate(ul));
+      li.appendChild(pli(ul));
     }
-    if (surChemin(n)) li.classList.add("on-path");
     return li;
   }
   function arbre() {
@@ -168,23 +246,122 @@
         return;
       }
       var ici = !!COURANT && COURANT.r === r;
-      var li = elt("li", "fhsn-root" + (ici ? " on-path" : ""));
-      var ouvert = ouvertPar("R:" + r.titre, ici);
+      var li = elt("li", "fhsn-root has-kids" + (ici ? " on-path" : ""));
+      /* le menu de la page ouverte est déplié ; un autre ne l'est que si le
+         lecteur l'a ouvert (et `unSeul` n'en garde qu'un). */
+      var ouvert = ici || OUVERTS["R:" + r.titre] === true;
       if (ouvert) li.classList.add("is-open");
       var h = elt("button", "fhsn-root__h");
       h.type = "button";
       h.setAttribute("aria-expanded", ouvert ? "true" : "false");
-      h.innerHTML = '<svg class="fhsn-chev__i" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.5 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      h.appendChild(document.createTextNode(r.titre));
-      brancher(li, h, "R:" + r.titre);
+      h.innerHTML = CHEVRON.replace("<svg ", '<svg class="fhsn-chev__i" ');
+      h.appendChild(elt("span", null, r.titre));
+      li._bouton = h; li._cle = "R:" + r.titre; li._titre = r.titre;
+      h.addEventListener("click", function () { basculer(li, !li.classList.contains("is-open"), true); });
       li.appendChild(h);
       var sous = elt("ul", "fhsn-list");
       r.pages.forEach(function (p) { sous.appendChild(noeud(p, 1)); });
-      li.appendChild(sous);
+      unSeul(plate(sous));
+      li.appendChild(pli(sous));
       ul.appendChild(li);
     });
+    unSeul(ul);
     nav.appendChild(ul);
+    clavier(nav);
     return nav;
+  }
+
+  /* Le clavier dans l'arbre : ↑ ↓ d'une ligne à l'autre, → ouvre un rang (puis
+     y entre), ← le referme (puis remonte au parent), Début / Fin. */
+  function clavier(nav) {
+    nav.addEventListener("keydown", function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      var cible = e.target.closest && e.target.closest(".fhsn-root__h, .fhsn-link, .fhsn-chev");
+      if (!cible) return;
+      var li = cible.closest("li");
+      var parent = function (x) { return x.parentNode.closest("li"); };
+      var lignes = Array.prototype.filter.call(nav.querySelectorAll(".fhsn-root__h, .fhsn-link"), function (x) {
+        for (var p = parent(x.closest("li")); p; p = parent(p)) if (!p.classList.contains("is-open")) return false;
+        return true;
+      });
+      var i = lignes.indexOf(li.querySelector(".fhsn-root__h, .fhsn-link")), vers = null, fait = true;
+      var ouvert = li.classList.contains("is-open");
+      if (e.key === "ArrowDown") vers = lignes[i + 1];
+      else if (e.key === "ArrowUp") vers = lignes[i - 1];
+      else if (e.key === "Home") vers = lignes[0];
+      else if (e.key === "End") vers = lignes[lignes.length - 1];
+      else if (e.key === "ArrowRight") { if (li._bouton && !ouvert) basculer(li, true, true); else if (li._bouton) vers = lignes[i + 1]; else fait = false; }
+      else if (e.key === "ArrowLeft") { if (li._bouton && ouvert) basculer(li, false, true); else { var p = parent(li); vers = p && p.querySelector(".fhsn-root__h, .fhsn-link"); } }
+      else fait = false;
+      if (!fait) return;
+      e.preventDefault();
+      if (vers) vers.focus();
+    });
+  }
+
+  /* ── le sommaire en cartes (Rules Reference, The Vault) ─────────────── */
+  /* Les listes des cartes `.fh-toc` sont un menu comme l'autre : une ligne qui
+     a des pages-filles porte un chevron, et ses filles restent pliées tant
+     qu'on ne l'a pas cliqué. Les filles viennent de FH_NAV (Species → les
+     espèces, Classes → les classes → leurs sous-classes) ; ce que le markdown
+     écrit en plus sous une ligne (les deux outils de Soulforging Rules) est
+     gardé à la suite. */
+  function relDe(a) {
+    var u = new URL(a.getAttribute("href"), location.href);
+    if (u.origin !== BASE_URL.origin || u.pathname.indexOf(BASE_PATH) !== 0) return null;
+    return u.pathname.slice(BASE_PATH.length).replace(/index\.html$/, "");
+  }
+  function enfantDirect(li, tag) {
+    return Array.prototype.filter.call(li.children, function (x) { return x.tagName === tag; })[0] || null;
+  }
+  function listeSommaire(filles) {
+    var ul = document.createElement("ul");
+    filles.forEach(function (c) {
+      var li = document.createElement("li"), a = document.createElement("a");
+      a.href = href(c.url);
+      a.textContent = c.titre;
+      li.appendChild(a);
+      ul.appendChild(li);
+      plierLigne(li, c);
+    });
+    return ul;
+  }
+  function plierLigne(li, n) {
+    var a = enfantDirect(li, "A"), ul = enfantDirect(li, "UL");
+    if (!a) return;
+    if (n && (n.filles || []).length) {
+      var neuf = listeSommaire(n.filles), deja = {};
+      neuf.querySelectorAll("a").forEach(function (x) { deja[x.href] = true; });
+      if (ul) {
+        Array.prototype.slice.call(ul.children).forEach(function (x) {
+          var l = x.querySelector("a");
+          if (!l || !deja[l.href]) neuf.appendChild(x);
+        });
+        ul.remove();
+      }
+      ul = neuf;
+      /* cliquer ici le NOM d'un rang (« 5 · Classes »), c'est aussi « cliquer sur
+         le général » : sur la page qui s'ouvre, l'arbre de gauche le déplie. */
+      a.addEventListener("click", function (e) { if (clicSimple(e)) noter(n.url, true); });
+    }
+    if (!ul) return;
+    Array.prototype.forEach.call(ul.children, function (x) { if (!x._bouton) plierLigne(x, null); });
+    var cle = "T:" + (relDe(a) || a.textContent);
+    var ouvert = OUVERTS[cle] === true;
+    var b = chevron(ouvert, a.textContent.trim());
+    li.classList.add("fhsn-tocfold");
+    if (ouvert) li.classList.add("is-open");
+    li._bouton = b; li._cle = cle; li._titre = a.textContent.trim();
+    b.addEventListener("click", function () { basculer(li, !li.classList.contains("is-open"), false); });
+    li.insertBefore(b, a);
+    li.appendChild(pli(ul));
+  }
+  function sommaire() {
+    document.querySelectorAll(".fh-toc > ul > li > ul > li").forEach(function (li) {
+      var a = enfantDirect(li, "A"), r = a && relDe(a), n = null;
+      if (r) PLAT.forEach(function (x) { if (!n && x.n.url === r) n = x.n; });
+      plierLigne(li, n);
+    });
   }
 
   /* ── DROITE : les titres de la page ─────────────────────────────────── */
@@ -252,13 +429,15 @@
       if (enfants && enfants.length) {
         li.classList.add("has-kids");
         var b = chevron(ouvertDefaut, t.t);
+        li._bouton = b; li._titre = t.t;        /* pas de clé : rien à retenir d'une page à l'autre */
         if (ouvertDefaut) li.classList.add("is-open");
         ligne.insertBefore(b, ligne.firstChild);
-        b.addEventListener("click", function () {
-          var o = !li.classList.contains("is-open");
-          li.classList.toggle("is-open", o);
-          li.dataset.manual = o ? "open" : "shut";
-          b.setAttribute("aria-expanded", o ? "true" : "false");
+        /* ⭐ la règle du pli vaut ici aussi : les h3 d'un h2 ne se montrent que
+           si l'on a cliqué le h2 (son chevron ou son nom). Le défilement
+           n'ouvre plus rien tout seul ; il allume seulement le titre en cours. */
+        b.addEventListener("click", function () { basculer(li, !li.classList.contains("is-open"), true); });
+        a.addEventListener("click", function (e) {
+          if (clicSimple(e) && !li.classList.contains("fhsn-tab") && !li.classList.contains("is-open")) basculer(li, true, true);
         });
         var sous = elt("ul", "fhsn-list");
         enfants.forEach(function (c) {
@@ -269,7 +448,7 @@
           sous.appendChild(l3);
           if (c.el) spy.push({ el: c.el, a: a3, li: li });
         });
-        li.appendChild(sous);
+        li.appendChild(pli(sous));
       }
       return li;
     }
@@ -298,6 +477,7 @@
       arbreTitres(liste).forEach(function (g) { ul.appendChild(groupe(g.t, g.kids, false)); });
     }
     if (!ul.children.length) return null;
+    plate(ul);
     boite.appendChild(ul);
 
     var haut = elt("a", "fhsn-top", "↑ Back to top");
@@ -333,16 +513,12 @@
       s.a.classList.toggle("is-active", on);
       if (on) s.a.setAttribute("aria-current", "location"); else s.a.removeAttribute("aria-current");
     });
+    /* le h2 dont on lit une sous-section s'allume, plié ou non ; il ne s'ouvre pas */
     TOC && TOC.querySelectorAll(".fhsn-t2.has-kids").forEach(function (li) {
       if (li.classList.contains("fhsn-tab")) return;
-      var dedans = !!actif && actif.li === li;
-      li.classList.toggle("is-live", dedans);
-      if (li.dataset.manual) return;
-      li.classList.toggle("is-open", dedans);
-      var b = li.querySelector(".fhsn-chev");
-      if (b) b.setAttribute("aria-expanded", dedans ? "true" : "false");
+      li.classList.toggle("is-live", !!actif && actif.li === li);
     });
-    if (actif) garderVisible(actif.a);
+    if (actif) garderVisible(actif.li.classList.contains("has-kids") && !actif.li.classList.contains("is-open") ? actif.li.querySelector(".fhsn-link") : actif.a);
   }
   function garderVisible(a) {
     var p = a.closest(".fhsn-panel__body");
@@ -413,7 +589,7 @@
     tete.appendChild(elt("span", "fhsn-panel__title", titre));
     var x = elt("button", "fhsn-panel__close", "×");
     x.type = "button"; x.setAttribute("aria-label", "Close " + titre);
-    x.addEventListener("click", fermer);
+    x.addEventListener("click", function () { fermer(true); });
     tete.appendChild(x);
     p.appendChild(tete);
     var b = elt("div", "fhsn-panel__body");
@@ -421,22 +597,51 @@
     p.appendChild(b);
     return p;
   }
+  var retour = null;                 /* ce qui avait le focus avant le tiroir */
+  function centrer(c) {              /* amener une ligne au milieu de sa colonne, sans toucher à la page */
+    var b = c && c.closest(".fhsn-panel__body");
+    if (!b) return;
+    var r = c.getBoundingClientRect(), q = b.getBoundingClientRect();
+    b.scrollTop += r.top - q.top - (q.height - r.height) / 2;
+  }
   function ouvrir(cote) {
     var p = cote === "left" ? gauche : droite;
     if (!p) return;
     var deja = p.classList.contains("is-drawer-open");
+    var avant = retour || document.activeElement;
     fermer();
     if (deja) return;
+    retour = avant;
     p.classList.add("is-drawer-open");
     document.documentElement.classList.add("fhsn-drawer-open");
     document.querySelectorAll(".fhsn-bar [data-open='" + cote + "']").forEach(function (b) { b.setAttribute("aria-expanded", "true"); });
-    var c = p.querySelector(".is-current, .is-active");
-    if (c) setTimeout(function () { c.scrollIntoView({ block: "center" }); }, 30);
+    var c = p.querySelector(".fhsn-link.is-current, .fhsn-link.is-active");
+    setTimeout(function () { centrer(c); }, 30);
+    var x = p.querySelector(".fhsn-panel__close");
+    if (x) x.focus({ preventScroll: true });
   }
-  function fermer() {
+  /* `rendre` : fermé par ×, Échap ou le voile — le focus retourne au bouton
+     qui avait ouvert le tiroir. Fermé par un lien, il suit le lien. */
+  function fermer(rendre) {
     [gauche, droite].forEach(function (p) { p && p.classList.remove("is-drawer-open"); });
     document.documentElement.classList.remove("fhsn-drawer-open");
     document.querySelectorAll(".fhsn-bar [data-open]").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+    if (rendre === true && retour && retour.focus && document.contains(retour)) retour.focus({ preventScroll: true });
+    retour = null;
+  }
+  /* glisser le tiroir vers son bord le referme (sens : -1 à gauche, +1 à droite) */
+  function glisser(p, sens) {
+    var x0 = null, y0 = 0;
+    p.addEventListener("touchstart", function (e) {
+      x0 = e.touches.length === 1 ? e.touches[0].clientX : null;
+      y0 = x0 == null ? 0 : e.touches[0].clientY;
+    }, { passive: true });
+    p.addEventListener("touchend", function (e) {
+      if (x0 == null || !p.classList.contains("is-drawer-open")) return;
+      var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      x0 = null;
+      if (dx * sens > 60 && Math.abs(dx) > 1.6 * Math.abs(dy)) fermer(true);
+    }, { passive: true });
   }
 
   function poser() {
@@ -459,7 +664,10 @@
     droite = TOC ? panneau("right", label, TOC) : null;
     if (!droite) html.classList.add("fhsn-no-toc");
     voile = elt("div", "fhsn-veil");
-    voile.addEventListener("click", fermer);
+    voile.addEventListener("click", function () { fermer(true); });
+    glisser(gauche, -1);
+    if (droite) glisser(droite, 1);
+    sommaire();
 
     /* la barre (tiroirs) */
     var bar = elt("div", "fhsn fhsn-bar");
@@ -512,7 +720,7 @@
     var corpsG = gauche.querySelector(".fhsn-panel__body");
     var pos = store.get("scroll");
     if (pos != null) corpsG.scrollTop = pos;
-    var cur = gauche.querySelector(".is-current");
+    var cur = gauche.querySelector(".fhsn-link.is-current");
     if (cur) {
       var r = cur.getBoundingClientRect(), q = corpsG.getBoundingClientRect();
       if (r.top < q.top || r.bottom > q.bottom) corpsG.scrollTop += r.top - q.top - q.height / 3;
@@ -520,7 +728,9 @@
     addEventListener("pagehide", function () { store.set("scroll", corpsG.scrollTop); });
 
     document.addEventListener("click", versAncre);
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") fermer(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && document.documentElement.classList.contains("fhsn-drawer-open")) fermer(true);
+    });
     addEventListener("scroll", surDefilement, { passive: true });
     addEventListener("resize", surDefilement);
 

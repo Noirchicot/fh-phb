@@ -53,11 +53,11 @@
     
       <link rel="stylesheet" href="../stylesheets/companion-tarot.css">
     
-      <link rel="stylesheet" href="../stylesheets/fh-night.css">
+      <link rel="stylesheet" href="../stylesheets/fh-night.css?v=c3498d0">
     
       <link rel="stylesheet" href="../stylesheets/fh-home-night.css">
     
-      <link rel="stylesheet" href="../stylesheets/fh-sidenav.css">
+      <link rel="stylesheet" href="../stylesheets/fh-sidenav.css?v=m1228">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -1688,6 +1688,14 @@
 
 <p class="fh-section-lead">Everything is grouped by the question a player is trying to answer — not by where the rule happens to live.</p>
 
+<!-- ⭐ LES SOUS-RANGS SE DÉPLIENT AU CLIC — Eric, 2026-12-28 : « je n'aime pas qu'on affiche les
+     sous-catégories si on n'a pas cliqué sur le général au premier abord. Exemple : Classes,
+     Sorcerer, Moonkeeper. » Moonkeeper était écrit ici, directement sous « 5 · Classes ».
+     ⛔ Ne plus écrire à la main les espèces, les classes ni les sous-classes sous leur ligne :
+        fh-sidenav.js (`sommaire`) les lit dans FH_NAV et les pose pliées, chevron devant
+        (Species → 12 espèces ; Classes → 12 classes → leurs sous-classes FH).
+     Une sous-liste écrite ici (les deux outils sous Soulforging Rules) reste permise : elle
+     est pliée de la même façon. -->
 <div class="grid cards fh-toc fh-rules-grid">
 <ul>
 <li>
@@ -1698,10 +1706,7 @@
 <li><a href="../chapters/species/">2 · Species</a></li>
 <li><a href="../chapters/inheritance/">3 · Inheritance</a></li>
 <li><a href="../chapters/fates-hand-mechanic/">4 · Destiny</a></li>
-<li><a href="../chapters/classes/">5 · Classes &amp; Subclasses</a><ul>
-<li><a href="../chapters/moonkeeper/">Moonkeeper</a></li>
-</ul>
-</li>
+<li><a href="../chapters/classes/">5 · Classes &amp; Subclasses</a></li>
 <li><a href="../chapters/ability-scores/">6 · Abilities</a></li>
 <li><a href="../chapters/skills-and-tools/">7 · Skills</a></li>
 <li><a href="../chapters/equipment/">8 · Equipment</a></li>
@@ -1830,11 +1835,11 @@
       
         <script src="../javascripts/fh-home.js"></script>
       
-        <script src="../javascripts/fh-sidenav.js"></script>
+        <script src="../javascripts/fh-sidenav.js?v=m1228"></script>
       
         <script src="../javascripts/fh-sky.js"></script>
       
-        <script src="../javascripts/fh-forge-page.js"></script>
+        <script src="../javascripts/fh-forge-page.js?v=c3498d0"></script>
       
         <script src="../javascripts/chaos-tables.js"></script>
       
