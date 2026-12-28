@@ -89,4 +89,4 @@ export function card({ img, ink, tall, title, sub, facts, body, acts, log }) {
     facts && el("div", { cls: "facts" }, facts.map(([k, v]) => el("div", {}, el("span", {}, k), " ", el("b", {}, v)))),
     el("hr"), body && el("div", { cls: "long" }, body), acts && el("div", { cls: "row" }, acts));
 }
-export const btn = (label, cls, on, disabled) => el("button", { cls: "btn " + cls, on, disabled }, label);
+export const btn = (label, cls, on, disabled) => el("button", { type: "button", cls: "btn " + cls, on, disabled }, label);
