@@ -10,7 +10,7 @@ export const fmt = ([n, f, m]) => `${n}d${f}${m ? sg(m) : ""}`;
 export function d20(label, mod, note = "") {
   if (ouvert()) return charge(label, mod);
   const pen = malus();
-  jet(label, [20], ([d]) => { const state = d === 20 ? "crit" : d === 1 ? "fumble" : ""; return [`d20 ${mod ? sg(mod).replace(/(.)/, "$1 ") : ""}${pen ? ` − ${pen} exhaustion` : ""}${state ? (d === 20 ? ", natural 20" : ", natural 1") : note}`, d + mod - pen, [{ sides: 20, result: d, material: state || "ivory" }], state]; });
+  jet(label, [20], ([d]) => { const state = d === 20 ? "crit" : d === 1 ? "fumble" : ""; return [`d20 ${mod ? sg(mod).replace(/(.)/, "$1 ") : ""}${pen ? ` − ${pen} exhaustion` : ""}${d === 20 ? ", natural 20" : (d === 1 ? ", natural 1" : "") + note}`, d + mod - pen, [{ sides: 20, result: d, material: state || "ivory" }], state]; });
 }
 /* bas : Great Weapon Fighting, un 1 ou un 2 compte 3. Un dé de vie se dépense tout de suite : lui ne se relance pas. */
 export function damage(label, [n, f, m], what = "damage", bas = 0, en = []) {

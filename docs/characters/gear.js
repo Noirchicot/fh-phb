@@ -7,7 +7,7 @@ import { destinationDEnvoi } from "./collecteur-envoi.js";
 import { armerJeton, armerImmobile, fantome, MAINTIEN_EQUIPEMENT_MS } from "./appuis.js";
 import { el, open, card, close, btn } from "./ui.js";
 import { F, S, habille } from "./etat.js";
-import { fait } from "./calcul.js";
+import { fait, ailleurs } from "./calcul.js";
 import { G, total, ranger, rendre, article, boutique, aUnCommun } from "./coffre.js";
 import { ctx, carteObjet, carte, boire, motBoire, donner, acheter, livrer } from "./objet.js";
 import { popupBourse } from "./bourse.js";
@@ -37,7 +37,7 @@ const harmonises = () => Object.values(G.boites).filter((o) => o?.attuned).lengt
 function fiche(k) {
   const o = at(k), c = carteObjet(o), change = (m) => { o[m] = !o[m]; bouge(); fiche(k); };
   const flip = (m) => el("button", { cls: "tg", "aria-pressed": String(Boolean(o[m])), on: () => (m === "attuned" && !o.attuned && harmonises() > 2 ? card({ title: "Three at most", sub: "Attunement", body: [el("p", {}, "You are already attuned to three magic items. End one of them first; a new bond takes a Short Rest.")], acts: [btn("OK", "ok", () => fiche(k))] }) : change(m)) }, { equipped: "Equipped", attuned: "Attuned", locked: "Locked" }[m]);
-  const b = motBoire(o), dort = fait(o).at && !o.attuned;
+  const b = motBoire(o), dort = !o.attuned && (fait(o).at || ailleurs({ ...o, attuned: true })?.at);
   carte({ ...c, body: [...c.body, dort && el("p", {}, el("b", {}, "Asleep."), " This item gives nothing until you attune to it, over a Short Rest."), el("div", { cls: "tgs" }, ["equipped", "attuned", "locked"].map(flip))].filter(Boolean) },
     b && btn(b, "ok", () => { if (o.qte > 1) o.qte--; else put(k, null); boire({ ...o, qte: 2 }, bouge); }), !o.locked && btn("Take it off", "", () => { put(k, null); ranger(o); close(); bouge(); }));
 }
