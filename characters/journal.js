@@ -19,17 +19,21 @@
      levels.events[1].feat    un don pris hors des niveaux (Eric, 28/12 : « Ajouter enlever des feats ») : .at, .note, et ce qu'il a fait
                               choisir, comme un niveau : .pick[0] « étape|nom », .points[0] « compétence|rangs »
      levels.events[2].drop    un don que la fiche de départ portait, retiré : .at, .note
+     levels.events[3].spells  un tour ou un sort changé hors des niveaux (Eric, 28/12 : « je ne vois pas de "manage spells" ») : la classe
+                              dont la liste sert ; .at, .note, et .pick[0] « oubli:sorts|nom » celui qui part, « sorts|nom » celui qui
+                              vient (« oubli:tours », « tours » pour un tour de magie)
      levels.destiny.arcana    l'Arcane majeur changé depuis Modify my character : sa clef, ou "none" (Eric, 28/12 : « Changer mon arcane »)
      levels.destiny.awakenings  les Arcane Awakenings de plus (ou de moins) que la fiche de départ : « +1 à mon score » chacun */
 const DIT = /^levels\[(\d+)\]\.([a-z]+)(\d+)?(?:\[\d+\])?$/;
-const EVENEMENT = /^levels\.events\[(\d+)\]\.(ab|by|at|note|feat|drop)$/, DE_L_EVENEMENT = /^levels\.events\[(\d+)\]\.(pick|points)\[\d+\]$/;
+const EVENEMENT = /^levels\.events\[(\d+)\]\.(ab|by|at|note|feat|drop|spells)$/, DE_L_EVENEMENT = /^levels\.events\[(\d+)\]\.(pick|points)\[\d+\]$/;
 const DESTIN = /^levels\.destiny\.(arcana|awakenings)$/;
 const mien = (c) => /^levels[.[]/.test(c.path);
 export const sansNiveaux = (choices) => choices.filter((c) => !mien(c));
 
 /** Un niveau vide. @returns {{classe:string|null, pris:object, points:object, pv?:"fixed"|"die", des:object, vus:string[], ouvert:boolean}} */
 export const niveauVide = (des = {}) => ({ classe: null, pris: {}, points: {}, pv: undefined, des, vus: [], ouvert: false });
-/** Un événement : { ab, by, at, note } une caractéristique montée ; { feat, at, note, pris, points } un don pris ; { drop, at, note } un don retiré.
+/** Un événement : { ab, by, at, note } une caractéristique montée ; { feat, at, note, pris, points } un don pris ; { drop, at, note } un don retiré ;
+    { spells, at, note, pris } un tour ou un sort changé.
     @returns {{fait:number, niveaux:Object<number, object>, evenements:object[], destin:{arc?:string, eveils?:number}}} fait : 0 quand aucun niveau n'a été gagné ici */
 export function lisJournal(doc) {
   const j = { fait: 0, niveaux: {}, evenements: [], destin: {} };
@@ -43,7 +47,7 @@ export function lisJournal(doc) {
     if (m[2] === "class") n.classe = value; else if (m[2] === "pick") (n.pris[avant] ||= []).push(apres); else if (m[2] === "points") n.points[avant] = Number(apres);
     else if (m[2] === "hp") n.pv = value; else if (m[2] === "d") n.des[m[3]] = value; else if (m[2] === "seen") n.vus.push(value); else if (m[2] === "open") n.ouvert = value === true;
   }
-  j.evenements = j.evenements.filter((e) => (e?.ab && Math.round(e.by)) || e?.feat || e?.drop).map((e) => (e.feat ? { ...e, pris: e.pris || { hausse: [e.feat] }, points: e.points || {} } : e));
+  j.evenements = j.evenements.filter((e) => (e?.ab && Math.round(e.by)) || e?.feat || e?.drop || e?.spells).map((e) => (e.feat ? { ...e, pris: e.pris || { hausse: [e.feat] }, points: e.points || {} } : e.spells ? { ...e, pris: e.pris || {}, points: {} } : e));
   return j;
 }
 /** Ce document a-t-il quelque chose à rejouer sur sa création ? */
@@ -63,7 +67,7 @@ export function choixDuJournal(j) {
     n.vus.forEach((v, i) => met(`seen[${i}]`, v)); if (n.ouvert) met("open", true);
   }
   j.evenements.forEach((e, i) => {
-    for (const q of ["ab", "by", "feat", "drop", "at", "note"]) if (e[q] !== undefined) l.push({ path: `levels.events[${i}].${q}`, value: e[q] });
+    for (const q of ["ab", "by", "feat", "drop", "spells", "at", "note"]) if (e[q] !== undefined) l.push({ path: `levels.events[${i}].${q}`, value: e[q] });
     Object.entries(e.pris || {}).flatMap(([id, noms]) => noms.map((nom) => `${id}|${nom}`)).forEach((v, k) => l.push({ path: `levels.events[${i}].pick[${k}]`, value: v }));
     Object.entries(e.points || {}).filter(([, r]) => r).forEach(([nom, r], k) => l.push({ path: `levels.events[${i}].points[${k}]`, value: `${nom}|${r}` }));
   });

@@ -8,6 +8,7 @@ import { $, el, open, close, btn, card } from "./ui.js";
 import { appel, table, DEMO } from "./transport.js";
 import { S, F } from "./etat.js";
 import { sure } from "./portrait.js";
+import { courtDe } from "./sources.js";
 import { lignes, retiens, oublie, entreDans, naissance, compte, deconnecte } from "./carnet.js";
 import { champ, chezSoi, seConnecter } from "./compte.js";
 import { ficheDe, persosIci } from "./du-builder.js";
@@ -172,7 +173,7 @@ function ditDe(doc, f) {
   if (f) { const cls = classesDites(f.cls, doc); return `${cls.includes(",") ? "" : f.esp + " "}${cls}`; }
   const de = (p) => doc.build.choices.find((x) => x.path === p); return qui({ species: de("species")?.ref?.id.split(":").pop(), class: de("class")?.ref?.id.split(":").pop(), level: de("class") && de("level")?.value });
 }
-const livres = (l) => el("p", {}, l.length ? ["Books shared by the DM: ", el("b", {}, l.map((b) => b.name).join(", ")), "."] : "The DM has not shared any book yet: SRD and Fate’s Hand only.");
+const livres = (l) => el("p", {}, l.length ? ["Books shared by the DM: ", el("b", {}, l.map(courtDe).join(", ")), "."] : "The DM has not shared any book yet: SRD and Fate’s Hand only.");
 
 /* ── la fiche ── */
 /* Les 339 sorts du SRD ne se chargent que pour qui en a besoin : un druide, un clerc, un magicien qui préparent dans toute
@@ -193,7 +194,8 @@ async function montrer(s) {
   if (demarree) return location.reload();
   /* les niveaux gagnés se rejouent sur ce départ */
   const m = aRejouer(s.build) ? await (await import("./rejoue.js")).ficheMontee(s.build, base, { livres: vu?.books || [], etagere: etagere(s) }, s.play?.S?.livres) : { fiche: base, prets: [] };
-  await bibliotheque(m.fiche); fiche.start({ ...s.build, fiche: m.fiche, depart: base, prets: m.prets }, s.play); demarree = true;
+  const vraie = vu?.lines?.length ? (await import("./monte.js")).avecLeLivre(m.fiche, vu.lines) : m.fiche;
+  await bibliotheque(vraie); fiche.start({ ...s.build, fiche: vraie, depart: base, prets: m.prets }, s.play); demarree = true;
   ouverte = { id: s.id, name: s.name, doc: s.build, brev: s.buildRevision, rev: s.playRevision, texte: null, local: s.local, base, fiche: m.fiche };
   ouverte.texte = JSON.stringify(fiche.etat()); if (m.livres) S.livres = m.livres;
   $("persos-mot").textContent = vu?.role === "dm" ? "The table" : "Characters"; $("persos").setAttribute("aria-label", vu?.role === "dm" ? "The table: every character, campaign and player" : "My characters");
@@ -267,6 +269,18 @@ export function enclume() {
     ETROITE && va("Narrow window", "This sheet alone, at the right of your screen", enFenetre),
     el("p", { cls: "aide", id: "garde-dit" }, ditGarde), el("div", { cls: "row" }, btn("Close", "", close)));
 }
+/** Eric, 28/12 : « je ne vois pas de "manage spells" ». Le bouton de la page Spells : tout ce qui touche à ses sorts, et où ça se fait.
+    Préparer pour le jour se fait ici (page-sorts.js le donne) ; apprendre vient avec un niveau, et changer un sort qu'on sait se
+    fait dans le builder, sur la page Class de Modify my character. */
+export function gererLesSorts({ preparer } = {}) {
+  const o = ouverte; if (!o || !F.spells) return; const mj = vu?.role === "dm", va = (mot, sous, on) => el("button", { cls: "opt va-la", disabled: !on, on }, el("b", {}, mot), el("span", {}, sous));
+  const { day, livre } = F.spells;
+  open(el("h3", {}, "Manage spells"), el("div", { cls: "st" }, F.cls), el("hr"),
+    preparer && va("Prepare for the day", `${S.prep.length} of ${day} chosen, from ${livre ? "your spellbook" : "your whole list"}`, preparer),
+    va("Learn new spells", F.lvl < 20 ? `They come with level ${F.lvl + 1}: Level up` : "Level 20: there is nothing above", F.lvl < 20 ? monter : null),
+    va("Change a spell", `A cantrip or a spell ${mj ? "this character knows" : "you know"}, for another`, changerUnSort),
+    el("div", { cls: "row" }, btn("Close", "", close)));
+}
 /** Le bouton My characters de la fiche : la liste, ou la table pour le DM. */
 export const mesPersos = () => { if (ouverte) sortir(); };
 /** Les livres ouverts à ce personnage : leurs noms, ou une ligne (serveur, readBook). */
@@ -280,13 +294,14 @@ async function ecrireDoc(o, doc) {
   o.doc = doc; o.brev = r.body.buildRevision; return null;
 }
 /** Level up et Modify my character : le builder s'ouvre sur ce personnage. Dans son Sheet, c'est lui qui change d'étape. */
-async function versLeBuilder(geste, ancre) {
+async function versLeBuilder(geste, ancre, suite = "") {
   const o = ouverte; if (!o) return;
   if (DEMO) return card({ title: geste === "monter" ? "Level up" : "Modify my character", sub: "In the builder", body: [el("p", {}, "This demo has no builder. On the site, this button opens it on this character: a summary first, then only the steps where something is to choose.")], acts: [btn("Back", "", enclume)] });
   await enregistrer(); close(); if (DEDANS) return auxParents(geste, { id: o.doc.id });
-  const a = el("a", { href: `${BUILDER}${ancre}${encodeURIComponent(o.doc.id)}`, "data-fh-widget": "" }); document.body.append(a); a.click(); a.remove();
+  const a = el("a", { href: `${BUILDER}${ancre}${encodeURIComponent(o.doc.id)}${suite}`, "data-fh-widget": "" }); document.body.append(a); a.click(); a.remove();
 }
-const monter = () => versLeBuilder("monter", "#level="), modifier = () => versLeBuilder("modifier", "#modify=");
+/* `&spells` : Modify my character s'ouvre sur sa page Class, là où un sort se change */
+const monter = () => versLeBuilder("monter", "#level="), modifier = () => versLeBuilder("modifier", "#modify="), changerUnSort = () => versLeBuilder("modifier", "#modify=", "&spells");
 /** Défaire un niveau gagné avant le journal des niveaux (27/12, le matin) : la fiche entière d'avant était gardée dans la neuve.
     Revenu là où le builder l'avait laissé, il redevient le document du builder, sans bloc `fiche`. */
 async function ancien() {
