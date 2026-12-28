@@ -10,7 +10,7 @@ export const F = { nom: "", res: [], traits: [], att: [], spells: null, mag: nul
 export const S = { hp: 0, temp: 0, insp: false, exh: 0, cond: [], hd: [], lum: null, ton: null, grp: 0, fil: 0, tab: 2, side: 1, mode: null, sat: null, // sat : la page ouverte à côté de Gear, sur un grand écran
   slots: [], pact: 0, used: {}, prep: [], conc: null, rage: false, sr: false, auto: true, des: {},
   main: null, // ce que le DM a changé à la main (modifie.js)
-  ciel: null, ecoles: {}, // les lunes du jour, et l'école des sorts qui n'en portent pas (ciel.js)
+  ciel: null, ecoles: {}, // les lunes du jour, et l'école choisie pour un sort maison (ciel.js)
   livres: null, vu: null }; // les lignes de livre de ses niveaux (rejoue.js) ; le niveau, les points et les dés de vie de la dernière fois
 
 export const mods = () => F.abil.map((s) => Math.floor((s - 10) / 2));

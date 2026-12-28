@@ -5,7 +5,7 @@ import { d20, damage, fmt, token, optTest, optAttaque, optDegats, dit } from "./
 import { jet } from "./inspiration.js";
 import { avec } from "./menu.js";
 import { envoyer } from "./gamelog.js";
-import { cielDe, ecoleDe, veilleur, ECOLES } from "./ciel.js";
+import { cielDe, ecoleDe, ecoleSure, veilleur, ECOLES } from "./ciel.js";
 import SORTS from "./sorts.js";
 
 const LIVRE = { "PHB-2024": "Player’s Handbook 2024", PHB: "Player’s Handbook 2014", EE: "Elemental Evil", XGtE: "Xanathar’s Guide", TCoE: "Tasha’s Cauldron", HGtMH1: "Humblewood", TCSR: "Tal’Dorei", FRHoF: "Heroes of Faerûn" };
@@ -84,9 +84,9 @@ function lancer(n, voie, metas, preuve = "") {
   const acts = [e.atk && [`Attack ${sg(attaque(n).hit)}`, () => { d20(n, attaque(n).hit); }], ...des(n, niv).slice(0, 2).map(([d, t]) => [fmt(d), () => { damage(n, d, t); }]), h && [`Heal ${fmt(h)}`, () => { damage(n, h, "healing"); }], e.de && [fmt(de(e, niv)), () => { damage(n, de(e, niv), e.de[2]); }], e.tp && [`Take ${dtemp(temp(e, niv))} temp`, () => prendTemp(n, temp(e, niv))]].filter(Boolean);
   avis({ ico: "ico-spell", titre: n, sous: [preuve, voie && voie.dit[0].toUpperCase() + voie.dit.slice(1), e.s && `${e.s} save DC ${magie(n).dc}${metas.includes("Heightened") ? ", one at Disadvantage" : ""}`, conc(e) && "Concentration", fin && `${fin} ends`].filter(Boolean).join(", ") || "Cast", acts });
 }
-/* les sorts hors du SRD ne disent pas toujours leur école : on la choisit une fois, elle reste avec le personnage */
+/* un sort maison ne dit pas son école : on la choisit une fois, elle reste avec le personnage */
 function choixEcole(n, fait) {
-  const s = el("select", {}, ["", ...ECOLES].map((k) => el("option", { value: k, selected: k === (S.ecoles?.[n] || "") }, k || "Not set")));
+  const s = el("select", {}, ["", ...ECOLES].map((k) => el("option", { value: k, selected: k === (ecoleDe(n) || "") }, k || "Not set")));
   s.addEventListener("change", () => { S.ecoles = { ...S.ecoles, [n]: s.value }; redessine(); fait(); }); return s;
 }
 /** La carte d'un sort. Toucher, clic droit ou appui long : la même, avec le rang et la métamagie à choisir. */
@@ -96,7 +96,7 @@ export function carteSort(n, choisi, prises = []) {
   const jet = (mot, cls, f, opt) => avec(btn(mot, cls, () => { close(); f(); }), opt);
   card({ ink: "ico-spell-t", title: n, sub: `${rang(e)}${ecole(n)}${e.own ? ", in our own words" : ""}`, facts: faits(n, niv, prises), log: pli(n, voie, prises),
     body: [clos && el("p", { cls: "veto" }, el("b", {}, `${c.lune} is absent today.`), ` ${ecoleDe(n)} is closed: roll Arcana, DC ${c.dc}, before you cast. A failure keeps the slot.`), c?.rabais ? el("p", { cls: "veto bon" }, el("b", {}, `${c.lune} is dominant today.`), " Sorcery Point costs on this spell are reduced by 1.") : null, ...prose(texte(n)),
-      veilleur() && !e.k && el("label", { cls: "ecole" }, "School, to know its moon", choixEcole(n, () => carteSort(n, i, prises))), v.length ? el("div", { cls: "voies", role: "group", "aria-label": "How to cast it" }, v.map((x, k) => el("button", { cls: "lc-o", "aria-pressed": String(k === i), disabled: x.reste < 1, on: () => carteSort(n, k, prises) }, x.mot, x.mot !== "Ritual" && x.reste !== Infinity && el("small", {}, `${x.reste} left`)))) : null,
+      veilleur() && !ecoleSure(n) && el("label", { cls: "ecole" }, "School, to know its moon", choixEcole(n, () => carteSort(n, i, prises))), v.length ? el("div", { cls: "voies", role: "group", "aria-label": "How to cast it" }, v.map((x, k) => el("button", { cls: "lc-o", "aria-pressed": String(k === i), disabled: x.reste < 1, on: () => carteSort(n, k, prises) }, x.mot, x.mot !== "Ritual" && x.reste !== Infinity && el("small", {}, `${x.reste} left`)))) : null,
       meta.length ? el("div", { cls: "voies", role: "group", "aria-label": `Metamagic, ${points()} Sorcery Points left` }, meta.map(([m, plein, , d]) => { const on = prises.includes(m), c = coutDe(n, [m]); return el("button", { cls: "lc-o", "aria-pressed": String(on), title: d, disabled: !on && cout + c > points(), on: () => carteSort(n, i, on ? prises.filter((x) => x !== m) : [...prises, m]) }, m, el("small", {}, `${c} SP`)); })) : null].filter(Boolean),
     acts: [clos ? avec(btn(`Arcana ${sg(arcana())}, then cast`, "ok", () => tente(n, voie, prises, c.dc), !!voie && voie.reste < 1), () => optTest(`Arcana, DC ${c.dc}`, arcana(), [], attend(n, voie, prises, c.dc))) : null, btn(clos ? "Cast, no check" : voie ? "Cast" : "Cast it", clos ? "" : "ok", () => lancer(n, voie, prises), !!voie && voie.reste < 1), e.atk && jet(`Attack ${sg(a.hit)}`, "info", () => d20(n, a.hit), () => optAttaque(a)), ...des(n, niv).slice(0, 2).map(([d, t]) => jet(fmt(d), "ko", () => damage(n, d, t), () => optDegats(n, d, { type: t }))), h && jet(fmt(h), "ok", () => damage(n, h, "healing"), () => optDegats(n, h, { type: "heal" })), e.de && jet(fmt(de(e, niv)), "ko", () => damage(n, de(e, niv), e.de[2]), () => optDegats(n, de(e, niv))), btn("Close", "", close)].filter(Boolean) });
 }
