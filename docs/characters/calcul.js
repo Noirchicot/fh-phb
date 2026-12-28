@@ -105,6 +105,11 @@ export function ailleurs(o) {
     : tete === "Ioun Stone" ? { ...(sorte in IOUN ? { car: [IOUN[sorte], 2, 20] } : sorte === "Awareness" ? { init: 1, av: [["Perception"]] } : sorte === "Mastery" ? { pb: 1 } : {}), at: 1 } : AILLEURS[noms.find((n) => AILLEURS[n])];
   return e && (!e.at || o.attuned) ? e : null;
 }
+/* Ce que tire une arme à munitions (SRD). Une munition +1, +2 ou +3 s'appelle « Arrows +1 » : son bonus vaut pour l'attaque et les dégâts
+   du tir, et elle n'est plus magique une fois qu'elle a touché. */
+const TIRE = { Longbow: "Arrows", Shortbow: "Arrows", "Hand Crossbow": "Crossbow Bolts", "Heavy Crossbow": "Crossbow Bolts", "Light Crossbow": "Crossbow Bolts", Blowgun: "Blowgun Needles", Musket: "Firearm Bullets", Pistol: "Firearm Bullets", Sling: "Sling Bullets" };
+/** @returns {string|null} la munition que tire l'arme de ce nom, magique ou non (« Longbow +1 » tire des Arrows) */
+export const munitionDe = (nom) => { const x = fait({ nom }); return x.arme?.p.includes("Ammunition") ? TIRE[x.base] || null : null; };
 /** Ce qu'un objet porté ajoute aux dégâts de son attaque ; rien sans l'harmonisation qu'il demande. */
 export const enPlusDe = (o, type) => { const x = fait(o); return agit(o, x) ? enPlus(x.pouvoirs, type || x.arme?.t) : []; };
 export function fait(o) {

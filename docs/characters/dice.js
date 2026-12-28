@@ -43,7 +43,7 @@ export function charge(nom, mod, des = null, bas = 0, en = []) {
 /** Ouvre le lanceur sur un jet, avec ses options. des : [nombre, faces, bonus] pour des dégâts ; sinon un test au d20. */
 export function prepare({ nom, mod = 0, des = null, bas = 0, extras = [], attente = null, genre = genreTest(nom) }) {
   main = { ...neuve(), bas, extras, attente }; if (des) { main.des = []; ajoute(des[1], des[0]); mod = des[2]; }
-  for (const x of extras) if (x.actif) { main.on.add(x); if (x.des) ajoute(x.des[1], x.des[0]); if (x.pente) main.pente = x.pente; } // déjà comptés : on peut les ôter
+  for (const x of extras) if (x.actif) { main.on.add(x); if (x.des) ajoute(x.des[1], x.des[0]); if (x.pente) main.pente = x.pente; if (x.plus) main.plus += x.plus; } // déjà comptés : on peut les ôter
   main.jet = { nom, mod, genre }; close(); if (boite) lire(); else ouvrir();
 }
 function prend(x) {
