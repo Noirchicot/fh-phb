@@ -234,15 +234,22 @@ function paint() {
   $("hd").textContent = `${S.hd.reduce((a, b) => a + b, 0)}/${F.lvl}`; $("temp").textContent = S.temp || "0"; $("temp").classList.toggle("on", !!S.temp);
   $("insp").hidden = !srd(); $("insp").setAttribute("aria-pressed", String(S.insp));
   $("speed").textContent = S.cond.some((c) => IMMOBILE.includes(c)) ? 0 : Math.max(0, F.speed - (srd() ? 5 * S.exh : 0));
+  const marche = $("speed").closest(".stat"), plus = Boolean(F.aussi?.length); marche.classList.toggle("plus", plus); marche.querySelector(".cap").textContent = plus ? "Speed +" : "Speed";
+  if (plus) { marche.setAttribute("role", "button"); marche.tabIndex = 0; marche.setAttribute("aria-label", `Speed ${$("speed").textContent} feet, and ${F.aussi.map(([m]) => m).join(", ")}: see`); marche.onclick = carteVitesses; marche.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); carteVitesses(); } }; }
+  else { marche.removeAttribute("role"); marche.removeAttribute("tabindex"); marche.removeAttribute("aria-label"); marche.onclick = marche.onkeydown = null; }
   const all = [...(S.rage ? ["Rage"] : []), ...(S.conc ? [S.conc] : []), ...(S.exh ? [`Exh. ${S.exh}`] : []), ...S.cond];
   const def = [["Resistances", [...(F.def?.r || []), ...(S.rage ? WEAPONS : [])]], ["Immunities", F.def?.i || []], ["Vulnerabilities", F.def?.v || []]];
-  $("defs").replaceChildren(...def.map(([n, l]) => el("div", { cls: "rw" }, el("span", { cls: "lb" }, n), el("span", { cls: l.length ? "v" : "no", title: l.join(", ") }, l.length > 2 ? "B, P, S" : l.join(", ") || "none"))),
+  $("defs").replaceChildren(...def.map(([n, l]) => el("div", { cls: "rw" }, el("span", { cls: "lb" }, n), el("span", { cls: l.length ? "v" : "no", title: l.join(", ") }, (WEAPONS.every((w) => l.includes(w)) ? [...l.filter((w) => !WEAPONS.includes(w)), "B, P, S"] : l).join(", ") || "none"))),
     el("div", { cls: "rw" }, el("span", { cls: "lb" }, "Conditions"), el("button", { cls: "cds", "aria-label": all.length ? `Conditions: ${all.join(", ")}` : "Add a condition", on: () => { shown = S.cond[0] || (S.exh ? "Exhaustion" : null); conditions(); } }, ...pillsOf(all))));
 }
 const redessiner = () => { paint(); page(); };
 /* un objet mis ou retiré : tout ce qui porte un nombre se relit, l'écran Gear se redessine lui-même */
 const chiffres = () => { identite(); caracs(); skills(); reserves(); paint(); };
 /** D'où vient la classe d'armure, terme par terme. */
+/* Ce que les objets portés ajoutent à la marche : vol, nage, escalade, et ce qu'ils font voir (calcul.js, `aussi`). */
+function carteVitesses() {
+  card({ title: `Speed ${$("speed").textContent} ft.`, sub: "And what your items add", log: true, body: [el("div", { cls: "ln" }, el("span", {}, "Walking"), el("b", {}, `${$("speed").textContent} ft.`)), ...(F.aussi || []).map(([mot, v, de]) => el("div", { cls: "ln" }, el("span", {}, `${mot}, ${de}`), el("b", {}, v)))], acts: [btn("Close", "", close)] });
+}
 function carteArmure() {
   card({ title: `Armor Class ${F.ac}`, sub: "What you wear, counted now", log: true, body: [...F.detail.map(([n, v], i) => el("div", { cls: "ln" }, el("span", {}, n), el("b", {}, i ? sg(v) : String(v)))), ...F.alertes.map((a) => el("p", {}, a))],
     acts: [btn("Open Gear", "ok", () => { close(); S[dbl ? "side" : "tab"] = TABS.indexOf("Gear"); arrange(); }), btn("Close", "", close)] });
@@ -256,7 +263,7 @@ $("insp").onclick = () => { S.insp = !S.insp; paint(); };
 $("astre").onclick = () => { fhLum.flip(); S.lum = fhLum.get(); };
 $("short").onclick = shortRest; $("long").onclick = longRest;
 $("ecu").onclick = carteArmure;
-$("init").onclick = () => d20("Initiative", F.init); avec($("init"), () => optTest("Initiative", F.init));
+$("init").onclick = () => d20("Initiative", F.init, F.initAv ? `, Advantage with ${F.initAv}: hold to roll it` : ""); avec($("init"), () => optTest("Initiative", F.init, F.initAv ? [{ mot: `${F.initAv}, Advantage`, pente: 1, actif: true }] : []));
 /* le portrait en grand, avec ce qu'on peut en faire ; la teinte du cadre se choisit au même endroit */
 const facePetit = () => sure(F.portrait?.face), faceGrand = () => sure(F.portrait?.grand) || facePetit(), initiale = () => el("b", { cls: "mono" }, F.nom[0]);
 const metier = () => `${F.cls}${F.sub ? `, ${F.sub}` : ""}`;

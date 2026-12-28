@@ -413,3 +413,5 @@ h1{font:700 27px/1 var(--titre);letter-spacing:.015em;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* trois classes, trois noms : deux lignes plutôt que sous le bouton d'à côté */
 .who{min-width:0}#cls{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;line-height:1.12}#cls span{white-space:nowrap}
+/* La case de vitesse s'ouvre quand un objet ajoute un vol, une nage, une escalade ou une vision (calcul.js, `aussi`). */
+.vital .stat.plus{cursor:pointer}

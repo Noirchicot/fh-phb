@@ -81,14 +81,36 @@ const EN_PLUS = { "Flame Tongue": [2, 6, "fire", "while ablaze", 1], "Frost Bran
   "Sword of Wounding": [2, 6, "necrotic", "once per turn", 0], "Holy Avenger": [2, 10, "radiant", "against a Fiend or an Undead", 0], "Mace of Disruption": [2, 6, "radiant", "against a Fiend or an Undead", 0],
   "Oathbow": [3, 6, "piercing", "against your sworn enemy", 0], "Sun Blade": [1, 8, "radiant", "against an Undead", 0], "Dragon Slayer": [3, 6, "", "against a Dragon", 0], "Giant Slayer": [2, 6, "", "against a Giant", 0], "Dwarven Thrower": [1, 8, "force", "when thrown", 0] };
 const enPlus = (noms, type) => noms.filter((n) => EN_PLUS[n]).map((n) => { const [k, f, t, quand, office] = EN_PLUS[n]; return { de: n, n: k, f, t: t || type, ...(quand ? { quand } : {}), ...(office ? { office: 1 } : {}) }; });
+/* Ce que le catalogue dit en toutes lettres et que arsenal.js ne porte pas (SRD) : un bâton ou un sceptre qui se manie comme une arme,
+   `sort` et `dd` ce qu'un objet ajoute aux attaques de sort et au DD des sorts (`sort: 0` avec un « +N » dans le nom : la baguette), `sv` aux sauvegardes. */
+const BATONS = { "Staff of the Magi": ["Quarterstaff", 2], "Staff of Power": ["Quarterstaff", 2], "Staff of the Woodlands": ["Quarterstaff", 2], "Staff of Striking": ["Quarterstaff", 3], "Staff of Thunder and Lightning": ["Quarterstaff", 2], "Rod of Lordly Might": ["Mace", 3] };
+const AUSSI = { "Wand of the War Mage": { sort: 0, at: 1 }, "Staff of the Magi": { sort: 2, at: 1 }, "Staff of Power": { sort: 2 }, "Staff of the Woodlands": { sort: 2, at: 1 }, "Robe of the Archmagi": { sort: 2, dd: 2 }, "Luck Blade": { sv: 1, at: 1 }, "Ioun Stone (Protection)": { ac: 1, at: 1 },
+  "Staff of Striking": { at: 1 }, "Staff of Thunder and Lightning": { at: 1 }, "Rod of Lordly Might": { at: 1 } };
+/* Ce qu'un objet porté change ailleurs que dans la CA et les jets d'attaque (SRD) : `r` résistances, `i` immunités, `vit` une vitesse
+   plancher, `init` l'Avantage à l'initiative, `tests` un bonus aux tests de caractéristique, `car` [caractéristique, +n, plafond], `pb`,
+   `vol` `nage` `grimpe` une autre vitesse (un nombre, ou 0 : la sienne), `vue` ce qu'il fait voir, `comp` [compétence, +n] (une compétence du même nom dans les deux jeux de règles). */
+const IOUN = { Agility: 1, Fortitude: 2, Insight: 4, Intellect: 3, Leadership: 5, Strength: 0 };
+const AILLEURS = { "Boots of the Winterlands": { r: ["Cold"], at: 1 }, "Belt of Dwarvenkind": { r: ["Poison"], car: [2, 2, 20], vue: ["Darkvision 60 ft."], at: 1 }, "Brooch of Shielding": { r: ["Force"], at: 1 }, "Armor of Invulnerability": { r: ["Bludgeoning", "Piercing", "Slashing"], at: 1 },
+  "Staff of Fire": { r: ["Fire"], at: 1 }, "Staff of Frost": { r: ["Cold"], at: 1 }, "Cloak of Arachnida": { r: ["Poison"], grimpe: 0, at: 1 }, "Frost Brand": { r: ["Fire"], at: 1 }, "Helm of Brilliance": { r: ["Fire"], at: 1 },
+  "Boots of Striding and Springing": { vit: 30, at: 1 }, "Weapon of Warning": { init: 1, at: 1 }, "Sentinel Shield": { init: 1 }, "Rod of Alertness": { init: 1, at: 1 }, "Stone of Good Luck (Luckstone)": { tests: 1, at: 1 },
+  "Gloves of Thievery": { comp: ["Sleight of Hand", 5] }, "Cloak of the Manta Ray": { nage: 60, at: 1 }, "Ring of Swimming": { nage: 40 }, "Slippers of Spider Climbing": { grimpe: 0, at: 1 }, "Gloves of Swimming and Climbing": { nage: 0, grimpe: 0, at: 1 },
+  "Goggles of Night": { vue: ["Darkvision 60 ft., or 60 ft. farther if you already have it"] }, "Robe of Eyes": { vue: ["Darkvision 120 ft.", "Truesight 120 ft."], at: 1 } };
+/** @returns {object|null} ce que cet objet change ailleurs, s'il agit (porté, harmonisé quand il le demande) */
+export function ailleurs(o) {
+  const x = fait(o), nom = o.nom.replace(/, second$/, ""), [, tete, sorte] = /^(.+?) \(([^()]+)\)$/.exec(nom) || [], noms = [nom, ...x.pouvoirs, ...(sorte ? sorte.split(", ") : [])];
+  const e = tete === "Ring of Resistance" ? { r: [sorte] } : tete === "Ring of Elemental Command" ? { ...({ Air: { r: ["Lightning"], vol: 0 }, Earth: { r: ["Acid"] }, Fire: { i: ["Fire"] }, Water: { nage: 60 } }[sorte] || {}), at: 1 }
+    : tete === "Ioun Stone" ? { ...(sorte in IOUN ? { car: [IOUN[sorte], 2, 20] } : sorte === "Awareness" ? { init: 1 } : sorte === "Mastery" ? { pb: 1 } : {}), at: 1 } : AILLEURS[noms.find((n) => AILLEURS[n])];
+  return e && (!e.at || o.attuned) ? e : null;
+}
 /** Ce qu'un objet porté ajoute aux dégâts de son attaque ; rien sans l'harmonisation qu'il demande. */
 export const enPlusDe = (o, type) => { const x = fait(o); return agit(o, x) ? enPlus(x.pouvoirs, type || x.arme?.t) : []; };
 export function fait(o) {
   const entier = o.nom.replace(/, second$/, ""), c = CRAFTE.exec(entier), pouvoirs = c && (A.armes[c[1]] || A.armures[c[1]] || c[1] === "Shield") ? c[3].split(", ").map((p) => A.baties[p]) : null;
-  if (pouvoirs?.every(Boolean)) return { base: c[1], arme: A.armes[c[1]], armure: A.armures[c[1]], bouclier: c[1] === "Shield", plus: Math.max(Number(c[2] || 0), ...pouvoirs.map((p) => p.plus || 0)), magie: undefined, at: pouvoirs.some((p) => p.at) ? 1 : undefined, rare: true, pouvoirs: c[3].split(", ") };
+  if (pouvoirs?.every(Boolean)) return { base: c[1], arme: A.armes[c[1]], armure: A.armures[c[1]], bouclier: c[1] === "Shield", plus: Math.max(Number(c[2] || 0), ...pouvoirs.map((p) => p.plus || 0)), magie: c[3].split(", ").some((p) => AUSSI[p]) ? Object.assign({}, ...c[3].split(", ").map((p) => AUSSI[p])) : undefined, at: pouvoirs.some((p) => p.at) ? 1 : undefined, rare: true, pouvoirs: c[3].split(", ") };
   const [, nom, n] = /^(.*?)(?:,? \+(\d))?$/.exec(entier), i = nom.lastIndexOf(", "), tete = i > 0 ? nom.slice(0, i) : nom, b = A.baties[nom] || A.baties[tete];
-  const base = b?.base || (i > 0 && A.baties[tete] ? nom.slice(i + 2) : nom), magie = A.magie[nom] || A.magie[autreNom(nom)];
-  return { base, arme: A.armes[base], armure: A.armures[base] || A.armures[base + " Armor"], bouclier: base === "Shield", plus: Number(n || 0) + (b?.plus || 0), magie, at: b?.at || magie?.at, rare: Boolean(b || magie || n), pouvoirs: [nom, tete] };
+  const aussi = AUSSI[nom] || AUSSI[tete], connue = A.magie[nom] || A.magie[autreNom(nom)], magie = aussi || connue ? { ...connue, ...aussi, ...(aussi?.sort === 0 ? { sort: Number(n || 0) } : {}) } : undefined, baton = BATONS[nom];
+  const base = baton?.[0] || b?.base || (i > 0 && A.baties[tete] ? nom.slice(i + 2) : nom);
+  return { base, arme: A.armes[base], armure: A.armures[base] || A.armures[base + " Armor"], bouclier: base === "Shield", plus: aussi?.sort === 0 ? 0 : Number(n || 0) + (b?.plus || 0) + (baton?.[1] || 0), magie, at: b?.at || magie?.at, rare: Boolean(b || magie || n), pouvoirs: [nom, tete] };
 }
 const agit = (o, x = fait(o)) => !x.at || o.attuned; // un objet qui demande l'harmonisation ne donne rien sans elle
 export const portes = (boites) => Object.entries(boites).filter(([k, o]) => o && o.equipped !== false && !/^(forge|sol)/.test(k)).map(([, o]) => o);
@@ -151,10 +173,20 @@ export function attaqueDe(f, o) {
 export function vivant(base, boites) {
   const depart = base.gear?.boites || {}, siens = new Set([...Object.values(depart), ...(base.gear?.pack || [])].map((o) => o.nom));
   const abil = base.abil.slice(); for (const o of portes(boites)) { const x = fait(o); if (x.magie?.abil && agit(o, x)) abil[x.magie.abil[0]] = Math.max(abil[x.magie.abil[0]], x.magie.abil[1]); }
-  const f = evolue(base, { abil }), { ac, detail, sv, alertes } = armure(f, boites, ecartDe(base, depart)), sv0 = armure(base, depart, null).sv;
+  const autres = portes(boites).map(ailleurs).filter(Boolean), uns = (k) => [...new Set(autres.flatMap((e) => e[k] || []))];
+  for (const e of autres) if (e.car && abil[e.car[0]] < e.car[2]) abil[e.car[0]] = Math.min(e.car[2], abil[e.car[0]] + e.car[1]);
+  const f = evolue(base, { abil, pb: base.pb + (autres.some((e) => e.pb) ? 1 : 0) }), { ac, detail, sv, alertes } = armure(f, boites, ecartDe(base, depart)), sv0 = armure(base, depart, null).sv;
   const l = portes(boites), mains = new Set(l.map((o) => o.nom)), connues = new Set(f.att.map((a) => a.name));
   const att = f.att.filter((a) => a.spell || !siens.has(a.name) || mains.has(a.name)), neuves = l.filter((o, i) => !connues.has(o.nom) && l.findIndex((x) => x.nom === o.nom) === i).map((o) => attaqueDe(f, o)).filter(Boolean);
   const ou = att.findIndex((a) => a.ico === "unarmed"); att.splice(ou < 0 ? att.length : ou, 0, ...neuves);
+  const sort = somme(l.map((o) => { const x = fait(o); return agit(o, x) ? [0, x.magie?.sort || 0] : [0, 0]; })), dd = somme(l.map((o) => { const x = fait(o); return agit(o, x) ? [0, x.magie?.dd || 0] : [0, 0]; }));
+  if (sort) for (const [i, a] of att.entries()) if (a.spell && a.hit != null) att[i] = { ...a, hit: a.hit + sort };
   for (const [i, a] of att.entries()) { const o = !a.spell && !a.en && l.find((x) => x.nom === a.name), en = o ? enPlusDe(o, a.type) : []; if (en.length) att[i] = { ...a, en }; } // l'attaque que le document décrit déjà
-  return { ...f, ac, detail, alertes, att, save: f.save.map((s) => s + sv - sv0) };
+  const tests = autres.some((e) => e.tests) ? 1 : 0, vit = Math.max(0, ...autres.map((e) => e.vit || 0)), r = uns("r"), im = uns("i"), initAv = l.find((o) => ailleurs(o)?.init)?.nom;
+  const aussi = l.flatMap((o) => { const e = ailleurs(o) || {}; return [...[["vol", "Fly"], ["nage", "Swim"], ["grimpe", "Climb"]].filter(([k]) => e[k] != null).map(([k, mot]) => [mot, e[k] ? `${e[k]} ft.` : "equal to your Speed", o.nom]), ...(e.vue || []).map((v) => [v.split(" ")[0], v.slice(v.indexOf(" ") + 1), o.nom])]; });
+  const sk = { ...f.sk }; for (const e of autres) if (e.comp) { const [k, n] = e.comp, [b = mod(f.abil[AB.indexOf(CARAC[k])]), ...z] = sk[k] || []; sk[k] = [b + n, ...z]; }
+  f.sk = sk;
+  return { ...f, ac, detail, alertes, att, save: f.save.map((s) => s + sv - sv0), ...(vit > f.speed ? { speed: vit } : {}), ...(initAv ? { initAv } : {}), ...(aussi.length ? { aussi } : {}),
+    ...(tests ? { init: f.init + tests, sk: Object.fromEntries(Object.entries(f.sk).map(([k, [b, ...z]]) => [k, [b + tests, ...z]])), tools: f.tools.map((t) => (t.length < 3 ? t : [t[0], t[1], t[2] + tests, t[3]])) } : {}),
+    ...(r.length || im.length ? { def: { ...f.def, r: [...new Set([...(f.def?.r || []), ...r])], i: [...new Set([...(f.def?.i || []), ...im])] } } : {}), ...(f.mag && (sort || dd) ? { mag: { ...f.mag, hit: f.mag.hit + sort, dc: f.mag.dc + dd } } : {}) };
 }
