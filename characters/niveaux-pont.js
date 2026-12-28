@@ -43,7 +43,7 @@ export function sert({ id, faute, s, livres, etagere, dessine, ecrireDoc, dit })
     if (neuf && !copie) await prend(neuf); else if (!M && s) { await prend(s.build); ecrit = JSON.stringify(M?.choix() || []); }
     if (!M) return dit("niveaux", { ...r, vue: null });
     const avant = JSON.stringify(M.choix()); let grave = false;
-    for (const g of gestes) { const mot = await M.geste(g); if (mot) r.mot = mot; grave ||= ["confirme", "rouvre", "defait", "retire", "evenement", "efface"].includes(g.quoi) || g.pv === "die"; }
+    for (const g of gestes) { const mot = await M.geste(g); if (mot) r.mot = mot; grave ||= ["confirme", "rouvre", "defait", "retire", "evenement", "efface", "arcane", "eveils", "referme", "lache"].includes(g.quoi) || g.pv === "die"; }
     /* Eric, 27/12 : « Identity, l'alignement peut changer, le sexe aussi, le nom aussi » ; à tout niveau, sans rien attendre du reste */
     if (identite && copie) { const neuf = { ...doc }; for (const q of ["name", "gender", "alignment"]) if (typeof identite[q] === "string") neuf[q] = identite[q].trim().slice(0, 200); if (!neuf.name) neuf.name = doc.name; const mot = await ecrireDoc({ ...M.doc(), name: neuf.name, gender: neuf.gender, alignment: neuf.alignment }); if (mot) r.mot = mot; else { doc = neuf; M.change(doc, base); } }
     if (lis) r.texte = await M.texte(lis);

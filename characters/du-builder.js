@@ -95,7 +95,7 @@ export function ficheDe(doc) {
     att: [...(r.actions || []).filter((a) => a.category === "attack" && a.economy === "action" && a.damage).map(attaque), ...tours],
     mag: mags ? { dc: mags.dc, hit: mags.attackBonus, mod: r.abilities[mags.ability]?.mod ?? 0, slots } : null,
     spells: mags ? { cantrips: tousSorts.filter((s) => s.level === 0).map((s) => s.name), known: tousSorts.filter((s) => s.level > 0).map((s) => s.name) } : null,
-    res, insp: (r.resources || []).some((x) => x.id === INSP), traits: [...groupes], arc: arcane ? Object.values(ARCANES).find((a) => cle(a.name) === cle(nomArc))?.n || null : null, score: srd ? 0 : (r.stats || []).find((s) => s.id === "fh:destiny")?.value || 1, gear: { or: { ...r.currency }, boites, pack }
+    res, insp: (r.resources || []).some((x) => x.id === INSP), traits: [...groupes], arc: arcane ? Object.values(ARCANES).find((a) => cle(a.name) === cle(nomArc))?.n || null : null, score: srd ? 0 : (r.stats || []).find((s) => s.id === "fh:destiny")?.value || 1, eveils: 0, gear: { or: { ...r.currency }, boites, pack }
   };
 }
 

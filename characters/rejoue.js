@@ -3,7 +3,7 @@
    départ (celle de la création, ou celle recopiée de Beyond) n'est jamais modifiée.
    `montee` sert les deux façons de monter qu'Eric a demandées le 27/12 (15:42 : « un mode Expert or Easy Level up ») : la petite
    interface (manage.js) et le builder (niveaux-pont.js). Elle rend une VUE, des données sans fonction ni nœud, et prend des gestes. */
-import { avecJournal, choixDuJournal, lisJournal, niveauVide } from "./journal.js";
+import { avecJournal, choixDuJournal, destinChange, lisJournal, niveauVide } from "./journal.js";
 import { N, joue, sansHeroic } from "./regles-jeu.js";
 import SRD from "./sorts-srd.js";
 import { AB, NOMS, evolue, mod, vivant } from "./calcul.js";
@@ -33,7 +33,7 @@ const srd = new Set(Object.keys(SRD).map(cle));
 function comble(j, L) {
   const l = { dons: { ...L.dons }, sorts: { ...L.sorts }, sous: { ...L.sous } }, a = (o, n) => Object.keys(o).some((x) => cle(x) === cle(n)), livre = "a book that is closed for now"; l.fermes = new Set();
   const ferme = (o, nom, x) => { o[nom] = { livre, ...x }; l.fermes.add(cle(nom)); };
-  for (const n of Object.values(j.niveaux)) for (const [id, noms] of Object.entries(n.pris)) for (const nom of noms) {
+  for (const n of [...Object.values(j.niveaux), ...j.evenements.filter((e) => e.feat)]) for (const [id, noms] of Object.entries(n.pris)) for (const nom of noms) {
     const q = id.split(":")[0];
     if (q === "sous") { if (!a(l.sous, nom) && !Object.values(N.classes).some((k) => k.sous.some(([x]) => cle(x) === cle(nom)))) ferme(l.sous, nom, { class_keys: [n.classe], features: [] }); }
     else if (["hausse", "lecon", "style"].includes(q)) { if (!a(l.dons, nom) && !a(N.dons, nom) && !/^(Druidic|Blessed) Warrior$/.test(nom)) ferme(l.dons, nom, { category: q === "style" ? "fighting-style" : q === "lecon" ? "origin" : "general", description: "Its text is in a book that is closed for now.", ...(q === "hausse" && n.pris.scores ? { ability_increase: { from: n.pris.scores } } : {}) }); }
@@ -43,47 +43,74 @@ function comble(j, L) {
 }
 
 /* ── un niveau ── */
-const choixDe = (n) => { const jet = n.des[N.classes[n.classe]?.de]; return { classe: n.classe, pris: structuredClone(n.pris), points: { ...n.points }, pv: n.pv === "fixed" ? null : n.pv === "die" && jet ? jet : undefined }; };
+const choixDe = (n) => { const jet = n.des[N.classes[n.classe]?.de]; return { classe: n.classe, pris: structuredClone(n.pris), points: { ...n.points }, pv: n.pv === "fixed" ? null : n.pv === "die" && jet ? jet : undefined, ...(n.hors ? { hors: true, note: n.note || "" } : {}) }; };
 /** Ce qu'un choix d'avant rend caduc s'efface : une étape qui n'existe plus, un nom qui n'y est plus offert. */
 function propre(f, c, L) {
-  if (!classeOk(f, c.classe)) return c;
+  if (!classeOk(f, c.classe, c.hors)) return c;
   for (let tour = 0; tour < 5; tour++) {
     const l = etapes(f, c, L), ids = new Map(l.flatMap((e) => [[e.id, e.genre === "liste" ? e.pris : null], ...(e.oubli ? [[e.oubli.id, e.oubli.pris.filter((n) => e.oubli.liste.some((o) => o.nom === n))]] : [])])); let neuf = false;
     for (const [id, noms] of Object.entries(c.pris)) { if (!ids.has(id)) { delete c.pris[id]; neuf = true; } else if (ids.get(id) && ids.get(id).length !== noms.length) { c.pris[id] = ids.get(id); neuf = true; } }
     const p = l.find((e) => e.id === "points"), rang = new Map((p?.groupes || []).flatMap(([, x]) => x).map((o) => [o.nom, o.genre === "language" ? 1 : 3 - o.r]));
-    for (const [n, r] of Object.entries(c.points)) { const max = p ? rang.get(n) ?? 0 : 0; if (r > max) { if (max) c.points[n] = max; else delete c.points[n]; neuf = true; } }
+    const bas = new Map((p?.groupes || []).flatMap(([, x]) => x).map((o) => [o.nom, o.genre === "language" ? 0 : Math.min(0, 1 - o.r)]));
+    for (const [n, r] of Object.entries(c.points)) { const max = p ? rang.get(n) ?? 0 : 0, min = p ? bas.get(n) ?? 0 : 0; if (r > max) { if (max) c.points[n] = max; else delete c.points[n]; neuf = true; } else if (r < min) { if (min) c.points[n] = min; else delete c.points[n]; neuf = true; } }
     if (!neuf) break;
   }
   return c;
 }
-const classeOk = (f, nom) => { if (!nom || !N.classes[nom]) return false; const { siennes, autres } = classesOuvertes(f); return siennes.some((c) => c.nom === nom && c.n < 20) || autres.some((c) => c.nom === nom && !c.non); };
+const classeOk = (f, nom, hors) => { if (!nom || !N.classes[nom]) return false; if (hors) return classes(f).some((c) => c.nom === nom); const { siennes, autres } = classesOuvertes(f); return siennes.some((c) => c.nom === nom && c.n < 20) || autres.some((c) => c.nom === nom && !c.non); };
 /** Ce qui manque à un niveau pour être validé : les étapes sans réponse. */
-const manque = (f, c, L) => (classeOk(f, c.classe) ? etapes(f, c, L).filter((e) => !e.bon).map((e) => e.id) : ["classe"]);
+const manque = (f, c, L) => (classeOk(f, c.classe, c.hors) ? etapes(f, c, L).filter((e) => !e.bon).map((e) => e.id) : ["classe"]);
 /** Les sorts d'un livre ouvert que sa classe prépare chaque jour (druide, clerc) : toute la liste, jusqu'à son rang. */
 const duJour = (f, L) => { const sp = f.spells, jour = sp?.jour || (sp?.day ? ["Druid"] : []), rangs = f.mag?.slots.length || 0; return jour.length ? Object.entries(L.sorts).filter(([, s]) => s.level > 0 && s.level <= rangs && s.class_keys?.some((c) => jour.includes(c))).map(([n]) => n) : []; };
 /** Eric, 27/12 : « certains événements exceptionnels peuvent augmenter les caracs […] objet mag, boon etc. » 30 est le plus haut qu'un score aille. */
 const MAX_SCORE = 30;
-const arrive = (f, l) => { if (!l.length) return f; const abil = f.abil.slice(); for (const e of l) { const i = AB.indexOf(e.ab); abil[i] = Math.max(abil[i], Math.min(MAX_SCORE, abil[i] + e.by)); } return evolue(f, { abil }); };
+const hausse = (f, e) => { const abil = f.abil.slice(), i = AB.indexOf(e.ab); abil[i] = e.by < 0 ? Math.max(1, abil[i] + e.by) : Math.max(abil[i], Math.min(MAX_SCORE, abil[i] + e.by)); return evolue(f, { abil }); };
+/* Eric, 28/12, Modify my character : « Ajouter enlever des feats ». Un don pris hors des niveaux se rejoue comme celui d'un niveau
+   (monte.js, choix.hors) ; s'il ne tient plus (un prérequis perdu, un livre refermé sans son choix), il attend sans rien casser. */
+const donHors = (f, e) => ({ classe: classes(f)[0].nom, hors: true, note: e.note || "", pris: structuredClone(e.pris), points: { ...e.points } });
+const prend = (f, e, L) => { const c = propre(f, donHors(f, e), L); return manque(f, c, L).length ? f : monte(f, c, L).fiche; };
+/** Un don que la fiche de départ portait s'en va : sa ligne, son texte et son compteur. Ce qu'il avait ajouté aux scores y reste. */
+const DONS = /^feats?$/i;
+function retire(f0, e) {
+  const f = structuredClone(f0), g = f.traits.find(([t, l]) => DONS.test(t) && l.some(([n]) => cle(n) === cle(e.drop))) || f.traits.find(([, l]) => l.some(([n]) => cle(n) === cle(e.drop))); if (!g) return f0;
+  const t = g[1].find(([n]) => cle(n) === cle(e.drop)), res = t[2]?.res; g[1] = g[1].filter((x) => x !== t); f.traits = f.traits.filter(([, l]) => l.length);
+  if (res && !f.traits.some(([, l]) => l.some((x) => x[2]?.res === res))) f.res = f.res.filter((r) => r.k !== res);
+  return f;
+}
+const arrive = (f, l, L) => l.reduce((x, e) => (e.feat ? prend(x, e, L) : e.drop ? retire(x, e) : hausse(x, e)), f);
+/** Les dons de la fiche, pour Evolution. */
+export const donsDe = (f) => f.traits.filter(([t]) => DONS.test(t)).flatMap(([, l]) => l.map(([nom, sous]) => ({ nom, sous: sous || "" })));
+/* Eric, 28/12, Modify my character : « Changer mon arcane, changer mon nombre d'awakenings (+1 à mon score) ». Le Score est fait du
+   bonus de maîtrise, de 2, de l'Impact de la carte et du reste : changer de carte y échange un Impact contre l'autre, un éveil y pèse 1.
+   Ce qui dépasse 2 et l'Impact sur la fiche de départ est compté comme ses éveils. */
+const pese = (k) => ARCANES[k]?.impact || 0, aUnDestin = (f) => Boolean(f.score) && f.rules !== "srd";
+/* ⭐ une fiche née dans le builder SAIT ses éveils (`eveils`, zéro à sa création) : ce que son Score a d'autre vient de son espèce,
+   de ses dons, et n'en est pas. Une fiche recopiée ne le sait pas : on les déduit. */
+export const eveilsDe = (f) => (!aUnDestin(f) ? 0 : Number.isInteger(f.eveils) ? f.eveils : Math.max(0, f.score - f.pb - 2 - pese(f.arc)));
+const destine = (f, d) => { if (!aUnDestin(f) || !destinChange({ destin: d })) return f; const arc = d.arc === undefined ? f.arc : d.arc === "none" ? null : d.arc; return { ...f, arc, score: Math.max(1, f.score + pese(arc) - pese(f.arc) + (d.eveils || 0)), ...(Number.isInteger(f.eveils) ? { eveils: Math.max(0, f.eveils + (d.eveils || 0)) } : {}) }; };
+const CARTES = Object.entries(ARCANES).map(([clef, A]) => ({ clef, n: A.n, nom: A.name, carac: A.ability, impact: A.impact, theme: A.theme, pouvoir: A.power.text }));
 /** @returns {{fiche:object, prets:string[], hausses:{n:number, i:number, plus:number}[]}} la fiche au plus haut niveau validé qui tient encore
     debout, et ce que chaque niveau a ajouté aux caractéristiques. Un événement s'applique au niveau où il est arrivé. */
 export function rejoue(base, j, livres) {
-  joue(base.rules); const L = comble(j, livres), prets = [], hausses = []; let f = arrive(base, j.evenements.filter((e) => e.at <= base.lvl));
+  joue(base.rules); const L = comble(j, livres), prets = [], hausses = [];
+  const passe = (x, l) => l.reduce((y, e) => { const z = arrive(y, [e], L); if (e.feat) z.abil.forEach((s, i) => { if (s !== y.abil[i]) hausses.push({ n: e.at, i, plus: s - y.abil[i], don: e.feat }); }); return z; }, x);
+  let f = passe(destine(base, j.destin), j.evenements.filter((e) => e.at <= base.lvl));
   while (f.lvl < Math.min(20, j.fait)) {
     const n = j.niveaux[f.lvl + 1]; if (!n || n.ouvert) break;
     const c = propre(f, choixDe(n), L); if (manque(f, c, L).length) break;
     const r = monte(f, c, L); prets.push(...r.prets); r.fiche.abil.forEach((s, i) => { if (s !== f.abil[i]) hausses.push({ n: r.fiche.lvl, i, plus: s - f.abil[i] }); });
-    f = arrive(r.fiche, j.evenements.filter((e) => e.at === r.fiche.lvl));
+    f = passe(r.fiche, j.evenements.filter((e) => e.at === r.fiche.lvl));
   }
-  f = arrive(f, j.evenements.filter((e) => e.at > f.lvl));
+  f = passe(f, j.evenements.filter((e) => e.at > f.lvl));
   if (f.lvl > base.lvl) for (const n of duJour(f, L)) if (L.sorts[n].description && !f.textes.sorts[n]?.de_) f.textes.sorts[n] = { ...sortDe(n, L), de_: L.sorts[n].class_keys };
   return { fiche: f, prets, hausses };
 }
-const nomsPris = (j) => Object.values(j.niveaux).flatMap((n) => Object.values(n.pris).flat()), nomsDe = (f) => (f.spells ? [...f.spells.cantrips, ...f.spells.known, ...(f.spells.only || []), ...(f.spells.livre || [])] : []);
+const nomsPris = (j) => [...Object.values(j.niveaux), ...j.evenements.filter((e) => e.feat)].flatMap((n) => Object.values(n.pris).flat()), nomsDe = (f) => (f.spells ? [...f.spells.cantrips, ...f.spells.known, ...(f.spells.only || []), ...(f.spells.livre || [])] : []);
 const marqueDe = (doc, livres) => { let h = 5381; for (const c of JSON.stringify([livres.map((b) => [b.id, b.version || null]), choixDuJournal(lisJournal(doc))])) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h; };
 /** La fiche d'un document et de ses niveaux gagnés. `garde` : les lignes de livre déjà venues (S.livres) ; rien n'est redemandé tant que
     ni le journal ni les livres ouverts ne changent. */
 export async function ficheMontee(doc, base, porte, garde) {
-  const j = lisJournal(doc); if (j.fait <= base.lvl && !j.evenements.length) return { fiche: base, prets: [], livres: garde };
+  const j = lisJournal(doc); if (j.fait <= base.lvl && !j.evenements.length && !destinChange(j)) return { fiche: base, prets: [], livres: garde };
   joue(base.rules); const marque = marqueDe(doc, porte.livres), r = rayon(porte, garde);
   if (garde?.marque !== marque || r.perime()) { await r.ouvre(); await r.lis([...nomsPris(j), ...classes(base).map((c) => c.sous).filter(Boolean)]); const { fiche } = rejoue(base, j, r.L); await r.lis([...nomsDe(fiche), ...duJour(fiche, r.L)]); }
   return { ...rejoue(base, j, r.L), livres: { marque, ...r.lues() } };
@@ -120,7 +147,7 @@ const ditDon = ({ hausse, scores }) => { const d = hausse?.[0]; if (!d) return "
 function arcanes(f, vers) {
   if (f.rules === "srd" || !f.score) return null; const A = ARCANES[f.arc] || null, fixe = f.score - f.pb;
   const a = (pb) => { const score = fixe + pb, p = potency(score); return { pb, score, puissance: p, des: DES.slice(0, nbDes(score)), vibs: (A?.vib || []).filter((v) => v.vp <= p).map((v) => v.name) }; };
-  return { nom: A?.name || "", carac: A?.ability || "", impact: A ? A.impact : null, autre: fixe - (A?.impact || 0), pouvoir: A ? { titre: `Power of ${A.name}`, sous: A.power.kind, x: A.power.text } : null, theme: A?.theme || "",
+  return { nom: A?.name || "", clef: A ? f.arc : null, carac: A?.ability || "", impact: A ? A.impact : null, autre: fixe - (A?.impact || 0), eveils: eveilsDe(f), pouvoir: A ? { titre: `Power of ${A.name}`, sous: A.power.kind, x: A.power.text } : null, theme: A?.theme || "",
     vibs: (A?.vib || []).map((v) => ({ nom: v.name, vp: v.vp, x: v.effect })), ici: a(f.pb), vers: vers && maitrise(vers) > f.pb ? a(maitrise(vers)) : null, paliers: [1, 5, 9, 13, 17].map((n) => ({ n, ...a(maitrise(n)) })) };
 }
 
@@ -144,28 +171,31 @@ function espece(a, b) {
 export async function montee(p) {
   joue(p.base.rules); let doc = p.doc, base = p.base; const j = lisJournal(doc), r = rayon(p, p.garde);
   await r.ouvre(); await r.lis([...nomsPris(j), ...classes(base).map((c) => c.sous).filter(Boolean)]);
-  let f = null, L = null, hausses = [];
+  let f = null, L = null, hausses = [], avantDeRouvrir = null;
+  /* Eric, 28/12, Modify my character : « Ajouter enlever des feats ». Un don hors des niveaux se choisit par les mêmes gestes qu'un
+     niveau (pose, points, signe, confirme), sur un brouillon qui n'est écrit nulle part avant `confirme`. */
+  let don = null;
   const refais = () => { L = comble(j, r.L); ({ fiche: f, hausses } = rejoue(base, j, L)); };
-  const brouillon = () => (f.lvl < 20 ? j.niveaux[f.lvl + 1] || null : null), mets = (plus) => { const n = f.lvl + 1; j.niveaux[n] = { ...(j.niveaux[n] || niveauVide()), ...plus }; };
+  const brouillon = () => don || (f.lvl < 20 ? j.niveaux[f.lvl + 1] || null : null), mets = (plus) => { if (don) { don = { ...don, ...plus }; return; } const n = f.lvl + 1; j.niveaux[n] = { ...(j.niveaux[n] || niveauVide()), ...plus }; };
   refais();
   /* Eric, 27/12 : « Souviens-toi du done qui remplit le point vert ». Une étape n'est réglée qu'une fois signée ; en changer le choix la
      rouvre. Un niveau qui avait déjà été validé l'est tout entier, jusqu'à ce qu'on y touche. */
-  const deja = (n) => f.lvl < j.fait && !n.vus.includes("open"), signee = (n, id) => deja(n) || n.vus.includes(id);
-  const IDS = (n) => (n?.classe && classeOk(f, n.classe) ? [...etapes(f, propre(f, choixDe(n), L), L).map((e) => e.id), "destin", "espece"] : []);
+  const deja = (n) => !n.hors && f.lvl < j.fait && !n.vus.includes("open"), signee = (n, id) => deja(n) || n.vus.includes(id);
+  const IDS = (n) => (n?.classe && classeOk(f, n.classe, n.hors) ? [...etapes(f, propre(f, choixDe(n), L), L).map((e) => e.id), "destin", "espece", "vu"] : []);
   const touche = (...ids) => { const n = brouillon(); mets({ vus: (deja(n) ? ["open", ...IDS(n)] : n.vus).filter((x) => !ids.includes(x)) }); };
   /** Le dernier niveau gagné dans cette classe, parmi ceux du journal : celui qu'on peut rendre. */
   const dernierDe = (classe) => { for (let n = f.lvl; n > base.lvl; n--) if (j.niveaux[n]?.classe === classe) return n; return null; };
 
-  const dit = (e, c, n) => ({ id: e.id, ou: chapitre(e.id, c.pris, f.rules), titre: e.titre, mot: e.mot, genre: e.genre, n: e.n, bon: e.bon, attend: !e.bon || !signee(n, e.id), pris: e.pris || [],
+  const dit = (e, c, n) => ({ id: e.id, ou: chapitre(e.id, c.pris, f.rules), titre: e.titre, mot: e.mot, genre: e.genre, n: e.n, bon: e.bon, attend: !e.bon || (!e.facultatif && !signee(n, e.id)), ...(e.facultatif ? { facultatif: true } : {}), pris: e.pris || [],
     ...(e.liste ? { options: e.liste.map(({ x, ...o }) => o) } : {}), ...(e.oubli ? { oubli: { id: e.oubli.id, titre: e.oubli.titre, pris: e.oubli.pris, options: e.oubli.liste.map(({ x, ...o }) => o) } } : {}),
-    ...(e.genre === "scores" ? { abil: e.abil, max: e.max, noms: NOMS, clefs: AB } : {}), ...(e.genre === "points" ? { venus: e.venus || [], libre: e.libre, lie: e.lie, rendu: e.rendu, reste: e.reste, resteLie: e.resteLie, parmi: e.parmi, groupes: e.groupes } : {}),
+    ...(e.genre === "scores" ? { abil: e.abil, max: e.max, noms: NOMS, clefs: AB } : {}), ...(e.genre === "points" ? { venus: e.venus || [], libre: e.libre, lie: e.lie, rendu: e.rendu, repris: e.repris, retrait: e.retrait, reste: e.reste, resteLie: e.resteLie, parmi: e.parmi, groupes: e.groupes } : {}),
     ...(e.genre === "pv" ? { ...pv(c), pris: c.pv === undefined ? [] : [c.pv === null ? "fixed" : "die"] } : {}) });
   const pv = (c) => { const de = N.classes[c.classe].de, con = mod(f.abil[2] + (c.pris.scores || []).filter((x) => x === "CON").length); return { de, con, fixe: de / 2 + 1, jet: brouillon()?.des[de] ?? null }; };
   /** Ce qu'un niveau apporte. Sans classe commencée, un aperçu : `classe` est celle qu'on regarde. */
   function resume(classe) {
-    const n = brouillon(), c = classe ? { classe, pris: {}, points: {}, pv: null } : propre(f, choixDe(n), L); if (!classeOk(f, c.classe)) return null;
+    const n = brouillon(), c = classe ? { classe, pris: {}, points: {}, pv: null } : propre(f, choixDe(n), L); if (!classeOk(f, c.classe, c.hors)) return null;
     const m = monte(f, c, L), choisis = new Set(Object.values(c.pris).flat()), x = change(vivant(f, p.boites), vivant(m.fiche, p.boites), c, m.prets), { c: k } = cible(f, c);
-    return { ...x, traits: x.traits.map((t) => ({ ...t, choisi: choisis.has(t.nom) })), sorts: x.sorts.map((nom) => ({ nom, choisi: choisis.has(nom) })), lvl: m.fiche.lvl, cls: `${k.nom} ${k.n}`, sous: k.sous || "" };
+    return { ...x, traits: x.traits.map((t) => ({ ...t, choisi: choisis.has(t.nom) })), sorts: x.sorts.map((nom) => { const d = sortDe(nom, L); return { nom, choisi: choisis.has(nom), rang: d.l ?? 0, sous: [d.k, d.t].filter(Boolean).join(", "), x: d.x || "" }; }), lvl: m.fiche.lvl, cls: `${k.nom} ${k.n}`, sous: k.sous || "" };
   }
   /** Ce que ce niveau fera choisir, avant d'y toucher : { ou, dit }, « 2 spells », « Druid subclass ». */
   function apercu(classe) {
@@ -173,24 +203,43 @@ export async function montee(p) {
     return etapes(f, c, L).map((e) => ({ ou: chapitre(e.id, c.pris, f.rules), titre: e.titre, dit: e.genre === "pv" ? `Hit Points (d${e.de})` : e.genre === "points" ? `${e.libre + e.lie} skill point${e.libre + e.lie > 1 ? "s" : ""}` : e.n > 1 && e.genre === "liste" ? `${e.titre} (${e.n})` : e.titre }));
   }
   function vue() {
-    const n = brouillon(), vers = f.lvl < 20 ? f.lvl + 1 : null, c = n?.classe ? propre(f, choixDe(n), L) : null, ok = c && classeOk(f, c.classe), trous = c ? manque(f, c, L) : ["classe"], { siennes, autres } = classesOuvertes(f);
+    const n = brouillon(), vers = don ? f.lvl : f.lvl < 20 ? f.lvl + 1 : null, c = n?.classe ? propre(f, choixDe(n), L) : null, ok = c && classeOk(f, c.classe, c.hors), trous = c ? manque(f, c, L) : ["classe"], { siennes, autres } = classesOuvertes(f);
     const l = ok ? etapes(f, c, L).map((e) => dit(e, c, n)) : [], k = ok && cible(f, c).c, destin = arcanes(f, ok ? vers : null);
     if (destin?.vers) l.push({ id: "destin", ou: "destiny", titre: "Destiny Score", genre: "destin", bon: true, attend: !signee(n, "destin"), pris: [`${destin.ici.score} → ${destin.vers.score}`] });
-    const donne = ok ? espece(f, monte(f, { classe: c.classe, pris: {}, points: {}, pv: null }, L).fiche) : [];
+    const donne = ok && !don ? espece(f, monte(f, { classe: c.classe, pris: {}, points: {}, pv: null }, L).fiche) : [];
     if (donne.length) l.push({ id: "espece", ou: "species", titre: f.esp, genre: "espece", bon: true, attend: !signee(n, "espece"), pris: donne.map((x) => x.nom), lignes: donne });
+    /* Eric, 28/12 : « Etape 1 fiche de résumé dans le builder. Ce qui change, je valide que j'ai bien vu mais où je n'ai rien à faire. »
+       `apporte` : ce que le niveau change avec les choix déjà faits, dès qu'il a une classe ; `vu` : il l'a lu ; `rouvert` : un niveau déjà gagné, qu'on reprend. */
+    const apporte = ok ? { ...resume(), pv: c.pv !== undefined } : null;
     return { nom: doc.name, lvl: f.lvl, cls: f.cls, sub: f.sub, rules: f.rules || "fh", vers, cours: Boolean(n?.classe), classe: ok ? { nom: k.nom, n: k.n, sous: k.sous || "" } : null,
+      apporte, vu: Boolean(n?.classe) && signee(n, "vu"), rouvert: Boolean(n?.ouvert), hors: Boolean(don), dons: lesDons(), retires: j.evenements.map((e, k) => ({ k, nom: e.drop })).filter((x) => x.nom),
       classes: { siennes: siennes.map((c) => ({ ...c, plein: c.n >= 20, moins: dernierDe(c.nom) })), autres: autres.map((c) => ({ ...c, donne: N.classes[c.nom].multi || "" })) },
       etapes: l, attend: ok ? [...new Set(l.filter((e) => e.attend).map((e) => e.ou))] : n?.classe ? ["class"] : [], pret: Boolean(ok) && !trous.length,
-      resume: ok && !trous.length ? resume() : null, base: base.lvl, avant: Boolean(base.avant) && j.fait <= base.lvl, fait: j.fait,
+      resume: apporte && !trous.length ? apporte : null, base: base.lvl, avant: Boolean(base.avant) && j.fait <= base.lvl, fait: j.fait,
       niveaux: Object.entries(j.niveaux).filter(([n, x]) => Number(n) <= j.fait && Number(n) <= f.lvl && x.classe).map(([n, x]) => ({ n: Number(n), classe: x.classe, sous: x.pris.sous?.[0] || "", don: ditDon(x.pris) })),
-      caracs: NOMS.map((nom, i) => ({ nom, clef: AB[i], score: f.abil[i], mod: mod(f.abil[i]), porte: vivant(f, p.boites).abil[i], depart: base.abil[i], niveaux: hausses.filter((h) => h.i === i).map(({ n, plus }) => ({ n, plus })),
+      caracs: NOMS.map((nom, i) => ({ nom, clef: AB[i], score: f.abil[i], mod: mod(f.abil[i]), porte: vivant(f, p.boites).abil[i], depart: base.abil[i], niveaux: hausses.filter((h) => h.i === i).map(({ n, plus, don }) => ({ n, plus, ...(don ? { don } : {}) })),
         evenements: j.evenements.map((e, k) => ({ k, plus: e.by, n: e.at, note: e.note || "" })).filter((e) => j.evenements[e.k].ab === AB[i]) })), espece: f.esp,
-      destin, prochains: siennes.map((c) => ({ classe: c.nom, n: prochainDon(ok && k.nom === c.nom ? k : c) })).filter((x) => x.n), suite: Object.keys(j.niveaux).some((n) => Number(n) > f.lvl + 1 && Number(n) <= j.fait) };
+      destin: destin && { ...destin, cartes: CARTES, depart: { clef: ARCANES[base.arc] ? base.arc : null, nom: ARCANES[base.arc]?.name || "", eveils: eveilsDe(base) } }, prochains: siennes.map((c) => ({ classe: c.nom, n: prochainDon(ok && k.nom === c.nom ? k : c) })).filter((x) => x.n), suite: Object.keys(j.niveaux).some((n) => Number(n) > f.lvl + 1 && Number(n) <= j.fait) };
   }
+  /** Les dons de la fiche et d'où chacun vient : `k` un don pris hors des niveaux (il se reprend), `n` le niveau qui l'a donné (il se
+      rouvre), `base` un don venu avec la fiche de départ (il se retire). */
+  function lesDons() {
+    const deBase = new Set(donsDe(base).map((d) => cle(d.nom))), duNiveau = (nom) => Object.entries(j.niveaux).find(([q, x]) => Number(q) <= f.lvl && [x.pris.hausse?.[0], x.pris.lecon?.[0], x.pris.style?.[0]].some((y) => y && cle(y) === cle(nom)))?.[0];
+    return donsDe(f).map((d) => { const k = j.evenements.findIndex((e) => e.feat && cle(e.feat) === cle(d.nom)), n = k < 0 && duNiveau(d.nom); return { ...d, ...(k >= 0 ? { k } : n ? { n: Number(n) } : deBase.has(cle(d.nom)) ? { base: true } : {}) }; });
+  }
+  const occupe = () => (brouillon()?.classe ? "Finish or drop what you started first." : "");
   const GESTES = {
+    /** Eric, 28/12 : « Ajouter enlever des feats ». Commencer un don hors des niveaux ; `defait` le lâche, `confirme` l'écrit. */
+    don({ note } = {}) { if (occupe()) return occupe(); don = { ...niveauVide(), classe: classes(f)[0].nom, hors: true, note: String(note || "").trim().slice(0, 200) }; },
+    /** retirer un don venu avec la fiche de départ ; celui d'un niveau se change en rouvrant ce niveau */
+    lache({ nom }) {
+      if (occupe()) return occupe(); const d = lesDons().find((x) => cle(x.nom) === cle(nom)); if (!d) return "This feat is not on the sheet.";
+      if (!d.base) return d.n ? `This feat came with level ${d.n}: open that level to change it.` : "This feat was added here: take it back instead.";
+      j.evenements.push({ drop: d.nom, at: f.lvl, note: "" }); refais();
+    },
     /** changer de classe repart de zéro ; un dé de vie lancé, lui, reste lancé */
-    classe: ({ classe }) => { const n = brouillon(); if (n?.classe === classe) return; j.niveaux[f.lvl + 1] = { ...niveauVide(n?.des), classe, ouvert: Boolean(n?.ouvert) }; const de = N.classes[classe]?.de; if (n?.des[de]) mets({ pv: "die" }); },
-    async pose({ id, noms }) { touche(id, id.replace(/^oubli:/, ""), ...(id === "hausse" ? ["scores"] : [])); const n = brouillon(); mets({ pris: { ...n.pris, [id]: noms } }); if (id === "hausse") { const { scores, ...reste } = brouillon().pris; mets({ pris: reste }); } await r.lis(noms); refais(); const x = brouillon(); if (x?.classe) mets({ pris: propre(f, choixDe(x), L).pris }); },
+    classe: ({ classe }) => { if (don) return "A feat has no class to choose."; const n = brouillon(); if (n?.classe === classe) return; j.niveaux[f.lvl + 1] = { ...niveauVide(n?.des), classe, ouvert: Boolean(n?.ouvert) }; const de = N.classes[classe]?.de; if (n?.des[de]) mets({ pv: "die" }); },
+    async pose({ id, noms }) { touche(id, id.replace(/^oubli:/, ""), ...(id === "hausse" ? ["scores", ...(don ? ["vu"] : [])] : [])); const n = brouillon(); mets({ pris: { ...n.pris, [id]: noms } }); if (id === "hausse") { const { scores, ...reste } = brouillon().pris; mets({ pris: reste }); } await r.lis(noms); refais(); const x = brouillon(); if (x?.classe) mets({ pris: propre(f, choixDe(x), L).pris }); },
     points({ nom, rangs }) { touche("points"); const { [nom]: _, ...reste } = brouillon().points; mets({ points: rangs ? { ...reste, [nom]: rangs } : reste }); },
     signe({ id }) { touche(); const n = brouillon(); mets({ vus: [...new Set([...n.vus, id])] }); },
     pv({ pv }) {
@@ -199,18 +248,37 @@ export async function montee(p) {
     },
     async confirme() {
       const n = brouillon(), c = propre(f, choixDe(n), L); if (manque(f, c, L).length) return "Something is still to choose.";
-      await r.lis([...nomsDe(monte(f, c, L).fiche)]); mets({ pris: c.pris, points: c.points, ouvert: false, vus: [] }); j.fait = Math.max(j.fait, f.lvl + 1); refais();
+      if (don) { await r.lis([...nomsDe(monte(f, c, L).fiche)]); j.evenements.push({ feat: c.pris.hausse[0], at: f.lvl, note: don.note, pris: c.pris, points: c.points }); don = null; return void refais(); }
+      await r.lis([...nomsDe(monte(f, c, L).fiche)]); mets({ pris: c.pris, points: c.points, ouvert: false, vus: [] }); j.fait = Math.max(j.fait, f.lvl + 1); avantDeRouvrir = null; refais();
     },
     /** rouvrir un niveau gagné pour en changer les choix ; ceux d'après restent écrits, et reviennent quand il est validé */
-    rouvre({ n }) { if (j.niveaux[n]) { j.niveaux[n].ouvert = true; refais(); } },
+    rouvre({ n }) { if (don) return occupe(); if (j.niveaux[n]) { avantDeRouvrir ||= structuredClone({ niveaux: j.niveaux, fait: j.fait }); j.niveaux[n].ouvert = true; refais(); } },
+    /** Eric, 28/12 : quitter sans valider perd les choix. Un niveau rouvert se referme tel qu'il était avant qu'on y touche ; si cette page
+        ne l'a pas vu s'ouvrir (elle a été rechargée depuis), il se referme sur ses choix du moment quand il n'y manque rien. */
+    referme() {
+      const n = brouillon(); if (!n?.ouvert) return;
+      if (avantDeRouvrir) { j.niveaux = avantDeRouvrir.niveaux; j.fait = avantDeRouvrir.fait; avantDeRouvrir = null; return void refais(); }
+      const c = propre(f, choixDe(n), L); if (manque(f, c, L).length) return "This level was open before, and something is still to choose in it.";
+      mets({ pris: c.pris, points: c.points, ouvert: false, vus: [] }); refais();
+    },
     /** une caractéristique montée hors des niveaux, et ce qui l'a donnée */
     evenement({ ab, plus, note }) {
-      const i = AB.indexOf(ab), mot = String(note || "").trim().slice(0, 200); if (i < 0) return "Which score?"; if (!mot) return "Say what gave it: a magic item, a boon, a gift."; if (!(plus > 0) || f.abil[i] + plus > MAX_SCORE) return `${NOMS[i]} cannot go above ${MAX_SCORE}.`;
+      const i = AB.indexOf(ab), mot = String(note || "").trim().slice(0, 200); if (i < 0) return "Which score?"; if (!mot) return "Say what changed it: a magic item, a boon, a curse."; if (!Math.round(plus)) return "By how much?"; if (f.abil[i] + plus > MAX_SCORE) return `${NOMS[i]} cannot go above ${MAX_SCORE}.`; if (f.abil[i] + plus < 1) return `${NOMS[i]} cannot go below 1.`;
       j.evenements.push({ ab, by: Math.round(plus), at: f.lvl, note: mot }); refais();
     },
     efface({ k }) { j.evenements.splice(k, 1); refais(); },
+    /** Eric, 28/12 : « Changer mon arcane ». La carte de départ, reprise, n'écrit rien. */
+    arcane({ arc }) {
+      if (!aUnDestin(base)) return "This character has no Destiny."; if (arc !== "none" && !ARCANES[arc]) return "Which card?";
+      if ((arc === "none" ? null : arc) === (ARCANES[base.arc] ? base.arc : null)) delete j.destin.arc; else j.destin.arc = arc; refais();
+    },
+    /** « changer mon nombre d'awakenings (+1 à mon score) » : n, le nombre voulu */
+    eveils({ n }) {
+      if (!aUnDestin(base)) return "This character has no Destiny."; if (!Number.isInteger(n) || n < 0 || n > 20) return "Between 0 and 20 Arcane Awakenings.";
+      const plus = n - eveilsDe(base); if (plus) j.destin.eveils = plus; else delete j.destin.eveils; refais();
+    },
     /** défaire : ce niveau et ceux d'après disparaissent, sauf les dés déjà lancés */
-    defait({ n }) { for (const k of Object.keys(j.niveaux)) if (Number(k) >= n) { if (Object.keys(j.niveaux[k].des).length) j.niveaux[k] = niveauVide(j.niveaux[k].des); else delete j.niveaux[k]; } j.fait = Math.min(j.fait, n - 1); if (j.fait <= base.lvl) j.fait = 0; refais(); },
+    defait({ n }) { if (don) { don = null; return; } for (const k of Object.keys(j.niveaux)) if (Number(k) >= n) { if (Object.keys(j.niveaux[k].des).length) j.niveaux[k] = niveauVide(j.niveaux[k].des); else delete j.niveaux[k]; } j.fait = Math.min(j.fait, n - 1); if (j.fait <= base.lvl) j.fait = 0; refais(); },
     /** Eric, 27/12 : « Monter et descendre de niveau doit pouvoir être commandé dans class. » Descendre d'un niveau dans UNE classe :
         son dernier s'en va, ceux d'après glissent d'un cran avec leurs choix ; le dé qu'il avait lancé attend le prochain niveau. */
     retire({ classe }) {
@@ -222,7 +290,7 @@ export async function montee(p) {
   };
   return { vue, resume, apercu,
     /** @returns {Promise<string|undefined>} un mot quand le geste est refusé */
-    geste: async (g) => { if (g.quoi !== "classe" && ["pose", "points", "signe", "pv", "confirme"].includes(g.quoi) && !brouillon()?.classe) return "Choose a class first."; return GESTES[g.quoi]?.(g); },
+    geste: async (g) => { if (["pose", "points", "signe", "pv", "confirme"].includes(g.quoi) && !brouillon()?.classe) return "Choose a class first."; return GESTES[g.quoi]?.(g); },
     /** Le texte d'une option, dans nos mots ou ceux du SRD. */
     async texte({ id, nom }) {
       await r.lis([nom]); const e = brouillon()?.classe && etapes(f, propre(f, choixDe(brouillon()), L), L).flatMap((e) => (e.oubli ? [e, { id: e.oubli.id, liste: e.oubli.liste }] : [e])).find((e) => e.id === id), o = e?.liste?.find((o) => o.nom === nom), b = r.L.sorts[nom] || r.L.dons[nom] || r.L.sous[nom];
