@@ -354,6 +354,26 @@ h1{font:700 27px/1 var(--titre);letter-spacing:.015em;white-space:nowrap}
 .gear .attend{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-size:var(--t3);color:var(--text-soft)}
 .gear>.wares,.gear>.sac{position:absolute;left:0;top:0;width:375px;height:495px;overflow:clip}
 .gear>.x5{position:absolute;left:0;top:0;width:375px;height:500px}.gear:has(>.x5) .aide{visibility:hidden} /* l'écran Blueprint du builder : son aide se tait, comme là-bas */ /* clip : un chevron atteint au clavier ne fait pas glisser tout l'écran */
+/* Pack, « edit sections » : les organes et les gestes du builder, rhabillés (pack.js, habiller). Le panneau opaque s'efface : le sac reste
+   sous les yeux, ses objets au repos, et l'établi des sacoches prend la place du collecteur. Les cotes sont celles de la dalle (375),
+   comptées depuis le panneau, posé à 44 du haut. */
+.gear>.sac[data-mode="edition"] .sac-notice{background:none;border:0;pointer-events:none}
+.gear>.sac[data-mode="edition"] .sac-notice>*{pointer-events:auto}
+.gear>.sac[data-mode="edition"] :is([data-organe="trier"],[data-organe="collecteur"],[data-organe="purse"],[data-organe="montant"],[data-organe="send-vers"],[data-organe="tally"],[data-organe="party-tally"],[data-porte="send"]){display:none}
+.gear>.sac[data-mode="edition"] .sac-case{pointer-events:none;opacity:.55}
+.gear>.sac[data-mode="edition"] .sac-notice [data-organe="sections"]{top:2px}
+.gear>.sac[data-mode="edition"] .sac-notice .poche-outil{top:298px;height:44px;min-width:0;border:0;display:grid;place-items:center;padding:0;font-size:var(--t2);line-height:1}
+.gear>.sac[data-mode="edition"] .poche-outil[data-organe="editer"]{left:58.5px;width:80px;--bouton-fond:var(--positive)}
+.gear>.sac[data-mode="edition"] .poche-outil[data-organe="reculer"]{left:144.5px;width:40px;font-size:var(--t4)}
+.gear>.sac[data-mode="edition"] .poche-outil[data-organe="avancer"]{left:190.5px;width:40px;font-size:var(--t4)}
+.gear>.sac[data-mode="edition"] .poche-outil[data-organe="effacer"]{left:236.5px;width:80px;--bouton-fond:var(--critical)}
+/* le bouton allumé : le halo suit son corps arrondi, pas sa case de toucher */
+.gear>.sac[data-mode="edition"] :is(.poche-outil,.sac-outil[data-organe="sections"])[data-on="true"]{box-shadow:none}
+.gear>.sac[data-mode="edition"] :is(.poche-outil,.sac-outil[data-organe="sections"])[data-on="true"]::before{box-shadow:var(--bouton-aretes),0 0 var(--halo-epais) var(--halo-fin) var(--belt-halo)}
+.gear>.sac[data-mode="edition"] .sac-ajout{top:344px;width:126px;height:44px}
+.gear>.sac[data-mode="edition"] .sac-ajout[data-organe="ajout-sac"]{left:58.5px}
+.gear>.sac[data-mode="edition"] .sac-ajout[data-organe="ajout-dehors"]{left:190.5px}
+.gear>.sac[data-mode="edition"] .poche-mot{position:absolute;left:8px;top:389px;width:359px;height:14px;margin:0;display:grid;place-items:center;font-size:var(--t1);line-height:1;color:var(--text-soft);white-space:nowrap}
 .gear [data-occupe],.gear [data-glissable="true"]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 /* la lune qui ouvre une page à côté : à sa place du builder, sous le corps */
 .gear>[data-organe="lune"]{position:absolute;box-sizing:border-box;left:0;top:348px;width:44px;height:44px;border-width:7px 10px 7px 4px}

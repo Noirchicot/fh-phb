@@ -12,19 +12,36 @@ import { ouvrirLAtelier, articleCrafte } from "./atelier.js";
 export const PIECES = [["pp", "PP", "Platinum", 10], ["gp", "GP", "Gold", 1], ["sp", "SP", "Silver", 0.1], ["cp", "CP", "Copper", 0.01]];
 /** boites : ce qu'il porte ; col : l'objet dans le collecteur de Gear, colDe : la case d'où il vient ; bourse : la page où elle
     est ouverte ; tally : la liste d'achats, payée d'un coup */
-export const G = { boites: {}, col: null, colDe: null, dest: "backpack", sacs: { backpack: [] }, or: { pp: 0, gp: 0, sp: 0, cp: 0 }, bourse: false, tally: [] };
+export const G = { boites: {}, col: null, colDe: null, dest: "backpack", sacs: { backpack: [] }, poches: [], or: { pp: 0, gp: 0, sp: 0, cp: 0 }, bourse: false, tally: [] };
 export const total = () => Math.floor(enCuivre(G.or) / 100);
 
 /** Le corps, le sac et la bourse du personnage ouvert, puis ce que le serveur a gardé. */
 export function initGear(garde) {
   const d = structuredClone(F.gear || { or: {}, boites: {}, pack: [] });
-  Object.assign(G, { boites: d.boites, col: null, colDe: null, dest: "backpack", sacs: { backpack: d.pack }, or: { pp: 0, gp: 0, sp: 0, cp: 0, ...d.or }, bourse: false, tally: [] }, garde);
+  Object.assign(G, { boites: d.boites, col: null, colDe: null, dest: "backpack", sacs: { backpack: d.pack }, poches: [], or: { pp: 0, gp: 0, sp: 0, cp: 0, ...d.or }, bourse: false, tally: [] }, garde);
   /* l'essai d'avant gardait un « Party bag » que personne d'autre ne voyait : ses objets reviennent dans le sac */
   if (G.sacs.party?.length) G.sacs.backpack.push(...G.sacs.party);
-  G.sacs = { backpack: G.sacs.backpack }; G.bourse = false;
+  G.sacs = { backpack: G.sacs.backpack }; G.bourse = false; G.poches = pochesSaines(G.poches);
   commun.lu = false; commun.items = [];
   habille(G.boites);
 }
+
+/* ── les sacoches : le sac se range en sections, comme dans le builder. G.poches est leur ordre sur la roue. « depot » est
+   le sac lui-même, là où arrive tout ce qu'on lui envoie, et « party » le sac commun : ces deux-là ne se renomment ni ne
+   s'effacent. Les autres sont au joueur, { id, nom, dehors } ; dehors : un rangement loin de lui (un cheval, un coffre),
+   qui ne pèse pas. Un objet dit sa sacoche par `sac` ; sans lui, il est dans le sac. ── */
+export const DEPOT = "depot", PARTY = "party";
+function pochesSaines(l) {
+  const vus = new Set(), p = (Array.isArray(l) ? l : []).filter((x) => x && typeof x.id === "string" && !vus.has(x.id) && vus.add(x.id))
+    .map((x) => (x.id === DEPOT || x.id === PARTY ? { id: x.id } : { id: x.id, nom: String(x.nom ?? "").slice(0, 22), ...(x.dehors ? { dehors: true } : {}) }));
+  if (!vus.has(DEPOT)) p.unshift({ id: DEPOT }); if (!vus.has(PARTY)) p.push({ id: PARTY });
+  return p;
+}
+/** La sacoche où il est ; le sac, si la sienne n'existe plus. */
+export const pocheDe = (o) => (o.sac && G.poches.some((p) => p.id === o.sac) ? o.sac : DEPOT);
+const auLoin = (o) => Boolean(o.sac && G.poches.find((p) => p.id === o.sac)?.dehors);
+/** Ce qu'il porte dans son sac, et ce qu'il a laissé dans un rangement loin de lui. */
+export const surLui = () => G.sacs.backpack.filter((o) => !auLoin(o)), laisses = () => G.sacs.backpack.filter(auLoin);
 
 /* ── les places du corps ── */
 const PLACES = { fourreau: ["fourreau1", "fourreau2", "fourreau3", "fourreau4"], torse: ["torse1", "torse2", "torse3"], tete: ["tete1", "tete2"], ceinture: ["ceinture"], pied: ["pied1", "pied2"], poche: ["poche1", "poche2", "poche3", "poche4"] };
@@ -36,7 +53,7 @@ export const sePorte = (o) => Boolean(o.porte || placeDe(o));
 /* ── ranger, prendre ── */
 /** Deux exemplaires du même objet s'empilent ; un objet harmonisé ou verrouillé reste à part. @returns l'objet, tel qu'il est dans le sac */
 export function ranger(o, l = G.sacs.backpack) {
-  const m = l.find((x) => x.nom === o.nom && !x.attuned && !x.locked && !o.attuned && !o.locked);
+  const m = l.find((x) => x.nom === o.nom && (x.sac || null) === (o.sac || null) && !x.attuned && !x.locked && !o.attuned && !o.locked); // la même sacoche
   if (m) { m.qte += o.qte; return m; }
   l.push({ ...o, equipped: false, ...(sePorte(o) ? { porte: true } : {}) }); return l.at(-1);
 }
@@ -47,11 +64,11 @@ export function porter(o) {
   const k = deja || libre(o); if (!k) return null;
   if (deja) { ranger(G.boites[deja]); delete G.boites[deja]; }
   const lance = x.arme?.p.includes("Thrown"); // un lot de javelines se porte ensemble
-  retirer(o, lance ? o.qte : 1); G.boites[k] = { ...o, qte: lance ? o.qte : 1, equipped: true }; habille(G.boites); return k;
+  retirer(o, lance ? o.qte : 1); G.boites[k] = { ...o, sac: undefined, qte: lance ? o.qte : 1, equipped: true }; habille(G.boites); return k;
 }
 
 /** Pose un objet du sac sur la case choisie, avec toute sa pile : ce qu'on glisse est ce qui bouge. */
-export function poserSur(o, k) { if (G.boites[k]) return null; retirer(o); G.boites[k] = { ...o, equipped: true }; habille(G.boites); return k; }
+export function poserSur(o, k) { if (G.boites[k]) return null; retirer(o); G.boites[k] = { ...o, sac: undefined, equipped: true }; habille(G.boites); return k; }
 /** Sort l'objet du collecteur de Gear : sur la case d'où il vient, sinon une autre qui lui va, sinon dans le sac. */
 export function rendre() {
   const o = G.col; if (!o) return;
@@ -87,7 +104,7 @@ export function valeur(nom) {
 }
 export const poidsDe = (o) => { const a = article(o.nom); return a?.lb == null ? null : (a.lb / (a.lot || 1)) * o.qte; };
 export const pesee = (l) => l.reduce((t, o) => t + (poidsDe(o) || 0), 0);
-export const encombrement = () => pesee([...Object.values(G.boites).filter(Boolean), ...G.sacs.backpack]);
+export const encombrement = () => pesee([...Object.values(G.boites).filter(Boolean), ...surLui()]); // un rangement loin de lui ne pèse pas
 /** Le poids qu'il peut porter : 15 livres par point de Force, le double pour qui compte une taille de plus. */
 export const capacite = () => F.abil[0] * 15 * (F.traits.some(([, l]) => l.some(([n]) => n === "Powerful Build")) ? 2 : 1);
 export const lb = (n) => `${Math.round(n * 10) / 10} lb`;

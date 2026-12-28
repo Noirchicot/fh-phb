@@ -51,6 +51,7 @@ function aide(page = "gear") {
   card({ title: PAGES[page], sub: "How it works", body: [
     page === "wares" && el("p", {}, el("b", {}, "The shop."), " The two wheels choose a shelf: click an arrow or a neighbouring tile, roll the mouse wheel on an arrow, or slide a finger. To buy, put an item on the Send collector, choose where it goes and press Send: nothing is paid before you confirm."),
     page === "backpack" && el("p", {}, el("b", {}, "The pack."), " The wheel at the top goes from one bag to the next. Sort tidies the bag you are looking at."),
+    page === "backpack" && el("p", {}, el("b", {}, "Storages."), " “edit sections” adds, renames, moves and deletes your storages. A Backpack Storage is carried: it counts in Encumbrance. An Other Storage is kept away, on a horse or in a chest: it never weighs on you. To move an item into one, put it on the Send collector, turn the wheel, then pick it up again and place it."),
     el("p", {}, el("b", {}, "Mouse."), " Click an item to pick it up: the free places turn blue, click one to put it there. Right-click opens its card."),
     el("p", {}, el("b", {}, "Finger."), " Hold an item to pick it up, then tap a blue place. A tap opens its card."),
     el("p", {}, "Dragging works too, and on another item the two trade places. To change your mind, click the item again or anywhere else."),
