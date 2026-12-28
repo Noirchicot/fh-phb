@@ -122,6 +122,10 @@ export function recevoir(nom, qte = 1) {
   return G.sacs.backpack.find((o) => o.nom === l[0][0]);
 }
 export const texteDe = (nom) => OBJETS[nom.replace(/, second$/, "")] || article(nom)?.x || null;
+/** Les munitions magiques qu'il a sur lui pour cette arme, les plus fortes d'abord : [{ o, plus }]. `type` : « Arrows », « Crossbow Bolts »… */
+export const munitionsMagiques = (type) => (!type ? [] : [...Object.values(G.boites).filter(Boolean), ...surLui()].map((o) => ({ o, plus: Number(new RegExp(`^${type} \\+([123])$`).exec(o.nom)?.[1] || 0) })).filter((m) => m.plus).sort((a, b) => b.plus - a.plus));
+/** Une munition tirée : une de moins, où qu'elle soit. */
+export function tirer(o) { const k = Object.keys(G.boites).find((c) => G.boites[c] === o); if (!k) return retirer(o, 1); if (o.qte > 1) o.qte--; else delete G.boites[k]; }
 /** Les charges d'un objet magique, lues dans son texte : combien il en a, et ce qu'il en reprend à l'aube ([dés, faces, fixe], "all", ou rien).
     L'objet garde ce qu'il a dépensé dans `ch` ; sans `ch`, il est plein. @returns {{max:number, aube:(number[]|"all"|null)}|null} */
 export function chargesDe(nom) {
