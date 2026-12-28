@@ -14,13 +14,16 @@ const texte = (n) => (n == null || n === false ? [] : Array.isArray(n) ? n.flatM
    le numéro d'après le dernier, XXII, dont l'image sur le site est le dos de carte (site.mjs). */
 const DOS = "XXII";
 /** La carte au format de la table. */
-export function pli({ kind = "spell", title, sub = "", facts = [], body, text, foot = "", table = [], img, pics }) {
-  return { kind, title, sub, arcana: "", n: F.arc || DOS, by: F.nom, fields: (facts || []).map(([k, v]) => [k, String(v)]), text: des(text ?? texte(body).join("\n\n")), table, note: "", foot, ...(img ? { img } : {}), ...(pics ? { pics } : {}) };
+export function pli({ kind = "spell", title, sub = "", facts = [], body, text, foot = "", table = [], img, pics, roll }) {
+  return { kind, title, sub, arcana: "", n: F.arc || DOS, by: F.nom, fields: (facts || []).map(([k, v]) => [k, String(v)]), text: roll ? text : des(text ?? texte(body).join("\n\n")), table, note: "", foot, ...(img ? { img } : {}), ...(pics ? { pics } : {}), ...(roll ? { roll } : {}) };
 }
 /* la table range par prénom et le montre dans AboveVTT ; elle ne prend que des lettres, des chiffres, l'espace, _ et -.
    L'apostrophe devient sa jumelle qui compte pour une lettre (ʼ), et « St. » emmène le mot suivant : DʼArtagnan, St John. */
 const prenom = (nom) => { const m = nom.trim().split(/\s+/), n = m.findIndex((x) => !x.endsWith(".")) + 1; return m.slice(0, n || m.length).map((x) => x.replace(/['’‘`´]/g, "ʼ").replace(/[^\p{L}\p{N}_-]/gu, "")).filter(Boolean).join(" ").slice(0, 40).trim() || "Sheet"; };
-export async function envoyer(c) { const r = await poster(prenom(F.nom), pli(c)); parti(r.ok); return r.ok; }
+export const pseudo = () => prenom(F.nom);
+/** Envoie, et rend ce que la table a répondu : pour un jet à faire là-bas, sa marque (vtt.js). */
+export async function porter(c) { const r = await poster(pseudo(), pli(c)); parti(r.ok); return r; }
+export const envoyer = async (c) => (await porter(c)).ok;
 
 /** Le bouton de chaque carte : il dit ce qui s'est passé, et la carte reste ouverte. */
 export function bouton(c) {

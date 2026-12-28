@@ -35,8 +35,20 @@ export async function poster(pseudo, card) {
     if (!adresse) return { ok: false };
     const r = await fetch(`${adresse}/destiny/${encodeURIComponent(code)}/${encodeURIComponent(pseudo)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "share", client: "sheet", card }) });
     if (!r.ok) adresse = null;
-    return { ok: r.ok };
+    return { ok: r.ok, roll: r.ok ? (await r.json().catch(() => ({}))).roll : null };
   } catch { adresse = null; return { ok: false }; }
+}
+/** Les jets à faire dans AboveVTT (vtt.js) : la table tient la réponse jusqu'à ce que l'un d'eux soit lancé, vingt secondes au plus.
+    @returns {Promise<object|null>} { id: { state, result } } ; null : elle ne répond pas */
+export async function attends(pseudo, ids, signal) {
+  const { code } = table; if (!code) return null;
+  try {
+    if (!adresse || pour !== code) { adresse = await trouve(code); pour = code; }
+    if (!adresse) return null;
+    const r = await fetch(`${adresse}/destiny/${encodeURIComponent(code)}/${encodeURIComponent(pseudo)}/rolls?ids=${ids.join(",")}&wait=20`, { cache: "no-store", signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(40000)]) : signal });
+    if (!r.ok) { adresse = null; return null; }
+    return (await r.json()).rolls;
+  } catch { if (!signal.aborted) adresse = null; return null; }
 }
 /** Où en est la table : « live » (AboveVTT écoute), « open » (la table tourne, le pont du DM n'y est pas branché), « closed ».
     On demande à la table elle-même ; le serveur ne sert qu'à la retrouver. null : pas de réseau, on ne sait pas. */
