@@ -88,18 +88,21 @@ const AUSSI = { "Wand of the War Mage": { sort: 0, at: 1 }, "Staff of the Magi":
   "Staff of Striking": { at: 1 }, "Staff of Thunder and Lightning": { at: 1 }, "Rod of Lordly Might": { at: 1 } };
 /* Ce qu'un objet porté change ailleurs que dans la CA et les jets d'attaque (SRD) : `r` résistances, `i` immunités, `vit` une vitesse
    plancher, `init` l'Avantage à l'initiative, `tests` un bonus aux tests de caractéristique, `car` [caractéristique, +n, plafond], `pb`,
-   `vol` `nage` `grimpe` une autre vitesse (un nombre, ou 0 : la sienne), `vue` ce qu'il fait voir, `comp` [compétence, +n] (une compétence du même nom dans les deux jeux de règles). */
+   `vol` `nage` `grimpe` une autre vitesse (un nombre, ou 0 : la sienne), `vue` ce qu'il fait voir, `comp` [compétence, +n] (une compétence du même nom dans les deux jeux de règles),
+   `av` [compétence du SRD, quand] l'Avantage sur une compétence. Perception est le nom du SRD : Fate's Hand la masque en Vigilance (Eric, 28/12). */
+const MASQUE = { Perception: "Vigilance" };
 const IOUN = { Agility: 1, Fortitude: 2, Insight: 4, Intellect: 3, Leadership: 5, Strength: 0 };
 const AILLEURS = { "Boots of the Winterlands": { r: ["Cold"], at: 1 }, "Belt of Dwarvenkind": { r: ["Poison"], car: [2, 2, 20], vue: ["Darkvision 60 ft."], at: 1 }, "Brooch of Shielding": { r: ["Force"], at: 1 }, "Armor of Invulnerability": { r: ["Bludgeoning", "Piercing", "Slashing"], at: 1 },
   "Staff of Fire": { r: ["Fire"], at: 1 }, "Staff of Frost": { r: ["Cold"], at: 1 }, "Cloak of Arachnida": { r: ["Poison"], grimpe: 0, at: 1 }, "Frost Brand": { r: ["Fire"], at: 1 }, "Helm of Brilliance": { r: ["Fire"], at: 1 },
-  "Boots of Striding and Springing": { vit: 30, at: 1 }, "Weapon of Warning": { init: 1, at: 1 }, "Sentinel Shield": { init: 1 }, "Rod of Alertness": { init: 1, at: 1 }, "Stone of Good Luck (Luckstone)": { tests: 1, at: 1 },
+  "Boots of Striding and Springing": { vit: 30, at: 1 }, "Weapon of Warning": { init: 1, at: 1 }, "Sentinel Shield": { init: 1, av: [["Perception"]] }, "Rod of Alertness": { init: 1, av: [["Perception"]], at: 1 },
+  "Eyes of the Eagle": { av: [["Perception", "on checks that rely on sight"]] }, "Cloak of Elvenkind": { av: [["Stealth"]], at: 1 }, "Boots of Elvenkind": { av: [["Stealth"]] }, "Quarterstaff of the Acrobat": { av: [["Acrobatics"]], at: 1 }, "Stone of Good Luck (Luckstone)": { tests: 1, at: 1 },
   "Gloves of Thievery": { comp: ["Sleight of Hand", 5] }, "Cloak of the Manta Ray": { nage: 60, at: 1 }, "Ring of Swimming": { nage: 40 }, "Slippers of Spider Climbing": { grimpe: 0, at: 1 }, "Gloves of Swimming and Climbing": { nage: 0, grimpe: 0, at: 1 },
-  "Goggles of Night": { vue: ["Darkvision 60 ft., or 60 ft. farther if you already have it"] }, "Robe of Eyes": { vue: ["Darkvision 120 ft.", "Truesight 120 ft."], at: 1 } };
+  "Goggles of Night": { vue: ["Darkvision 60 ft., or 60 ft. farther if you already have it"] }, "Robe of Eyes": { vue: ["Darkvision 120 ft.", "Truesight 120 ft."], av: [["Perception", "on checks that rely on sight"]], at: 1 } };
 /** @returns {object|null} ce que cet objet change ailleurs, s'il agit (porté, harmonisé quand il le demande) */
 export function ailleurs(o) {
   const x = fait(o), nom = o.nom.replace(/, second$/, ""), [, tete, sorte] = /^(.+?) \(([^()]+)\)$/.exec(nom) || [], noms = [nom, ...x.pouvoirs, ...(sorte ? sorte.split(", ") : [])];
   const e = tete === "Ring of Resistance" ? { r: [sorte] } : tete === "Ring of Elemental Command" ? { ...({ Air: { r: ["Lightning"], vol: 0 }, Earth: { r: ["Acid"] }, Fire: { i: ["Fire"] }, Water: { nage: 60 } }[sorte] || {}), at: 1 }
-    : tete === "Ioun Stone" ? { ...(sorte in IOUN ? { car: [IOUN[sorte], 2, 20] } : sorte === "Awareness" ? { init: 1 } : sorte === "Mastery" ? { pb: 1 } : {}), at: 1 } : AILLEURS[noms.find((n) => AILLEURS[n])];
+    : tete === "Ioun Stone" ? { ...(sorte in IOUN ? { car: [IOUN[sorte], 2, 20] } : sorte === "Awareness" ? { init: 1, av: [["Perception"]] } : sorte === "Mastery" ? { pb: 1 } : {}), at: 1 } : AILLEURS[noms.find((n) => AILLEURS[n])];
   return e && (!e.at || o.attuned) ? e : null;
 }
 /** Ce qu'un objet porté ajoute aux dégâts de son attaque ; rien sans l'harmonisation qu'il demande. */
@@ -182,11 +185,12 @@ export function vivant(base, boites) {
   const sort = somme(l.map((o) => { const x = fait(o); return agit(o, x) ? [0, x.magie?.sort || 0] : [0, 0]; })), dd = somme(l.map((o) => { const x = fait(o); return agit(o, x) ? [0, x.magie?.dd || 0] : [0, 0]; }));
   if (sort) for (const [i, a] of att.entries()) if (a.spell && a.hit != null) att[i] = { ...a, hit: a.hit + sort };
   for (const [i, a] of att.entries()) { const o = !a.spell && !a.en && l.find((x) => x.nom === a.name), en = o ? enPlusDe(o, a.type) : []; if (en.length) att[i] = { ...a, en }; } // l'attaque que le document décrit déjà
+  const skAv = {}; for (const o of l) for (const [k, quand = ""] of ailleurs(o)?.av || []) { const n = f.rules === "srd" ? k : MASQUE[k] || k; if (!skAv[n] || (skAv[n][1] && !quand)) skAv[n] = [o.nom, quand]; } // sans condition d'abord
   const tests = autres.some((e) => e.tests) ? 1 : 0, vit = Math.max(0, ...autres.map((e) => e.vit || 0)), r = uns("r"), im = uns("i"), initAv = l.find((o) => ailleurs(o)?.init)?.nom;
   const aussi = l.flatMap((o) => { const e = ailleurs(o) || {}; return [...[["vol", "Fly"], ["nage", "Swim"], ["grimpe", "Climb"]].filter(([k]) => e[k] != null).map(([k, mot]) => [mot, e[k] ? `${e[k]} ft.` : "equal to your Speed", o.nom]), ...(e.vue || []).map((v) => [v.split(" ")[0], v.slice(v.indexOf(" ") + 1), o.nom])]; });
   const sk = { ...f.sk }; for (const e of autres) if (e.comp) { const [k, n] = e.comp, [b = mod(f.abil[AB.indexOf(CARAC[k])]), ...z] = sk[k] || []; sk[k] = [b + n, ...z]; }
   f.sk = sk;
-  return { ...f, ac, detail, alertes, att, save: f.save.map((s) => s + sv - sv0), ...(vit > f.speed ? { speed: vit } : {}), ...(initAv ? { initAv } : {}), ...(aussi.length ? { aussi } : {}),
+  return { ...f, ac, detail, alertes, att, save: f.save.map((s) => s + sv - sv0), ...(vit > f.speed ? { speed: vit } : {}), ...(initAv ? { initAv } : {}), ...(aussi.length ? { aussi } : {}), ...(Object.keys(skAv).length ? { skAv } : {}),
     ...(tests ? { init: f.init + tests, sk: Object.fromEntries(Object.entries(f.sk).map(([k, [b, ...z]]) => [k, [b + tests, ...z]])), tools: f.tools.map((t) => (t.length < 3 ? t : [t[0], t[1], t[2] + tests, t[3]])) } : {}),
     ...(r.length || im.length ? { def: { ...f.def, r: [...new Set([...(f.def?.r || []), ...r])], i: [...new Set([...(f.def?.i || []), ...im])] } } : {}), ...(f.mag && (sort || dd) ? { mag: { ...f.mag, hit: f.mag.hit + sort, dc: f.mag.dc + dd } } : {}) };
 }

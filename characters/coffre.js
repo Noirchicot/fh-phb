@@ -53,7 +53,7 @@ export const sePorte = (o) => Boolean(o.porte || placeDe(o));
 /* ── ranger, prendre ── */
 /** Deux exemplaires du même objet s'empilent ; un objet harmonisé ou verrouillé reste à part. @returns l'objet, tel qu'il est dans le sac */
 export function ranger(o, l = G.sacs.backpack) {
-  const m = l.find((x) => x.nom === o.nom && (x.sac || null) === (o.sac || null) && !x.attuned && !x.locked && !o.attuned && !o.locked); // la même sacoche
+  const m = l.find((x) => x.nom === o.nom && (x.sac || null) === (o.sac || null) && !x.attuned && !x.locked && !o.attuned && !o.locked && !x.ch && !o.ch); // la même sacoche ; un objet entamé reste à part
   if (m) { m.qte += o.qte; return m; }
   l.push({ ...o, equipped: false, ...(sePorte(o) ? { porte: true } : {}) }); return l.at(-1);
 }
@@ -122,6 +122,13 @@ export function recevoir(nom, qte = 1) {
   return G.sacs.backpack.find((o) => o.nom === l[0][0]);
 }
 export const texteDe = (nom) => OBJETS[nom.replace(/, second$/, "")] || article(nom)?.x || null;
+/** Les charges d'un objet magique, lues dans son texte : combien il en a, et ce qu'il en reprend à l'aube ([dés, faces, fixe], "all", ou rien).
+    L'objet garde ce qu'il a dépensé dans `ch` ; sans `ch`, il est plein. @returns {{max:number, aube:(number[]|"all"|null)}|null} */
+export function chargesDe(nom) {
+  const t = article(nom)?.x || "", max = /\bha(?:s|ve) (\d+) charges\b/.exec(t); if (!max) return null;
+  const r = /\bregains? (?:(all)|(\d+)d(\d+)(?: \+ (\d+))?|(\d+)) expended charges?/.exec(t);
+  return { max: Number(max[1]), aube: !r ? null : r[1] ? "all" : r[5] ? [0, 0, Number(r[5])] : [Number(r[2]), Number(r[3]), Number(r[4] || 0)] };
+}
 export const portesDuCorps = () => portes(G.boites);
 
 /* ── le sac commun ──
