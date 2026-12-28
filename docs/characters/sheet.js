@@ -104,9 +104,11 @@ function caracs() {
 }
 
 const skillRow = ([n, ab, m, t]) => m == null ? el("div", { cls: "sk tr on" }, dot("1"), el("span", { cls: "n", title: n }, n), el("em", {}, "Trained"))
-  : avec(el("button", { cls: "sk" + (t ? " on" : ""), "aria-label": `Roll ${n}, ${dit(m)}`, on: () => d20(n, m) }, dot(t), el("small", {}, ab), el("span", { cls: n.length > 20 ? "n lg" : "n" }, n), el("span", { cls: "r" }, num(m))), () => optTest(n, m));
+  : avec(el("button", { cls: "sk" + (t ? " on" : "") + (F.skAv?.[n] ? " av" : ""), "aria-label": `Roll ${n}, ${dit(m)}${avSur(n) ? `, Advantage with ${avSur(n)}` : ""}`, on: () => d20(n, m, avSur(n) ? `, Advantage with ${avSur(n)}: hold to roll it` : "") }, dot(t), el("small", {}, ab), el("span", { cls: n.length > 20 ? "n lg" : "n" }, n, F.skAv?.[n] ? el("i", { cls: "avm", "aria-hidden": "true", title: `Advantage with ${avSur(n)}` }, "A") : null), el("span", { cls: "r" }, num(m))), () => optTest(n, m, F.skAv?.[n] ? [{ mot: `${F.skAv[n][0]}, Advantage`, pente: 1, actif: !F.skAv[n][1] }] : []));
+/* l'Avantage qu'un objet porté donne sur une compétence (calcul.js, `skAv`) : son nom, et quand il vaut */
+const avSur = (n) => (F.skAv?.[n] ? F.skAv[n][0] + (F.skAv[n][1] ? " " + F.skAv[n][1] : "") : "");
 const skh = () => el("div", { cls: "skh", "aria-hidden": "true" }, el("span"), el("span", {}, "Mod"), el("span", {}, "Skill"), el("span", {}, "Bonus"));
-const passives = () => el("div", { cls: "pas" }, el("span", { cls: "lb" }, "Passive"), PASSIFS().map((n) => { const [, , m] = skill(GROUPES().flatMap((g) => g[1] || []).find((x) => x[0] === n)); return el("span", {}, n, el("b", {}, String(10 + m))); }));
+const passives = () => el("div", { cls: "pas" }, el("span", { cls: "lb" }, "Passive"), PASSIFS().map((n) => { const [, , m] = skill(GROUPES().flatMap((g) => g[1] || []).find((x) => x[0] === n)); return el("span", F.skAv?.[n] && !F.skAv[n][1] ? { title: `+5, Advantage with ${F.skAv[n][0]}` } : {}, n, el("b", {}, String(10 + m + (F.skAv?.[n] && !F.skAv[n][1] ? 5 : 0)))); }));
 function skills() {
   const l = groupe(S.grp), n = Math.max(4, Math.ceil(l.length / 2)), rangs = [...Array(n).keys()], a = l.slice(0, n), b = l.slice(n), cell = (x) => (x ? skillRow(x) : el("span")); // quatre lignes au moins, plus quand les outils débordent
   $("skills").replaceChildren(passives(),
