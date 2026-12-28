@@ -16,7 +16,6 @@ const siens = () => G.sacs.backpack, duGroupe = (c) => typeof c === "string" && 
 const tenue = () => { if (!P.col || duGroupe(P.col)) return P.col; const i = siens().indexOf(P.col); return i < 0 ? null : "b" + i; };
 const lache = (c) => { if (tenue() === c) P.col = null; };
 const repeins = () => ctx.repeindre();
-let dire = () => {}; // en « edit sections », dit ce qu'est la sacoche sous la loupe
 
 /* ── les sacoches ── */
 const dans = (id) => siens().filter((o) => pocheDe(o) === id), nomDe = (p) => (p.id === DEPOT ? "Backpack" : p.id === PARTY ? "Party bag" : p.nom || "Storage");
@@ -62,25 +61,9 @@ function deplacer_(sens) {
   const a = G.poches.indexOf(p), b = G.poches.indexOf(autre); G.poches[a] = autre; G.poches[b] = p; montre(p); change();
 }
 
-/* ── « edit sections », rhabillé pour la fiche ──
-   Les organes et les gestes sont ceux du builder ; seul l'habit change. Le panneau opaque s'efface : le sac reste sous les yeux,
-   ses objets au repos, et l'établi des sacoches prend la place du collecteur. Les quatre poignées deviennent des boutons en relief
-   qui disent leur geste, et une ligne dit ce qu'est la sacoche sous la loupe. La fiche n'a pas de « Dropdown » à ajouter :
-   son sac s'allonge seul d'un écran quand il est plein. */
-const MOT_DE_LA_SACOCHE = (e) => (!e ? "" : e.party ? "Shared by the whole party. It can only be moved."
-  : e.poche.id === DEPOT ? "Where everything lands. It cannot be renamed or deleted."
-  : e.poche.dehors ? "Kept away, on a horse or in a chest. It never weighs on you." : "Carried on you. It counts in Encumbrance.");
-function habiller(noeud) {
-  const n = noeud.querySelector(".sac-notice"); if (!n) return () => {};
-  for (const o of ["ajout-depot", "encart"]) n.querySelector(`[data-organe="${o}"]`)?.remove();
-  for (const [o, mot] of [["editer", "Rename"], ["effacer", "Delete"], ["reculer", ""], ["avancer", ""]]) {
-    const b = n.querySelector(`[data-organe="${o}"]`); if (!b) continue;
-    b.className = "bouton gear-porte poche-outil"; if (mot) b.textContent = mot;
-  }
-  const editer = n.querySelector('[data-organe="editer"]'); if (editer && P.renommage) editer.dataset.on = "true";
-  const mot = el("p", { cls: "poche-mot", "aria-live": "polite" }, MOT_DE_LA_SACOCHE(ecran())); n.append(mot);
-  return (k) => { mot.textContent = MOT_DE_LA_SACOCHE(ecran(k)); };
-}
+/* ── « edit sections » ── l'établi des sacoches est celui du builder (lot 407), repris tel quel. La fiche n'y ôte que
+   « + Backpack Dropdown » : son sac s'allonge seul d'un écran quand il est plein. */
+const habiller = (noeud) => { noeud.querySelector('.sac-notice [data-organe="ajout-depot"]')?.remove(); };
 
 async function relire() { if (await lireCommun()) repeins(); else if (commun.dit) card({ title: "Party bag", sub: "No answer", body: [el("p", {}, commun.dit)], acts: [btn("Try again", "ok", () => { close(); relire(); }), btn("Close", "", close)] }); }
 async function prend(i, suite) {
@@ -139,7 +122,7 @@ export function ecranPack(porte, { lune, double }) {
   const jeton = (o) => ({ index: "b" + rangDe.get(o), nom: o.nom, qte: o.qte, locked: o.locked, attuned: o.attuned }), duSac = (o) => ({ index: "p" + o.id, nom: o.name, qte: o.qty || 1, locked: atelier(o) });
   const dalles = E.map((e, k) => { const l = (e.party ? commun.items : dans(e.poche.id)).slice(e.page * CASES_DU_SAC, (e.page + 1) * CASES_DU_SAC).map(e.party ? duSac : jeton); return { section: k, objets: Array.from({ length: CASES_DU_SAC }, (_, i) => l[i] || null) }; });
   /* le sac et le sac commun ne s'effacent ni ne se renomment ; une sacoche loin de lui se dit « dehors », comme dans le builder */
-  const sections = E.map((e) => ({ nom: nomDe(e.poche) + (e.page ? ` ${e.page + 1}` : ""), ...(e.party ? { party: true, fige: true, renommable: false } : e.poche.id === DEPOT ? { depot: true, fige: true, renommable: false } : { ...(e.poche.dehors ? { dehors: true } : {}), ...(e.page ? { renommable: false } : {}) }) })); // une sacoche se renomme sur son premier écran
+  const sections = E.map((e) => ({ nom: nomDe(e.poche) + (e.page ? ` ${e.page + 1}` : ""), ...(e.party ? { party: true, fige: true, renommable: false } : e.poche.id === DEPOT ? { depot: true, fige: true, renommable: false } : { ...(e.poche.dehors ? { dehors: true } : {}), ...(e.page ? { renommable: false, mot: e.poche.dehors ? "Kept away, on a horse or in a chest. It never weighs on you." : "Carried on you. It counts in Encumbrance." } : {}) }) })); // une sacoche se renomme sur son premier écran
   /* la vue suit sa sacoche, pas son rang sur la roue : un écran qui naît ou s'en va avant elle ne la déplace pas */
   const memes = P.vue ? E.filter((e) => e.poche.id === P.vue.id) : []; if (memes.length) P.dalle = E.indexOf(memes[Math.min(P.vue.page, memes.length - 1)]);
   P.dalle = Math.max(0, Math.min(P.dalle, dalles.length - 1)); P.vue = { id: E[P.dalle].poche.id, page: E[P.dalle].page };
@@ -153,8 +136,8 @@ export function ecranPack(porte, { lune, double }) {
     /* ce qu'il a laissé loin de lui prend la troisième ligne ; sinon c'est le sac commun */
     poids: { encombrement: `Encumbrance : ${lb(poids)}${poids > max ? `, over the ${max} you can carry` : ` of ${max}`}`, gear: { poids: `Gear ${lb(porte_)}`, compte: `${portesDuCorps().length} items` }, backpack: { poids: `Backpack ${lb(pesee(surLui()))}`, compte: compte(surLui()) },
       autre: loin.length ? { poids: `Other ${lb(pesee(loin))}`, compte: compte(loin) } : aUnCommun() ? { poids: "Party bag", compte: commun.lu ? `${commun.items.length} items` : "opening" } : null },
-    surDalle: (k) => { P.dalle = k; if (E[k]) P.vue = { id: E[k].poche.id, page: E[k].page }; dire(k); }, surJeton: lire, surTrier: trier, surCollecte: (c) => { P.col = duGroupe(c) ? c : objet(c); repeins(); }, surPlacer: placer, surVider: () => { P.col = null; repeins(); }, surDestination: (v) => { P.dest = v; },
+    surDalle: (k) => { P.dalle = k; if (E[k]) P.vue = { id: E[k].poche.id, page: E[k].page }; }, surJeton: lire, surTrier: trier, surCollecte: (c) => { P.col = duGroupe(c) ? c : objet(c); repeins(); }, surPlacer: placer, surVider: () => { P.col = null; repeins(); }, surDestination: (v) => { P.dest = v; },
     surPorte: (p) => (p === "send" ? envoyer() : p === "purse" ? (G.bourse = "backpack", repeins()) : p === "tally" ? tally() : porte(p)) });
-  dire = P.edition ? habiller(noeud) : () => {};
+  if (P.edition) habiller(noeud);
   return { noeud, poser: poserLesDalles };
 }
