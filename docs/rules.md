@@ -38,6 +38,14 @@ hide:
 
 <p class="fh-section-lead">Everything is grouped by the question a player is trying to answer — not by where the rule happens to live.</p>
 
+<!-- ⭐ LES SOUS-RANGS SE DÉPLIENT AU CLIC — Eric, 2026-12-28 : « je n'aime pas qu'on affiche les
+     sous-catégories si on n'a pas cliqué sur le général au premier abord. Exemple : Classes,
+     Sorcerer, Moonkeeper. » Moonkeeper était écrit ici, directement sous « 5 · Classes ».
+     ⛔ Ne plus écrire à la main les espèces, les classes ni les sous-classes sous leur ligne :
+        fh-sidenav.js (`sommaire`) les lit dans FH_NAV et les pose pliées, chevron devant
+        (Species → 12 espèces ; Classes → 12 classes → leurs sous-classes FH).
+     Une sous-liste écrite ici (les deux outils sous Soulforging Rules) reste permise : elle
+     est pliée de la même façon. -->
 <div class="grid cards fh-toc fh-rules-grid" markdown>
 
 -   <span class="fh-card-hero"><img src="../assets/img/card-playing.jpg" alt="Build a Character"><span class="fh-card-title">Build a Character</span></span>
@@ -48,7 +56,6 @@ hide:
     - [3 · Inheritance](chapters/inheritance.md)
     - [4 · Destiny](chapters/fates-hand-mechanic.md)
     - [5 · Classes & Subclasses](chapters/classes.md)
-        - [Moonkeeper](chapters/moonkeeper.md)
     - [6 · Abilities](chapters/ability-scores.md)
     - [7 · Skills](chapters/skills-and-tools.md)
     - [8 · Equipment](chapters/equipment.md)

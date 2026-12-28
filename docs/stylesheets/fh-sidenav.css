@@ -17,6 +17,14 @@ html.fhsn-on{
   --sn-serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
   --sn-cinzel:"FHSN Cinzel","Cinzel Decorative","Iowan Old Style",Georgia,serif;
   --fhsn-lw:235px; --fhsn-rw:207px; --fhsn-top:0px; --fhsn-dock:0px;
+  /* la ligne de menu : largeur de la colonne des chevrons, hauteur d'une ligne,
+     courbe et durée des plis. Tout l'alignement de l'arbre en découle. */
+  --sn-chev:24px; --sn-row:26px; --sn-pas:6px;
+  --sn-ease:cubic-bezier(.33,1,.68,1); --sn-dur:.26s;
+}
+/* au doigt (iPad, téléphone) : des lignes et des chevrons qu'on ne rate pas */
+@media (pointer:coarse){
+  html.fhsn-on{--sn-chev:36px; --sn-row:36px; --fhsn-lw:262px}
 }
 body.fh-cd-docked{--fhsn-dock:var(--cd-width,0px)}
 
@@ -37,22 +45,46 @@ body.fh-cd-docked{--fhsn-dock:var(--cd-width,0px)}
 .fhsn-panel__body::-webkit-scrollbar-thumb{background:rgba(156,127,62,.4);border-radius:3px}
 
 .fhsn-list{list-style:none; margin:0; padding:0}
-.fhsn-row{display:flex; align-items:flex-start; gap:2px}
-.fhsn-link{display:block; flex:1; min-width:0; text-decoration:none!important; color:var(--sn-parch); opacity:.8;
-  font-size:13.5px; line-height:1.3; padding:4px 7px; border-radius:6px; border-left:2px solid transparent;
-  transition:color .15s,background .15s,opacity .15s}
-.fhsn-link:hover{color:var(--sn-gold-hi); opacity:1; background:rgba(233,205,132,.06)}
-.fhsn-link:focus-visible,.fhsn-chev:focus-visible,.fhsn-root__h:focus-visible,.fhsn-bar__btn:focus-visible{outline:2px solid var(--sn-gold); outline-offset:1px}
+/* une ligne = [chevron ou rien][nom]. Le survol éclaire la ligne entière. */
+.fhsn-row{display:flex; align-items:stretch; border-radius:7px; transition:background .16s ease}
+.fhsn-link{display:flex; align-items:center; flex:1; min-width:0; min-height:var(--sn-row); box-sizing:border-box;
+  text-decoration:none!important; color:var(--sn-parch); opacity:.8;
+  font-size:13.5px; line-height:1.28; padding:4px 8px; border-radius:7px;
+  -webkit-tap-highlight-color:transparent;
+  transition:color .16s ease,background .16s ease,opacity .16s ease,box-shadow .16s ease}
+.fhsn-link:focus-visible,.fhsn-chev:focus-visible,.fhsn-root__h:focus-visible{outline:2px solid var(--sn-gold); outline-offset:-2px}
+.fhsn-bar__btn:focus-visible,.fhsn-panel__close:focus-visible{outline:2px solid var(--sn-gold); outline-offset:1px}
 
 /* chevrons */
-.fhsn-chev{all:unset; box-sizing:border-box; flex:none; width:22px; height:26px; display:grid; place-items:center;
-  cursor:pointer; color:var(--sn-gold-lo); border-radius:5px; margin-left:-4px}
-.fhsn-chev:hover{color:var(--sn-gold-hi); background:rgba(233,205,132,.07)}
-.fhsn-chev svg,.fhsn-chev__i{width:10px; height:10px; transition:transform .18s ease}
-.is-open>.fhsn-row>.fhsn-chev svg,.is-open>.fhsn-root__h .fhsn-chev__i{transform:rotate(90deg)}
-.has-kids>.fhsn-list{display:none}
-.has-kids.is-open>.fhsn-list,.fhsn-root.is-open>.fhsn-list{display:block}
-.fhsn-root>.fhsn-list{display:none}
+.fhsn-chev{all:unset; box-sizing:border-box; flex:none; width:var(--sn-chev); min-height:var(--sn-row); display:grid; place-items:center;
+  cursor:pointer; color:var(--sn-gold-lo); border-radius:7px; -webkit-tap-highlight-color:transparent;
+  transition:color .16s ease,background .16s ease}
+.fhsn-chev svg,.fhsn-chev__i{width:10px; height:10px; transition:transform var(--sn-dur) var(--sn-ease)}
+.is-open>.fhsn-row>.fhsn-chev svg,.is-open>.fhsn-root__h .fhsn-chev__i,.fhsn-tocfold.is-open>.fhsn-chev svg{transform:rotate(90deg)}
+
+/* Le survol n'existe qu'à la souris : au doigt il resterait collé à la dernière
+   ligne touchée. Le doigt a son propre retour, le temps de l'appui. */
+@media (hover:hover){
+  .fhsn-row:hover{background:rgba(233,205,132,.06)}
+  .fhsn-link:hover{color:var(--sn-gold-hi); opacity:1}
+  .fhsn-chev:hover{color:var(--sn-gold-hi); background:rgba(233,205,132,.1)}
+  .fhsn-root__h:hover{opacity:1; color:var(--sn-gold-hi); background:rgba(233,205,132,.05)}
+  .fhsn-toc .fhsn-t3>.fhsn-link:hover{background:rgba(233,205,132,.06)}
+  .fh-toc .fhsn-tocfold>.fhsn-chev:hover{background:rgba(233,205,132,.12)}
+}
+.fhsn-row:active,.fhsn-root__h:active,.fhsn-toc .fhsn-t3>.fhsn-link:active{background:rgba(233,205,132,.09)}
+.fhsn-chev:active{color:var(--sn-gold-hi); background:rgba(233,205,132,.14)}
+
+/* ---- LE PLI : un rang ne se montre que si son parent est ouvert ---------
+   Une grille d'une rangée, 0fr fermée, 1fr ouverte : la hauteur s'anime sans
+   être mesurée. `visibility` sort les liens pliés du clavier et des lecteurs
+   d'écran. ⛔ Pas de marge ni de padding VERTICAL sur l'enfant direct : ils
+   resteraient visibles une fois plié. L'espace se donne aux <li> dedans. */
+.fhsn-fold{display:grid; grid-template-rows:0fr; visibility:hidden;
+  transition:grid-template-rows var(--sn-dur) var(--sn-ease),visibility 0s linear var(--sn-dur)}
+.fhsn-fold>*{min-height:0; overflow:hidden; opacity:0; transition:opacity .22s ease}
+.is-open>.fhsn-fold{grid-template-rows:1fr; visibility:visible; transition-delay:0s}
+.is-open>.fhsn-fold>*{opacity:1}
 
 /* ---- GAUCHE : l'arbre du site ------------------------------------------ */
 .fhsn-home{display:inline-flex; align-items:center; gap:6px; margin:0 0 14px 6px; text-decoration:none!important;
@@ -60,41 +92,73 @@ body.fh-cd-docked{--fhsn-dock:var(--cd-width,0px)}
   border:1px solid var(--sn-gold-lo); border-radius:999px; padding:4px 12px 5px; background:rgba(8,11,23,.6)}
 .fhsn-home:hover{color:var(--sn-gold-hi); border-color:var(--sn-gold); box-shadow:0 0 12px rgba(255,138,61,.25)}
 .fhsn-root{margin:0 0 2px}
-.fhsn-root__h{all:unset; box-sizing:border-box; display:flex; align-items:center; gap:8px; width:100%; cursor:pointer;
-  font-family:var(--sn-cinzel); font-weight:700; font-size:12px; letter-spacing:.05em; color:var(--sn-gold); opacity:.78;
-  padding:8px 8px 8px 4px; border-radius:6px; text-decoration:none!important}
-a.fhsn-root__h{padding-left:22px; border-left:0}
-.fhsn-root__h:hover{opacity:1; color:var(--sn-gold-hi)}
+.fhsn-root__h{all:unset; box-sizing:border-box; display:flex; align-items:center; width:100%; min-height:calc(var(--sn-row) + 6px); cursor:pointer;
+  font-family:var(--sn-cinzel); font-weight:700; font-size:12px; line-height:1.3; letter-spacing:.05em; color:var(--sn-gold); opacity:.78;
+  padding:5px 8px 5px 0; border-radius:7px; text-decoration:none!important; -webkit-tap-highlight-color:transparent;
+  transition:color .16s ease,background .16s ease,opacity .16s ease}
+a.fhsn-root__h{padding-left:var(--sn-chev)}
 .fhsn-root.on-path>.fhsn-root__h,.fhsn-root.is-open>.fhsn-root__h{opacity:1}
 .fhsn-root.on-path>.fhsn-root__h{text-shadow:0 0 12px rgba(255,138,61,.3)}
-.fhsn-root__h .fhsn-chev__i{flex:none; color:var(--sn-gold-lo)}
-.fhsn-roots>.fhsn-root>.fhsn-list{margin:2px 0 10px 9px; padding-left:8px; border-left:1px solid var(--sn-line)}
-.fhsn-tree .fhsn-item>.fhsn-list{margin-left:12px; padding-left:6px; border-left:1px solid var(--sn-line)}
+.fhsn-root__h .fhsn-chev__i{flex:none; margin:0 calc((var(--sn-chev) - 10px) / 2); color:var(--sn-gold-lo)}
+/* chaque rang rentre d'un demi-chevron : son filet tombe sous le chevron du parent */
+.fhsn-tree .fhsn-fold>.fhsn-list,.fhsn-toc .fhsn-fold>.fhsn-list{margin-left:calc(var(--sn-chev) / 2 - 1px); padding-left:var(--sn-pas); border-left:1px solid var(--sn-line)}
+.fhsn-root>.fhsn-fold>.fhsn-list>li:first-child{margin-top:2px}
+.fhsn-root>.fhsn-fold>.fhsn-list>li:last-child{margin-bottom:9px}
+.fhsn-item>.fhsn-fold>.fhsn-list>li:last-child{margin-bottom:4px}
 .fhsn-tree .fhsn-l1>.fhsn-row>.fhsn-link{font-size:13.5px}
-.fhsn-tree .fhsn-l2>.fhsn-row>.fhsn-link{font-size:13px; opacity:.74}
-.fhsn-tree .fhsn-l3>.fhsn-row>.fhsn-link{font-size:12.5px; opacity:.7; font-style:italic}
-.fhsn-tree .fhsn-item:not(.has-kids)>.fhsn-row{padding-left:20px}
-.fhsn-tree .fhsn-l2:not(.has-kids)>.fhsn-row,.fhsn-tree .fhsn-l3>.fhsn-row{padding-left:4px}
-.fhsn-tree .fhsn-l2.has-kids>.fhsn-row{margin-left:-16px}
+.fhsn-tree .fhsn-l2>.fhsn-row>.fhsn-link{font-size:13px; opacity:.76}
+.fhsn-tree .fhsn-l3>.fhsn-row>.fhsn-link{font-size:12.5px; opacity:.72; font-style:italic}
+/* une ligne sans chevron garde la place du chevron, pour que les noms s'alignent ;
+   une liste où rien ne se déplie (les espèces, At the Table) n'en a pas besoin */
+.fhsn-tree .fhsn-item:not(.has-kids)>.fhsn-row,.fhsn-toc .fhsn-t2:not(.has-kids)>.fhsn-row{padding-left:var(--sn-chev)}
+.fhsn-tree .fhsn-list--flat>.fhsn-item>.fhsn-row{padding-left:calc(var(--sn-chev) / 2)}
+.fhsn-toc .fhsn-list--flat>.fhsn-t2>.fhsn-row{padding-left:2px}
 .fhsn-tree .on-path>.fhsn-row>.fhsn-link{opacity:1; color:var(--sn-gold-hi)}
-.fhsn-link.is-current,.fhsn-tree .fhsn-link.is-current{opacity:1!important; color:var(--sn-gold-hi)!important;
+/* la page ouverte : la ligne entière, chevron compris */
+.fhsn-tree .is-current>.fhsn-row,a.fhsn-root__h.is-current{
   background:linear-gradient(90deg,rgba(255,138,61,.16),rgba(233,205,132,.03) 70%,transparent);
-  border-left-color:var(--sn-ember); box-shadow:inset 0 0 0 1px rgba(233,205,132,.12)}
+  box-shadow:inset 2px 0 0 var(--sn-ember),inset 0 0 0 1px rgba(233,205,132,.12)}
+.fhsn-link.is-current,.fhsn-tree .fhsn-link.is-current{opacity:1!important; color:var(--sn-gold-hi)!important}
 
 /* ---- DROITE : On this page ------------------------------------------- */
 .fhsn-cap{margin:0 0 10px 6px; font-size:10.5px; letter-spacing:.24em; text-transform:uppercase; color:var(--sn-muted)}
-.fhsn-toc .fhsn-link{font-size:12.5px; padding:3px 7px}
+.fhsn-toc .fhsn-link{font-size:12.5px; padding:3px 8px; min-height:calc(var(--sn-row) - 3px)}
 .fhsn-toc .fhsn-t2>.fhsn-row>.fhsn-link{opacity:.82}
-.fhsn-toc .fhsn-t2:not(.has-kids)>.fhsn-row{padding-left:20px}
-.fhsn-toc .fhsn-t2>.fhsn-list{margin:1px 0 6px 10px; padding-left:8px; border-left:1px solid var(--sn-line)}
 .fhsn-toc .fhsn-t3>.fhsn-link{font-size:12px; color:var(--sn-muted); opacity:.9}
-.fhsn-toc .fhsn-link.is-active{color:var(--sn-gold-hi)!important; opacity:1; border-left-color:var(--sn-ember); background:rgba(255,138,61,.09)}
+.fhsn-toc .fhsn-link.is-active{color:var(--sn-gold-hi)!important; opacity:1; box-shadow:inset 2px 0 0 var(--sn-ember); background:rgba(255,138,61,.09)}
 .fhsn-toc .is-live>.fhsn-row>.fhsn-link{color:var(--sn-gold); opacity:1}
+/* plié, le h2 porte seul la marque « vous lisez ici » */
+.fhsn-toc .is-live:not(.is-open)>.fhsn-row{box-shadow:inset 2px 0 0 var(--sn-ember); background:rgba(255,138,61,.09)}
+.fhsn-toc .is-live:not(.is-open)>.fhsn-row>.fhsn-link{color:var(--sn-gold-hi); box-shadow:none; background:none}
 .fhsn-toc .fhsn-tab>.fhsn-row>.fhsn-link{font-family:var(--sn-cinzel); font-weight:700; font-size:11.5px; letter-spacing:.05em; color:var(--sn-gold); opacity:.7}
 .fhsn-toc .fhsn-tab.is-tab>.fhsn-row>.fhsn-link{opacity:1; color:var(--sn-gold-hi)}
-.fhsn-toc .fhsn-tab.is-tab>.fhsn-list .fhsn-link{font-size:12px}
+.fhsn-toc .fhsn-tab.is-tab>.fhsn-fold .fhsn-link{font-size:12px}
 .fhsn-top{display:inline-block; margin:16px 0 0 8px; font-size:12px; letter-spacing:.06em; color:var(--sn-muted)!important; text-decoration:none!important}
 .fhsn-top:hover{color:var(--sn-gold-hi)!important}
+
+/* au doigt : un corps de texte qu'on lit sans plisser les yeux */
+@media (pointer:coarse){
+  .fhsn-tree .fhsn-l1>.fhsn-row>.fhsn-link{font-size:15px}
+  .fhsn-tree .fhsn-l2>.fhsn-row>.fhsn-link{font-size:14.5px}
+  .fhsn-tree .fhsn-l3>.fhsn-row>.fhsn-link{font-size:14px}
+  .fhsn-root__h{font-size:13px}
+  .fhsn-toc .fhsn-link{font-size:14px; min-height:calc(var(--sn-row) - 6px)}
+  .fhsn-toc .fhsn-t3>.fhsn-link{font-size:13.5px}
+  .fhsn-top{font-size:13.5px; padding:8px 0}
+}
+
+/* ---- le sommaire en cartes (Rules Reference) : les mêmes plis ----------
+   Une ligne qui a des filles échange sa puce ✦ contre un chevron ; ses filles
+   restent pliées tant qu'on ne l'a pas cliqué (fh-sidenav.js, `sommaire`). */
+/* ⛔ la puce reste, invisible : elle garde sa largeur, donc le nom reste aligné
+   sur ceux des lignes voisines, à tous les rangs. Le chevron se pose dessus. */
+.md-typeset .fh-toc.grid.cards > ul > li ul li.fhsn-tocfold{position:relative}
+.md-typeset .fh-toc.grid.cards > ul > li ul li.fhsn-tocfold::before{visibility:hidden}
+.fh-toc .fhsn-tocfold>.fhsn-chev{position:absolute; left:-.42em; top:.12em; width:1.5em; height:1.6em; height:1lh; min-height:0;
+  color:var(--sn-gold)}
+.fh-toc .fhsn-tocfold>.fhsn-chev::after{content:""; position:absolute; inset:-6px -4px -6px -12px}   /* la zone de toucher */
+.fh-toc .fhsn-tocfold>.fhsn-chev svg{width:.62em; height:.62em}
+.fh-toc .fhsn-tocfold.is-open>a{color:var(--sn-gold-hi)}
 
 /* ---- fil d'Ariane, précédent / suivant, ancres ------------------------- */
 .fhsn-crumbs{font-family:var(--sn-serif); font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--sn-muted); margin:0 0 .6em}
@@ -126,30 +190,33 @@ html.fhsn-on [id]{scroll-margin-top:calc(var(--fhsn-top) + 64px)}
 .fhsn-bar__here{flex:1; min-width:0; text-align:center; font-family:var(--sn-cinzel); font-weight:700; font-size:13px; color:var(--sn-parch); opacity:.8;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .fhsn-bar__btn--right{margin-left:auto}
-.fhsn-veil{position:fixed; inset:0; z-index:40; background:rgba(4,6,14,.55); opacity:0; pointer-events:none; transition:opacity .2s}
+.fhsn-veil{position:fixed; inset:0; z-index:40; background:rgba(4,6,14,.55); opacity:0; pointer-events:none; touch-action:none;
+  transition:opacity .3s ease}
 html.fhsn-drawer-open .fhsn-veil{opacity:1; pointer-events:auto}
+/* tiroir ouvert : la page derrière ne défile plus sous le doigt */
+@media (max-width:999.98px),(pointer:coarse){ html.fhsn-drawer-open{overflow:hidden} }
 
 /* ---- en tiroir --------------------------------------------------------- */
 @media (max-width:1279.98px){
   html.fhsn-full .fhsn-panel--right{ top:0; right:0; z-index:41; width:min(86vw,320px); background:#0b0f1f;
-    transform:translateX(105%); transition:transform .22s ease; box-shadow:-20px 0 40px rgba(0,0,0,.45)}
-  html.fhsn-full .fhsn-panel--right.is-drawer-open{transform:none}
+    transform:translateX(105%); visibility:hidden; transition:transform .3s var(--sn-ease),visibility 0s linear .3s; box-shadow:-20px 0 40px rgba(0,0,0,.45)}
+  html.fhsn-full .fhsn-panel--right.is-drawer-open{transform:none; visibility:visible; transition-delay:0s}
   html.fhsn-full .fhsn-panel--right .fhsn-panel__head{display:flex}
   html.fhsn-full:not(.fhsn-no-toc) .fhsn-bar{display:flex}
   html.fhsn-full .fhsn-bar__btn--left{display:none}
 }
 @media (max-width:999.98px){
   html.fhsn-full .fhsn-panel--left{ top:0; z-index:41; width:min(88vw,330px); background:#0b0f1f;
-    transform:translateX(-105%); transition:transform .22s ease; box-shadow:20px 0 40px rgba(0,0,0,.45)}
-  html.fhsn-full .fhsn-panel--left.is-drawer-open{transform:none}
+    transform:translateX(-105%); visibility:hidden; transition:transform .3s var(--sn-ease),visibility 0s linear .3s; box-shadow:20px 0 40px rgba(0,0,0,.45)}
+  html.fhsn-full .fhsn-panel--left.is-drawer-open{transform:none; visibility:visible; transition-delay:0s}
   html.fhsn-full .fhsn-panel--left .fhsn-panel__head{display:flex}
   html.fhsn-full .fhsn-bar{display:flex}
   html.fhsn-full .fhsn-bar__btn--left{display:inline-flex}
 }
 /* les pages-outils et l'accueil : toujours en tiroir, à gauche seulement */
 html.fhsn-drawer .fhsn-panel--left{ top:0; z-index:41; width:min(88vw,330px); background:#0b0f1f;
-  transform:translateX(-105%); transition:transform .22s ease; box-shadow:20px 0 40px rgba(0,0,0,.45)}
-html.fhsn-drawer .fhsn-panel--left.is-drawer-open{transform:none}
+  transform:translateX(-105%); visibility:hidden; transition:transform .3s var(--sn-ease),visibility 0s linear .3s; box-shadow:20px 0 40px rgba(0,0,0,.45)}
+html.fhsn-drawer .fhsn-panel--left.is-drawer-open{transform:none; visibility:visible; transition-delay:0s}
 html.fhsn-drawer .fhsn-panel--left .fhsn-panel__head{display:flex}
 html.fhsn-drawer .fhsn-bar__here{display:none}
 html.fhsn-drawer .fhsn-bar{display:flex; position:fixed; top:auto; bottom:18px; left:18px; padding:0; background:none; border:0;
@@ -178,8 +245,8 @@ html.fhsn-full.fhsn-md .md-main,html.fhsn-full.fhsn-md .md-footer{box-sizing:bor
 /* Le Compagnon ancré à droite : la table passe en tiroir, il garde sa place. */
 @media (min-width:1280px){
   html.fhsn-full body.fh-cd-docked .fhsn-panel--right{top:0; right:0; z-index:41; width:min(86vw,320px); background:#0b0f1f;
-    transform:translateX(105%); transition:transform .22s ease}
-  html.fhsn-full body.fh-cd-docked .fhsn-panel--right.is-drawer-open{transform:none}
+    transform:translateX(105%); visibility:hidden; transition:transform .3s var(--sn-ease),visibility 0s linear .3s}
+  html.fhsn-full body.fh-cd-docked .fhsn-panel--right.is-drawer-open{transform:none; visibility:visible; transition-delay:0s}
   html.fhsn-full body.fh-cd-docked .fhsn-panel--right .fhsn-panel__head{display:flex}
   html.fhsn-full body.fh-cd-docked .fhsn-bar{display:flex}
   html.fhsn-full body.fh-cd-docked .fhsn-bar__btn--left{display:none}
@@ -188,6 +255,9 @@ html.fhsn-full.fhsn-md .md-main,html.fhsn-full.fhsn-md .md-footer{box-sizing:bor
 }
 /* l'ancien bouton ⌂ flottant : la colonne porte maintenant le lien d'accueil */
 html.fhsn-full .fh-home--fab{display:none!important}
+@media (prefers-reduced-motion:reduce){
+  .fhsn-fold,.fhsn-fold>*,.fhsn-chev svg,.fhsn-chev__i,.fhsn-panel,.fhsn-veil,.fhsn-row,.fhsn-link{transition:none!important}
+}
 @media print{.fhsn,.fhsn-veil,.fhsn-pager,.fhsn-crumbs{display:none!important} html.fhsn-on .md-main,html.fhsn-on body{padding:0!important}}
 @media (max-width:560px){
   .fhsn-bar{gap:6px; padding:6px 10px}
