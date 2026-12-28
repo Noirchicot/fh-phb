@@ -10,7 +10,7 @@ import { D, initDestiny, paintDestiny, restDestiny, restCourt, twiceBorn, parRep
 import { gearScreen, paintGear } from "./gear.js";
 import { G, initGear } from "./coffre.js";
 import { initHP, fermer } from "./hitpoints.js";
-import { porte, carteCampagne, gardePortrait, enclume } from "./campagne.js";
+import { porte, carteCampagne, gardePortrait, enclume, mesPersos } from "./campagne.js";
 import { initDice, fermer as fermerDes } from "./dice.js";
 import { initInspiration, jet } from "./inspiration.js";
 import { d20, damage, fmt, num, dit, token, optTest, optAttaque, optDegats, office, enMots } from "./jets.js";
@@ -276,12 +276,13 @@ function portrait() {
 }
 function identite() {
   const f = facePetit(); $("face").setAttribute("aria-label", `${F.nom}, open the portrait`); $("face").replaceChildren(f ? el("img", { src: f, alt: "" }) : initiale());
-  $("nom").textContent = F.nom; $("esp").replaceChildren(...(F.cls.includes(",") ? [] : [F.esp, el("i")])); $("cls").replaceChildren(...F.cls.split(", ").flatMap((x, i) => [i ? ", " : "", el("span", {}, x)]));
+  $("nom").textContent = F.nom; $("nom").style.fontSize = ""; for (let t = 26; $("nom").scrollWidth > $("nom").clientWidth && t > 16; t--) $("nom").style.fontSize = `${t}px`; // un long nom rapetisse : cinq tuiles à sa droite
+  $("esp").replaceChildren(...(F.cls.includes(",") ? [] : [F.esp, el("i")])); $("cls").replaceChildren(...F.cls.split(", ").flatMap((x, i) => [i ? ", " : "", el("span", {}, x)]));
   document.title = `${F.nom}, Sowlreach`;
   $("pb").textContent = F.pb; $("ac").textContent = F.ac; $("ecu").setAttribute("aria-label", `Armor Class ${F.ac}, see what makes it`); $("max").textContent = F.max; $("vinit").replaceChildren(num(F.init)); $("init").setAttribute("aria-label", `Roll initiative, ${dit(F.init)}`);
 }
 $("face").onclick = portrait;
-$("camp").onclick = carteCampagne; $("manage").onclick = enclume;
+$("camp").onclick = carteCampagne; $("manage").onclick = enclume; $("persos").onclick = mesPersos;
 let ico = null; try { ico = pickerImage(20, "ivory", 42); } catch { /* repli : le mot */ }
 $("d20").append(ico ? el("img", { src: ico, alt: "" }) : el("b", {}, "d20"));
 

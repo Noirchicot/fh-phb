@@ -4,7 +4,7 @@
    de jeu au serveur quand il change. Il ne connaît aucune règle d'accès : c'est le serveur qui répond.
    Le même jour, 13:43 : « le DM décide du nom du joueur et du code perso ». Qui se connecte ainsi a un compte (compte.js) ;
    le code de campagne et le nom du personnage n'ouvrent plus que les fiches sans joueur. */
-import { $, el, open, close, btn, card, journal } from "./ui.js";
+import { $, el, open, close, btn, card } from "./ui.js";
 import { appel, table, DEMO } from "./transport.js";
 import { S, F } from "./etat.js";
 import { sure } from "./portrait.js";
@@ -12,10 +12,8 @@ import { lignes, retiens, oublie, entreDans, naissance, compte, deconnecte } fro
 import { champ, chezSoi, seConnecter } from "./compte.js";
 import { ficheDe, persosIci } from "./du-builder.js";
 import { joue } from "./regles-jeu.js";
-import { applique, ecranModifie } from "./modifie.js";
 import { voyant } from "./voyant.js";
-import { aRejouer, classesDites, lisJournal, sansNiveaux } from "./journal.js";
-import { G } from "./coffre.js";
+import { aRejouer, classesDites, lisJournal } from "./journal.js";
 import SORTS from "./sorts.js";
 import { APP } from "./volet.js";
 
@@ -198,6 +196,7 @@ async function montrer(s) {
   await bibliotheque(m.fiche); fiche.start({ ...s.build, fiche: m.fiche, depart: base, prets: m.prets }, s.play); demarree = true;
   ouverte = { id: s.id, name: s.name, doc: s.build, brev: s.buildRevision, rev: s.playRevision, texte: null, local: s.local, base, fiche: m.fiche };
   ouverte.texte = JSON.stringify(fiche.etat()); if (m.livres) S.livres = m.livres;
+  $("persos-mot").textContent = vu?.role === "dm" ? "The table" : "Characters"; $("persos").setAttribute("aria-label", vu?.role === "dm" ? "The table: every character, campaign and player" : "My characters");
   document.documentElement.classList.remove("seuil"); close(); scrollTo(0, 0); garde("Saved"); dispatchEvent(new Event("fh-ouverte"));
 }
 let demarree = false;
@@ -253,16 +252,23 @@ export async function gardePortrait(portrait, leger) {
   } catch { return null; }
 }
 
-/* ── l'enclume ──
-   Eric, 27/12, 14:27 : « un bouton avec une enclume. Je suggère qu'un popup en sorte : level up, my characters. » 15:28 : « le modify,
-   c'est un cheat (faut l'appeler comme ça), mets-le côté DM uniquement ». */
+/* ── la gestion du personnage ──
+   Eric, 28/12 : « Un bouton avec une roue crantée ou autre chose = character management. Dedans : Level up […] Modify my
+   character. Je peux refaire mon perso de A à Z », « Bouton management de perso et un bouton menu my characters », « On dégage le
+   cheat. On dégage la version simplifiée ». Les deux se font dans le builder, avec ses étapes ; ici, on ne fait qu'y mener. */
 export function enclume() {
-  const o = ouverte; if (!o) return; const mj = vu?.role === "dm", va = (mot, sous, on) => el("button", { cls: "opt va-la", on }, el("b", {}, mot), el("span", {}, sous));
-  open(el("h3", {}, F.nom), el("div", { cls: "st" }, F.cls), el("hr"), va("Level up", F.lvl < 20 ? `To level ${F.lvl + 1}: what it changes, then your choices` : "Undo the last level", monter), mj && va("Cheat", "Only you: name, scores, hit points, skills, by hand", modifier),
+  const o = ouverte; if (!o) return; const mj = vu?.role === "dm", va = (mot, sous, on) => el("button", { cls: "opt va-la", disabled: !on, on }, el("b", {}, mot), el("span", {}, sous));
+  const avant = o.doc.fiche?.avant && lisJournal(o.doc).fait <= o.base.lvl, main = mj && S.main && Object.values(S.main).some((v) => (typeof v === "object" ? Object.values(v).some(Boolean) : v));
+  open(el("h3", {}, F.nom), el("div", { cls: "st" }, F.cls), el("hr"),
+    va("Level up", F.lvl < 20 ? `To level ${F.lvl + 1}: what changes, then your choices` : "Level 20: there is nothing above", F.lvl < 20 ? monter : null),
+    va(mj ? "Modify this character" : "Modify my character", "Redo it from A to Z: card, awakenings, feats, levels", modifier),
+    avant && va(`Undo level ${F.lvl}`, "It was taken on the sheet, before levels moved to the builder", defaireLAncien),
+    main && va("Clear the hand changes", "Made with the old Cheat: the sheet follows its document again", effacerLaMain),
     ETROITE && va("Narrow window", "This sheet alone, at the right of your screen", enFenetre),
-    va(mj ? "The table" : "My characters", mj ? "Every character, campaign and player" : "Open another one, or make a new one", sortir), el("p", { cls: "aide", id: "garde-dit" }, ditGarde), el("div", { cls: "row" }, btn("Close", "", close)));
+    el("p", { cls: "aide", id: "garde-dit" }, ditGarde), el("div", { cls: "row" }, btn("Close", "", close)));
 }
-const auBuilder = () => (ouverte.doc.fiche ? null : () => { close(); aller("#open=" + encodeURIComponent(ouverte.doc.id)); });
+/** Le bouton My characters de la fiche : la liste, ou la table pour le DM. */
+export const mesPersos = () => { if (ouverte) sortir(); };
 /** Les livres ouverts à ce personnage : leurs noms, ou une ligne (serveur, readBook). */
 const etagere = (s) => (chemin) => appel(moi, "GET", (moi.player ? `/sheets/${s.id}` : "") + "/books" + chemin);
 const AILLEURS = "This character changed on another screen since you opened it. Close it and open it again; nothing was changed.";
@@ -273,20 +279,14 @@ async function ecrireDoc(o, doc) {
   if (!r.ok) return r.body.error;
   o.doc = doc; o.brev = r.body.buildRevision; return null;
 }
-/* un niveau de plus (manage.js) : la fiche de résumé, puis Expert (le builder) ou Easy (ici) */
-async function monter() {
-  const { ecranManage } = await import("./manage.js"), o = ouverte; if (!o) return; const mien = !o.doc.fiche, dit = (doc) => ({ id: o.doc.id, choix: doc.build.choices.filter((c) => !sansNiveaux([c]).length) });
-  ecranManage({ doc: o.doc, base: o.base, livres: vu?.books || [], etagere: etagere(o), garde: S.livres, boites: G.boites, jet: (x) => journal.jet?.(x), retour: enclume,
-    expert: DEMO ? { non: "On the site: the builder, with all its steps" } : !o.local && !moi.player ? { non: "The builder asks for your player name and code: your DM gives you one" } : { va: (classe) => { close(); DEDANS ? auxParents("monter", { id: o.doc.id, classe }) : aller(`#level=${encodeURIComponent(o.doc.id)}&class=${classe}`); } },
-    facile: o.local && !DEDANS ? "Save this character in your account first" : null,
-    note: (doc) => (DEDANS && mien ? auxParents("niveaux-choix", { ...dit(doc), suite: false }) : o.local ? null : ecrireDoc(o, doc)),
-    async ecrire(doc, livres) {
-      S.livres = livres; await enregistrer(); if (o.arret) return AILLEURS;
-      /* dans le builder, c'est lui qui tient ce document : il y écrit les choix, puis rouvre la fiche */
-      if (DEDANS && mien) { auxParents("niveaux-choix", { ...dit(doc), suite: true }); return null; }
-      const m = await ecrireDoc(o, doc); if (m) return m; location.reload(); return null;
-    }, ancien });
+/** Level up et Modify my character : le builder s'ouvre sur ce personnage. Dans son Sheet, c'est lui qui change d'étape. */
+async function versLeBuilder(geste, ancre) {
+  const o = ouverte; if (!o) return;
+  if (DEMO) return card({ title: geste === "monter" ? "Level up" : "Modify my character", sub: "In the builder", body: [el("p", {}, "This demo has no builder. On the site, this button opens it on this character: a summary first, then only the steps where something is to choose.")], acts: [btn("Back", "", enclume)] });
+  await enregistrer(); close(); if (DEDANS) return auxParents(geste, { id: o.doc.id });
+  const a = el("a", { href: `${BUILDER}${ancre}${encodeURIComponent(o.doc.id)}`, "data-fh-widget": "" }); document.body.append(a); a.click(); a.remove();
 }
+const monter = () => versLeBuilder("monter", "#level="), modifier = () => versLeBuilder("modifier", "#modify=");
 /** Défaire un niveau gagné avant le journal des niveaux (27/12, le matin) : la fiche entière d'avant était gardée dans la neuve.
     Revenu là où le builder l'avait laissé, il redevient le document du builder, sans bloc `fiche`. */
 async function ancien() {
@@ -295,16 +295,11 @@ async function ancien() {
   else { const choices = o.doc.build.choices.map((c) => (c.path === "level" ? { ...c, value: f.lvl, ...(c.label ? { label: `Level ${f.lvl}` } : {}) } : c)), m = await ecrireDoc(o, { ...o.doc, build: { ...o.doc.build, choices }, fiche: nu ? undefined : { ...f, textes: o.doc.fiche.textes } }); if (m) return m; }
   if (builder && main) S.main = main; await enregistrer(); location.reload(); return null;
 }
-async function modifier() {
-  const { fiche } = ouverte;
-  ecranModifie({ fiche, main: S.main, nom: ouverte.doc.name, builder: auBuilder(), dedans: DEDANS, retour: enclume, ecrire: async (d, nom) => {
-    const o = ouverte; await enregistrer(); if (o.arret) return "This sheet changed on another screen. Close this one and open it again.";
-    if (nom !== o.doc.name) { const m = await renomme(o, nom); if (m) return m; }
-    const avant = F.max; S.main = d; S.hp = Math.max(1, S.hp + applique(fiche, d).max - avant); await enregistrer(); location.reload(); return null;
-  } });
-}
-/** Le nom vit dans le document : c'est lui que la liste, la campagne et le builder lisent. */
-const renomme = async (o, nom) => (o.local ? "This character lives in the builder of this device: change its name there." : ecrireDoc(o, { ...o.doc, name: nom }));
+const defaireLAncien = () => card({ title: `Undo level ${F.lvl}?`, sub: F.nom, body: [el("p", {}, "The sheet goes back to what it was before this level. Gear, coin and Destiny stay as they are.")],
+  acts: [btn("Keep it", "", enclume), btn(`Undo level ${F.lvl}`, "ko", async () => { const mot = await ancien(); if (mot) card({ title: "Nothing was changed", sub: F.nom, body: [el("p", {}, mot)], acts: [btn("Close", "", close)] }); })] });
+/* Le Cheat est parti (Eric, 28/12) ; ce qu'il avait changé à la main reste appliqué (modifie.js) tant que le DM ne l'efface pas. */
+const effacerLaMain = () => card({ title: "Clear the hand changes?", sub: F.nom, body: [el("p", {}, "Scores, hit points, skills, card or Destiny Score changed by hand with the old Cheat go back to what the character’s document says. Modify this character, in the builder, is where they change now.")],
+  acts: [btn("Keep them", "", enclume), btn("Clear them", "ko", async () => { S.main = null; await enregistrer(); location.reload(); })] });
 
 /** Le bouton Campaign de la fiche. */
 export function carteCampagne() {
@@ -319,13 +314,18 @@ async function ouvrirParLien({ id, enclume: avec, niveaux }) {
   if (avec) { history.replaceState(null, "", location.hash.replace("&anvil", "")); addEventListener("fh-ouverte", enclume, { once: true }); }
   if (!DEDANS) history.replaceState(null, "", location.pathname + location.search);
   let r = null; if (compte()) try { r = await appel(compte(), "GET", ""); } catch { /* hors ligne : celui d'ici */ }
-  const la = r?.ok && r.body.sheets.find((s) => s.doc === id && !s.deletedAt);
-  return la ? outils.ouvre(la.id) : ouvrirIci(id);
+  const la = r?.ok && r.body.sheets.find((s) => s.doc === id && !s.deletedAt), ancienne = !compte() && ligneDe(id);
+  return la ? outils.ouvre(la.id) : ancienne ? entrer(ancienne) : ouvrirIci(id);
 }
+/* L'ancienne porte (code de campagne et nom du personnage) n'a pas de compte : le carnet de cet appareil sait dans quelle campagne
+   il est. Sans cela, ces personnages n'auraient plus de level up depuis que la petite interface est partie (28/12). */
+const ligneDe = (id) => lignes().find((x) => x.role === "player" && x.sheet?.id === id);
 /** La fiche en coulisse, pour les écrans de niveau du builder : son document au serveur quand il y en a un, ses livres, son sac. */
 async function pont(id) {
   let s = null, faute = null; moi = compte();
   if (moi) try { const r = await appel(moi, "GET", ""), la = r.ok && r.body.sheets.find((x) => x.doc === id && !x.deletedAt), une = la && await appel(moi, "GET", `/sheets/${la.id}`); if (une?.ok) { vu = une.body; s = vu.sheet; table.code = vu.campaign?.code || null; } else if (!r.ok) faute = r.body.error; } catch { faute = "The campaign server did not answer."; }
+  const ancienne = !moi && ligneDe(id);
+  if (ancienne) try { moi = { code: ancienne.code, name: ancienne.name, key: "" }; table.code = moi.code; const r = await appel(moi, "GET", ""); if (r.ok && r.body.sheet) { vu = r.body; s = vu.sheet; } else if (!r.ok) faute = r.body.error; } catch { faute = "The campaign server did not answer."; }
   const o = s && { id: s.id, name: s.name, doc: s.build, brev: s.buildRevision };
   (await import("./niveaux-pont.js")).sert({ id, faute, s, livres: vu?.books || [], etagere: s ? etagere(s) : async () => null, dessine, ecrireDoc: (doc) => ecrireDoc(o, doc), dit: auxParents });
 }
