@@ -1,19 +1,60 @@
 /* Wares : la boutique du builder, ouverte depuis la fiche. Toucher un article le lit ; le poser dans le collecteur, puis
-   Send, l'achète ; le lâcher sur la page d'à côté aussi. Rien n'est payé avant la question « Buy this item? ». */
-import { el, card, close, btn } from "./ui.js";
+   Send, l'achète ; le lâcher sur la page d'à côté aussi. Rien n'est payé avant la question « Buy this item? ».
+   Un article marqué d'une recette (une arme ou une armure magique à bâtir, un objet qui existe en plusieurs variantes) ouvre
+   l'écran Blueprint du builder : on y choisit ce qu'on fabrique, on voit ce que ça coûte, et Send le paie et le range. */
+import { el, card, close, btn, avis } from "./ui.js";
+import { F } from "./etat.js";
 import { construireLesWares, poserLesRoues, PAR_PAGE } from "./wares-ecran.js";
+import { construireX5 } from "./x5-ecran.js";
 import { annoncerLEcart } from "./monnaie.js";
-import { G, rayons, encombrement, capacite, lb, direPrix, peut, payer, aUnCommun } from "./coffre.js";
-import { ctx, change, carteObjet, carte, preciser, acheter, livrer, prixNeuf } from "./objet.js";
+import { G, rayons, article, encombrement, capacite, lb, direPrix, peut, payer, aUnCommun, ranger, sePorte, porter, deposer } from "./coffre.js";
+import { ctx, change, carteObjet, carte, preciser, acheter, livrer, prixNeuf, met, arrive } from "./objet.js";
+import { atelier, ouverture, choisir, valeurDe, nomDeLEnvoi, cuivreDe } from "./atelier.js";
 
-const W = { rayon: 0, sous: 0, page: 0, col: null, dest: "backpack" };
+/** x5 : le plan ouvert dans l'écran Blueprint, avec ses choix ; null quand la boutique est à l'écran */
+const W = { rayon: 0, sous: 0, page: 0, col: null, dest: "backpack", x5: null };
 const DEST = () => [{ valeur: "backpack", mot: "Backpack" }, { valeur: "gear", mot: "Wear it now" }, { valeur: "party", mot: "Party bag", actif: aUnCommun() }, { valeur: "tally", mot: "Tally" }];
 const va = (o) => { Object.assign(W, o); ctx.repeindre(); };
 /** Dans la liste d'achats : payée d'un coup, quand on a fini de choisir. */
 const note = (nom) => { const l = G.tally.find((x) => x.nom === nom); if (l) l.qte++; else G.tally.push({ nom, qte: 1 }); };
 const vide = () => { W.col = null; };
 
+/* ── l'écran Blueprint ── */
+/** Un plan ne s'achète pas tel quel : il ouvre l'écran où l'on choisit ce qu'on fabrique. @returns s'il s'est ouvert */
+function plan(ref) {
+  const o = ouverture(ref); if (!o) return false;
+  va({ x5: { ...o, choix: { ...o.choix, destination: W.dest === "tally" ? "backpack" : W.dest }, alerte: "" } }); return true;
+}
+const FAIT = { Crafting: "crafted", Buying: "bought", Found: "found" };
+/** Send : la bourse paie d'abord, puis l'objet part où on l'envoie. Crafté par lui, il le dit sur sa carte.
+    L'écran se referme AVANT d'attendre le sac commun : le serveur peut mettre une seconde à répondre, et un second toucher
+    sur Send paierait deux fois. */
+let enRoute = false;
+async function envoyerDuBlueprint(e) {
+  if (enRoute) return;
+  const nom = nomDeLEnvoi(e), c = cuivreDe(e.cout), n = e.cote.qte;
+  if (c && !peut(c)) return va({ x5: { ...W.x5, alerte: "Not enough coin in the purse." } });
+  enRoute = true; if (c) payer(c); W.x5 = null; change();
+  const o = { nom, qte: n, equipped: false, attuned: false, locked: false, ...(e.status === "Crafting" ? { note: `Crafted by ${F.nom}` } : {}) };
+  let ou = "backpack", range = null;
+  try {
+    if (e.destination === "party" && aUnCommun() && (await deposer(o))) ou = "party";
+    else { range = ranger(o); if (e.destination === "gear" && sePorte(range) && porter(range)) ou = "gear"; }
+  } finally { enRoute = false; }
+  change(); if (c) annoncerLEcart(-c);
+  avis({ ico: "ico-heal", titre: `${nom}${n > 1 ? ` ×${n}` : ""}, ${FAIT[e.status] || "made"}`, sous: `Now ${arrive[ou]}${c ? `, ${direPrix(c)} paid` : ""}`, acts: ou === "backpack" && range && sePorte(range) ? [["Wear it", () => met(range)]] : [] });
+}
+function ecranBlueprint({ lune }) {
+  const T = atelier(), f = W.x5;
+  const { noeud } = construireX5({ lune, plan: f.plan, bases: T.bases, itemsMagiques: T.items.filter((r) => r.data.subtype), plansFreres: T.plans, valeurDe, choix: f.choix, alerte: f.alerte || "",
+    surChoix: (organe, valeur) => va({ x5: choisir(W.x5, organe, valeur) }), surAnnuler: () => va({ x5: null }),
+    bourse: G.or, bourseOuverte: G.bourse === "wares", surBourse: () => { G.bourse = G.bourse === "wares" ? false : "wares"; ctx.repeindre(); },
+    surJeton: (a) => carte(carteObjet({ nom: a.nom, qte: 1 }, { neuf: true })), surEnvoyer: envoyerDuBlueprint });
+  return { noeud, poser: () => {} };
+}
+
 function lire(ref) {
+  if (plan(ref)) return;
   carte(carteObjet({ nom: ref, qte: 1 }, { neuf: true }), btn("Buy…", "ok", () => preciser(ref, (nom) => acheter(nom, W.dest === "tally" ? "backpack" : W.dest))), btn("Add to the tally", "", () => preciser(ref, (nom) => { note(nom); close(); ctx.repeindre(); })));
 }
 function envoyer() {
@@ -30,13 +71,14 @@ export function tally() {
 }
 
 export function ecranWares(porte, { lune, acheterIci }) {
+  if (W.x5) return ecranBlueprint({ lune });
   const R = rayons(), r = R[W.rayon], poids = encombrement(), max = capacite();
   const { noeud } = construireLesWares({ categories: R, categorie: W.rayon, sousCategories: r.sous, sousCategorie: W.sous, page: W.page,
-    plaques: r.sous.map((s, k) => { const d = k === W.sous ? W.page * PAR_PAGE : 0; return { nom: s.nom, compte: s.objets.length, pages: Math.ceil(s.objets.length / PAR_PAGE), objets: s.objets.slice(d, d + PAR_PAGE).map((n) => ({ ref: n, nom: n })) }; }),
+    plaques: r.sous.map((s, k) => { const d = k === W.sous ? W.page * PAR_PAGE : 0; return { nom: s.nom, compte: s.objets.length, pages: Math.ceil(s.objets.length / PAR_PAGE), objets: s.objets.slice(d, d + PAR_PAGE).map((n) => ({ ref: n, nom: n, recette: Boolean(ouverture(n) || article(n)?.dedans) })) }; }),
     compteTally: G.tally.reduce((t, l) => t + l.qte, 0), sections: DEST(), destination: W.dest, retenu: W.col && { nom: W.col }, bourseOuverte: G.bourse === "wares", lune, encombrement: `Encumbrance : ${lb(poids)}${poids > max ? ", too heavy" : ` of ${max}`}`,
     surCategorie: (i) => va({ rayon: i, sous: 0, page: 0 }), surSousCategorie: (i) => va({ sous: i, page: 0 }), surPage: (s) => { const n = Math.ceil(r.sous[W.sous].objets.length / PAR_PAGE); va({ page: (W.page + s + n) % n }); },
-    surJeton: lire, surDepot: (ref) => preciser(ref, (nom) => { close(); va({ col: nom }); }), surRetenu: () => lire(W.col), surVider: () => va({ col: null }),
-    surDepotVoisin: acheterIci && ((ref, cible) => preciser(ref, (nom) => acheterIci(nom, cible))), surRetenuVoisin: acheterIci && ((cible) => acheterIci(W.col, cible, vide)), accepteVoisin: () => true, surDestination: (v) => { W.dest = v; },
+    surJeton: lire, surDepot: (ref) => plan(ref) || preciser(ref, (nom) => { close(); va({ col: nom }); }), surRetenu: () => lire(W.col), surVider: () => va({ col: null }),
+    surDepotVoisin: acheterIci && ((ref, cible) => plan(ref) || preciser(ref, (nom) => acheterIci(nom, cible))), surRetenuVoisin: acheterIci && ((cible) => acheterIci(W.col, cible, vide)), accepteVoisin: () => true, surDestination: (v) => { W.dest = v; },
     surPorte: (p) => (p === "send" ? envoyer() : porte(p)), surBouton: (b) => { if (b === "purse") { G.bourse = "wares"; ctx.repeindre(); } else tally(); } });
   return { noeud, poser: poserLesRoues };
 }

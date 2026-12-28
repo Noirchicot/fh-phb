@@ -2,7 +2,7 @@
    doigt, la bourse, l'échelle. Le geste (armer, puis poser) est celui du builder, dans glisser.js ; leurs écrans aussi
    (outils/equipement.mjs). */
 import * as geste from "./glisser.js";
-import { total, G } from "./coffre.js";
+import { total, G, aUnCommun } from "./coffre.js";
 import { popupBourse } from "./bourse.js";
 
 export { MAINTIEN_EQUIPEMENT_MS } from "./glisser.js";
@@ -63,6 +63,10 @@ export function armerJeton(n, o) {
 }
 /** Un objet verrouillé se lit et ne bouge pas : la souris qui veut le prendre reçoit un refus. */
 export function armerImmobile(n, { onVoir } = {}) { auClavier(n, onVoir); geste.armerImmobile(n, { onVoir }); }
+
+/* ── où part ce que l'écran Blueprint fabrique : les lieux de la fiche. La liste d'achats ne prend pas un objet crafté. ── */
+export const DESTINATIONS = [{ valeur: "backpack", mot: "Backpack", actif: true }, { valeur: "gear", mot: "Wear it now", actif: true },
+  { valeur: "party", mot: "Party bag", get actif() { return aUnCommun(); } }];
 
 /* ── la bourse ── */
 export function montantDeLaBourse() {

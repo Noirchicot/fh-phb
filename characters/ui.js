@@ -51,7 +51,7 @@ export function avis({ ico, ton = "", titre, sous, acts = [] }) {
   const a = $("avis"), ferme = () => { a.hidden = true; };
   clearTimeout(tenue); clearTimeout(timer); clearTimeout(reveal); part(); pose(a);
   a.replaceChildren(encre(ico, "enc " + ton), el("span", { cls: "txt" }, el("b", {}, titre), el("span", {}, sous)), ...acts.map(([mot, f]) => el("button", { cls: "btn", on: () => { ferme(); f(); } }, mot)));
-  a.hidden = false; tenue = setTimeout(ferme, 8000);
+  a.hidden = false; tenue = setTimeout(ferme, 8000); a.onclick = (e) => { if (!e.target.closest("button")) ferme(); }; // le toucher le range : sur un téléphone il couvre le haut de la page
   /* là où il couvre la page, le toucher suivant le range, et fait ce qu'il venait faire */
   if (!a.parentNode.querySelector(".head").offsetHeight) addEventListener("pointerdown", (e) => { if (!a.contains(e.target)) ferme(); }, { once: true, capture: true });
 }
