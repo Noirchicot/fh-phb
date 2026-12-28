@@ -188,7 +188,7 @@ early Expertise.
 | **Bard — Expertise** | 9 | +4 free | |
 | **Ranger — Deft Explorer** | 2 | +2 free, plus 2 languages | |
 | **Ranger — Expertise** | 9 | +4 free | |
-| **Rogue — Expertise** | 1 | — *(already inside his bound placements)* | may buy Expertise from level 1 |
+| **Rogue — Expertise** | 1 | — *(already inside his bound placements)*; **+4 free** when Rogue is not your first class | may buy Expertise from level 1 |
 | **Rogue — Expertise** | 6 | +4 free | |
 | **Wizard — Scholar** | 2 | 2 points, bound to **Arcana** · **History** · **Investigation** · **Medicine** · **Nature** · **Religion** | may buy Expertise from Wizard level 2 in these six skills; in any other, from level 4 |
 | **Barbarian — Primal Knowledge** | 3 | 2 points, bound to **Survival** · **Hunting** · **Vigilance** | *Same shape as the elf's Keen Senses, not the same list: the barbarian has **Hunting** where the elf has **Delve**. Delve reads built and urban spaces, and a primal knowledge is not a knowledge of cities.* |
@@ -273,6 +273,13 @@ Granted at level 1 or 2, and they are the whole list today:
 
   Those grants are bound, and they follow *Bound Points after Character Creation*, above:
   whatever cannot complete a tier becomes free points instead.
+
+- Class features still pay at their own class level — see *Class features that grant Expertise*,
+  above. One of them changes when the class is not your first: the Rogue's level-1 *Expertise*.
+  A first-class Rogue has it paid inside his six bound points. A Rogue taken as a second class
+  never receives those, so the feature hands him **+4 free points** instead, with the same
+  permission. *Example:* Fighter 1 / Rogue 4 ends with the same 16 free points whichever class
+  came first: 14 + 2 with Rogue first, 10 + 4 + 2 with Fighter first. *(Ruled 2026-12-28.)*
 
 - The +2 ladder counts on your total character level; the Bard's +1 counts only on
   your Bard levels.

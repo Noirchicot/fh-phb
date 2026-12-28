@@ -10,7 +10,7 @@ import SRD from "./sorts-srd.js";
 import SORTS from "./sorts.js";
 import TRAITS from "./traits.js";
 import { AB, GROUPS, groupesDe, NOMS, RANGS, evolue, incante, mod, tourDe, INCANTE } from "./calcul.js";
-import { deLOrigine } from "./sources.js";
+import { FATE, citeFate, deLOrigine } from "./sources.js";
 import { A_CINQ, CHOIX, COPISTES, ECOLES, EFFETS, INVOCATIONS, LIES, LIGNEES, POINTS, SAIT, SORTS_DES_DONS, entraine, optionsDe, saitDuLivre } from "./capacites.js";
 
 export const cle = (t) => t.replace(/['’]/g, "’").toLowerCase();
@@ -20,6 +20,9 @@ const cleSort = (t) => { const p = cle(t), court = /^\p{L}+’s (.+)$/u.exec(p)?
 const pareil = (l, n) => l.some((x) => cleSort(x) === cleSort(n)), sans = (l, m) => l.filter((x) => !pareil(m, x));
 const PLEIN = ["Bard", "Cleric", "Druid", "Sorcerer", "Wizard"], DEMI = ["Paladin", "Ranger"], JOUR = ["Cleric", "Druid"]; // JOUR : la liste entière, choisie chaque jour
 export const APPRENTIS = /^(Araag|Elestu)/; // Fast Learner : +2 aux niveaux 3 et 6
+/** Eric, 28/12 : le Rogue pris en seconde classe reçoit les 4 points libres de son Expertise de niveau 1. Le premier Rogue les a
+    déjà : ils sont payés dans ses 6 points liés, qu'une seconde classe ne reçoit jamais. */
+export const EXPERTISE_SECONDE = { Rogue: 4 };
 const traits = (f) => f.traits.flatMap(([, l]) => l), trait = (f, n) => traits(f).find(([x]) => cle(x) === cle(n));
 const ligneDe = (c) => ({ res: {}, dit: {}, ...N.classes[c.nom].niv[c.n - 1] });
 export const maitrise = (n) => 2 + Math.floor((n - 1) / 4);
@@ -123,7 +126,7 @@ const ASI = "Ability Score Improvement";
 /** Les dons d'une catégorie : ceux du SRD, de Fate's Hand et des livres ouverts, avec ce qui manque pour les prendre. */
 function lesDons(cats, f, livres, lvl) {
   const eu = (n) => trait(f, n) && !/^(Skilled|Magic Initiate|Elemental Adept)$/.test(n), l = [];
-  for (const [n, d] of Object.entries(N.dons)) if (cats.includes(d.cat) && n !== ASI) l.push({ nom: n, sous: [d.fh && "Fate’s Hand", d.pre?.replace(/^Fighting Style Feature$/, "")].filter(Boolean).join(", "), x: d.x, non: eu(n) ? "Already taken" : manque(d.pre, f, { lvl }) });
+  for (const [n, d] of Object.entries(N.dons)) if (cats.includes(d.cat) && n !== ASI) l.push({ nom: n, sous: [d.fh && FATE[0], d.pre?.replace(/^Fighting Style Feature$/, "")].filter(Boolean).join(", "), x: d.x, non: eu(n) ? "Already taken" : manque(d.pre, f, { lvl }) });
   for (const [n, d] of Object.entries(livres.dons)) if (cats.includes(d.category) && !N.dons[n]) l.push({ nom: n, sous: [d.livre, d.prerequisite?.replace(/^Fighting Style Feature$/, "")].filter(Boolean).join(", "), livre: d.livre, x: d.description, non: eu(n) ? "Already taken" : manque(d.prerequisite, f, { lvl }) });
   return l.sort((x, y) => Boolean(x.non) - Boolean(y.non) || x.nom.localeCompare(y.nom));
 }
@@ -180,7 +183,7 @@ export function etapes(f, choix, livres) {
     return l;
   }
 
-  if (c.n === 3 || (c.n > 3 && !avant.find((x) => x.nom === c.nom)?.sous)) liste("sous", `${c.nom} subclass`, "It shapes every level to come.", 1, [...k.sous.map(([nom, de, sc]) => ({ nom, sous: de, x: sc.filter(([n]) => n === 3).map(([, n, x]) => `${n}. ${x}`).join("\n\n") })), ...Object.entries(livres.sous).filter(([, b]) => b.class_keys?.includes(c.nom)).map(([nom, b]) => ({ nom, sous: b.livre, livre: b.livre, x: b.features?.length ? b.features.filter((x) => x.level === 3).map((x) => `${x.name}. ${x.text}`).join("\n\n") : null }))]);
+  if (c.n === 3 || (c.n > 3 && !avant.find((x) => x.nom === c.nom)?.sous)) liste("sous", `${c.nom} subclass`, "It shapes every level to come.", 1, [...k.sous.map(([nom, de, sc]) => ({ nom, sous: citeFate(de), x: sc.filter(([n]) => n === 3).map(([, n, x]) => `${n}. ${x}`).join("\n\n") })), ...Object.entries(livres.sous).filter(([, b]) => b.class_keys?.includes(c.nom)).map(([nom, b]) => ({ nom, sous: b.livre, livre: b.livre, x: b.features?.length ? b.features.filter((x) => x.level === 3).map((x) => `${x.name}. ${x.text}`).join("\n\n") : null }))]);
   const groupes = Object.keys(s?.sorts || {}).filter(Boolean);
   if (groupes.length && !avant.find((x) => x.nom === c.nom)?.groupe) liste("groupe", s.nom === "Moonkeeper" ? "Your moon" : "Your land", s.nom === "Moonkeeper" ? "Its spells are always ready." : "Its spells are always ready. The rules let you change land after a Long Rest; the sheet keeps this one.", 1, groupes.map((nom) => ({ nom, sous: Object.values(s.sorts[nom])[0].join(", "), x: Object.entries(s.sorts[nom]).map(([n, m]) => `Level ${n}. ${m.join(", ")}`).join("\n\n") })));
 
@@ -243,7 +246,7 @@ export function etapes(f, choix, livres) {
   function points() {
   const dons = [pris.hausse?.[0], pris.lecon?.[0]].filter(Boolean), [libres, lies] = hors ? [0, 0] : k.pts[c.n - 1], multi = neuve && { Bard: 1, Ranger: 1, Rogue: 1 }[c.nom], expert = EXPERTS(apres, lvl), outil = neuve && outilLie(f, c.nom, expert);
   /* Eric, 27/12 : « Skills, on gagne des free points en montant de level ; certaines races, certaines classes : renvoyer le choix dans skills » */
-  const venus = [["kept from before", f.prog?.points], [`${c.nom} ${c.n}`, multi ? 0 : libres], [`level ${lvl}`, !hors && lvl % 4 === 0 ? 2 : 0], ["Fast Learner", !hors && APPRENTIS.test(f.esp) && (lvl === 3 || lvl === 6) ? 2 : 0], [c.sous, !hors && POINTS[c.sous]?.[c.n]],
+  const venus = [["kept from before", f.prog?.points], [`${c.nom} ${c.n}`, multi ? EXPERTISE_SECONDE[c.nom] || 0 : libres], [`level ${lvl}`, !hors && lvl % 4 === 0 ? 2 : 0], ["Fast Learner", !hors && APPRENTIS.test(f.esp) && (lvl === 3 || lvl === 6) ? 2 : 0], [c.sous, !hors && POINTS[c.sous]?.[c.n]],
     ...dons.map((d) => [d, typeof POINTS[d] === "number" ? POINTS[d] : 0]), ["a tool already known", outil?.rendu]].filter(([, n]) => n), libre = venus.reduce((t, [, n]) => t + n, 0);
   const lie = multi ? 2 : lies;
   const e = pointsDe(f, choix, { libre, lie, parmi: multi ? k.comp : LIES[c.nom] || [], mot: multi ? `${c.nom} list` : { Barbarian: "Primal Knowledge", Wizard: "Scholar" }[c.nom] || c.nom, expert, outil });

@@ -138,6 +138,10 @@ A rogue doesn't overpower a fight, they end it early—one clean opening turns a
 > the Rogue is the only class whose printed layout reaches past Novice. *(The layouts are in
 > [Skills & Tools — Player Guide](../skills-and-tools.md).)*
 >
+> **Expertise** *(level 1, Rogue taken as a second class)* <span class="fh-tag">FH</span> — **+4 free points**, with the
+> same permission. The six bound points belong to a first class only, so here the feature pays in
+> free points instead.
+>
 > **Expertise** *(level 6)* <span class="fh-tag">FH</span> — **+4 free points**. The permission is already yours; this is
 > the budget to use it on two more skills.
 >

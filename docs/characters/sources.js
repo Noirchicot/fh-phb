@@ -19,9 +19,12 @@ const PAGES = {
   "PHB-2024": LIVRES["phb-2024"], PHB: ["P14", "Player’s Handbook (2014)"], EE: LIVRES.xgte, XGtE: LIVRES.xgte, TCoE: ["TCE", "Tasha’s Cauldron of Everything"],
   FRHoF: LIVRES.frhof, TGC: LIVRES["valda-gunslinger"], HGtMH1: ["HGM", "Heliana’s Guide to Monster Hunting"], TCSR: ["TCS", "Tal’Dorei Campaign Setting Reborn"], DDBD: ["DDB", "D&D Beyond Drops"]
 };
+/** Fate’s Hand, les règles de la table (Eric, 28/12, 23:54 : « Fate’s hand : FHD ») : son code quand une ligne en vient ; ses mots
+    quand on nomme les règles qu'un personnage joue. */
+export const FATE = ["FHD", "Fate’s Hand"];
 const MAISON = "HBW", SRD = { code: "SRD", nom: "SRD 5.2.1", adapte: false }, INCONNUE = { code: "?", nom: "Origin unknown", adapte: false };
 const fait = (l, page) => l && { code: l[0], nom: l[1], adapte: false, ...(page ? { page } : {}) };
-const TOUS = [...new Set([...Object.values(LIVRES), ...Object.values(PAGES)])], plat = (t) => t.normalize("NFD").replace(/[^A-Za-z0-9 ]/g, "").toLowerCase().trim();
+const TOUS = [...new Set([...Object.values(LIVRES), ...Object.values(PAGES), FATE])], plat = (t) => t.normalize("NFD").replace(/[^A-Za-z0-9 ]/g, "").toLowerCase().trim();
 
 /** Le code d'une origine qu'on écrit à la main : celui du livre s'il est connu, « HBW » pour une création maison, sinon ses trois
     premières initiales, ou ses trois premières lettres. ⛔ Jamais celui d'un autre livre. */
@@ -33,6 +36,9 @@ export function codeDe(nom) {
 }
 /** La source d'un livre de l'étagère ; un livre arrivé depuis prend le code de son nom. */
 export const sourceDuLivre = (id, nom) => fait(LIVRES[id]) || (nom ? { code: codeDe(nom), nom, adapte: false } : INCONNUE);
+/** Une ligne qui dit d'où elle vient, Fate’s Hand par son code : « Moonkeeper, FHD ». ⛔ À l'affichage seulement : les fiches gardent
+    leurs titres, et les tables leurs mots. */
+export const citeFate = (t) => t.replace(/(^|, )Fate’s Hand$/, `$1${FATE[0]}`);
 /** Un livre dans une liste : « PHB ». Celui de la campagne n'est pas un livre publié : il garde ses mots. */
 export const courtDe = (b) => (b.own ? b.name : sourceDuLivre(b.id, b.name).code);
 /** Celle que le serveur dit d'une ligne du livre de la campagne. */
@@ -54,5 +60,5 @@ export const legende = (s) => s.nom + (s.adapte ? ", adapted to 5.5" : "");
 /** Les origines qu'on propose d'un toucher au livre de la campagne. */
 export const CONNUES = [LIVRES.xgte, PAGES.TCoE, PAGES.HGtMH1, PAGES.TCSR, PAGES.DDBD, [MAISON, "Homebrew"]].map((l) => fait(l));
 /** L'ordre des boutons : les règles d'abord, l'inconnu en dernier. */
-const ORDRE = ["SRD", "PHB", "DMG", "HOF"], rang = (c) => { const i = ORDRE.indexOf(c); return c === "?" ? 99 : i < 0 ? 50 : i; };
+const ORDRE = ["SRD", "FHD", "PHB", "DMG", "HOF"], rang = (c) => { const i = ORDRE.indexOf(c); return c === "?" ? 99 : i < 0 ? 50 : i; };
 export const parOrdre = (a, b) => rang(a.code) - rang(b.code) || mot(a).localeCompare(mot(b));
