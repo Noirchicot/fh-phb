@@ -75,12 +75,20 @@ function caracArme(abil, a) { return a.ico === "ranged" ? 1 : /Finesse/.test(a.n
 export const autreNom = (nom) => { const m = /^(\w+) of (.+) \((\w+)[^()]*\)$/.exec(nom); return m ? `${m[1]} of ${m[3]} ${m[2]}` : nom; };
 /** Un objet crafté dans le builder ou dans Wares : « Longsword +1 (Flame Tongue) », la base, son bonus, puis ses pouvoirs. */
 const CRAFTE = /^(.+?)(?: \+(\d))? \(([^()]+)\)$/;
+/* Les dés qu'une arme magique ajoute quand elle touche (SRD) : [nombre, faces, type ou celui de l'arme, quand, comptés d'office].
+   Ceux qui ne valent que contre une cible donnée ne sont pas comptés d'office : ils s'ajoutent au lanceur. */
+const EN_PLUS = { "Flame Tongue": [2, 6, "fire", "while ablaze", 1], "Frost Brand": [1, 6, "cold", "", 1], "Vicious Weapon": [2, 6, "", "", 1], "Thunderous Greatclub": [1, 8, "thunder", "", 1],
+  "Sword of Wounding": [2, 6, "necrotic", "once per turn", 0], "Holy Avenger": [2, 10, "radiant", "against a Fiend or an Undead", 0], "Mace of Disruption": [2, 6, "radiant", "against a Fiend or an Undead", 0],
+  "Oathbow": [3, 6, "piercing", "against your sworn enemy", 0], "Sun Blade": [1, 8, "radiant", "against an Undead", 0], "Dragon Slayer": [3, 6, "", "against a Dragon", 0], "Giant Slayer": [2, 6, "", "against a Giant", 0], "Dwarven Thrower": [1, 8, "force", "when thrown", 0] };
+const enPlus = (noms, type) => noms.filter((n) => EN_PLUS[n]).map((n) => { const [k, f, t, quand, office] = EN_PLUS[n]; return { de: n, n: k, f, t: t || type, ...(quand ? { quand } : {}), ...(office ? { office: 1 } : {}) }; });
+/** Ce qu'un objet porté ajoute aux dégâts de son attaque ; rien sans l'harmonisation qu'il demande. */
+export const enPlusDe = (o, type) => { const x = fait(o); return agit(o, x) ? enPlus(x.pouvoirs, type || x.arme?.t) : []; };
 export function fait(o) {
   const entier = o.nom.replace(/, second$/, ""), c = CRAFTE.exec(entier), pouvoirs = c && (A.armes[c[1]] || A.armures[c[1]] || c[1] === "Shield") ? c[3].split(", ").map((p) => A.baties[p]) : null;
-  if (pouvoirs?.every(Boolean)) return { base: c[1], arme: A.armes[c[1]], armure: A.armures[c[1]], bouclier: c[1] === "Shield", plus: Math.max(Number(c[2] || 0), ...pouvoirs.map((p) => p.plus || 0)), magie: undefined, at: pouvoirs.some((p) => p.at) ? 1 : undefined, rare: true };
+  if (pouvoirs?.every(Boolean)) return { base: c[1], arme: A.armes[c[1]], armure: A.armures[c[1]], bouclier: c[1] === "Shield", plus: Math.max(Number(c[2] || 0), ...pouvoirs.map((p) => p.plus || 0)), magie: undefined, at: pouvoirs.some((p) => p.at) ? 1 : undefined, rare: true, pouvoirs: c[3].split(", ") };
   const [, nom, n] = /^(.*?)(?:,? \+(\d))?$/.exec(entier), i = nom.lastIndexOf(", "), tete = i > 0 ? nom.slice(0, i) : nom, b = A.baties[nom] || A.baties[tete];
   const base = b?.base || (i > 0 && A.baties[tete] ? nom.slice(i + 2) : nom), magie = A.magie[nom] || A.magie[autreNom(nom)];
-  return { base, arme: A.armes[base], armure: A.armures[base] || A.armures[base + " Armor"], bouclier: base === "Shield", plus: Number(n || 0) + (b?.plus || 0), magie, at: b?.at || magie?.at, rare: Boolean(b || magie || n) };
+  return { base, arme: A.armes[base], armure: A.armures[base] || A.armures[base + " Armor"], bouclier: base === "Shield", plus: Number(n || 0) + (b?.plus || 0), magie, at: b?.at || magie?.at, rare: Boolean(b || magie || n), pouvoirs: [nom, tete] };
 }
 const agit = (o, x = fait(o)) => !x.at || o.attuned; // un objet qui demande l'harmonisation ne donne rien sans elle
 export const portes = (boites) => Object.entries(boites).filter(([k, o]) => o && o.equipped !== false && !/^(forge|sol)/.test(k)).map(([, o]) => o);
@@ -131,10 +139,10 @@ export function attaqueDe(f, o) {
   const loin = a.loin === 1, notes = [a.cat, ...a.p.filter((p) => !/^(Ammunition|Range)/.test(p)), a.m].join(", "), ico = loin ? "ranged" : "melee", moine = trait(f, "Martial Arts") && !loin && (a.cat === "Simple" || a.p.includes("Light")) && f.abil[1] > f.abil[0], c = caracArme(f.abil, { ico, notes, str: moine ? 0 : 1 }), m = mod(f.abil[c]);
   const la = f.train[1], bornee = /Martial weapons (?:that have the |\()([\w ]+)/i.exec(la)?.[1]; // Monk, Rogue : les armes de guerre d'une propriété seulement
   const sait = (a.cat === "Martial" ? (bornee ? a.p.some((p) => bornee.includes(p)) : /Martial weapons/i.test(la)) : new RegExp(`${a.cat} (?:Weapons|and Martial weapons)`, "i").test(la)) || la.includes(x.base);
-  const plus = agit(o, x) ? x.plus : 0, des = (t) => (/d/.test(t) ? t.split("d").map(Number) : [1, Number(t)]), [court, long] = (a.rg || "").split("/");
+  const plus = agit(o, x) ? x.plus : 0, en = enPlusDe(o, a.t), des = (t) => (/d/.test(t) ? t.split("d").map(Number) : [1, Number(t)]), [court, long] = (a.rg || "").split("/");
   const lourde = a.p.includes("Heavy") && trait(f, "Great Weapon Master"), mains = !loin && (a.p.includes("Two-Handed") || a.v) && trait(f, "Great Weapon Fighting"), duel = !loin && !a.p.includes("Two-Handed") && trait(f, "Dueling") ? 2 : 0;
   return { ico, ink: encre(x.base), name: o.nom, ...(x.rare ? { magic: 1 } : {}), sub: loin ? "Ranged Weapon" : a.p.includes("Thrown") ? "Melee or thrown" : "Melee Weapon", rg: loin ? `${court} ft.` : a.p.includes("Reach") ? "10 ft." : "5 ft.", rs: loin ? `Long ${long}` : a.p.includes("Thrown") ? `Thrown ${a.rg}` : "Reach",
-    hit: m + (sait ? f.pb : 0) + plus + (loin && trait(f, "Archery") ? 2 : 0), ...(/d/.test(a.d) ? { dmg: [a.d, ...(a.v ? [a.v] : [])].map((t, i) => [...des(t), m + plus + (i ? 0 : duel)]) } : { flat: 1 + m + plus }), type: a.t, ...(c ? {} : { str: 1 }), ...(lourde ? { heavy: f.pb } : {}), ...(mains ? { gwf: 1 } : {}),
+    hit: m + (sait ? f.pb : 0) + plus + (loin && trait(f, "Archery") ? 2 : 0), ...(/d/.test(a.d) ? { dmg: [a.d, ...(a.v ? [a.v] : [])].map((t, i) => [...des(t), m + plus + (i ? 0 : duel)]) } : { flat: 1 + m + plus }), type: a.t, ...(c ? {} : { str: 1 }), ...(lourde ? { heavy: f.pb } : {}), ...(mains ? { gwf: 1 } : {}), ...(en.length ? { en } : {}),
     notes, rules: [...a.p, ...(loin ? ["Range"] : []), a.m].filter((r, i, l) => TRAITS[r] && l.indexOf(r) === i), ...(sait ? {} : { sans: 1 }) };
 }
 
@@ -147,5 +155,6 @@ export function vivant(base, boites) {
   const l = portes(boites), mains = new Set(l.map((o) => o.nom)), connues = new Set(f.att.map((a) => a.name));
   const att = f.att.filter((a) => a.spell || !siens.has(a.name) || mains.has(a.name)), neuves = l.filter((o, i) => !connues.has(o.nom) && l.findIndex((x) => x.nom === o.nom) === i).map((o) => attaqueDe(f, o)).filter(Boolean);
   const ou = att.findIndex((a) => a.ico === "unarmed"); att.splice(ou < 0 ? att.length : ou, 0, ...neuves);
+  for (const [i, a] of att.entries()) { const o = !a.spell && !a.en && l.find((x) => x.nom === a.name), en = o ? enPlusDe(o, a.type) : []; if (en.length) att[i] = { ...a, en }; } // l'attaque que le document décrit déjà
   return { ...f, ac, detail, alertes, att, save: f.save.map((s) => s + sv - sv0) };
 }

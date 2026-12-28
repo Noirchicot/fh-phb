@@ -13,7 +13,7 @@ import { initHP, fermer } from "./hitpoints.js";
 import { porte, carteCampagne, gardePortrait, enclume } from "./campagne.js";
 import { initDice, fermer as fermerDes } from "./dice.js";
 import { initInspiration, jet } from "./inspiration.js";
-import { d20, damage, fmt, num, dit, token, optTest, optAttaque, optDegats } from "./jets.js";
+import { d20, damage, fmt, num, dit, token, optTest, optAttaque, optDegats, office, enMots } from "./jets.js";
 import { avec } from "./menu.js";
 import { NOMS, AB, groupesDe } from "./calcul.js";
 import { pageSorts } from "./page-sorts.js";
@@ -38,10 +38,11 @@ const dot = (t) => el("span", { cls: "rd", "data-t": t || "0", role: "img", "ari
 const enrage = () => F.rage || 2, rage = (a, d) => (S.rage && a.str ? [d[0], d[1], d[2] + enrage()] : d), plat = (a) => a.flat + (S.rage && a.str ? enrage() : 0);
 function weaponCard(a) {
   const jet = (mot, cls, f, opt) => avec(btn(mot, cls, () => { close(); f(); }), opt), dm = (a.dmg || []).map((d) => rage(a, d));
-  return { ink: a.ink, title: a.name, sub: a.sub, facts: [[a.spell ? "Range" : a.rs === "Reach" ? "Reach" : "Range", a.rs.startsWith("Thrown") || a.rs.startsWith("Long") ? `${a.rg} ${a.rs}` : a.rg], ["Hit", sg(a.hit)], ["Damage", (a.dmg ? dm.map(fmt).join(" or ") : plat(a)) + " " + a.type]], log: true,
+  return { ink: a.ink, title: a.name, sub: a.sub, facts: [[a.spell ? "Range" : a.rs === "Reach" ? "Reach" : "Range", a.rs.startsWith("Thrown") || a.rs.startsWith("Long") ? `${a.rg} ${a.rs}` : a.rg], ["Hit", sg(a.hit)], ["Damage", (a.dmg ? dm.map(fmt).join(" or ") : plat(a)) + " " + a.type + office(a).map((e) => ` ${enMots(e)}`).join("")]], log: true,
     body: [...(a.spell ? prose(SORTS[a.name].x) : a.rules ? a.rules.map((r) => el("p", {}, el("b", {}, r + "."), " ", TRAITS[r].x)) : prose(SRD.unarmed)), ...(a.plus || []).map((r) => el("p", {}, el("b", {}, r + "."), " ", TRAITS[r].x)),
+      ...(a.en || []).map((e) => el("p", {}, el("b", {}, e.de + "."), ` ${enMots(e)} damage${e.quand ? " " + e.quand : ""}. ${e.office ? "Rolled with the damage; hold a damage box to leave it out." : "Hold a damage box to add it."}`)),
       a.heavy && el("p", {}, el("b", {}, "Great Weapon Master."), ` On your turn, each hit deals +${a.heavy} damage. Hold a damage box to add it.`), S.rage && a.str && el("p", {}, el("b", {}, "Rage."), ` +${enrage()} damage, counted above.`)].filter(Boolean),
-    acts: [jet("Attack", "info", () => d20(a.name, a.hit), () => optAttaque(a)), ...dm.map((d, i) => jet(dm.length > 1 ? (i ? "Two hands " : "One hand ") + fmt(d) : "Damage " + fmt(d), "ko", () => damage(a.name, d, "damage", a.gwf ? 3 : 0), () => optDegats(a.name, d, a))), btn("Close", "", close)] };
+    acts: [jet("Attack", "info", () => d20(a.name, a.hit), () => optAttaque(a)), ...dm.map((d, i) => jet((dm.length > 1 ? (i ? "Two hands " : "One hand ") + fmt(d) : "Damage " + fmt(d)) + (office(a).length ? "+" : ""), "ko", () => damage(a.name, d, "damage", a.gwf ? 3 : 0, office(a)), () => optDegats(a.name, d, a))), btn("Close", "", close)] };
 }
 function action(n) {
   const us = (k) => SRD.unarmed.split(/\n+/).find((p) => p.startsWith(k + ".")).slice(k.length + 2), u = n === "Grapple" || n === "Shove";
@@ -135,7 +136,7 @@ const attack = (a) => { const dm = a.dmg?.map((d) => rage(a, d)); return avec(el
   el("button", { cls: "ic", "aria-label": a.name + " details", on: () => card(weaponCard(a)) }, encre("ico-" + a.ico)),
   el("button", { cls: "nm", on: () => card(weaponCard(a)) }, a.magic || a.spell ? el(a.magic ? "em" : "i", {}, a.name + (a.magic ? "*" : "")) : a.name, el("small", {}, a.notes)),
   el("div", { cls: "rg" }, a.rg, el("small", {}, a.rs)), token(a.name, a.hit, { options: () => optAttaque(a) }),
-  el("div", { cls: "dm" }, dm ? dm.map((d, i) => avec(el("button", { cls: "r" + (i ? " alt" : ""), "aria-label": `Roll ${fmt(d)} ${a.type} damage`, title: i ? "Two hands" : a.type, on: () => damage(a.name, d, "damage", a.gwf ? 3 : 0) }, el("span", {}, fmt(d)), !i && glyph(a.type)), () => optDegats(a.name, d, a)))
+  el("div", { cls: "dm" }, dm ? dm.map((d, i) => avec(el("button", { cls: "r" + (i ? " alt" : ""), "aria-label": `Roll ${fmt(d)} ${a.type} damage${office(a).map((e) => ` ${enMots(e)}`).join("")}`, title: (i ? "Two hands" : a.type) + office(a).map((e) => ` ${enMots(e)}`).join(""), on: () => damage(a.name, d, "damage", a.gwf ? 3 : 0, office(a)) }, el("span", {}, fmt(d) + (office(a).length ? "+" : "")), !i && glyph(a.type)), () => optDegats(a.name, d, a)))
     : el("button", { cls: "r", "aria-label": `${plat(a)} ${a.type} damage`, title: a.type, on: () => show(a.name, a.type + " damage", plat(a), []) }, String(plat(a)), glyph(a.type)))), () => card(weaponCard(a))); };
 const pips = (n, spent, set, what) => Array.from({ length: n }, (_, i) => el("button", { cls: "pip", "aria-pressed": String(i >= n - spent), "aria-label": `${what} ${i + 1}, ${i >= n - spent ? "spent" : "ready"}`, on: () => { set(i >= n - spent ? spent - 1 : spent + 1); page(); } }));
 const PAGES = {
