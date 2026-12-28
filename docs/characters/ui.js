@@ -28,7 +28,8 @@ export const tiens = (ms, f = null) => { clearTimeout(timer); sinon = f; timer =
 export const journal = { jet: null, bouton: null };
 /* le bandeau se pose sur l'identité, jamais sur le menu, sauf si la page a défilé ; Gear seul à l'écran n'a pas d'identité : sous le menu */
 const pose = (m) => { const a = m.parentNode, r = a.getBoundingClientRect(), t = a.querySelector(".head"); a.style.setProperty("--mt", Math.max((t.offsetHeight ? t.offsetTop : a.querySelector(".main .rail").offsetHeight + 6) - 1, (8 - r.top) / (r.height / a.offsetHeight || 1)) + "px"); };
-export function show(label, formula, total, dies, state = "", after = null) {
+/** loin : le jet vient du journal lui-même (vtt.js), il n'y repart pas. */
+export function show(label, formula, total, dies, state = "", after = null, loin = false) {
   const mat = $("mat");
   clearTimeout(timer); clearTimeout(reveal); sansOffre();
   $("dice").querySelectorAll(".fh-cd-static-die").forEach(rendreLeContexte);
@@ -42,7 +43,7 @@ export function show(label, formula, total, dies, state = "", after = null) {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || !dies.length;
   reveal = setTimeout(() => { $("rt").textContent = String(total); mat.classList.add("done"); if (state) mat.classList.add(state); after?.(); }, calm ? 0 : rollDurationMs + 60);
   tiens(6000);
-  if (dies.length) journal.jet?.({ label, formula, total });
+  if (dies.length && !loin) journal.jet?.({ label, formula, total });
 }
 $("mat").addEventListener("click", () => { if ($("mat").classList.contains("done")) { clearTimeout(timer); sansChoix(); } });
 

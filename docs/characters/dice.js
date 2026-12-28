@@ -8,6 +8,9 @@ import { pickerImage } from "./dice3d.js";
 import { habilleEnParchemin } from "./parchemin.js";
 import { enMain, ajouteDestin } from "./destiny.js";
 import { jet } from "./inspiration.js";
+import { expression, genreMele, genreTest } from "./jet-lie.js";
+import { poser, attendus, oublie, initVtt } from "./vtt.js";
+import { table } from "./transport.js";
 
 const FACES = [4, 6, 8, 10, 12, 20, 100], PLEIN = 12; // douze dés posés au plus ; un d20 en compte deux (l'Avantage), un d100 aussi
 /* extras : ce que le personnage peut ajouter à ce jet ; on : ceux qu'on a pris ; destin : le dé de Destinée qui suivra ; bas : plancher de chaque dé ;
@@ -35,13 +38,13 @@ function reprend(f) { const i = main.des.findIndex((x) => x.f === f); if (i >= 0
 /** Un jet de la fiche entre dans la main : un test garde le d20 et ce qu'on a déjà préparé, des dégâts prennent leurs propres dés. */
 export function charge(nom, mod, des = null, bas = 0, en = []) {
   if (des) { main = { ...neuve(), des: [], bas }; ajoute(des[1], des[0]); for (const e of en) ajoute(e.f, e.n); } else if (!a20()) main.des.unshift({ f: 20, n: 1, m: false });
-  main.extras = []; main.on = new Set(); main.attente = null; main.jet = { nom, mod }; lire();
+  main.extras = []; main.on = new Set(); main.attente = null; main.jet = { nom, mod, genre: des ? "roll" : genreTest(nom) }; lire();
 }
 /** Ouvre le lanceur sur un jet, avec ses options. des : [nombre, faces, bonus] pour des dégâts ; sinon un test au d20. */
-export function prepare({ nom, mod = 0, des = null, bas = 0, extras = [], attente = null }) {
+export function prepare({ nom, mod = 0, des = null, bas = 0, extras = [], attente = null, genre = genreTest(nom) }) {
   main = { ...neuve(), bas, extras, attente }; if (des) { main.des = []; ajoute(des[1], des[0]); mod = des[2]; }
   for (const x of extras) if (x.actif) { main.on.add(x); if (x.des) ajoute(x.des[1], x.des[0]); if (x.pente) main.pente = x.pente; } // déjà comptés : on peut les ôter
-  main.jet = { nom, mod }; close(); if (boite) lire(); else ouvrir();
+  main.jet = { nom, mod, genre }; close(); if (boite) lire(); else ouvrir();
 }
 function prend(x) {
   const on = !main.on.has(x); on ? main.on.add(x) : main.on.delete(x);
@@ -79,17 +82,38 @@ function lire() {
   boite.querySelectorAll(".lc-e").forEach((b, i) => { b.setAttribute("aria-pressed", String(i < main.edges)); b.disabled = !d20; });
   q(".lc-mot").textContent = d20 ? r.mot || "Tap a skill, a save or an attack on the sheet to add it" : "Advantage and edges need a d20";
   q(".lc-plus").textContent = main.plus ? sg(main.plus) : "0"; q(".lc-plus").className = "lc-plus " + (main.plus > 0 ? "ok" : main.plus < 0 ? "ko" : "");
-  q(".lc-go").disabled = !main.des.length;
+  for (const b of boite.querySelectorAll(".lc-go,.lc-vtt")) b.disabled = !main.des.length;
   const o = options(); q(".lc-x").replaceChildren(...o); q(".lc-x").hidden = !o.length; q(".lc-l").hidden = !d20 && !!main.jet;
+  enAttente();
   if (main.destin != null) q(".lc-mot").textContent = "The Destiny die rolls right after the d20, at its usual price";
 }
 
+/* les jets publiés qui attendent dans AboveVTT ; en toucher un cesse de l'attendre */
+function enAttente() {
+  const z = boite?.querySelector(".lc-la"); if (!z) return; const l = attendus(); z.hidden = !l.length;
+  z.replaceChildren(el("span", { cls: "lc-t" }, "In AboveVTT"), ...l.map((x) => el("button", { cls: "lc-o", "aria-label": `${x.nom} ${x.tag} waits in AboveVTT, tap to stop waiting`, on: () => oublie(x.id) }, `${x.nom} #${x.tag}`, el("small", {}, "×"))));
+}
+
 /* ── le jet ── */
+const nomDe = (m) => (m.jet ? m.jet.nom : m.des.length === 1 ? terme(m.des[0]) : "Dice");
+const surTable = (m) => (a20Dans(m) ? { r: echelle(m.pente, m.edges), pen: malus() } : { r: { mode: 0, plus: 0 }, pen: 0 });
+const formule = (m, r, pen) => m.des.map((d, i) => (d.m ? " − " : i ? " + " : "") + terme(d) + (d.f === 20 && r.mode ? (r.mode > 0 ? " with Advantage" : " with Disadvantage") : "")).join("")
+  + (m.jet && m.jet.mod ? ` ${sg(m.jet.mod).replace(/(.)/, "$1 ")}` : "") + (r.plus ? " + 2 edge" : "") + (m.plus ? ` ${sg(m.plus).replace(/(.)/, "$1 ")}` : "") + (pen ? ` − ${pen} exhaustion` : "") + (m.crit ? ", dice doubled" : "");
+/* la main part : ce qu'on a choisi se paie, le parchemin se range */
+function pose(m) { for (const x of m.on) x.use?.(); derniere = { ...m, extras: [], on: new Set(), destin: null, attente: null }; main = neuve(); fermer(); c.paint(); }
+/** Roll in VTT (vtt.js) : la même main, écrite pour AboveVTT. Table fermée : rien ne part, rien ne se paie, la main reste. */
+async function auVtt(b) {
+  const m = main, { r, pen } = surTable(m), expr = expression({ des: m.des, mode: r.mode, fixe: m.plus + (m.jet ? m.jet.mod : 0) + r.plus - pen, bas: m.bas, crit: m.crit }), dire = (t) => { if (boite) boite.querySelector(".lc-loin").textContent = t; };
+  if (!expr) return dire("AboveVTT needs a die to add first");
+  b.disabled = true; dire("Sending…");
+  const parti = await poser({ nom: nomDe(m), expr, genre: genreMele(m.jet?.genre || "roll", [...m.on].map((x) => x.type)), dit: formule(m, r, pen), destin: a20Dans(m) ? m.destin : null, attente: m.attente });
+  if (parti) { if (main === m) pose(m); } else { b.disabled = false; dire("The table is closed. Roll here instead"); }
+}
 function lancer() {
   if (!main.des.length) return;
-  const m = main, r = a20() ? echelle(m.pente, m.edges) : { mode: 0, plus: 0 }, pen = a20() ? malus() : 0, a20ici = a20Dans(m);
+  const m = main, { r, pen } = surTable(m), a20ici = a20Dans(m);
   const lances = m.des.flatMap((d) => Array(d.n * (m.crit && d.f < 20 ? 2 : 1)).fill(d)), double = (d) => d.f === 20 && r.mode;
-  const nom = m.jet ? m.jet.nom : m.des.length === 1 ? terme(m.des[0]) : "Dice";
+  const nom = nomDe(m);
   /* la lecture d'une main, dés en ordre : l'Avantage en prend deux ; Heroic Inspiration la refait avec un dé changé */
   const lire = (tires) => {
   const file = [...tires], vus = []; let t = m.plus + (m.jet ? m.jet.mod : 0) + r.plus - pen, nat = 0;
@@ -101,12 +125,10 @@ function lancer() {
     if (d.f === 20 && d.n === 1) nat = v;
     t += d.m ? -v : v;
   }
-  const dit = m.des.map((d, i) => (d.m ? " − " : i ? " + " : "") + terme(d) + (d.f === 20 && r.mode ? (r.mode > 0 ? " with Advantage" : " with Disadvantage") : "")).join("")
-    + (m.jet && m.jet.mod ? ` ${sg(m.jet.mod).replace(/(.)/, "$1 ")}` : "") + (r.plus ? " + 2 edge" : "") + (m.plus ? ` ${sg(m.plus).replace(/(.)/, "$1 ")}` : "") + (pen ? ` − ${pen} exhaustion` : "") + (m.crit ? ", dice doubled" : "") + (nat === 20 ? ", natural 20" : nat === 1 ? ", natural 1" : "");
+  const dit = formule(m, r, pen) + (nat === 20 ? ", natural 20" : nat === 1 ? ", natural 1" : "");
   return [dit, Math.max(0, t), vus, nat === 20 ? "crit" : nat === 1 ? "fumble" : "", m.destin == null || !a20ici || nat === 20 || nat === 1 ? null : () => setTimeout(() => ajouteDestin(m.destin, nom, t, m.attente?.rendre), 1200), m.destin != null && a20ici];
   };
-  for (const x of m.on) x.use?.();
-  derniere = { ...m, extras: [], on: new Set(), destin: null, attente: null }; main = neuve(); fermer(); c.paint();
+  pose(m);
   jet(nom, lances.flatMap((d) => (double(d) ? [20, 20] : [d.f])), lire, m.attente);
 }
 
@@ -136,13 +158,15 @@ function ouvrir() {
     el("div", { cls: "lc-x", role: "group", "aria-label": "Options for this roll" }),
     el("p", { cls: "lc-mot", "aria-live": "polite" }),
     el("div", { cls: "lc-l bas" }, el("div", { cls: "lc-pm", role: "group", "aria-label": "Bonus or malus" }, el("span", { cls: "lc-t" }, "Malus"), pas(-5), pas(-1), el("output", { cls: "lc-plus" }), pas(1), pas(5), el("span", { cls: "lc-t" }, "Bonus")),
-      el("button", { cls: "act lc-go", "aria-pressed": "true", on: lancer }, "Roll")),
+      el("button", { cls: "act lc-go", "aria-pressed": "true", on: lancer }, "Roll"),
+      table.code && [el("p", { cls: "lc-loin", "aria-live": "polite" }, "Click it in AboveVTT, the result comes back here"), el("button", { cls: "act lc-vtt", on: (e) => auVtt(e.currentTarget) }, "Roll in VTT")]),
+    ...(table.code ? [el("div", { cls: "lc-x lc-la", role: "group", "aria-label": "Rolls waiting in AboveVTT" })] : []),
     el("p", { cls: "pv-n" }, "Tap a term to subtract it, again to drop it. On the sheet, hold or right-click a roll to open it here."));
   range(); $("app").append(boite); $("d20").setAttribute("aria-expanded", "true"); lire(); boite.focus({ preventScroll: true });
 }
 
 export function initDice(o) {
-  c = o; $("d20").setAttribute("aria-expanded", "false");
+  c = o; $("d20").setAttribute("aria-expanded", "false"); initVtt(enAttente);
   $("d20").onclick = () => (boite ? fermer() : ouvrir());
   dehors(ouvert, (n) => n.closest(".lance,#d20,.grp,[aria-label^='Roll ']"), fermer);
   addEventListener("keydown", (e) => { if (!boite || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === "Escape") { fermer(); $("d20").focus({ preventScroll: true }); } else if (e.key === "Enter" && !e.target.closest("button")) lancer(); else return; e.preventDefault(); });
