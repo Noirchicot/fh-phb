@@ -33,13 +33,14 @@ function ajoute(f, n = 1) {
 }
 function reprend(f) { const i = main.des.findIndex((x) => x.f === f); if (i >= 0 && !--main.des[i].n) main.des.splice(i, 1); }
 /** Un jet de la fiche entre dans la main : un test garde le d20 et ce qu'on a déjà préparé, des dégâts prennent leurs propres dés. */
-export function charge(nom, mod, des = null, bas = 0) {
-  if (des) { main = { ...neuve(), des: [], bas }; ajoute(des[1], des[0]); } else if (!a20()) main.des.unshift({ f: 20, n: 1, m: false });
+export function charge(nom, mod, des = null, bas = 0, en = []) {
+  if (des) { main = { ...neuve(), des: [], bas }; ajoute(des[1], des[0]); for (const e of en) ajoute(e.f, e.n); } else if (!a20()) main.des.unshift({ f: 20, n: 1, m: false });
   main.extras = []; main.on = new Set(); main.attente = null; main.jet = { nom, mod }; lire();
 }
 /** Ouvre le lanceur sur un jet, avec ses options. des : [nombre, faces, bonus] pour des dégâts ; sinon un test au d20. */
 export function prepare({ nom, mod = 0, des = null, bas = 0, extras = [], attente = null }) {
   main = { ...neuve(), bas, extras, attente }; if (des) { main.des = []; ajoute(des[1], des[0]); mod = des[2]; }
+  for (const x of extras) if (x.actif && x.des) { main.on.add(x); ajoute(x.des[1], x.des[0]); } // déjà comptés : on peut les ôter
   main.jet = { nom, mod }; close(); if (boite) lire(); else ouvrir();
 }
 function prend(x) {
