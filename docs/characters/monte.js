@@ -13,7 +13,10 @@ import { AB, GROUPS, groupesDe, NOMS, RANGS, evolue, incante, mod, tourDe, INCAN
 import { A_CINQ, CHOIX, COPISTES, ECOLES, EFFETS, INVOCATIONS, LIES, LIGNEES, POINTS, SAIT, SORTS_DES_DONS, entraine, optionsDe, saitDuLivre } from "./capacites.js";
 
 export const cle = (t) => t.replace(/['’]/g, "’").toLowerCase();
-const pareil = (l, n) => l.some((x) => cle(x) === cle(n)), sans = (l, m) => l.filter((x) => !pareil(m, x));
+/** Un nom de sort, comparable. Le SRD tait le nom du mage devant certains sorts, le livre le dit : c'est le même sort. */
+const DU_SRD = new Set(Object.keys(SRD).map(cle));
+const cleSort = (t) => { const p = cle(t), court = /^\p{L}+’s (.+)$/u.exec(p)?.[1]; return court && !DU_SRD.has(p) && DU_SRD.has(court) ? court : p; };
+const pareil = (l, n) => l.some((x) => cleSort(x) === cleSort(n)), sans = (l, m) => l.filter((x) => !pareil(m, x));
 const PLEIN = ["Bard", "Cleric", "Druid", "Sorcerer", "Wizard"], DEMI = ["Paladin", "Ranger"], JOUR = ["Cleric", "Druid"]; // JOUR : la liste entière, choisie chaque jour
 export const APPRENTIS = /^(Araag|Elestu)/; // Fast Learner : +2 aux niveaux 3 et 6
 const traits = (f) => f.traits.flatMap(([, l]) => l), trait = (f, n) => traits(f).find(([x]) => cle(x) === cle(n));
@@ -60,7 +63,7 @@ const duLivre = (d) => ({ l: d.level, t: d.casting_time, r: d.range.replace(/ fe
   ...(d.damage?.[0] && /^\d+d\d+$/.test(d.damage[0].dice) ? { dm: d.damage.slice(0, 2).filter((x) => /^\d+d\d+$/.test(x.dice)).map((x) => [...x.dice.split("d").map(Number), x.types[0], 0]) } : {}), k: d.school_key[0].toUpperCase() + d.school_key.slice(1), own: 1, x: d.description });
 /** La ligne d'un sort telle que la fiche l'écrit ; sans texte quand ni le SRD ni un livre ouvert ne l'a. */
 export function sortDe(nom, livres, rang = 1) {
-  const de = (o) => o[nom] || Object.entries(o).find(([n]) => cle(n) === cle(nom))?.[1], s = de(SRD); if (s) { const { de_, ...e } = s; return e; }
+  const de = (o) => o[nom] || Object.entries(o).find(([n]) => cleSort(n) === cleSort(nom))?.[1], s = de(SRD); if (s) { const { de_, ...e } = s; return e; }
   const b = de(livres.sorts); if (b?.description) return duLivre(b); const d = de(SORTS); if (d?.x) return d;
   return { l: b?.level ?? rang, t: "Action", r: "See the book", c: "", d: "See the book", x: `Neither the SRD nor a book shared in this campaign has its text. Your DM can say where ${nom} is printed.` };
 }
@@ -68,7 +71,7 @@ export function sortDe(nom, livres, rang = 1) {
 function lesSorts(listes, livres, { min = 1, max, ecoles, rituel, action } = {}) {
   const ok = (l, k, r, t) => l >= min && l <= max && (!ecoles || ecoles.includes(k)) && (!rituel || r) && (!action || /^Action/.test(t)), l = [];
   for (const [n, s] of Object.entries(SRD)) if (s.de_.some((c) => listes.includes(c)) && ok(s.l, s.k, s.rit, s.t)) l.push({ nom: n, rang: s.l, sous: [s.k, s.t, s.d.startsWith("Conc") && "Concentration", s.rit && "Ritual"].filter(Boolean).join(", "), x: s.x });
-  for (const [n, s] of Object.entries(livres.sorts)) if ((s.class_keys || []).some((c) => listes.includes(c)) && s.level >= min && s.level <= max && !l.some((x) => cle(x.nom) === cle(n)) && (s.school_key ? ok(s.level, s.school_key[0].toUpperCase() + s.school_key.slice(1), s.ritual, s.casting_time) : !(ecoles || rituel || action))) l.push({ nom: n, rang: s.level, sous: s.livre, livre: s.livre, x: s.description });
+  for (const [n, s] of Object.entries(livres.sorts)) if ((s.class_keys || []).some((c) => listes.includes(c)) && s.level >= min && s.level <= max && !l.some((x) => cleSort(x.nom) === cleSort(n)) && (s.school_key ? ok(s.level, s.school_key[0].toUpperCase() + s.school_key.slice(1), s.ritual, s.casting_time) : !(ecoles || rituel || action))) l.push({ nom: n, rang: s.level, sous: s.livre, livre: s.livre, x: s.description });
   return l.sort((x, y) => x.rang - y.rang || x.nom.localeCompare(y.nom));
 }
 
@@ -76,6 +79,12 @@ function lesSorts(listes, livres, { min = 1, max, ecoles, rituel, action } = {})
 /** @returns {string} ce qui manque ; vide quand tout y est. Ce qu'on ne sait pas lire est laissé au DM. */
 export function manque(pre, f, { lvl = f.lvl, sorcier = 0 } = {}) {
   if (!pre) return "";
+  /* un don qui en suit un autre, et les marques d'Eberron : une seule, et leurs suites */
+  const marque = traits(f).some(([n]) => /^(Mark of |Aberrant Dragonmark$)/.test(n));
+  for (const p of pre.split(/[,;] /)) {
+    if (/^Can['’]t Have Another Dragonmark/.test(p) ? marque : p === "Any Dragonmark Feat" && !marque) return p;
+    const suit = /^(?!Any |Can['’]t )(.+) Feat$/.exec(p)?.[1]; if (suit && !/ or /.test(suit) && !trait(f, suit)) return p;
+  }
   for (const p of pre.split(/[,;] (?=Level|a |[A-Z][\w ’]+(?:Feature|Training|Invocation|Tactician)|(?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma)\b)/)) {
     let m; const c = NOMS.map((n, i) => (p.includes(n) ? i : -1)).filter((i) => i >= 0);
     if ((m = /Level (\d+)\+ Warlock/.exec(p)) && sorcier < Number(m[1])) return p;
@@ -138,7 +147,7 @@ export function etapes(f, choix, livres) {
   /* caractéristiques ou don */
   const boon = a(c, "Epic Boon"), hausse = boon || a(c, ASI);
   if (hausse) {
-    liste("hausse", boon ? "Epic boon" : "Ability scores or a feat", boon ? "Or any other feat you qualify for." : "Two points in your scores, or a feat.", 1, [...(boon ? lesDons(["epic-boon"], f, livres, lvl) : []), { nom: ASI, sous: "One score by 2, or two scores by 1", x: N.dons[ASI].x }, ...lesDons(["general", "origin"], f, livres, lvl)]);
+    liste("hausse", boon ? "Epic boon" : "Ability scores or a feat", boon ? "Or any other feat you qualify for." : "Two points in your scores, or a feat.", 1, [...(boon ? lesDons(["epic-boon"], f, livres, lvl) : []), { nom: ASI, sous: "One score by 2, or two scores by 1", x: N.dons[ASI].x }, ...lesDons(["general", "origin", "dragonmark"], f, livres, lvl)]);
     const d = pris.hausse?.[0], don = d && d !== ASI && donDe(d, livres), plafond = don?.cat === "epic-boon" ? 30 : 20;
     if (d === ASI) l.push({ id: "scores", titre: "Your scores", mot: "Two points: both in one score, or one in two.", genre: "scores", n: 2, max: 20, abil: f.abil, pris: pris.scores || [], bon: (pris.scores || []).length === 2 });
     else if (don?.de?.length) liste("scores", `${d}: one score`, `Up by 1, to a maximum of ${plafond}.`, 1, don.de.map((i) => ({ nom: AB[i], sous: `${NOMS[i]}, ${f.abil[i]} to ${Math.min(plafond, f.abil[i] + 1)}`, non: f.abil[i] >= plafond ? "Already at its maximum" : d === "Resilient" && f.prof.includes(i) ? "You are proficient in this save already" : "" })));
@@ -390,9 +399,9 @@ export function monte(f0, choix, livres) {
   /* un sort de sous-classe que personne n'a sur son étagère garde au moins son rang : celui que la classe atteint ce niveau-là */
   function ecrit(n, ab) { const du = apres.flatMap((k) => sortsPrets(k, livres).filter(([, l]) => l.includes(n)).map(([q]) => rangMax({ ...k, n: q })))[0], e = sortDe(n, livres, du || 1); if (!SORTS[n]?.x || SORTS[n].x !== e.x) textes.sorts[n] = e; if (ab !== undefined && f.mag && ab !== incante(f)) f.spells.par = { ...f.spells.par, [n]: ab }; return e; }
   function apprend(n, ab, libre, seul) {
-    const sp = f.spells; sp.only ||= []; sp.free ||= {}; const e = ecrit(n, ab), charge = !seul && sp.only.find((x) => cle(x) === cle(n)); // connu par un objet seulement : il devient un vrai sort
+    const sp = f.spells; sp.only ||= []; sp.free ||= {}; const e = ecrit(n, ab), charge = !seul && sp.only.find((x) => cleSort(x) === cleSort(n)); // connu par un objet seulement : il devient un vrai sort
     if (charge) { sp.only = sp.only.filter((x) => x !== charge); sp.known.push(charge); }
-    const mien = [...sp.cantrips, ...sp.known, ...sp.only].find((x) => cle(x) === cle(n)) || n;
+    const mien = [...sp.cantrips, ...sp.known, ...sp.only].find((x) => cleSort(x) === cleSort(n)) || n;
     if (mien === n && ![...sp.cantrips, ...sp.known, ...sp.only].includes(n)) { (e.l ? (seul ? sp.only : sp.known) : sp.cantrips).push(n); if (!e.l && e.atk && e.dm && !f.att.some((a) => a.name === n)) { const i = f.att.findIndex((a) => a.ico === "unarmed"), t = tourDe(n, e, lvl, { hit: m[ab] + pb, ab }); f.att.splice(i < 0 ? f.att.length : i, 0, t); } }
     if (libre && e.l) sp.free[mien] ||= libre;
   }
