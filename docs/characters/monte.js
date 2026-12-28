@@ -10,6 +10,7 @@ import SRD from "./sorts-srd.js";
 import SORTS from "./sorts.js";
 import TRAITS from "./traits.js";
 import { AB, GROUPS, groupesDe, NOMS, RANGS, evolue, incante, mod, tourDe, INCANTE } from "./calcul.js";
+import { deLOrigine } from "./sources.js";
 import { A_CINQ, CHOIX, COPISTES, ECOLES, EFFETS, INVOCATIONS, LIES, LIGNEES, POINTS, SAIT, SORTS_DES_DONS, entraine, optionsDe, saitDuLivre } from "./capacites.js";
 
 export const cle = (t) => t.replace(/['’]/g, "’").toLowerCase();
@@ -59,8 +60,23 @@ const caracDe = (c) => (copiste(c) ? 3 : INCANTE[c.nom]);
 const compte = (c, quoi) => (c.n < 1 ? 0 : copiste(c) ? copiste(c)[quoi](c.n) : lance(c) ? ligneDe(c)[quoi] || 0 : 0);
 
 /* ── les sorts ── */
-const duLivre = (d) => ({ l: d.level, t: d.casting_time, r: d.range.replace(/ feet\b| foot\b/, " ft."), c: d.components.replace(/ \(.*/, ""), d: d.duration, ...(d.save_ability ? { s: d.save_ability.toUpperCase() } : {}), ...(d.cast_type === "attack" ? { atk: 1 } : {}), ...(d.ritual ? { rit: 1 } : {}),
-  ...(d.damage?.[0] && /^\d+d\d+$/.test(d.damage[0].dice) ? { dm: d.damage.slice(0, 2).filter((x) => /^\d+d\d+$/.test(x.dice)).map((x) => [...x.dice.split("d").map(Number), x.types[0], 0]) } : {}), k: d.school_key[0].toUpperCase() + d.school_key.slice(1), own: 1, x: d.description });
+const enDes = (dice) => (/^\d+d\d+$/.test(dice || "") ? dice.split("d").map(Number) : null);
+/* L'origine d'une ligne du livre de la campagne se lit à sa place (sources.js), pas une deuxième fois au bout du texte. */
+const sansOrigine = (d) => (d.origin ? d.description.replace(/\n\nOrigin[^\n]*$/, "") : d.description);
+const duLivre = (d) => ({ l: d.level, t: d.casting_time, r: d.range.replace(/ feet\b| foot\b/, " ft."), c: d.components, d: d.duration, ...(d.save_ability ? { s: d.save_ability.toUpperCase() } : {}), ...(d.cast_type === "attack" ? { atk: 1 } : {}), ...(d.ritual ? { rit: 1 } : {}),
+  ...(enDes(d.damage?.[0]?.dice) ? { dm: d.damage.slice(0, 2).filter((x) => enDes(x.dice)).map((x) => [...enDes(x.dice), x.types[0], 0]) } : {}), ...(enDes(d.healing?.dice) ? (d.healing.modifier ? { h: enDes(d.healing.dice) } : { de: [...enDes(d.healing.dice), "healing"] }) : {}), ...(enDes(d.extra?.dice) ? { de: [...enDes(d.extra.dice), d.extra.what] } : {}), ...(d.higher ? { up: d.higher } : {}),
+  k: d.school_key[0].toUpperCase() + d.school_key.slice(1), own: 1, ...(d.src || d.origin ? { src: d.src || deLOrigine(d.origin) } : {}), x: sansOrigine(d) });
+/** Les lignes que le livre de la campagne donne à cette fiche, à la place de ce qu'elle disait d'elles : le document gardé au serveur ne
+    bouge pas, c'est ce qu'on en montre qui suit le livre. Un druide et un clerc y trouvent aussi ce qu'ils peuvent préparer. */
+export function avecLeLivre(f, lignes) {
+  const sp = f.spells, siens = sp ? [...sp.cantrips, ...sp.known, ...(sp.only || []), ...(sp.livre || []), ...Object.keys(f.textes?.sorts || {})] : [], dons = f.traits.flatMap(([, l]) => l), t = { ...f.textes, sorts: { ...f.textes?.sorts }, traits: { ...f.textes?.traits } };
+  for (const { kind, name, line, data: d } of lignes) {
+    /* une ligne encore à écrire n'efface pas le texte qu'il avait */
+    if (kind === "spell") { const k = siens.find((n) => cle(n) === cle(name)) || name, su = line === "to write" && (t.sorts[k] || SORTS[k])?.x; t.sorts[k] = { ...duLivre(d), de_: d.class_keys, ...(su ? { x: su } : {}) }; }
+    else { const don = dons.find(([n]) => cle(n) === cle(name)); if (don) { const k = don[2]?.x || don[0]; t.traits[k] = { ...(t.traits[k] || TRAITS[k]), x: d.description, own: 1 }; } }
+  }
+  return { ...f, textes: t };
+}
 /** La ligne d'un sort telle que la fiche l'écrit ; sans texte quand ni le SRD ni un livre ouvert ne l'a. */
 export function sortDe(nom, livres, rang = 1) {
   const de = (o) => o[nom] || Object.entries(o).find(([n]) => cleSort(n) === cleSort(nom))?.[1], s = de(SRD); if (s) { const { de_, ...e } = s; return e; }
@@ -102,7 +118,7 @@ const toursADegats = (f, jet) => (f.spells?.cantrips || []).filter((n) => { cons
 
 /* ── ce que chaque don sait donner ── */
 const donDe = (nom, livres) => { const d = N.dons[nom]; if (d) return { ...d, de: d.de || (/one ability score of your choice by 1/.test(d.x) ? [0, 1, 2, 3, 4, 5] : /Increase your ([\w, ]+?) score by 1/.test(d.x) ? NOMS.map((n, i) => (/Increase your ([\w, ]+?) score by 1/.exec(d.x)[1].includes(n) ? i : -1)).filter((i) => i >= 0) : null) };
-  const b = livres.dons[nom]; return b && { cat: b.category, pre: b.prerequisite, x: b.description, own: 1, livre: b.livre, uses: b.sheet_uses, de: b.ability_increase ? b.ability_increase.from.map((k) => AB.indexOf(k.toUpperCase())) : null }; };
+  const b = livres.dons[nom]; return b && { cat: b.category, pre: b.prerequisite, x: b.description, own: 1, livre: b.origin ? "" : b.livre, uses: b.sheet_uses, de: b.ability_increase ? b.ability_increase.from.map((k) => AB.indexOf(k.toUpperCase())) : null }; };
 const ASI = "Ability Score Improvement";
 /** Les dons d'une catégorie : ceux du SRD, de Fate's Hand et des livres ouverts, avec ce qui manque pour les prendre. */
 function lesDons(cats, f, livres, lvl) {
@@ -145,6 +161,18 @@ export function etapes(f, choix, livres) {
   /* ce qui a été pris dans un livre refermé depuis (rejoue.js, comble) garde sa place parmi les options */
   const liste = (id, titre, mot, combien, options, plus = {}) => { const fermes = (pris[id] || []).filter((n) => livres.fermes?.has(cle(n)) && !options.some((o) => o.nom === n)); if (fermes.length) options = [...options, ...fermes.map((nom) => ({ nom, sous: "In a book that is closed for now" }))]; if ((combien < 1 && !plus.facultatif) || !options.length) return null; const p = (pris[id] || []).filter((n) => options.some((o) => o.nom === n)).slice(0, combien), e = { id, titre, mot, genre: "liste", n: combien, liste: options, pris: p, bon: p.length === Math.min(combien, options.filter((o) => !o.non).length), ...plus }; l.push(e); return e; };
   const s = sousDe(c, livres), caps = hors ? [] : gagne(c, livres);
+  /* Eric, 28/12 : « je ne vois pas de "manage spells" ». Un tour ou un sort changé HORS des niveaux (choix.quoi === "sorts") : un de
+     ceux qu'il sait pour un autre de la même liste, comme un niveau le permet ; le compte ne bouge pas, rien d'autre non plus. Le
+     magicien copie dans son grimoire, le clerc et le druide choisissent chaque jour : eux n'échangent que leurs tours. */
+  if (hors && choix.quoi === "sorts") {
+    if (!lance(c)) return l;
+    const deja = [...(f.spells?.cantrips || []), ...(f.spells?.known || []), ...(f.spells?.livre || []), ...(f.spells?.only || [])], prets = sortsPrets(c, livres).flatMap(([, m]) => m), cl = copiste(c) ? ["Wizard"] : [c.nom], max = rangMax(c);
+    const secrets = c.nom === "Bard" && c.n >= 10 ? ["Bard", "Cleric", "Druid", "Wizard"] : cl, de = (n) => SRD[n]?.de_ || livres.sorts[n]?.class_keys || [];
+    const oubliT = (f.spells?.cantrips || []).filter((n) => de(n).some((x) => cl.includes(x))), oubliS = c.nom === "Wizard" || JOUR.includes(c.nom) ? [] : (f.spells?.known || []).filter((n) => !pareil(prets, n) && !/^(lune|nr|smite|fe|steed)$/.test(f.spells.free?.[n] || "") && de(n).some((x) => secrets.includes(x)));
+    if (oubliT.length) liste("tours", "Cantrips", `From the ${cl[0]} list. They cost no slot.`, pris["oubli:tours"]?.length || 0, sans2(lesSorts(cl, livres, { min: 0, max: 0 }), [...deja, ...prets, ...(copiste(c)?.fixes || [])]), { oubli: { id: "oubli:tours", titre: "Swap a cantrip", liste: oubliT.map((nom) => ({ nom })), pris: pris["oubli:tours"] || [] }, facultatif: true });
+    if (oubliS.length) liste("sorts", "Spells", `Up to level ${max}, from the ${secrets.length > 1 ? "Bard, Cleric, Druid and Wizard lists" : `${secrets[0]} list`}.`, pris["oubli:sorts"]?.length || 0, sans2(lesSorts(secrets, livres, { max }), [...deja, ...prets]), { oubli: { id: "oubli:sorts", titre: "Swap a spell", liste: oubliS.map((nom) => ({ nom, sous: `Level ${sortDe(nom, livres).l}` })), pris: pris["oubli:sorts"] || [] }, facultatif: true });
+    return l;
+  }
   /* un don hors des niveaux : lui, la caractéristique qu'il monte, ses sorts, ses points ; rien de ce qu'un niveau fait choisir */
   if (hors) {
     liste("hausse", "A feat", "Outside of your levels: a gift, a boon, a reward.", 1, lesDons(["origin", "general", "dragonmark", "fighting-style", "epic-boon"], f, livres, lvl));
@@ -329,8 +357,8 @@ export function monte(f0, choix, livres) {
     pose(sous ? dejaSous || titreSous : c.nom, nom, [`${c.nom} ${c.n}${act(o)}`, opt || suite?.[0] || lunaire].filter(Boolean).join(", "), t, o, b && 1);
     EFFETS[nom]?.(f, x, opt); if (opt) EFFETS[opt]?.(f, x);
   }
-  if (c.n === 3 && s?.vide) pose(titreSous, `${s.nom}, level 3`, `${c.nom} 3`, `Its features are not on the shelf yet: read them in the ${s.de || "book"}${s.page ? `, page ${s.page}` : ""}.`, {}, 1);
-  else if (s?.vide && ligneDe(c).f.some((x) => /Subclass feature/i.test(x))) pose(dejaSous || titreSous, `${s.nom}, level ${c.n}`, `${c.nom} ${c.n}`, `Its features are not on the shelf yet: read them in the ${s.de || "book"}${s.page ? `, page ${s.page}` : ""}.`, {}, 1);
+  if (c.n === 3 && s?.vide) pose(titreSous, `${s.nom}, level 3`, `${c.nom} 3`, `Its features are not on the shelf yet: read them in ${s.de || "its book"}${s.page ? `, page ${s.page}` : ""}.`, {}, 1);
+  else if (s?.vide && ligneDe(c).f.some((x) => /Subclass feature/i.test(x))) pose(dejaSous || titreSous, `${s.nom}, level ${c.n}`, `${c.nom} ${c.n}`, `Its features are not on the shelf yet: read them in ${s.de || "its book"}${s.page ? `, page ${s.page}` : ""}.`, {}, 1);
   /* ce qu'il avait déjà grandit : par différence, pour garder ce que la fiche avait en propre */
   const ressource = ([cleR, nom, max, sr = 0, strip], v) => {
     const r = f.res.find((r) => r.k === cleR) || f.res.find((r) => cle(r.n) === cle(nom));
@@ -363,6 +391,12 @@ export function monte(f0, choix, livres) {
     f.mag ||= { dc: 8 + pb + m[i], hit: pb + m[i], mod: m[i], ab: i }; f.mag.slots = emplacements(apres);
     if (p) [f.mag.pact, f.mag.pactNiv] = ligneDe(p).pacte; else if (v) Object.assign(f.mag, { pact: pb, pactNiv: rangMax(v), pactLong: 1 });
     f.spells ||= { cantrips: [], known: [], only: [], free: {} }; for (const [q, v] of [["cantrips", []], ["known", []], ["only", []], ["free", {}]]) f.spells[q] ||= v;
+  }
+  /* un tour ou un sort changé hors des niveaux : celui qui part, celui qui vient */
+  if (hors && choix.quoi === "sorts" && lance(c) && f.spells) {
+    const sp = f.spells, ab = caracDe(c);
+    for (const [o, q] of [["oubli:tours", "cantrips"], ["oubli:sorts", "known"]]) for (const n of pris[o] || []) { sp[q] = sp[q].filter((x) => x !== n); if (q === "cantrips") f.att = f.att.filter((a) => a.name !== n); }
+    for (const n of [...(pris.tours || []), ...(pris.sorts || [])]) apprend(n, ab);
   }
   if (lance(c) && !hors) {
     const sp = f.spells, ab = caracDe(c);

@@ -9,6 +9,7 @@ import SRD from "./sorts-srd.js";
 import { AB, NOMS, evolue, mod, vivant } from "./calcul.js";
 import { APPRENTIS, classes, classesOuvertes, cible, cle, etapes, maitrise, monte, prochainDon, rangsPris, sortDe, MOTS, RANG } from "./monte.js";
 import ARCANES from "./arcanes.js";
+import { deLOrigine, mot, sourceDuLivre } from "./sources.js";
 import { DES, potency, slots as nbDes } from "./destinee.js";
 
 const sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n), rnd = (f) => (crypto.getRandomValues(new Uint32Array(1))[0] % f) + 1;
@@ -17,15 +18,20 @@ const sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n), rnd = (f) => (crypto.getR
    La page n'a que leurs noms ; une ligne entière ne vient qu'une fois choisie, et reste avec l'état de jeu (S.livres). Elle
    est redemandée quand le livre a changé de version : une ligne complétée depuis arrive ainsi chez qui l'avait déjà prise. */
 const COTE = { feat: "dons", spell: "sorts", subclass: "sous" }, vides = () => ({ dons: {}, sorts: {}, sous: {} });
+/* Le livre de la campagne n'est l'origine de rien : il dit d'où vient chacune de ses lignes. */
+const cite = (src) => ({ livre: src.code === "?" ? src.nom : mot(src), src });
+const deQuelLivre = (x, b) => cite(x.origin ? deLOrigine(x.origin) : sourceDuLivre(b.id, b.name));
 /** @param {{livres: {id:string,name:string}[], etagere: (chemin:string)=>Promise<{ok:boolean,body:object}>}} porte */
 export function rayon({ livres, etagere }, garde) {
-  const L = vides(), relit = (x) => (x.description ? Object.assign(x, { description: sansHeroic(x.description) }) : x); for (const q of Object.keys(L)) for (const [n, x] of Object.entries(garde?.[q] || {})) L[q][n] = relit({ ...x });
+  const L = vides(), relit = (x) => (x.description ? Object.assign(x, { description: sansHeroic(x.description) }) : x); for (const q of Object.keys(L)) for (const [n, x] of Object.entries(garde?.[q] || {})) L[q][n] = relit({ ...x, ...(x.idLivre ? cite(x.src || sourceDuLivre(x.idLivre, x.livre)) : {}) });
   const versionDe = (id) => livres.find((b) => b.id === id)?.version || null, vieille = (x) => x.lue && x.ligne && livres.some((b) => b.id === x.idLivre) && versionDe(x.idLivre) !== (x.version || null);
+  /* prise dans un livre refermé depuis : si un livre ouvert porte le même nom (son adaptation), c'est lui qui parle */
+  const refermee = (x) => x.idLivre && !livres.some((b) => b.id === x.idLivre);
   const demande = (chemin) => etagere(chemin).then((r) => (r?.ok ? r.body : null), () => null); let ouvert = null;
   const ligne = (n) => [L.dons, L.sorts, L.sous].map((o) => o[n] || Object.entries(o).find(([x]) => cle(x) === cle(n))?.[1]).find(Boolean);
   return { L, perime: () => Object.values(L).some((o) => Object.values(o).some(vieille)),
-    ouvre: () => (ouvert ||= Promise.all(livres.map(async (b) => { for (const x of (await demande(`/${encodeURIComponent(b.id)}`))?.lines || []) if (COTE[x.kind]) L[COTE[x.kind]][x.name] ||= { ...x, ligne: x.id, idLivre: b.id, livre: b.name.replace(/ \(\d+\)$/, "") }; }))),
-    lis: (noms) => Promise.all([...new Set(noms)].map(ligne).filter((x) => x && (!x.lue || vieille(x)) && x.ligne).map(async (x) => { const r = await demande(`/${encodeURIComponent(x.idLivre)}/${encodeURIComponent(x.ligne)}`); if (r) relit(Object.assign(x, r.data, { livre: x.livre, version: versionDe(x.idLivre), lue: true })); })),
+    ouvre: () => (ouvert ||= Promise.all(livres.map(async (b) => { for (const x of (await demande(`/${encodeURIComponent(b.id)}`))?.lines || []) if (COTE[x.kind]) { const o = L[COTE[x.kind]]; if (!o[x.name] || refermee(o[x.name])) o[x.name] = { ...x, ligne: x.id, idLivre: b.id, ...deQuelLivre(x, b) }; } }))),
+    lis: (noms) => Promise.all([...new Set(noms)].map(ligne).filter((x) => x && (!x.lue || vieille(x)) && x.ligne).map(async (x) => { const r = await demande(`/${encodeURIComponent(x.idLivre)}/${encodeURIComponent(x.ligne)}`); if (r) relit(Object.assign(x, r.data, { livre: x.livre, src: x.src, version: versionDe(x.idLivre), lue: true })); })),
     lues: () => Object.fromEntries(Object.entries(L).map(([q, o]) => [q, Object.fromEntries(Object.entries(o).filter(([, x]) => x.lue))])) };
 }
 /* un nom pris dans un livre qu'on ne voit plus (refermé, serveur muet) reste acquis : il garde sa place, sans son texte */
@@ -33,7 +39,7 @@ const srd = new Set(Object.keys(SRD).map(cle));
 function comble(j, L) {
   const l = { dons: { ...L.dons }, sorts: { ...L.sorts }, sous: { ...L.sous } }, a = (o, n) => Object.keys(o).some((x) => cle(x) === cle(n)), livre = "a book that is closed for now"; l.fermes = new Set();
   const ferme = (o, nom, x) => { o[nom] = { livre, ...x }; l.fermes.add(cle(nom)); };
-  for (const n of [...Object.values(j.niveaux), ...j.evenements.filter((e) => e.feat)]) for (const [id, noms] of Object.entries(n.pris)) for (const nom of noms) {
+  for (const n of [...Object.values(j.niveaux), ...j.evenements.filter((e) => e.feat || e.spells)]) for (const [id, noms] of Object.entries(n.pris)) for (const nom of noms) {
     const q = id.split(":")[0];
     if (q === "sous") { if (!a(l.sous, nom) && !Object.values(N.classes).some((k) => k.sous.some(([x]) => cle(x) === cle(nom)))) ferme(l.sous, nom, { class_keys: [n.classe], features: [] }); }
     else if (["hausse", "lecon", "style"].includes(q)) { if (!a(l.dons, nom) && !a(N.dons, nom) && !/^(Druidic|Blessed) Warrior$/.test(nom)) ferme(l.dons, nom, { category: q === "style" ? "fighting-style" : q === "lecon" ? "origin" : "general", description: "Its text is in a book that is closed for now.", ...(q === "hausse" && n.pris.scores ? { ability_increase: { from: n.pris.scores } } : {}) }); }
@@ -43,7 +49,7 @@ function comble(j, L) {
 }
 
 /* ── un niveau ── */
-const choixDe = (n) => { const jet = n.des[N.classes[n.classe]?.de]; return { classe: n.classe, pris: structuredClone(n.pris), points: { ...n.points }, pv: n.pv === "fixed" ? null : n.pv === "die" && jet ? jet : undefined, ...(n.hors ? { hors: true, note: n.note || "" } : {}) }; };
+const choixDe = (n) => { const jet = n.des[N.classes[n.classe]?.de]; return { classe: n.classe, pris: structuredClone(n.pris), points: { ...n.points }, pv: n.pv === "fixed" ? null : n.pv === "die" && jet ? jet : undefined, ...(n.hors ? { hors: true, note: n.note || "", ...(n.quoi ? { quoi: n.quoi } : {}) } : {}) }; };
 /** Ce qu'un choix d'avant rend caduc s'efface : une étape qui n'existe plus, un nom qui n'y est plus offert. */
 function propre(f, c, L) {
   if (!classeOk(f, c.classe, c.hors)) return c;
@@ -77,7 +83,12 @@ function retire(f0, e) {
   if (res && !f.traits.some(([, l]) => l.some((x) => x[2]?.res === res))) f.res = f.res.filter((r) => r.k !== res);
   return f;
 }
-const arrive = (f, l, L) => l.reduce((x, e) => (e.feat ? prend(x, e, L) : e.drop ? retire(x, e) : hausse(x, e)), f);
+/* Eric, 28/12 : « je ne vois pas de "manage spells" ». Un tour ou un sort changé hors des niveaux se rejoue de même (monte.js,
+   choix.quoi === "sorts") ; si celui qui devait partir n'est plus là, ou si la classe n'y est plus, rien ne bouge. */
+const sortsHors = (e) => ({ classe: e.spells, hors: true, quoi: "sorts", note: e.note || "", pris: structuredClone(e.pris || {}), points: {} });
+const aChange = (c) => Boolean(c.pris["oubli:tours"]?.length || c.pris["oubli:sorts"]?.length);
+const echange = (f, e, L) => { if (!classeOk(f, e.spells, true)) return f; const c = propre(f, sortsHors(e), L); return !aChange(c) || manque(f, c, L).length ? f : monte(f, c, L).fiche; };
+const arrive = (f, l, L) => l.reduce((x, e) => (e.feat ? prend(x, e, L) : e.spells ? echange(x, e, L) : e.drop ? retire(x, e) : hausse(x, e)), f);
 /** Les dons de la fiche, pour Evolution. */
 export const donsDe = (f) => f.traits.filter(([t]) => DONS.test(t)).flatMap(([, l]) => l.map(([nom, sous]) => ({ nom, sous: sous || "" })));
 /* Eric, 28/12, Modify my character : « Changer mon arcane, changer mon nombre d'awakenings (+1 à mon score) ». Le Score est fait du
@@ -105,7 +116,7 @@ export function rejoue(base, j, livres) {
   if (f.lvl > base.lvl) for (const n of duJour(f, L)) if (L.sorts[n].description && !f.textes.sorts[n]?.de_) f.textes.sorts[n] = { ...sortDe(n, L), de_: L.sorts[n].class_keys };
   return { fiche: f, prets, hausses };
 }
-const nomsPris = (j) => [...Object.values(j.niveaux), ...j.evenements.filter((e) => e.feat)].flatMap((n) => Object.values(n.pris).flat()), nomsDe = (f) => (f.spells ? [...f.spells.cantrips, ...f.spells.known, ...(f.spells.only || []), ...(f.spells.livre || [])] : []);
+const nomsPris = (j) => [...Object.values(j.niveaux), ...j.evenements.filter((e) => e.feat || e.spells)].flatMap((n) => Object.values(n.pris).flat()), nomsDe = (f) => (f.spells ? [...f.spells.cantrips, ...f.spells.known, ...(f.spells.only || []), ...(f.spells.livre || [])] : []);
 const marqueDe = (doc, livres) => { let h = 5381; for (const c of JSON.stringify([livres.map((b) => [b.id, b.version || null]), choixDuJournal(lisJournal(doc))])) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h; };
 /** La fiche d'un document et de ses niveaux gagnés. `garde` : les lignes de livre déjà venues (S.livres) ; rien n'est redemandé tant que
     ni le journal ni les livres ouverts ne changent. */
@@ -212,9 +223,13 @@ export async function montee(p) {
        `apporte` : ce que le niveau change avec les choix déjà faits, dès qu'il a une classe ; `vu` : il l'a lu ; `rouvert` : un niveau déjà gagné, qu'on reprend. */
     const apporte = ok ? { ...resume(), pv: c.pv !== undefined } : null;
     return { nom: doc.name, lvl: f.lvl, cls: f.cls, sub: f.sub, rules: f.rules || "fh", vers, cours: Boolean(n?.classe), classe: ok ? { nom: k.nom, n: k.n, sous: k.sous || "" } : null,
-      apporte, vu: Boolean(n?.classe) && signee(n, "vu"), rouvert: Boolean(n?.ouvert), hors: Boolean(don), dons: lesDons(), retires: j.evenements.map((e, k) => ({ k, nom: e.drop })).filter((x) => x.nom),
+      apporte, vu: Boolean(n?.classe) && signee(n, "vu"), rouvert: Boolean(n?.ouvert), hors: Boolean(don), dons: lesDons(),
+      /* Eric, 28/12, « manage spells » : `echange`, la classe dont on change un sort en ce moment ; `echangeables`, les classes qui ont un tour
+         ou un sort à changer, et ce qu'elles permettent ; `echanges`, ceux déjà faits hors des niveaux (ils se défont) */
+      echange: don?.quoi === "sorts" ? don.classe : null, echangeables: don || n?.classe ? [] : echangeables(),
+      echanges: j.evenements.map((e, k) => ({ k, classe: e.spells, n: e.at, part: [...(e.pris?.["oubli:tours"] || []), ...(e.pris?.["oubli:sorts"] || [])], vient: [...(e.pris?.tours || []), ...(e.pris?.sorts || [])] })).filter((x) => x.classe), retires: j.evenements.map((e, k) => ({ k, nom: e.drop })).filter((x) => x.nom),
       classes: { siennes: siennes.map((c) => ({ ...c, plein: c.n >= 20, moins: dernierDe(c.nom) })), autres: autres.map((c) => ({ ...c, donne: N.classes[c.nom].multi || "" })) },
-      etapes: l, attend: ok ? [...new Set(l.filter((e) => e.attend).map((e) => e.ou))] : n?.classe ? ["class"] : [], pret: Boolean(ok) && !trous.length,
+      etapes: l, attend: ok ? [...new Set(l.filter((e) => e.attend).map((e) => e.ou))] : n?.classe ? ["class"] : [], pret: Boolean(ok) && !trous.length && !(don?.quoi === "sorts" && !aChange(c)),
       resume: apporte && !trous.length ? apporte : null, base: base.lvl, avant: Boolean(base.avant) && j.fait <= base.lvl, fait: j.fait,
       niveaux: Object.entries(j.niveaux).filter(([n, x]) => Number(n) <= j.fait && Number(n) <= f.lvl && x.classe).map(([n, x]) => ({ n: Number(n), classe: x.classe, sous: x.pris.sous?.[0] || "", don: ditDon(x.pris) })),
       caracs: NOMS.map((nom, i) => ({ nom, clef: AB[i], score: f.abil[i], mod: mod(f.abil[i]), porte: vivant(f, p.boites).abil[i], depart: base.abil[i], niveaux: hausses.filter((h) => h.i === i).map(({ n, plus, don }) => ({ n, plus, ...(don ? { don } : {}) })),
@@ -228,9 +243,13 @@ export async function montee(p) {
     return donsDe(f).map((d) => { const k = j.evenements.findIndex((e) => e.feat && cle(e.feat) === cle(d.nom)), n = k < 0 && duNiveau(d.nom); return { ...d, ...(k >= 0 ? { k } : n ? { n: Number(n) } : deBase.has(cle(d.nom)) ? { base: true } : {}) }; });
   }
   const occupe = () => (brouillon()?.classe ? "Finish or drop what you started first." : "");
+  const echangeables = () => classes(f).map((k) => ({ classe: k.nom, quoi: etapes(f, sortsHors({ spells: k.nom }), L).map((e) => e.oubli.titre) })).filter((x) => x.quoi.length);
   const GESTES = {
     /** Eric, 28/12 : « Ajouter enlever des feats ». Commencer un don hors des niveaux ; `defait` le lâche, `confirme` l'écrit. */
     don({ note } = {}) { if (occupe()) return occupe(); don = { ...niveauVide(), classe: classes(f)[0].nom, hors: true, note: String(note || "").trim().slice(0, 200) }; },
+    /** Eric, 28/12, « manage spells » : commencer l'échange d'un tour ou d'un sort de cette classe, hors des niveaux ; `defait` le lâche,
+        `confirme` l'écrit. */
+    sorts({ classe } = {}) { if (occupe()) return occupe(); if (!echangeables().some((x) => x.classe === classe)) return "This class has no cantrip or spell to change."; don = { ...niveauVide(), classe, hors: true, quoi: "sorts", note: "" }; },
     /** retirer un don venu avec la fiche de départ ; celui d'un niveau se change en rouvrant ce niveau */
     lache({ nom }) {
       if (occupe()) return occupe(); const d = lesDons().find((x) => cle(x.nom) === cle(nom)); if (!d) return "This feat is not on the sheet.";
@@ -238,7 +257,7 @@ export async function montee(p) {
       j.evenements.push({ drop: d.nom, at: f.lvl, note: "" }); refais();
     },
     /** changer de classe repart de zéro ; un dé de vie lancé, lui, reste lancé */
-    classe: ({ classe }) => { if (don) return "A feat has no class to choose."; const n = brouillon(); if (n?.classe === classe) return; j.niveaux[f.lvl + 1] = { ...niveauVide(n?.des), classe, ouvert: Boolean(n?.ouvert) }; const de = N.classes[classe]?.de; if (n?.des[de]) mets({ pv: "die" }); },
+    classe: ({ classe }) => { if (don) return don.quoi === "sorts" ? "A spell change has no class to choose." : "A feat has no class to choose."; const n = brouillon(); if (n?.classe === classe) return; j.niveaux[f.lvl + 1] = { ...niveauVide(n?.des), classe, ouvert: Boolean(n?.ouvert) }; const de = N.classes[classe]?.de; if (n?.des[de]) mets({ pv: "die" }); },
     async pose({ id, noms }) { touche(id, id.replace(/^oubli:/, ""), ...(id === "hausse" ? ["scores", ...(don ? ["vu"] : [])] : [])); const n = brouillon(); mets({ pris: { ...n.pris, [id]: noms } }); if (id === "hausse") { const { scores, ...reste } = brouillon().pris; mets({ pris: reste }); } await r.lis(noms); refais(); const x = brouillon(); if (x?.classe) mets({ pris: propre(f, choixDe(x), L).pris }); },
     points({ nom, rangs }) { touche("points"); const { [nom]: _, ...reste } = brouillon().points; mets({ points: rangs ? { ...reste, [nom]: rangs } : reste }); },
     signe({ id }) { touche(); const n = brouillon(); mets({ vus: [...new Set([...n.vus, id])] }); },
@@ -248,7 +267,8 @@ export async function montee(p) {
     },
     async confirme() {
       const n = brouillon(), c = propre(f, choixDe(n), L); if (manque(f, c, L).length) return "Something is still to choose.";
-      if (don) { await r.lis([...nomsDe(monte(f, c, L).fiche)]); j.evenements.push({ feat: c.pris.hausse[0], at: f.lvl, note: don.note, pris: c.pris, points: c.points }); don = null; return void refais(); }
+      if (don?.quoi === "sorts" && !aChange(c)) return "Nothing leaves yet: drag one you know to Leaves.";
+      if (don) { await r.lis([...nomsDe(monte(f, c, L).fiche)]); j.evenements.push(don.quoi === "sorts" ? { spells: c.classe, at: f.lvl, note: don.note, pris: c.pris } : { feat: c.pris.hausse[0], at: f.lvl, note: don.note, pris: c.pris, points: c.points }); don = null; return void refais(); }
       await r.lis([...nomsDe(monte(f, c, L).fiche)]); mets({ pris: c.pris, points: c.points, ouvert: false, vus: [] }); j.fait = Math.max(j.fait, f.lvl + 1); avantDeRouvrir = null; refais();
     },
     /** rouvrir un niveau gagné pour en changer les choix ; ceux d'après restent écrits, et reviennent quand il est validé */
@@ -294,7 +314,7 @@ export async function montee(p) {
     /** Le texte d'une option, dans nos mots ou ceux du SRD. */
     async texte({ id, nom }) {
       await r.lis([nom]); const e = brouillon()?.classe && etapes(f, propre(f, choixDe(brouillon()), L), L).flatMap((e) => (e.oubli ? [e, { id: e.oubli.id, liste: e.oubli.liste }] : [e])).find((e) => e.id === id), o = e?.liste?.find((o) => o.nom === nom), b = r.L.sorts[nom] || r.L.dons[nom] || r.L.sous[nom];
-      return { titre: nom, sous: o?.sous || "", x: b?.description || (b?.features?.length ? b.features.filter((x) => x.level === 3).map((x) => `${x.name}. ${x.text}`).join("\n\n") : b?.lue ? `Its features are not on the shelf yet: read them in the ${b.livre}, page ${b.page}.` : "") || o?.x || SRD[nom]?.x || "" };
+      return { titre: nom, sous: o?.sous || "", x: b?.description || (b?.features?.length ? b.features.filter((x) => x.level === 3).map((x) => `${x.name}. ${x.text}`).join("\n\n") : b?.lue ? `Its features are not on the shelf yet: read them in ${b.livre}, page ${b.page}.` : "") || o?.x || SRD[nom]?.x || "" };
     },
     /** La création a changé sous les niveaux : on les rejoue. */
     change(d, b) { doc = d; base = b; refais(); }, choix: () => choixDuJournal(j), doc: () => avecJournal(doc, j), livres: () => r.lues() };

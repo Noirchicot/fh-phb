@@ -71,7 +71,44 @@
 .at.so{grid-template-columns:minmax(0,1fr) 74px 56px 106px;min-height:52px}.at.so .dm{display:block}.at.so .dm .r{width:100%}.at.so .r{height:40px}
 .at.vit,.trs>.vit{background:color-mix(in srgb,var(--a) 13%,transparent);box-shadow:inset 2.5px 0 0 var(--a)}.at.vit .nm,.trs>.vit .nw{padding-left:9px}
 .dm .r .enc{width:16px;height:16px}
-.prep{display:flex;align-items:center;justify-content:space-between;flex:none;font-size:var(--t1)}
+.prep{display:flex;align-items:stretch;gap:6px;flex:none;height:44px;font-size:var(--t1)}
+/* les trois nombres du lanceur, en petit : le mot au-dessus, le nombre dessous ; Spell attack est un bouton, il se lance */
+.prep .stat,.prep .r{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 9px;min-width:44px}
+.prep .stat .lb,.prep .r .lb{font-size:12px;letter-spacing:.03em}.prep .stat b,.prep .r b{font:400 21px/1 var(--titre);font-variant-numeric:lining-nums}
+.prep .stat b i,.prep .r b i{font-style:normal;font-size:.8em;color:var(--soft);margin-right:1px}
+.prep .combien{flex:1;min-width:0;align-self:center;text-align:right;line-height:1.15;color:var(--soft)}.prep .combien b{color:var(--text)}
+.prep .btn{flex:none;align-self:center}
+/* la ligne d'un sort dit ses composantes en court, après ce qu'il coûte : « Action, Conc. · V, S, M* » */
+.at.so .comp{white-space:nowrap}
+/* la rangée des niveaux est une glissière : le doigt y glisse sans que la page bouge, une bulle dit le niveau sous lui */
+.fil.rgs{touch-action:pan-y;-webkit-user-select:none;user-select:none}.fil.rgs[data-glisse]{cursor:ew-resize}.fil.rgs[data-glisse] button:not([aria-pressed=true]):active{background:transparent}
+.bulle-rang{position:fixed;z-index:90;transform:translate(-50%,calc(-100% - 8px));padding:6px 11px;border-radius:var(--c);background:var(--text);color:var(--fond);font:600 14px/1 Inter,-apple-system,sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+/* les raccourcis des niveaux de sorts : jusqu'à douze boutons sur un téléphone, serrés, chacun de la même largeur */
+.tri-sorts{display:flex;flex-direction:column;gap:6px;flex:none}
+/* la recherche, puis l'action, l'école, la source, sur une ligne. Un choix fait se voit comme un bouton pressé. */
+.cherche{display:flex;gap:4px;flex:none}
+.cherche input,.cherche select{box-sizing:border-box;height:38px;min-width:0;margin:0;border:1.2px solid var(--fin);border-radius:var(--c);background:transparent;color:var(--text);appearance:none;-webkit-appearance:none}
+.cherche input{flex:1.25 1 0;padding:0 10px;font:500 16px Inter,-apple-system,sans-serif}.cherche input::placeholder{color:var(--faible)}
+/* le choix est dessiné ici, flèche comprise : sous Safari, l'habit du système ne peignait pas le mot d'un choix pressé */
+.cherche select{flex:1 1 0;padding:0 20px 0 8px;font:400 15px/1 var(--titre);letter-spacing:.02em;color:var(--soft);text-overflow:ellipsis;
+  background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 11px center/5px 5px no-repeat,linear-gradient(135deg,currentColor 50%,transparent 50%) right 6px center/5px 5px no-repeat}
+.cherche select[data-actif]{background-color:var(--text);color:var(--fond);border-color:transparent}
+/* ce qui se dit par oui ou par non (la concentration, le rituel, la zone, le toucher, la distance) est un bouton : un toucher le
+   presse, un autre le relâche. Ils suivent le champ, sur sa ligne ; les trois menus ont la ligne d'après. */
+.cherche .bascule{flex:none;box-sizing:border-box;height:38px;padding:0 9px;border:1.2px solid var(--fin);border-radius:var(--c);font:400 15px/1 var(--titre);letter-spacing:.02em;color:var(--soft)}
+.cherche .bascule[aria-pressed=true]{background:var(--text);color:var(--fond);border-color:transparent}.cherche .bascule:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+/* la recherche se replie d'un bouton, au bout de la ligne des niveaux ; repliée, un point dit qu'un filtre joue encore */
+.outils{display:flex;flex-direction:column;gap:6px;flex:none}.outils[hidden]{display:none}
+.rang-tete{display:flex;gap:4px;flex:none}.rang-tete .fil{flex:1 1 0;min-width:0}
+.loupe{flex:none;position:relative;width:40px;height:40px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--fin);color:var(--soft);
+  --loupe:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.6 15.6 21 21'/%3E%3C/svg%3E")}
+.loupe::before{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;background:currentColor;-webkit-mask:var(--loupe) center/contain no-repeat;mask:var(--loupe) center/contain no-repeat}
+.loupe[aria-expanded=true]{background:color-mix(in srgb,var(--text) 12%,transparent);color:var(--text)}
+.loupe[aria-expanded=false][data-actif]::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--a)}
+.loupe:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+.cherche input:focus,.cherche select:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+.note .lien{font:inherit;color:var(--text);text-decoration:underline;font-style:normal}
+.fil.rgs{gap:4px}.fil.rgs button{flex:1 1 0;min-width:0;padding:0 2px}.fil.rgs button:first-child,.fil.rgs button:nth-child(n+12){flex:1.6 1 0}
 .opt.pris{box-shadow:inset 0 0 0 1.6px var(--encre);background:color-mix(in srgb,var(--encre) 9%,transparent)}
 /* les capacités : deux colonnes ; celles qui se comptent prennent la ligne */
 .trs{grid-template-columns:1fr 1fr;column-gap:18px}.trs>.large{grid-column:1/3;order:-1}
@@ -162,3 +199,17 @@
 .lc-la{align-items:center}.lc-la .lc-o{display:flex;align-items:center;gap:8px}.lc-la .lc-o small{margin:0;font-size:17px}
 .d20{position:relative}
 .d20[data-vtt]::after{content:attr(data-vtt);position:absolute;top:-3px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--ambre);color:var(--noir);font:700 12px/19px Inter,sans-serif;text-align:center}
+/* ── le livre de la campagne (livre.js) ── */
+.pastille{display:inline-block;min-width:22px;margin-left:7px;padding:0 6px;border-radius:11px;background:#efe4cd;color:#17130d;font:600 13px/22px Inter,sans-serif;text-align:center;vertical-align:2px}
+.au-livre{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px;font-size:14.5px;color:var(--text)}.au-livre .btn{height:44px;padding:0 18px;background:var(--voile)}
+.a-elles{margin-top:28px}.deux{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 26px}.deux .btn{height:48px;padding:0 24px;background:var(--voile)}
+.accueil .tomes .lc-o{text-align:left;background:var(--voile)}.sigles{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 28px;margin:0;padding:10px 16px;border-radius:6px;background:var(--voile);font-size:15.5px;line-height:1.5}.sigles div{display:flex;gap:12px;padding:3px 0}.sigles dt{flex:none;width:3.1em;font-weight:700}.sigles dd{margin:0}.livres b i{margin-left:11px;font:400 15px/1.3 Inter,sans-serif;letter-spacing:0;color:var(--soft)}.accueil .tomes small{color:var(--text)}.origine{color:var(--encre2)}
+.pop .champ select,.pop .champ textarea{display:block;box-sizing:border-box;width:100%;margin-top:5px;padding:0 13px;border:0;border-radius:var(--c);background:color-mix(in srgb,#fff 34%,transparent);box-shadow:inset 0 0 0 1.2px var(--case);color:var(--encre);font:500 17px Inter,-apple-system,sans-serif}
+.pop .champ select{height:48px}.pop .champ textarea{padding:10px 13px;line-height:1.4;resize:vertical}.pop .champ select:focus,.pop .champ textarea:focus{outline:2px solid var(--encre);outline-offset:1px}
+[data-lum=nuit] .pop .champ select,[data-lum=nuit] .pop .champ textarea{background:color-mix(in srgb,#fff 9%,transparent)}[data-lum=nuit] .pop .champ option{background:#221c14;color:#f1e7d3}
+.ecrit .paire{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.ecrit .paire .champ:nth-child(5){grid-column:1/-1}.ecrit .ajout{align-items:flex-end}.ecrit .ajout .voies{margin:0}@media(max-width:480px){.ecrit .champ input,.ecrit .champ select{padding:0 10px;font-size:16px}}.ecrit .ajout .lc-o{height:48px}.ecrit .voies .lc-o{font-size:16px;padding:4px 11px}.ecrit .champ{margin-top:11px}
+/* Safari garde sa plaque blanche sous un menu tant qu'on ne la lui retire pas */
+.pop .champ select{-webkit-appearance:none;appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%232a1c10' stroke-width='1.8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+[data-lum=nuit] .pop .champ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23f1e7d3' stroke-width='1.8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+/* l'avis de la lune (absente, dominante) a sa ligne, la troisième */
+.at.so .nm small.sous-le-ciel{display:block}.at.so:has(.sous-le-ciel){padding-block:5px}

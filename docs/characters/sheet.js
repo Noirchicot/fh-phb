@@ -10,7 +10,7 @@ import { D, initDestiny, paintDestiny, restDestiny, restCourt, twiceBorn, parRep
 import { gearScreen, paintGear } from "./gear.js";
 import { G, initGear } from "./coffre.js";
 import { initHP, fermer } from "./hitpoints.js";
-import { porte, carteCampagne, gardePortrait, enclume, mesPersos } from "./campagne.js";
+import { porte, carteCampagne, gardePortrait, enclume, mesPersos, gererLesSorts } from "./campagne.js";
 import { initDice, fermer as fermerDes } from "./dice.js";
 import { initInspiration, jet } from "./inspiration.js";
 import { d20, damage, fmt, num, dit, token, optTest, optAttaque, optDegats, office, enMots } from "./jets.js";
@@ -142,7 +142,7 @@ const attack = (a) => { const dm = a.dmg?.map((d) => rage(a, d)); return avec(el
     : el("button", { cls: "r", "aria-label": `${plat(a)} ${a.type} damage`, title: a.type, on: () => show(a.name, a.type + " damage", plat(a), []) }, String(plat(a)), glyph(a.type)))), () => card(weaponCard(a))); };
 const pips = (n, spent, set, what) => Array.from({ length: n }, (_, i) => el("button", { cls: "pip", "aria-pressed": String(i >= n - spent), "aria-label": `${what} ${i + 1}, ${i >= n - spent ? "spent" : "ready"}`, on: () => { set(i >= n - spent ? spent - 1 : spent + 1); page(); } }));
 const PAGES = {
-  Spells: () => pageSorts({ glyph, pips, redessiner }),
+  Spells: () => pageSorts({ glyph, pips, redessiner, gerer: gererLesSorts }),
   Skills: () => { const col = (...g) => el("div", {}, g.map((i) => [el("h2", {}, GROUPES()[i][0]), groupe(i).map(skillRow)])); return [passives(), el("div", { cls: "tout" }, col(0, 1), col(2, 3, 4))]; },
   Traits: pageTraits,
   Actions: () => {
@@ -161,7 +161,9 @@ function page() {
     const { droite, gauche } = gearScreen({ attaque: (n) => F.att.find((x) => x.name === n), carte: weaponCard, redessiner, chiffres, grand, surVoisine: (v) => { S.sat = v; arrange(); } });
     p.replaceChildren(droite); $("sat").replaceChildren(gauche); return paintGear();
   }
-  p.replaceChildren(el("section", { cls: "p pan" }, el("div", { cls: "rouleau" }, PAGES[t]())));
+  /* ce qu'une page marque `data-tete` reste au-dessus de ce qui défile (les raccourcis des niveaux de sorts) */
+  const tout = PAGES[t]().flat(9).filter((x) => x != null && x !== false), tete = tout.filter((x) => x.dataset?.tete);
+  p.replaceChildren(el("section", { cls: "p pan" }, tete, el("div", { cls: "rouleau" }, tout.filter((x) => !tete.includes(x)))));
   if (keep) p.querySelector(".rouleau").scrollTop = keep;
 }
 
