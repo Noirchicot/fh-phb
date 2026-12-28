@@ -240,13 +240,25 @@ export function poigneesDeLaSection(sections, rang) {
   if (!s) return { editer: false, effacer: false, reculer: false, avancer: false };
   return { editer: s.renommable !== false, effacer: s.fige !== true, reculer: rang > 0, avancer: rang < liste.length - 1 };
 }
+export function motDeLaSection(s) {
+  if (!s) return "";
+  if (typeof s.mot === "string") return s.mot;
+  const fige = s.fige === true, sansNom = s.renommable === false;
+  const quoi = s.party === true ? "Shared by the whole party."
+    : s.depot === true || fige ? "Where everything lands."
+    : s.dehors === true ? "Kept away, on a horse or in a chest. It never weighs on you."
+    : "Carried on you. It counts in Encumbrance.";
+  const refus = fige && sansNom ? (s.party === true ? " It can only be moved." : " It cannot be renamed or deleted.")
+    : fige ? " It cannot be deleted." : sansNom ? " It cannot be renamed." : "";
+  return quoi + refus;
+}
 function notice(options) {
   const n = el("div", "sac-notice");
   n.dataset.organe = "notice";
   n.setAttribute("role", "group");
   n.setAttribute("aria-label", "Edit sections");
   const poignee = (clef, mot, aide, faire, eteinte) => {
-    const b = bouton("sac-poignee", mot, aide, faire);
+    const b = bouton("bouton gear-porte sac-poignee", mot, aide, faire);
     b.dataset.organe = clef;
     if (eteinte) b.disabled = true;
     return b;
@@ -254,14 +266,15 @@ function notice(options) {
   const bouge = (sens) => options.surDeplacerSection && options.surDeplacerSection(sens);
   const permis = poigneesDeLaSection(options.sections, options.section | 0);
   const poignees = {
-    editer: poignee("editer", "/", "Rename this section",
+    editer: poignee("editer", "Rename", "Rename this section",
       () => options.surEditer && options.surEditer(), !permis.editer),
-    effacer: poignee("effacer", "\u00d7", "Delete this section",
-      () => options.surSupprimer && options.surSupprimer(), !permis.effacer),
     reculer: poignee("reculer", "\u2190", "Move this section left", () => bouge(-1), !permis.reculer),
-    avancer: poignee("avancer", "\u2192", "Move this section right", () => bouge(1), !permis.avancer)
+    avancer: poignee("avancer", "\u2192", "Move this section right", () => bouge(1), !permis.avancer),
+    effacer: poignee("effacer", "Delete", "Delete this section",
+      () => options.surSupprimer && options.surSupprimer(), !permis.effacer)
   };
-  n.append(poignees.editer, poignees.effacer, poignees.reculer, poignees.avancer);
+  if (options.renommage === true) poignees.editer.dataset.on = "true";
+  n.append(poignees.editer, poignees.reculer, poignees.avancer, poignees.effacer);
   for (const [clef, ou, quoi, genre, aide] of [
     ["ajout-sac", "Backpack", "Storage", "sac", "New backpack section"],
     ["ajout-dehors", "Other", "Storage", "dehors", "New section outside the backpack"],
@@ -276,67 +289,17 @@ function notice(options) {
     n.append(b);
   }
   if (options.interrupteur) n.append(options.interrupteur);
-  n.append(encart(options));
+  const sections = Array.isArray(options.sections) ? options.sections : [];
+  const mot = el("p", "sac-encart", motDeLaSection(sections[options.section | 0]));
+  mot.dataset.organe = "encart";
+  mot.setAttribute("aria-live", "polite");
+  n.append(mot);
   const suivre = (rang) => {
     const p = poigneesDeLaSection(options.sections, rang);
     for (const clef of Object.keys(poignees)) poignees[clef].disabled = !p[clef];
+    mot.textContent = motDeLaSection(sections[rang]);
   };
   return { noeud: n, suivre };
-}
-function encart(options) {
-  const e = el("div", "sac-encart");
-  e.dataset.organe = "encart";
-  const ligne = (signes, texte) => {
-    const li = el("li");
-    const boite = el("span", "sac-notice-signes");
-    for (const [clef, signe] of signes) {
-      const s2 = el("span", "sac-notice-signe", signe);
-      s2.dataset.signe = clef;
-      boite.append(s2);
-    }
-    li.append(boite, el("span", "sac-notice-quoi", texte));
-    return li;
-  };
-  const liste = el("ul", "sac-notice-liste");
-  liste.append(
-    ligne([["editer", "/"]], "Rename it: type to replace the name, or tap in it to fix a letter."),
-    ligne([["effacer", "\u00d7"]], "Delete it once it is empty. Five sections or fewer: clears the name."),
-    ligne([["reculer", "\u2190"], ["avancer", "\u2192"]], "Move it one place left\u2026 or one place right."),
-  );
-  e.append(el("p", "sac-encart-titre", "Editing your sections"), liste);
-  const deux = el("dl", "sac-encart-deux");
-  deux.append(
-    el("dt", "", "Backpack + Storage"),
-    el("dd", "", "A new section you carry. What you put there weighs on you: it is counted in Encumbrance."),
-    el("dt", "", "Other + Storage"),
-    el("dd", "", "A place away from you \u2014 your horse, a chest in the manor, a room at the inn. "
-      + "Its contents never weigh on you and never count in Encumbrance; they are listed apart, under Other."),
-    el("dt", "", "Backpack + Dropdown"),
-    el("dd", "", "Where Send drops things, in order and without sorting. When one is full, the next one fills "
-      + "\u2014 and a new one appears when they all are."),
-  );
-  e.append(deux);
-  const sections = options.sections || [];
-  const lesDeux = el("dl", "sac-encart-figees");
-  for (const x of sections.filter((y) => y && y.fige === true)) {
-    lesDeux.append(el("dt", "", x.nom), el("dd", "",
-      x.party === true
-        ? "The whole party reaches into this one. It is not yours alone, so it cannot be "
-          + "deleted or renamed \u2014 you can only move it in the order."
-        : "Where everything lands. Anything sent to the backpack without a chosen section "
-          + "arrives here, so it has to exist: it cannot be deleted."));
-  }
-  if (lesDeux.childNodes.length) e.append(lesDeux);
-  const nommer = (l) => l.map((x) => x.nom).join(", ");
-  const sansEffacer = sections.filter((x) => x && x.fige === true);
-  const sansRenommer = sections.filter((x) => x && x.renommable === false);
-  const phrases = [];
-  if (sansEffacer.length) phrases.push(`${nommer(sansEffacer)} cannot be deleted`);
-  if (sansRenommer.length) phrases.push(`${nommer(sansRenommer)} cannot be renamed`);
-  e.append(el("p", "sac-encart-fige",
-    phrases.length ? `${phrases.join(" \u00b7 ")} \u2014 a greyed handle refuses that action.`
-                   : "Every section here can be moved, renamed and deleted."));
-  return e;
 }
 function tuner(sens, options, pisteNoeud) {
   const pousse = () => {
