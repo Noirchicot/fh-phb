@@ -172,15 +172,34 @@ function joueurs() {
   return [el("div", { cls: "fichets" }, chez.players.map((p) => fiche(p.name, p.code, [["Campaigns", p.campaigns.map((c) => campagne(c)?.title).join(", ") || "None yet"], ["Characters", `${alui(p.id).length} of ${chez.max}${alui(p.id).length ? ": " + alui(p.id).map((s) => s.name).join(", ") : ""}`]], btn("Change", "", () => regleJoueur(p)))),
     el("button", { cls: "fichet neuf", on: () => regleJoueur(null) }, el("i", {}, "+"), el("b", {}, "New player")))];
 }
+/* Eric, 28/12 : « il faut attribuer les livres à la table. Et attribuer des livres à la campagne. » La table, c'est toutes ses
+   campagnes d'un geste ; dessous, chaque campagne à part. La première ligne fait la même chose pour tous les livres. */
+const tient = (c, ids) => ids.every((id) => c.books.some((x) => x.id === id));
+/* l'un après l'autre : deux touchers rapides ne se répondent pas l'un à l'autre */
+let enCours = Promise.resolve();
+const donne = (ids, codes) => { enCours = enCours.then(async () => {
+  const ouvre = !codes.every((code) => tient(campagne(code), ids));
+  for (const code of codes) if (!ouvre || !tient(campagne(code), ids)) {
+    const siens = campagne(code).books.map((x) => x.id).filter((id) => !ids.includes(id)), r = await demande("PUT", `/campaigns/${encodeURIComponent(code)}`, { books: ouvre ? [...siens, ...ids] : siens });
+    if (!r.ok) return peins(r.body.error); chez = r.body;
+  }
+  peins();
+}); };
 function livres() {
-  const bascule = (c, b) => { const ids = c.books.map((x) => x.id); geste("PUT", `/campaigns/${encodeURIComponent(c.code)}`, { books: ids.includes(b.id) ? ids.filter((x) => x !== b.id) : [...ids, b.id] }); };
-  return [el("p", { cls: "libre" }, "The SRD and Fate’s Hand are open to everyone. Touch a campaign to share a book with its players, touch it again to close it."),
-    chez.available.length ? el("ul", { cls: "p lignes livres" }, chez.available.map((b) => el("li", {}, el("span", {}, el("b", {}, b.name), el("small", {}, ((n) => (n ? `Shared with ${pluriel(n, "campaign")}` : "Only you can see it"))(chez.campaigns.filter((c) => c.books.some((x) => x.id === b.id)).length))),
-      el("div", { cls: "voies" }, chez.campaigns.map((c) => { const mis = c.books.some((x) => x.id === b.id); return el("button", { cls: "lc-o", role: "switch", "aria-checked": String(mis), "aria-pressed": String(mis), "aria-label": `Share ${b.name} with ${c.title}`, on: () => bascule(c, b) }, c.title); }))))) : el("p", { cls: "libre" }, "The book shelf does not answer for now. Nothing changed for your players.")];
+  const tous = chez.available.map((b) => b.id), cs = chez.campaigns;
+  if (!tous.length) return [el("p", { cls: "libre" }, "The book shelf does not answer for now. Nothing changed for your players.")];
+  if (!cs.length) return [el("p", { cls: "libre" }, "Create a campaign first, on the Campaigns page: a book opens to the players of a campaign.")];
+  const porte = (mot, dit, ids, chezQui, cls = "") => { const mis = chezQui.every((c) => tient(c, ids)); return el("button", { cls: "lc-o" + cls, role: "switch", "aria-checked": String(mis), "aria-pressed": String(mis), "aria-label": dit, on: () => donne(ids, chezQui.map((c) => c.code)) }, mot); };
+  const ligne = (nom, sous, ids, dit, cls = "") => el("li", { cls }, el("span", {}, el("b", {}, nom), el("small", {}, sous)),
+    el("div", { cls: "voies" }, cs.length > 1 && porte("Whole table", `Share ${dit} with the whole table`, ids, cs, " or"), cs.map((c) => porte(c.title, `Share ${dit} with ${c.title}`, ids, [c]))));
+  const ou = (n) => (n === 0 ? "Closed: only you can see it" : n === cs.length ? (n > 1 ? "Open to the whole table" : "Open to its players") : `Open in ${pluriel(n, "campaign")} of ${cs.length}`);
+  return [el("p", { cls: "libre" }, `Touch to open a book${cs.length > 1 ? " to the whole table, or to one campaign" : " to a campaign"}, touch again to close it. The SRD and Fate’s Hand are open to everyone.`),
+    el("ul", { cls: "p lignes livres" }, tous.length > 1 && ligne("All your books", `${chez.available.filter((b) => cs.some((c) => tient(c, [b.id]))).length} of ${tous.length} open somewhere`, tous, "all your books", "tous"),
+      chez.available.map((b) => ligne(b.name, ou(cs.filter((c) => tient(c, [b.id])).length), [b.id], b.name)))];
 }
 /* Les fenêtres du DM : rien ne part avant Save. `d` est le brouillon, repris tel quel quand le serveur refuse. */
 const bascule = (l, v) => (l.includes(v) ? l.filter((x) => x !== v) : [...l, v]);
-function regleCampagne(c, d = c ? { title: c.title, joinCode: c.joinCode, rules: c.rules, players: c.players, books: c.books.map((b) => b.id), byName: c.byName } : { title: "", joinCode: "", rules: "fh", players: [], books: [] }, faute = "") {
+function regleCampagne(c, d = c ? { title: c.title, joinCode: c.joinCode, rules: c.rules, players: c.players, books: c.books.map((b) => b.id), byName: c.byName } : { title: "", joinCode: "", rules: "fh", players: [], books: chez.campaigns.length ? chez.available.map((b) => b.id).filter((id) => chez.campaigns.every((x) => tient(x, [id]))) : [] }, faute = "") {
   const [nom, ln] = champ("Name", { maxlength: 60, value: d.title }), [code, lc] = champ("Campaign code", { maxlength: 24, value: d.joinCode, autocapitalize: "characters" }, "Letters, digits and dashes. The builder asks for it.");
   const garde = (plus) => ({ ...d, title: nom.value, joinCode: code.value, ...plus }), encore = (plus, mot) => regleCampagne(c, garde(plus), mot);
   const hors = c ? vivants().filter((s) => s.campaign === c.code && s.rules !== d.rules).map((s) => s.name) : [];
