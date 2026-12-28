@@ -71,9 +71,15 @@ function caracArme(abil, a) { return a.ico === "ranged" ? 1 : /Finesse/.test(a.n
 /* ── ce que vaut un objet ── */
 /** Le nom dit tout : « Longsword +1 », « Flame Tongue, Longsword », « Shield, second ».
     @returns {{base:string, arme?:object, armure?:object, bouclier:boolean, plus:number, magie?:object, at?:number, rare:boolean}} */
+/** Le builder écrit « Belt of Giant Strength (Hill) », le SRD « Belt of Hill Giant Strength » : le même objet. */
+export const autreNom = (nom) => { const m = /^(\w+) of (.+) \((\w+)[^()]*\)$/.exec(nom); return m ? `${m[1]} of ${m[3]} ${m[2]}` : nom; };
+/** Un objet crafté dans le builder ou dans Wares : « Longsword +1 (Flame Tongue) », la base, son bonus, puis ses pouvoirs. */
+const CRAFTE = /^(.+?)(?: \+(\d))? \(([^()]+)\)$/;
 export function fait(o) {
-  const entier = o.nom.replace(/, second$/, ""), [, nom, n] = /^(.*?)(?:,? \+(\d))?$/.exec(entier), i = nom.lastIndexOf(", "), tete = i > 0 ? nom.slice(0, i) : nom, b = A.baties[nom] || A.baties[tete];
-  const base = b?.base || (i > 0 && A.baties[tete] ? nom.slice(i + 2) : nom), magie = A.magie[nom];
+  const entier = o.nom.replace(/, second$/, ""), c = CRAFTE.exec(entier), pouvoirs = c && (A.armes[c[1]] || A.armures[c[1]] || c[1] === "Shield") ? c[3].split(", ").map((p) => A.baties[p]) : null;
+  if (pouvoirs?.every(Boolean)) return { base: c[1], arme: A.armes[c[1]], armure: A.armures[c[1]], bouclier: c[1] === "Shield", plus: Math.max(Number(c[2] || 0), ...pouvoirs.map((p) => p.plus || 0)), magie: undefined, at: pouvoirs.some((p) => p.at) ? 1 : undefined, rare: true };
+  const [, nom, n] = /^(.*?)(?:,? \+(\d))?$/.exec(entier), i = nom.lastIndexOf(", "), tete = i > 0 ? nom.slice(0, i) : nom, b = A.baties[nom] || A.baties[tete];
+  const base = b?.base || (i > 0 && A.baties[tete] ? nom.slice(i + 2) : nom), magie = A.magie[nom] || A.magie[autreNom(nom)];
   return { base, arme: A.armes[base], armure: A.armures[base] || A.armures[base + " Armor"], bouclier: base === "Shield", plus: Number(n || 0) + (b?.plus || 0), magie, at: b?.at || magie?.at, rare: Boolean(b || magie || n) };
 }
 const agit = (o, x = fait(o)) => !x.at || o.attuned; // un objet qui demande l'harmonisation ne donne rien sans elle

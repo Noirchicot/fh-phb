@@ -7,6 +7,7 @@ import { peutPayer, payerAvecMonnaie, enCuivre } from "./monnaie.js";
 import { reserve, table } from "./transport.js";
 import OBJETS from "./objets.js";
 import A from "./arsenal.js";
+import { ouvrirLAtelier, articleCrafte } from "./atelier.js";
 
 export const PIECES = [["pp", "PP", "Platinum", 10], ["gp", "GP", "Gold", 1], ["sp", "SP", "Silver", 0.1], ["cp", "CP", "Copper", 0.01]];
 /** boites : ce qu'il porte ; col : l'objet dans le collecteur de Gear, colDe : la case d'où il vient ; bourse : la page où elle
@@ -61,7 +62,7 @@ export function rendre() {
 
 /* ── la boutique : lue une fois, quand on ouvre l'équipement ── */
 let B = null, demande = null;
-export const boutique = () => (demande ||= import("./boutique.js").then((m) => (B = m.default)));
+export const boutique = () => (demande ||= import("./boutique.js").then((m) => { B = m.default; ouvrirLAtelier(B); return B; }));
 const cherche = (n) => B?.objets[n] && n;
 /** L'article qu'un nom désigne : « Iron Pot » est « Pot, Iron », « Studded Leather » est « Studded Leather Armor ». */
 export function nomDArticle(nom) {
@@ -69,12 +70,15 @@ export function nomDArticle(nom) {
   const n = nom.replace(/, second$/, "").replace(/’|'/g, "’"), x = fait({ nom: n }), i = n.lastIndexOf(", "), mots = n.split(" ");
   return cherche(n) || (x.plus && !A.baties[n] ? cherche(x.bouclier ? "Shield, +1, +2, or +3" : x.arme ? "Weapon, +1, +2, or +3" : x.armure ? "Armor, +1, +2, or +3" : n.replace(/ \+\d$/, ", +1, +2, or +3")) : null) || cherche(n + " Armor") || (mots.length === 2 && cherche(`${mots[1]}, ${mots[0]}`)) || (i > 0 && cherche(n.slice(0, i))) || Object.keys(B.objets).find((k) => B.objets[k].v?.some(([v]) => v === "=" + n || (mots.length < 3 && v === n))) || null;
 }
-export const article = (nom) => { const n = nomDArticle(nom); return n ? B.objets[n] : null; };
+/** Un objet crafté (« Longsword +1 (Flame Tongue) », « Belt of Giant Strength (Hill) ») n'est pas au catalogue : son article se
+    compose de sa recette, avec les règles de craft du builder. */
+export const article = (nom) => { const c = B && articleCrafte(nom.replace(/, second$/, "")); if (c) return c; const n = nomDArticle(nom); return n ? B.objets[n] : null; };
 export const rayons = () => B.rayons;
 /** Les bases possibles d'un article bâti sur une arme ou une armure. */
 export const basesDe = (a) => (!a.bases ? [] : a.bases === "armes" ? Object.keys(A.armes) : a.bases === "melee" ? Object.keys(A.armes).filter((n) => !A.armes[n].loin) : a.bases === "armures" ? Object.keys(A.armures) : a.bases);
 /** Ce que vaut un objet possédé, en cuivre ; null quand rien ne le dit. */
 export function valeur(nom) {
+  const c = B && articleCrafte(nom.replace(/, second$/, "")); if (c) return c.prix == null ? null : c.prix / (c.lot || 1);
   const a = article(nom); if (!a) return null;
   const x = fait({ nom }), base = a.m && (x.arme || x.armure || x.bouclier) ? B.objets[nomDArticle(x.base)]?.prix || 0 : 0;
   if (a.plus) return x.plus ? a.plus[x.plus - 1] + base : null;
@@ -117,9 +121,10 @@ export async function lireCommun() {
   return commun.lu;
 }
 export async function deposer(o) {
-  try { const r = await reserve("POST", "", { name: o.nom, qty: Math.min(999, o.qte), note: `From ${F.nom}`, kind: "other", subtype: "equipment", owner: null }); if (!r.ok) return false; commun.items.push(r.body.item); return true; } catch { return false; }
+  try { const r = await reserve("POST", "", { name: o.nom, qty: Math.min(999, o.qte), note: o.note || `From ${F.nom}`, kind: "other", subtype: "equipment", owner: null }); if (!r.ok) return false; commun.items.push(r.body.item); return true; } catch { return false; }
 }
-/** Prendre au sac commun : le serveur retire d'abord, pour que deux joueurs ne prennent pas le même objet. */
+/** Prendre au sac commun : le serveur retire d'abord, pour que deux joueurs ne prennent pas le même objet.
+    Un objet fabriqué garde le nom de qui l'a fait. */
 export async function reprendre(i) {
-  try { const r = await reserve("DELETE", "/" + i.id); commun.items = commun.items.filter((x) => x.id !== i.id); if (!r.ok) return false; ranger({ nom: i.name, qte: i.qty || 1, equipped: false, attuned: false, locked: false }); return true; } catch { return false; }
+  try { const r = await reserve("DELETE", "/" + i.id); commun.items = commun.items.filter((x) => x.id !== i.id); if (!r.ok) return false; ranger({ nom: i.name, qte: i.qty || 1, equipped: false, attuned: false, locked: false, ...(/^Crafted by /.test(i.note || "") ? { note: i.note } : {}) }); return true; } catch { return false; }
 }

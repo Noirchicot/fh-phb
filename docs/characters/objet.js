@@ -1,7 +1,7 @@
 /* La carte d'un objet, la même sur Gear, Pack et Wares, et les gestes qui valent partout : le boire, le vendre, l'acheter. */
 import { el, card, close, btn, prose, avis } from "./ui.js";
 import { F, S, essaie } from "./etat.js";
-import { fait, attaqueDe } from "./calcul.js";
+import { fait, attaqueDe, autreNom } from "./calcul.js";
 import { damage } from "./jets.js";
 import { annoncerLEcart } from "./monnaie.js";
 import { G, article, texteDe, valeur, poidsDe, lb, direPrix, peut, payer, encaisser, recevoir, retirer, deposer, porter, sePorte, aUnCommun, basesDe } from "./coffre.js";
@@ -28,7 +28,7 @@ export function carteObjet(o, { neuf = false, sous } = {}) {
   const c = arme ? ctx.carte(arme) : { ink: dessin(nom, x), body: [], facts: [], log: true, acts: [btn("Close", "", close)] }, protege = x.armure || x.bouclier || x.magie?.ac || x.magie?.base;
   const faits = [...c.facts, x.armure && !arme && ["Armor Class", armureDe(x.armure)], x.bouclier && ["Shield", `+${2 + x.plus}`], neuf && protege && ["On you", `AC ${avecLui(o, x)}, now ${F.ac}`], a?.m && !/Varies/.test(a.m) && ["Rarity", a.m], (a?.at || x.at) && ["Attunement", o.attuned ? "Yes" : "Required"],
     v != null && [neuf ? "Price" : "Worth", direPrix(v * (neuf ? a?.lot || 1 : 1)) + (neuf && a?.lot > 1 ? ` for ${a.lot}` : "")], p && ["Weight", lb(p * (neuf ? a?.lot || 1 : 1))], o.qte > 1 && ["Quantity", o.qte]].filter(Boolean);
-  const corps = [...(t ? prose(t) : []), ...c.body.filter(Boolean), a?.dedans && el("p", {}, el("b", {}, "Inside."), " ", a.dedans.map(([n, q]) => (q > 1 ? `${n} ×${q}` : n)).join(", ") + "."), x.armure?.str && el("p", {}, `Asks for Strength ${x.armure.str}, or Speed drops by 10 feet.`), x.armure?.stealth && el("p", {}, "Disadvantage on Stealth checks.")].filter(Boolean);
+  const corps = [...(t ? prose(t) : []), ...c.body.filter(Boolean), o.note && el("p", {}, el("b", {}, o.note + ".")), a?.dedans && el("p", {}, el("b", {}, "Inside."), " ", a.dedans.map(([n, q]) => (q > 1 ? `${n} ×${q}` : n)).join(", ") + "."), x.armure?.str && el("p", {}, `Asks for Strength ${x.armure.str}, or Speed drops by 10 feet.`), x.armure?.stealth && el("p", {}, "Disadvantage on Stealth checks.")].filter(Boolean);
   return { ...c, title: o.nom, sub: sous || c.sub || (x.armure ? `${x.armure.cat} armor` : x.bouclier ? "Shield" : a?.m || x.magie ? "Magic item" : a ? "Gear" : "Personal item"), facts: faits,
     body: corps.length ? corps : [el("p", {}, a ? "Everyday gear: the DM decides what it can do in a scene." : "No rules text for this one. Ask the DM if it does something special.")], acts: neuf ? c.acts.slice(-1) : c.acts };
 }
@@ -42,13 +42,14 @@ function combien(n, max, dit) {
 }
 
 /* ── ce qu'on fait de ce qu'on a ── */
-const estBu = (o) => SOINS[o.nom] || article(o.nom)?.boire;
+const soin = (o) => SOINS[o.nom] || SOINS[autreNom(o.nom)];
+const estBu = (o) => soin(o) || article(o.nom)?.boire;
 export function boire(o, apres) {
-  const s = SOINS[o.nom]; retirer(o, 1); close(); apres?.();
+  const s = soin(o); retirer(o, 1); close(); apres?.();
   if (s) { S.hp = Math.min(F.max, S.hp + damage(o.nom, s, "healing")); ctx.redessiner(); }
   else { ctx.repeindre(); avis({ ico: "ico-heal", titre: `${o.nom}, used`, sous: "One less in the pack" }); }
 }
-export const motBoire = (o) => { const s = SOINS[o.nom]; return s ? `Drink it, ${s[0]}d${s[1]} + ${s[2]}` : estBu(o) ? "Use it now" : null; };
+export const motBoire = (o) => { const s = soin(o); return s ? `Drink it, ${s[0]}d${s[1]} + ${s[2]}` : estBu(o) ? "Use it now" : null; };
 /** L'équipement se revend la moitié de son prix ; le DM peut toujours en décider autrement, la bourse s'écrit à la main. */
 export function vendre(o, retire = (n) => retirer(o, n)) {
   const v = valeur(o.nom); if (v == null) return refus("No known price", `Nothing in the shop says what ${o.nom} is worth. Agree on a price with the DM, then write it in the purse.`);
@@ -76,7 +77,7 @@ export function preciser(nom, suite) {
   card({ title: nom, sub: "Which one?", body: [b, n].filter(Boolean), acts: [btn("Choose", "ok", () => suite(a.plus ? `${b ? lu(b) : bases[0] || court} +${lu(n)}` : `${nom}, ${lu(b)}`)), btn("Cancel", "", close)] });
 }
 export const prixNeuf = (nom) => { const v = valeur(nom); return v == null ? null : Math.round(v * (article(nom)?.lot || 1)); };
-const arrive = { backpack: "in the backpack", gear: "on you", sol: "on the ground", party: "in the party bag" };
+export const arrive = { backpack: "in the backpack", gear: "on you", sol: "on the ground", party: "in the party bag" };
 /** Livre un achat déjà payé, là où il doit aller. */
 export async function livrer(nom, n, dest) {
   if (dest === "party" && aUnCommun() && !article(nom)?.dedans && (await deposer({ nom, qte: n * (article(nom)?.lot || 1) }))) return "party";
