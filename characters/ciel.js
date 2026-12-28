@@ -10,6 +10,7 @@ import { avec } from "./menu.js";
 import { envoyer } from "./gamelog.js";
 import { carteSort } from "./page-sorts.js";
 import SORTS from "./sorts.js";
+import ECOLE, { PROBABLE } from "./ecoles.js";
 import TRAITS from "./traits.js";
 
 const TRAIT = "The sky is the limit";
@@ -28,8 +29,14 @@ const sienne = () => { const t = F.traits.flatMap(([, l]) => l).find(([n]) => n 
 const et = (l) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} and ${l.at(-1)}`);
 
 /* ── ce que le ciel change à un sort ── */
-/** L'école d'un sort ; quelques sorts hors du SRD n'en portent pas : on la choisit une fois sur leur carte. */
-export const ecoleDe = (n) => SORTS[n]?.k || S.ecoles?.[n] || null;
+/* « Tasha's Hideous Laughter » : l'apostrophe varie, et le SRD tait le nom du mage. La page est publique : ecoles.js ne garde qu'une
+   empreinte de chaque nom (FNV-1a, la même que dans outils/ecoles.mjs), jamais un nom hors du SRD */
+export const empreinte = (n) => { let h = 0x811c9dc5; for (const c of n.replace(/['’]/g, "’").toLowerCase()) h = Math.imul(h ^ c.codePointAt(0), 0x01000193); return (h >>> 0).toString(36); };
+const PAR_NOM = new Map(Object.entries(ECOLE).flatMap(([k, l]) => l.split(" ").map((e) => [e, k])));
+/** L'école qu'un sort porte, ou que son nom donne ; rien pour un sort maison. */
+export const ecoleSure = (n) => SORTS[n]?.k || PAR_NOM.get(empreinte(n)) || PAR_NOM.get(empreinte(n.replace(/^\p{L}+['’]s /u, ""))) || null;
+/** L'école d'un sort ; celle d'un sort maison se choisit une fois sur sa carte. */
+export const ecoleDe = (n) => ecoleSure(n) || S.ecoles?.[n] || PROBABLE[empreinte(n)] || null;
 /** @returns {null | {lune:string, etat:"absent"|"present"|"dominant", dc:number, rabais:number}} rien : pas de Moonkeeper, pas de ciel, pas d'école, ou un sort que l'objet lance lui-même */
 export function cielDe(n) {
   const r = veilleur() && jour(), i = r ? LUNES.findIndex((l) => l.ecoles.includes(ecoleDe(n))) : -1; if (i < 0 || F.spells.free?.[n] === "staff") return null;
@@ -66,7 +73,7 @@ function effets() {
   return [clos.length ? [el("h4", {}, "Closed today"), el("p", { cls: "aide" }, "Arcana DC 10 + spell level to cast. A failure keeps the slot."), clos.map((i) => cartel(i, et(LUNES[i].ecoles), jetons(i, true)))] : null,
     forts.length ? [el("h4", {}, "Stronger today"), el("p", { cls: "aide" }, "Sorcery Point costs tied to these schools are reduced by 1."), forts.map((i) => cartel(i, et(LUNES[i].ecoles), jetons(i)))] : null,
     !clos.length && !forts.length ? el("p", {}, "All eight schools are open. Nothing changes for your spells today.") : null,
-    clos.length && sans.length ? el("p", { cls: "aide" }, `${et(sans)} ${sans.length > 1 ? "have" : "has"} no school on this sheet: open the spell to choose it.`) : null].flat(9).filter(Boolean);
+    clos.length && sans.length ? [el("h4", {}, "School to choose"), el("div", { cls: "jts" }, sans.map((n) => el("button", { on: () => carteSort(n) }, n)))] : null].flat(9).filter(Boolean);
 }
 /* une lune touchée : ce qu'elle fait, et son nombre qui se corrige (un dé lancé à la table, un ciel que le DM impose) */
 function detail(i) {
