@@ -64,12 +64,30 @@ export const SAIT = {
   Wizard: { "Arcane Recovery": () => ({ r: une("ar", "Arcane Recovery") }), Overchannel: () => ({}) }
 };
 
-/** La même chose, lue dans la ligne d'un livre : { action, uses: {max, recharge}, damage, healing }. */
+/** La même chose, lue dans la ligne d'un livre.
+    action ; uses: { max: { fixed | ability | proficiency | by_level }, recharge, short: ce qu'un repos court rend } ;
+    costs: ce que l'usage dépense (COUTS), price: combien ; damage: [{ dice, by_level, count, plus, flat, types, again }],
+    healing: { …, self: pour lui seul }, roll: { …, what } pour un dé qui ne blesse ni ne soigne.
+    dice : « 2d8 », « d6 », ou le dé de sa classe (DE_CLASSE) ; again : relancé les tours suivants sans rien dépenser. */
+const COUTS = { "bardic-inspiration": "bardic", "channel-divinity": "cd", focus: "focus", indomitable: "indom", "sorcery-points": "sp", "wild-shape": "ws", "psionic-energy": "l-psionic-power" };
+const DE_CLASSE = { "bardic-inspiration": (x) => x.t.dit["Bardic die"], "martial-arts": (x) => x.t.dit["Martial arts"], "psionic-energy": (x) => (x.n >= 17 ? "d12" : x.n >= 11 ? "d10" : x.n >= 5 ? "d8" : "d6") };
+const CARACS = ["str", "dex", "con", "int", "wis", "cha"], auNiveau = (t, n) => Object.entries(t || {}).filter(([de]) => Number(de) <= n).pop()?.[1];
+const plusDuLivre = (p, x) => (p === "level" ? x.n : p === "half-level" ? Math.floor(x.n / 2) : p ? Math.max(...[p].flat().map((c) => x.m[CARACS.indexOf(c)])) : 0);
+function desDuLivre(d, x) {
+  const mot = auNiveau(d.by_level, x.n) || d.dice, [nombre, faces] = /^\d*d\d+$/i.test(DE_CLASSE[mot]?.(x) || mot) ? des(DE_CLASSE[mot]?.(x) || mot) : [], c = d.count;
+  return faces && [c?.ability ? Math.max(c.min || 1, x.m[CARACS.indexOf(c.ability)]) : c || nombre, faces, plusDuLivre(d.plus, x) + (d.flat || 0)];
+}
 export function saitDuLivre(f, cle, x) {
-  const u = f.uses, m = u?.max || {}, AB = ["str", "dex", "con", "int", "wis", "cha"], palier = m.by_level && Object.entries(m.by_level).filter(([n]) => Number(n) <= x.n).pop();
-  const max = u && (palier ? Number(palier[1]) : m.fixed || (m.proficiency ? m.proficiency * x.pb : m.ability ? Math.max(m.min || 1, x.m[AB.indexOf(m.ability)]) : 1)), d = f.damage?.[0], coup = d && /^(\d+)d(\d+)$/.exec(d.dice);
-  const act = { bonus: B, reaction: R, action: A, magic: A }[f.action];
-  return { o: { ...(act ? { a: act } : {}), ...(coup ? { roll: [Number(coup[1]), Number(coup[2]), d.plus === "half-level" ? Math.floor(x.n / 2) : 0, `${d.types.map((t) => t[0].toUpperCase() + t.slice(1)).join(" or ")} damage`] } : {}) }, ...(max ? { r: [cle, f.name, max, u.recharge === "short" ? max : 0, ...(max < 5 ? [f.name] : [])] } : {}) };
+  const u = f.uses, m = u?.max || {}, max = u && (auNiveau(m.by_level, x.n) || m.fixed || (m.proficiency ? m.proficiency * x.pb : m.ability ? Math.max(m.min || 1, x.m[CARACS.indexOf(m.ability)]) : 1));
+  const d = f.roll || f.damage?.[0] || f.healing, coup = d && desDuLivre(d, x), cout = COUTS[f.costs], prix = f.price || 1, o = {};
+  const act = { bonus: B, reaction: R, action: A, magic: A }[f.action], types = f.damage?.[0]?.types?.map((t) => t[0].toUpperCase() + t.slice(1));
+  if (act) o.a = act;
+  if (coup && d.self) o.heal = coup;
+  else if (coup) o.roll = [...coup, d.what || (types ? `${types.length > 2 ? types.slice(0, -1).join(", ") + " or " + types.at(-1) : types.join(" or ")} damage${f.healing ? ", or healing" : ""}` : "healing")];
+  if (coup && d.again) o.encore = 1;
+  /* ce qu'il dépense : le compteur de la classe, ou en plus de sa propre limite */
+  if (cout && max) o.aussi = [cout, prix]; else if (cout) Object.assign(o, { res: cout }, prix > 1 ? { cout: prix } : {});
+  return { o, ...(max ? { r: [cle, f.name, max, u.recharge === "short" ? max : u.short || 0, ...(max < 5 ? [f.name] : [])] } : {}) };
 }
 
 /* ── les capacités qui demandent de choisir une de leurs options ── */

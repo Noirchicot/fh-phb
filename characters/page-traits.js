@@ -12,14 +12,18 @@ export const tous = () => F.traits.flatMap(([, l]) => l);
 
 function carte([n, sub, o = {}]) {
   const titre = n;
-  const t = TRAITS[o.x || n], r = o.res && uses(o.res), reste = r && left(o.res), prix = o.cout || 1, fait = (f) => () => { f(); close(); outils.redessiner(); }, acts = [];
+  const t = TRAITS[o.x || n], r = o.res && uses(o.res), prix = o.cout || 1, aussi = o.aussi && uses(o.aussi[0]) ? o.aussi : null, reste = r && left(o.res), court = r && (reste < prix || (aussi && left(aussi[0]) < aussi[1])), paie = () => { if (r) spend(o.res, prix); if (aussi) spend(...aussi); }, fait = (f) => () => { f(); close(); outils.redessiner(); }, acts = [];
   if (o.rend) { const [k, n] = o.rend, u = uses(k); acts.push(btn(`Use it, up to ${n} ${u.n} back`, "ok", fait(() => { if (r) spend(o.res); if (o.roll) S.hp = Math.min(F.max, S.hp + damage(titre, o.roll.slice(0, 3), "healing")); S.used[k] = Math.max(0, spent(k) - n); }), r && !reste)); }
   else if (o.rage) acts.push(S.rage ? btn("End the Rage", "ko", fait(() => { S.rage = false; })) : btn("Rage", "ok", fait(() => { spend("rage"); S.rage = true; S.conc = null; }), !reste));
-  else if (o.heal) acts.push(btn(`Use it, ${fmt(o.heal)}`, "ok", fait(() => { spend(o.res); S.hp = Math.min(F.max, S.hp + damage(n, o.heal, "healing")); }), !reste));
-  else if (o.roll) acts.push(avec(btn(`${r ? "Use it, " : "Roll "}${fmt(o.roll)}`, "ok", fait(() => { if (r) spend(o.res); damage(n, o.roll.slice(0, 3), o.roll[3]); }), r && !reste), () => optDegats(n, o.roll)));
+  else if (o.heal) acts.push(btn(`Use it, ${fmt(o.heal)}`, "ok", fait(() => { paie(); S.hp = Math.min(F.max, S.hp + damage(n, o.heal, "healing")); }), court));
+  else if (o.roll) {
+    const lance = () => damage(n, o.roll.slice(0, 3), o.roll[3]);
+    acts.push(avec(btn(`${r ? "Use it, " : "Roll "}${fmt(o.roll)}`, "ok", fait(() => { paie(); lance(); }), court), () => optDegats(n, o.roll)));
+    if (r && o.encore) acts.push(avec(btn(`Roll again, ${fmt(o.roll)}`, "", fait(lance)), () => optDegats(n, o.roll))); // les tours suivants : rien à dépenser
+  }
   else if (o.font) acts.push(...[2, 3, 5, 6, 7].slice(0, F.mag.slots.length).map((c, i) => btn(`Level ${i + 1} slot, ${c} points`, "ok", fait(() => { spend("sp", c); S.slots[i]--; }), reste < c || !S.slots[i])));
-  else if (r) acts.push(btn(prix > 1 ? `Spend ${prix}` : "Use one", "ok", fait(() => { spend(o.res, prix); if (o.temp) S.temp = Math.max(S.temp, o.temp); if (o.pact) S.pact = Math.max(0, S.pact - 1); }), reste < prix));
-  card({ title: n, sub: [sub, t.own && "in our own words"].filter(Boolean).join(", "), facts: r ? [[r.n, `${reste} of ${r.max}`], ...(o.temp ? [["Temporary Hit Points", o.temp]] : [])] : null, body: prose(t.x), log: true, acts: [...acts, btn("Close", "", close)] });
+  else if (r) acts.push(btn(prix > 1 ? `Spend ${prix}` : "Use one", "ok", fait(() => { paie(); if (o.temp) S.temp = Math.max(S.temp, o.temp); if (o.pact) S.pact = Math.max(0, S.pact - 1); }), court));
+  card({ title: n, sub: [sub, t.own && "in our own words"].filter(Boolean).join(", "), facts: r ? [[r.n, `${reste} of ${r.max}`], ...(aussi ? [[uses(aussi[0]).n, `${left(aussi[0])} of ${uses(aussi[0]).max}, spends ${aussi[1]}`]] : []), ...(o.temp ? [["Temporary Hit Points", o.temp]] : [])] : null, body: prose(t.x), log: true, acts: [...acts, btn("Close", "", close)] });
 }
 /** Une ligne : le nom ouvre la carte ; un compteur se touche tout de suite. */
 export const ligne = (t) => {

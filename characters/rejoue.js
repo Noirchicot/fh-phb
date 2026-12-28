@@ -14,16 +14,18 @@ import { DES, potency, slots as nbDes } from "./destinee.js";
 const sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n), rnd = (f) => (crypto.getRandomValues(new Uint32Array(1))[0] % f) + 1;
 
 /* ── les livres ouverts à ce personnage ──
-   La page n'a que leurs noms ; une ligne entière ne vient qu'une fois choisie, et reste avec l'état de jeu (S.livres). */
+   La page n'a que leurs noms ; une ligne entière ne vient qu'une fois choisie, et reste avec l'état de jeu (S.livres). Elle
+   est redemandée quand le livre a changé de version : une ligne complétée depuis arrive ainsi chez qui l'avait déjà prise. */
 const COTE = { feat: "dons", spell: "sorts", subclass: "sous" }, vides = () => ({ dons: {}, sorts: {}, sous: {} });
 /** @param {{livres: {id:string,name:string}[], etagere: (chemin:string)=>Promise<{ok:boolean,body:object}>}} porte */
 export function rayon({ livres, etagere }, garde) {
   const L = vides(), relit = (x) => (x.description ? Object.assign(x, { description: sansHeroic(x.description) }) : x); for (const q of Object.keys(L)) for (const [n, x] of Object.entries(garde?.[q] || {})) L[q][n] = relit({ ...x });
+  const versionDe = (id) => livres.find((b) => b.id === id)?.version || null, vieille = (x) => x.lue && x.ligne && livres.some((b) => b.id === x.idLivre) && versionDe(x.idLivre) !== (x.version || null);
   const demande = (chemin) => etagere(chemin).then((r) => (r?.ok ? r.body : null), () => null); let ouvert = null;
   const ligne = (n) => [L.dons, L.sorts, L.sous].map((o) => o[n] || Object.entries(o).find(([x]) => cle(x) === cle(n))?.[1]).find(Boolean);
-  return { L,
+  return { L, perime: () => Object.values(L).some((o) => Object.values(o).some(vieille)),
     ouvre: () => (ouvert ||= Promise.all(livres.map(async (b) => { for (const x of (await demande(`/${encodeURIComponent(b.id)}`))?.lines || []) if (COTE[x.kind]) L[COTE[x.kind]][x.name] ||= { ...x, ligne: x.id, idLivre: b.id, livre: b.name.replace(/ \(\d+\)$/, "") }; }))),
-    lis: (noms) => Promise.all([...new Set(noms)].map(ligne).filter((x) => x && !x.lue && x.ligne).map(async (x) => { const r = await demande(`/${encodeURIComponent(x.idLivre)}/${encodeURIComponent(x.ligne)}`); if (r) relit(Object.assign(x, r.data, { livre: x.livre, lue: true })); })),
+    lis: (noms) => Promise.all([...new Set(noms)].map(ligne).filter((x) => x && (!x.lue || vieille(x)) && x.ligne).map(async (x) => { const r = await demande(`/${encodeURIComponent(x.idLivre)}/${encodeURIComponent(x.ligne)}`); if (r) relit(Object.assign(x, r.data, { livre: x.livre, version: versionDe(x.idLivre), lue: true })); })),
     lues: () => Object.fromEntries(Object.entries(L).map(([q, o]) => [q, Object.fromEntries(Object.entries(o).filter(([, x]) => x.lue))])) };
 }
 /* un nom pris dans un livre qu'on ne voit plus (refermé, serveur muet) reste acquis : il garde sa place, sans son texte */
@@ -77,13 +79,13 @@ export function rejoue(base, j, livres) {
   return { fiche: f, prets, hausses };
 }
 const nomsPris = (j) => Object.values(j.niveaux).flatMap((n) => Object.values(n.pris).flat()), nomsDe = (f) => (f.spells ? [...f.spells.cantrips, ...f.spells.known, ...(f.spells.only || []), ...(f.spells.livre || [])] : []);
-const marqueDe = (doc, livres) => { let h = 5381; for (const c of JSON.stringify([livres.map((b) => b.id), choixDuJournal(lisJournal(doc))])) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h; };
+const marqueDe = (doc, livres) => { let h = 5381; for (const c of JSON.stringify([livres.map((b) => [b.id, b.version || null]), choixDuJournal(lisJournal(doc))])) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h; };
 /** La fiche d'un document et de ses niveaux gagnés. `garde` : les lignes de livre déjà venues (S.livres) ; rien n'est redemandé tant que
     ni le journal ni les livres ouverts ne changent. */
 export async function ficheMontee(doc, base, porte, garde) {
   const j = lisJournal(doc); if (j.fait <= base.lvl && !j.evenements.length) return { fiche: base, prets: [], livres: garde };
   joue(base.rules); const marque = marqueDe(doc, porte.livres), r = rayon(porte, garde);
-  if (garde?.marque !== marque) { await r.ouvre(); await r.lis([...nomsPris(j), ...classes(base).map((c) => c.sous).filter(Boolean)]); const { fiche } = rejoue(base, j, r.L); await r.lis([...nomsDe(fiche), ...duJour(fiche, r.L)]); }
+  if (garde?.marque !== marque || r.perime()) { await r.ouvre(); await r.lis([...nomsPris(j), ...classes(base).map((c) => c.sous).filter(Boolean)]); const { fiche } = rejoue(base, j, r.L); await r.lis([...nomsDe(fiche), ...duJour(fiche, r.L)]); }
   return { ...rejoue(base, j, r.L), livres: { marque, ...r.lues() } };
 }
 
