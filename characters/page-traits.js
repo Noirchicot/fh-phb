@@ -5,6 +5,7 @@ import { damage, fmt, optDegats } from "./jets.js";
 import { avec } from "./menu.js";
 import { estCiel, ligneCiel } from "./ciel.js";
 import TRAITS from "./traits.js";
+import { citeFate } from "./sources.js";
 
 let outils = null; // { pips, redessiner }
 export const brancher = (o) => { outils = o; };
@@ -38,6 +39,6 @@ export function compteur(k) {
   return el("span", { cls: "pas-a-pas" }, pas(1, "Spend one of"), el("b", {}, `${left(k)}/${r.max}`), pas(-1, "Give back one of"));
 }
 export const liste = (l) => el("div", { cls: "slots trs" }, l.map(ligne));
-export const pageTraits = () => F.traits.map(([titre, l]) => [el("h2", {}, titre), liste(l)]).flat();
+export const pageTraits = () => F.traits.map(([titre, l]) => [el("h2", {}, citeFate(titre)), liste(l)]).flat();
 export const parAction = (a) => tous().filter(([, , o]) => o?.a === a);
 export const opportunite = () => el("div", { cls: "slots trs" }, ligne(["Opportunity Attack", "Reaction, one melee attack"]));
