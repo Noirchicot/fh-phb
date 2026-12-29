@@ -1,0 +1,88 @@
+/* ══ LA CRÉATION, DEMANDÉE AU BUILDER ═══════════════════════════════════════════════════════════════════════════════
+   Eric, 29/12, devant le Manage en ligne : « On doit pouvoir changer la species dans modify » ; « Le builder n'est utile que pour la
+   découverte au lvl 1 ». Ce qui sait changer une espèce (les couches de règles, ce qui reste à choisir, la fiche recalculée) vit dans
+   le builder ; cette page n'en recopie rien. Elle ouvre en coulisse une page du builder qui n'a pas d'écran (fhpc,
+   ui/builder/creation-pont.html) et lui parle par messages, comme le builder le fait avec elle pour les niveaux (niveaux-pont.js) :
+   aucun des deux n'importe l'autre.
+
+   d'ici      : { fh: "creation", n, doc, gestes?, livres?, lignes? }
+                doc : le document entier, à chaque fois ; gestes : { quoi: "espece", id }, { quoi: "fond", id },
+                { quoi: "pose", path, id }, { quoi: "ote", path } ; livres : les noms d'un livre ouvert ; lignes : une ligne prise
+   du builder : { fh: "creation", n, doc?, vue?, mot?, refus?, livres?, manque? }
+                n: 0, pret : la page est prête ; refus : ce personnage ne se change pas là
+
+   Le second appareil (trouvé à l'essai avec le vrai serveur, 29/12) : le livre de campagne se déclare dans tout personnage né au
+   builder, et l'iPad où le builder n'a jamais ouvert ce personnage ne l'a pas. Le builder nomme alors ce qui lui manque (`livres` : des
+   livres de la table ; `manque` : des lignes prises), et cette page, qui lit déjà les livres ouverts à ce personnage, les lui apporte
+   puis repose la même question. Seuls les livres ouverts à CE personnage se demandent au serveur, comme pour un niveau.
+
+   Même origine seulement : sur une page d'ailleurs (la démo), il n'y a pas de pont, et le Manage le dit. */
+const ATTENTE = 25000;
+
+/** @param {string} adresse la page du builder
+ *  @param {{ livres?: {id:string, name:string, version?:string|null}[], etagere?: (chemin: string) => Promise<{ok:boolean, body:object}> }} [porte] les livres ouverts à ce personnage
+ *  @returns {{ demande: (doc: object, gestes?: object[]) => Promise<object>, existe: () => Promise<boolean>, ferme: () => void } | null} */
+export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
+  let ici; try { ici = new URL(adresse, location.href).origin === location.origin; } catch { ici = false; }
+  if (!ici) return null;
+  let cadre = null, pret = null, n = 0, ecoute = null; const attente = new Map();
+  /* On ne reconnaît pas le builder à `e.source` : sous WebKit (Safari, l'iPad), la source d'un message posté depuis la suite d'une
+     promesse est parfois la fenêtre du destinataire, et la réponse était écartée (trouvé au moteur de Safari, 29/12). On se reconnaît
+     à la même origine, à la marque `fh: "creation"` et à ce jeton, mis dans l'adresse du cadre et porté par chaque message. */
+  const jeton = (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`).replace(/[^a-z0-9-]/gi, "");
+  const ferme = () => { if (ecoute) removeEventListener("message", ecoute); cadre?.remove(); cadre = pret = ecoute = null; for (const [, f] of attente) f({ mot: "The builder was closed before it answered." }); attente.clear(); };
+  /* la page du builder n'est pas (encore) en ligne : on le sait tout de suite, sans attendre un cadre qui ne dira rien */
+  let presente = null;
+  const la = () => (presente ||= fetch(adresse, { method: "HEAD" }).catch(() => null).then((r) => { if (!r?.ok) throw Object.assign(new Error("The builder has no page for this yet."), { absent: true }); }));
+  const ouvre = () => (pret ||= la().then(() => new Promise((oui, non) => {
+    const delai = setTimeout(() => { ferme(); non(new Error("The builder did not answer. Check your connection and try again.")); }, ATTENTE);
+    ecoute = (e) => {
+      if (!cadre || e.origin !== location.origin || e.data?.fh !== "creation" || e.data.jeton !== jeton) return;
+      if (e.data.n === 0) { clearTimeout(delai); if (e.data.pret) return oui(); ferme(); return non(new Error(e.data.refus || "The builder did not open.")); }
+      const f = attente.get(e.data.n); attente.delete(e.data.n); f?.(e.data);
+    };
+    addEventListener("message", ecoute);
+    cadre = Object.assign(document.createElement("iframe"), { src: `${adresse}#${jeton}`, hidden: true, title: "Builder rules" }); cadre.setAttribute("aria-hidden", "true"); cadre.tabIndex = -1;
+    document.body.append(cadre);
+  })).catch((e) => { pret = null; throw e; }));
+  const pose = async (message) => {
+    await ouvre(); const k = ++n;
+    return new Promise((oui) => {
+      const delai = setTimeout(() => { attente.delete(k); oui({ mot: "The builder did not answer. Try again." }); }, ATTENTE);
+      attente.set(k, (r) => { clearTimeout(delai); oui(r); });
+      cadre.contentWindow.postMessage({ fh: "creation", jeton, n: k, ...message }, location.origin);
+    });
+  };
+  const lis = (chemin) => (etagere ? etagere(chemin).then((r) => (r?.ok ? r.body : null), () => null) : Promise.resolve(null)), enc = encodeURIComponent;
+  /* les noms d'un livre : seulement s'il est ouvert à ce personnage */
+  const lesNoms = async (ids) => {
+    const noms = [];
+    for (const id of ids) { const b = livres.find((x) => x.id === id), r = b && await lis(`/${enc(id)}`); if (!Array.isArray(r?.lines)) return null; noms.push({ id, name: r.name || b.name, version: b.version || null, lines: r.lines }); }
+    return noms;
+  };
+  const lesLignes = async (manque) => {
+    const lues = [];
+    for (const m of manque) { const r = livres.some((x) => x.id === m.livre) ? await lis(`/${enc(m.livre)}/${enc(m.id)}`) : null; if (!r?.data) return null; lues.push({ id: m.id, data: r.data }); }
+    return lues;
+  };
+  return {
+    async demande(doc, gestes = []) {
+      let plus = {}, r = null;
+      for (let tour = 0; tour < 4; tour++) {
+        r = await pose({ doc, gestes, ...plus });
+        if (r.manque?.length) {
+          const lues = plus.lignes ? null : await lesLignes(r.manque);
+          if (lues) { plus = { ...plus, lignes: lues }; continue; }
+          /* un geste qui prend une ligne illisible ne se fait pas, et rien d'autre ne bouge ; à la lecture, c'est le personnage qui est refusé */
+          return gestes.length ? { mot: "This comes from a book whose line could not be read just now. Nothing was changed." } : { refus: r.refus };
+        }
+        if (r.refus && r.livres?.length && !plus.livres) { const noms = await lesNoms(r.livres); if (noms) { plus = { ...plus, livres: noms }; continue; } }
+        break;
+      }
+      return r;
+    },
+    /** La page du builder est-elle en ligne ? Une demande d'en-tête, rien d'autre : ses règles ne se chargent qu'à la première question. */
+    existe: () => la().then(() => true, () => false),
+    ferme
+  };
+}
