@@ -132,8 +132,8 @@ const ASI = "Ability Score Improvement";
 /** Les dons d'une catégorie : ceux du SRD, de Fate's Hand et des livres ouverts, avec ce qui manque pour les prendre. */
 function lesDons(cats, f, livres, lvl) {
   const eu = (n) => trait(f, n) && !/^(Skilled|Magic Initiate|Elemental Adept)$/.test(n), l = [];
-  for (const [n, d] of Object.entries(N.dons)) if (cats.includes(d.cat) && n !== ASI) l.push({ nom: n, sous: [d.fh && FATE[0], d.pre?.replace(/^Fighting Style Feature$/, "")].filter(Boolean).join(", "), x: d.x, non: eu(n) ? "Already taken" : manque(d.pre, f, { lvl }) });
-  for (const [n, d] of Object.entries(livres.dons)) if (cats.includes(d.category) && !N.dons[n]) l.push({ nom: n, sous: [d.livre, d.prerequisite?.replace(/^Fighting Style Feature$/, "")].filter(Boolean).join(", "), livre: d.livre, x: d.description, non: eu(n) ? "Already taken" : manque(d.prerequisite, f, { lvl }) });
+  for (const [n, d] of Object.entries(N.dons)) if (cats.includes(d.cat) && n !== ASI) l.push({ nom: n, sous: [d.fh && FATE[0], d.pre?.replace(/^Fighting Style Feature$/, "")].filter(Boolean).join(", "), cat: d.cat, x: d.x, non: eu(n) ? "Already taken" : manque(d.pre, f, { lvl }) });
+  for (const [n, d] of Object.entries(livres.dons)) if (cats.includes(d.category) && !N.dons[n]) l.push({ nom: n, sous: [d.livre, d.prerequisite?.replace(/^Fighting Style Feature$/, "")].filter(Boolean).join(", "), livre: d.livre, cat: d.category, x: d.description, non: eu(n) ? "Already taken" : manque(d.prerequisite, f, { lvl }) });
   return l.sort((x, y) => Boolean(x.non) - Boolean(y.non) || x.nom.localeCompare(y.nom));
 }
 

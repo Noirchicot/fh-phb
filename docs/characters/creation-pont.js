@@ -81,6 +81,12 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
       }
       return r;
     },
+    /** Le texte d'une option d'un livre ouvert, avant de la prendre (le bouton « i ») : sa ligne, lue au serveur. Rien n'est gardé, rien ne bouge. */
+    async texte({ id, livre }) {
+      const r = livres.some((x) => x.id === livre) ? await lis(`/${enc(livre)}/${enc(id)}`) : null, d = r?.data || {}, dit = (x) => (Array.isArray(x) ? x.join(", ") : typeof x === "string" ? x : "");
+      return [dit(d.description), ...(Array.isArray(d.traits) ? d.traits : []).filter((x) => x?.text).map((x) => `${x.name}. ${x.text}`),
+        ...(d.description ? [] : [["Ability Scores", dit(d.ability_scores)], ["Skill Proficiencies", dit(d.skill_proficiencies)]].filter(([, x]) => x).map(([titre, x]) => `${titre}. ${x}`))].filter(Boolean).join("\n\n");
+    },
     /** La page du builder est-elle en ligne ? Une demande d'en-tête, rien d'autre : ses règles ne se chargent qu'à la première question. */
     existe: () => la().then(() => true, () => false),
     ferme

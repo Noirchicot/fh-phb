@@ -117,8 +117,6 @@ li>.vg-note{margin:0 10px 12px}
 .vg-ch input:focus{outline:2px solid var(--a);outline-offset:1px}
 
 /* chercher dans une longue liste */
-.vg-q{flex:1 0 100%}.vg-q input{display:block;width:100%;height:44px;padding:0 13px;border:0;border-radius:var(--c);background:transparent;box-shadow:inset 0 0 0 1.2px var(--case);font:500 16px Inter,-apple-system,sans-serif;-webkit-appearance:none;appearance:none}
-.vg-q input:focus{outline:2px solid var(--a);outline-offset:1px}
 .vg-g[hidden]+.vg-g h3{margin-top:0}
 
 /* le reste d'une liste, replié */
@@ -237,7 +235,13 @@ li>.vg-note{margin:0 10px 12px}
 .vg-x p{margin:0 0 8px}
 .vg-x p:last-child{margin:0}
 .vg-x .f{font-size:13px;color:var(--soft)}
-li[data-so]>.vg-x{margin:0 10px 10px}
+li[data-so]>.vg-x,li[data-ch]>.vg-x{margin:0 10px 10px}
+/* toute liste de choix se lit comme celle des sorts (Eric, 29/12, 13:00 UTC) : le résumé tient en deux lignes, le « i » dit le reste */
+.vg-sp>span:first-child>small:not(.pa){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.vg-sp>span:first-child>small.non{color:var(--rouge);font-weight:600}
+.vg-sp.clos>span:first-child>b{opacity:.55}
+.vg-x.vg-xd{margin:0 0 14px}
+.fil.rgs.vg-fm button,.fil.rgs.vg-fm button:first-child{flex:1 1 0;min-width:0;padding:0 6px}
 .vg-se{flex:none;min-width:92px;height:42px;padding:0 12px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--case);font:400 17px/1 var(--titre);letter-spacing:.03em;color:var(--text);transition:background .12s}
 .vg-se[aria-pressed=true]{background:var(--text);color:var(--fond);box-shadow:none}
 .vg-se[aria-disabled=true]{opacity:.38;cursor:default}
