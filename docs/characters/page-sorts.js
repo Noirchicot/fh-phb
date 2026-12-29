@@ -4,6 +4,7 @@ import { F, S, mods, uses, left, spent, spend, malus } from "./etat.js";
 import { d20, damage, fmt, token, optTest, optAttaque, optDegats, dit } from "./jets.js";
 import { jet } from "./inspiration.js";
 import { avec } from "./menu.js";
+import { jourDe, offert } from "./regles-jeu.js";
 import { envoyer } from "./gamelog.js";
 import { cielDe, ecoleDe, ecoleSure, veilleur, ECOLES } from "./ciel.js";
 import { sourceDe, mot as motDeSource, phrase as phraseDeSource, legende, parOrdre } from "./sources.js";
@@ -262,7 +263,7 @@ export function pageSorts({ glyph, pips, redessiner, gerer }) {
 }
 /* Le druide et le clerc choisissent chaque jour dans toute leur liste, le magicien dans son grimoire : des noms et des faits,
    le texte s'ouvre une fois pris. */
-const bassin = () => { const { jour = ["Druid"], livre = [] } = F.spells; return [...livre, ...Object.keys(SORTS).filter((n) => !livre.includes(n) && jour.some((c) => SORTS[n].de_?.includes(c) || (c === "Druid" && SORTS[n].druid)))]; };
+const bassin = () => { const jour = jourDe(F.spells), { livre = [] } = F.spells; return [...livre, ...Object.keys(SORTS).filter((n) => !livre.includes(n) && jour.some((c) => offert(SORTS[n], c, F.sub) || (c === "Druid" && SORTS[n].druid)))]; };
 function preparer(niv) {
   const { day, known } = F.spells, l = trie(bassin().filter((n) => SORTS[n].l === niv && !known.includes(n))), plein = S.prep.length >= day, pose = document.querySelector("#pop .long")?.scrollTop;
   open(el("h3", {}, "Prepare spells"), el("div", { cls: "st" }, `${S.prep.length} of ${day} chosen. Always prepared spells are not counted.`), el("hr"),

@@ -47,7 +47,7 @@ export function ouvre(doc, garde) {
   Object.assign(F, base, { nom: doc.name, portrait: garde?.S?.portrait || doc.portrait, insp: !!base.insp });
   /* l'Humain du SRD commence la journée avec Heroic Inspiration (Resourceful) */
   Object.assign(S, { hp: F.max, hd: F.hd.map(([, n]) => n), insp: F.insp }, garde);
-  if (garde) rattrape(doc, garde); S.vu = { lvl: doc.fiche.lvl, max: doc.fiche.max, hd: doc.fiche.hd };
+  if (garde) rattrape(doc, garde); else if (doc.prets) S.prep = [...new Set([...S.prep, ...doc.prets])]; S.vu = { lvl: doc.fiche.lvl, max: doc.fiche.max, hd: doc.fiche.hd };
   /* un niveau gagné ou défait entre deux ouvertures : l'état gardé prend la forme de la fiche d'aujourd'hui */
   S.slots = (F.mag?.slots || []).map((n, i) => Math.min(n, S.slots[i] || 0)); S.hd = F.hd.map(([, n], i) => Math.min(n, S.hd[i] ?? n)); S.hp = Math.min(S.hp, F.max); S.pact = Math.min(S.pact, F.mag?.pact || 0);
   for (const r of F.res) if (S.used[r.k] > r.max) S.used[r.k] = r.max;

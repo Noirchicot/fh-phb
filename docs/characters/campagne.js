@@ -12,10 +12,11 @@ import { courtDe } from "./sources.js";
 import { lignes, retiens, oublie, entreDans, naissance, compte, deconnecte } from "./carnet.js";
 import { champ, chezSoi, seConnecter } from "./compte.js";
 import { ficheDe, persosIci } from "./du-builder.js";
-import { joue } from "./regles-jeu.js";
+import { joue, jourDe } from "./regles-jeu.js";
 import { voyant } from "./voyant.js";
 import { aRejouer, classesDites, lisJournal } from "./journal.js";
 import SORTS from "./sorts.js";
+import SORTS_FH from "./sorts-fh.js";
 import { APP } from "./volet.js";
 
 const BUILDER = "https://noirchicot.github.io/fhpc/ui/builder/index.html", REGLES = "https://noirchicot.github.io/fh-phb/";
@@ -180,7 +181,8 @@ const livres = (l) => el("p", {}, l.length ? ["Books shared by the DM: ", el("b"
    leur liste, ou un sort appris que la bibliothèque de la page n'a pas. */
 async function bibliotheque(f) {
   const sp = f?.spells; if (!sp) return; Object.assign(SORTS, f.textes?.sorts);
-  const siens = [...sp.cantrips, ...sp.known, ...(sp.only || []), ...(sp.livre || [])], liste = sp.day && (f.mag.slots.length > 3 || (sp.jour || ["Druid"]).some((c) => c !== "Druid"));
+  if (f.rules !== "srd") for (const [n, e] of Object.entries(SORTS_FH)) SORTS[n] = e;
+  const siens = [...sp.cantrips, ...sp.known, ...(sp.only || []), ...(sp.livre || [])], jour = jourDe(sp), liste = jour.length && (f.mag.slots.length > 3 || jour.some((c) => c !== "Druid"));
   if (!liste && siens.every((n) => SORTS[n])) return;
   for (const [n, e] of Object.entries((await import("./sorts-srd.js")).default)) { if (SORTS[n]) SORTS[n].de_ ||= e.de_; else SORTS[n] = e; }
 }
@@ -259,6 +261,24 @@ export async function gardePortrait(portrait, leger) {
    character. Je peux refaire mon perso de A à Z », « Bouton management de perso et un bouton menu my characters », « On dégage le
    cheat. On dégage la version simplifiée ». Les deux se font dans le builder, avec ses étapes ; ici, on ne fait qu'y mener. */
 export function enclume() {
+  /* Eric, 28/12 au soir, devant la vue globale : « C'est ce que je veux pour manage character. Ça fait tout ! » Un personnage tenu
+     par le serveur s'y ouvre ; celui que le builder garde dans ce navigateur n'a pas de journal ici : il garde le chemin du builder. */
+  if (ouverte && !ouverte.local) return void gerer();
+  enclumeAncienne();
+}
+async function gerer() {
+  const o = ouverte, mj = vu?.role === "dm"; await enregistrer(); close();
+  const avant = o.doc.fiche?.avant && lisJournal(o.doc).fait <= o.base.lvl, main = mj && S.main && Object.values(S.main).some((v) => (typeof v === "object" ? Object.values(v).some(Boolean) : v));
+  const { gestion } = await import("./gestion.js");
+  await gestion({ o, mj, copie: Boolean(o.doc.fiche), args: { base: o.base, livres: vu?.books || [], etagere: etagere(o), garde: S.livres },
+    /* tout s'écrit d'un coup : les livres lus dans l'état de jeu, puis le document ; la fiche se recharge dessus */
+    ecrire: async (doc, livres) => { S.livres = livres; await enregistrer(); if (o.arret) return AILLEURS; return ecrireDoc(o, doc); },
+    ecrisSeul: (doc) => ecrireDoc(o, doc),
+    demande: ({ title, sub, mot, oui, non }) => card({ title, sub, body: [el("p", {}, mot)], acts: [btn(non[0], "", () => { close(); non[1](); }), btn(oui[0], "ko", () => { close(); oui[1](); })] }),
+    versLeBuilder: DEMO ? null : modifier,
+    autres: [avant && [`Undo level ${F.lvl}`, "It was taken on the sheet, before levels moved to the builder", defaireLAncien], main && ["Clear the hand changes", "Made with the old Cheat: the sheet follows its document again", effacerLaMain], ETROITE && ["Narrow window", "This sheet alone, at the right of your screen", enFenetre]].filter(Boolean) });
+}
+function enclumeAncienne() {
   const o = ouverte; if (!o) return; const mj = vu?.role === "dm", va = (mot, sous, on) => el("button", { cls: "opt va-la", disabled: !on, on }, el("b", {}, mot), el("span", {}, sous));
   const avant = o.doc.fiche?.avant && lisJournal(o.doc).fait <= o.base.lvl, main = mj && S.main && Object.values(S.main).some((v) => (typeof v === "object" ? Object.values(v).some(Boolean) : v));
   open(el("h3", {}, F.nom), el("div", { cls: "st" }, F.cls), el("hr"),
@@ -311,10 +331,10 @@ async function ancien() {
   if (builder && main) S.main = main; await enregistrer(); location.reload(); return null;
 }
 const defaireLAncien = () => card({ title: `Undo level ${F.lvl}?`, sub: F.nom, body: [el("p", {}, "The sheet goes back to what it was before this level. Gear, coin and Destiny stay as they are.")],
-  acts: [btn("Keep it", "", enclume), btn(`Undo level ${F.lvl}`, "ko", async () => { const mot = await ancien(); if (mot) card({ title: "Nothing was changed", sub: F.nom, body: [el("p", {}, mot)], acts: [btn("Close", "", close)] }); })] });
+  acts: [btn("Keep it", "", close), btn(`Undo level ${F.lvl}`, "ko", async () => { const mot = await ancien(); if (mot) card({ title: "Nothing was changed", sub: F.nom, body: [el("p", {}, mot)], acts: [btn("Close", "", close)] }); })] });
 /* Le Cheat est parti (Eric, 28/12) ; ce qu'il avait changé à la main reste appliqué (modifie.js) tant que le DM ne l'efface pas. */
 const effacerLaMain = () => card({ title: "Clear the hand changes?", sub: F.nom, body: [el("p", {}, "Scores, hit points, skills, card or Destiny Score changed by hand with the old Cheat go back to what the character’s document says. Modify this character, in the builder, is where they change now.")],
-  acts: [btn("Keep them", "", enclume), btn("Clear them", "ko", async () => { S.main = null; await enregistrer(); location.reload(); })] });
+  acts: [btn("Keep them", "", close), btn("Clear them", "ko", async () => { S.main = null; await enregistrer(); location.reload(); })] });
 
 /** Le bouton Campaign de la fiche. */
 export function carteCampagne() {

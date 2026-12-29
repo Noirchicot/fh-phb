@@ -47,6 +47,7 @@ export const deLOrigine = (o) => ({ code: o.code, nom: o.name, adapte: o.adapted
     @returns {{code:string, nom:string, adapte:boolean, page?:string}} */
 export function sourceDe(nom, sort) {
   if (sort?.src) return sort.src;
+  if (sort?.fh) return fait(FATE);
   if (sort && sort.x && !sort.own) return SRD;
   const [livre, page] = (sort?.p || "").split(" "), lue = fait(PAGES[livre], page); if (lue) return lue;
   const auteur = / \(([^)]+)\)$/.exec(nom || ""); return auteur ? { code: MAISON, nom: `Homebrew, ${auteur[1]}`, adapte: false } : INCONNUE;
