@@ -31,8 +31,10 @@ export function rayon({ livres, etagere }, garde) {
   const ligne = (n) => [L.dons, L.sorts, L.sous].map((o) => o[n] || Object.entries(o).find(([x]) => cle(x) === cle(n))?.[1]).find(Boolean);
   return { L, perime: () => Object.values(L).some((o) => Object.values(o).some(vieille)),
     ouvre: () => (ouvert ||= Promise.all(livres.map(async (b) => { for (const x of (await demande(`/${encodeURIComponent(b.id)}`))?.lines || []) if (COTE[x.kind]) { const o = L[COTE[x.kind]]; if (!o[x.name] || refermee(o[x.name])) o[x.name] = { ...x, ligne: x.id, idLivre: b.id, ...deQuelLivre(x, b) }; } }))),
-    lis: (noms) => Promise.all([...new Set(noms)].map(ligne).filter((x) => x && (!x.lue || vieille(x)) && x.ligne).map(async (x) => { const r = await demande(`/${encodeURIComponent(x.idLivre)}/${encodeURIComponent(x.ligne)}`); if (r) relit(Object.assign(x, r.data, { livre: x.livre, src: x.src, version: versionDe(x.idLivre), lue: true })); })),
-    lues: () => Object.fromEntries(Object.entries(L).map(([q, o]) => [q, Object.fromEntries(Object.entries(o).filter(([, x]) => x.lue))])) };
+    /* `pour` "voir" : le bouton « i » lit une ligne sans la prendre. Elle sert tant que la page est ouverte, mais ne reste pas avec l'état de jeu,
+       que le serveur borne (120 dons et autant de sorts se lisent maintenant ainsi) ; la prendre ensuite la garde. */
+    lis: (noms, pour) => Promise.all([...new Set(noms)].map(ligne).filter((x) => { if (x && pour !== "voir") delete x.vue; return x && (!x.lue || vieille(x)) && x.ligne; }).map(async (x) => { if (pour === "voir" && !x.lue) x.vue = true; const r = await demande(`/${encodeURIComponent(x.idLivre)}/${encodeURIComponent(x.ligne)}`); if (r) relit(Object.assign(x, r.data, { livre: x.livre, src: x.src, version: versionDe(x.idLivre), lue: true })); })),
+    lues: () => Object.fromEntries(Object.entries(L).map(([q, o]) => [q, Object.fromEntries(Object.entries(o).filter(([, x]) => x.lue && !x.vue))])) };
 }
 /* un nom pris dans un livre qu'on ne voit plus (refermé, serveur muet) reste acquis : il garde sa place, sans son texte */
 const srd = new Set(Object.keys(SRD).map(cle));
@@ -401,8 +403,8 @@ export async function montee(p) {
     geste: async (g) => { if (["pose", "points", "signe", "pv", "confirme"].includes(g.quoi) && !brouillon()?.classe) return "Choose a class first."; return GESTES[g.quoi]?.(g); },
     /** Le texte d'une option, dans nos mots ou ceux du SRD. */
     async texte({ id, nom }) {
-      await r.lis([nom]); const e = brouillon()?.classe && etapes(f, propre(f, choixDe(brouillon()), L), L).flatMap((e) => (e.oubli ? [e, { id: e.oubli.id, liste: e.oubli.liste }] : [e])).find((e) => e.id === id), o = e?.liste?.find((o) => o.nom === nom), b = r.L.sorts[nom] || r.L.dons[nom] || r.L.sous[nom];
-      return { titre: nom, sous: o?.sous || "", x: b?.description || (b?.features?.length ? b.features.filter((x) => x.level === 3).map((x) => `${x.name}. ${x.text}`).join("\n\n") : b?.lue ? `Its features are not on the shelf yet: read them in ${b.livre}, page ${b.page}.` : "") || o?.x || SRD[nom]?.x || "" };
+      await r.lis([nom], "voir"); const e = brouillon()?.classe && etapes(f, propre(f, choixDe(brouillon()), L), L).flatMap((e) => (e.oubli ? [e, { id: e.oubli.id, liste: e.oubli.liste }] : [e])).find((e) => e.id === id), o = e?.liste?.find((o) => o.nom === nom), b = r.L.sorts[nom] || r.L.dons[nom] || r.L.sous[nom];
+      return { titre: nom, sous: o?.sous || "", x: b?.description || (b?.features?.length ? b.features.filter((x) => x.level === 3).map((x) => `${x.name}. ${x.text}`).join("\n\n") : b?.lue ? `Its features are not on the shelf yet: read them in ${b.livre}, page ${b.page}.` : "") || o?.x || SRD[nom]?.x || N.dons[nom]?.x || "" };   // un don déjà sur la fiche se lit aussi (la page d'un don, dans Manage)
     },
     /** La création a changé sous les niveaux : on les rejoue. */
     change(d, b) { doc = d; base = b; refais(); }, choix: () => choixDuJournal(j), doc: () => avecJournal(doc, j), livres: () => r.lues() };

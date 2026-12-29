@@ -22,7 +22,7 @@ import { lisJournal, avecJournal, niveauVide } from "./journal.js";
 const R = document.documentElement, large = matchMedia("(min-width:1040px)"), IDENT = ["name", "gender", "alignment"];
 let P = null;        // ce que la fiche nous tend : { o, args, ecrire, deLancer, versLeBuilder, copie, mj, ferme }
 let M = null;        // le journal rejoué : une vue, des gestes
-let ident = null, depart = "", ui = { id: null, vu: undefined, q: "", yTout: 0 }, occupe = false, tm = 0;
+let ident = null, depart = "", ui = { id: null, vu: undefined, yTout: 0 }, occupe = false, tm = 0;
 const hote = () => document.getElementById("gestion"), toast = () => document.getElementById("gestion-mot");
 const pluriel = (n, m) => `${n} ${m}${n === 1 ? "" : "s"}`;
 function dire(t) { const m = toast(); m.textContent = t; m.hidden = false; clearTimeout(tm); tm = setTimeout(() => { m.hidden = true; }, 4600); }
@@ -106,18 +106,80 @@ const note = (...t) => el("p", { cls: "vg-note" }, ...t);
 const titre = (t, sous) => el("h3", { cls: "vg-h" }, t, sous && el("small", {}, sous));
 const groupe = (t, sous, lis) => el("div", { cls: "vg-g" }, t && titre(t, sous), el("ul", { cls: "p vg-ol" }, lis));
 
+/* ── Eric, 29/12, 13:00 UTC : « dans modif perso, il faut avoir une logique idem aux sorts, select et info. et outil de tri. » ──
+   Toute option d'une liste est une ligne comme celle d'un sort : son nom, son résumé et sa source, un bouton « i » qui ouvre son
+   texte dessous, un bouton Select qui la prend ou la rend (toucher la ligne ne choisit plus). Chaque ligne s'inscrit dans
+   `ui.choix` : quand la page en compte assez, l'outil des sorts vient en tête (la loupe, la recherche, ce qu'on presse, les menus
+   qui disent leur compte), avec l'ordre de la liste en plus. */
+const SEUIL = 6;   // jusque-là une liste se lit d'un regard : pas d'outil
+const TR0 = () => ({ texte: "", genre: "", source: "", ordre: "", ouvert: false, pris: false, conc: false, rit: false });
+const MARQUES = [["ouvert", "Open", "Only what this character can take", (o) => !o.ferme], ["pris", "Chosen", "Only what is chosen", (o) => o.pris], ["conc", "Con", "Concentration spells only", (o) => o.conc], ["rit", "Ritual", "Ritual spells only", (o) => o.rit]];
+const ORDRES = [["", "As listed"], ["nom", "A to Z"], ["source", "By source"], ["pris", "Chosen first"]];
+const CATS = { general: "General", origin: "Origin", "epic-boon": "Epic boon", "fighting-style": "Fighting style", dragonmark: "Dragonmark" };
+const ECOLES = ["Abjuration", "Conjuration", "Divination", "Enchantment", "Evocation", "Illusion", "Necromancy", "Transmutation"];
+const vaAvec = (o, t) => (!t.genre || o.genre === t.genre) && (!t.source || o.src === t.source) && MARQUES.every(([k, , , f]) => !t[k] || f(o))
+  && t.texte.toLowerCase().split(/\s+/).filter(Boolean).every((mot) => o.nom.toLowerCase().includes(mot) || o.mots.some((y) => y.startsWith(mot)));
+/** Le résumé d'une option, sans sa source : la source se dit à part, en trois lettres. */
+const resume = (o) => { const x = sansSource(o); return o.livre && x.startsWith(o.livre) ? x.slice(o.livre.length).replace(/^(, | · |\. )/, "") : x; };
+/** Une option, dessinée comme un sort de la liste d'une classe.
+    `x` son texte, ou `lis` de quoi aller le chercher ; `non` pourquoi elle est fermée ; `hors` : elle ne s'inscrit pas à l'outil. */
+function choix({ k, cle = k, nom, src = "", sous = "", note = "", non = "", x = "", lis = null, sort = "", pris = false, ferme = Boolean(non), dire: mot, on, mots: [prends, tenu] = ["Select", "Selected"], genre = "", conc = false, rit = false, hors = false }) {
+  if (!hors) ui.choix.set(cle, { cle, nom, src, genre, conc, rit, pris: Boolean(pris), ferme: Boolean(non), i: ui.choix.size, mots: [sous, src, genre].join(" ").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean) });
+  const lu = ui.lus.has(cle);
+  return el("li", { "data-ch": hors ? null : cle },
+    el("div", { cls: `vg-r vg-sp${non && !pris ? " clos" : ""}` }, el("span", {}, el("b", {}, nom), (sous || src) && el("small", {}, [src, sous].filter(Boolean).join(" · ")), (non || note) && el("small", { cls: `pa${non ? " non" : ""}` }, non || note)),
+      (x || lis) && bouton("vg-i", `i|${cle}`, () => lit(cle, x || lis), { "aria-expanded": String(lu), "aria-label": `Description of ${nom}`, title: "Description" }, "i"),
+      bouton("vg-se", k, () => (ferme ? dire(mot || non) : on()), { "aria-pressed": String(Boolean(pris)), "aria-disabled": ferme ? "true" : null }, pris ? tenu : prends)),
+    lu && texteDe(cle, sort));
+}
+const lePli = () => { try { return localStorage.getItem("fh-sorts-pli") === "1"; } catch { return false; } };
+/** La loupe : elle plie et déplie la recherche et les menus, et s'en souvient (la même que sur la liste des sorts). */
+const laLoupe = (pli) => bouton("loupe", "loupe", () => { const o = document.getElementById("vg-outils"), plie = !o.hidden; o.hidden = plie; try { localStorage.setItem("fh-sorts-pli", plie ? "1" : "0"); } catch { /* le temps de la page */ } hote().querySelector(".loupe").setAttribute("aria-expanded", String(!plie)); }, { "aria-expanded": String(!pli), "aria-controls": "vg-outils", "aria-label": "Search and filters" });
+/** L'outil en tête d'une liste de choix : All et ce qui se presse (Open, Chosen ; Con, Ritual pour des sorts), la loupe ; dessous la
+    recherche et les menus, qui ne paraissent que s'ils trient quelque chose. */
+function outilDeChoix(motGenre = "Any kind") {
+  const tous = [...ui.choix.values()], t = ui.tr, pli = lePli(), unique = (f) => [...new Set(tous.map(f).filter((x) => x !== undefined && x !== ""))];
+  const marques = MARQUES.filter(([, , , f]) => tous.some(f) && !tous.every(f));
+  const menu = (q, mot0, l) => el("select", { "data-k": `cm|${q}`, "aria-label": mot0, "data-actif": t[q] ? "" : null }, [["", mot0], ...l].map(([v, mot]) => el("option", { value: v, selected: v === t[q], "data-mot": mot }, mot)));
+  const genres = unique((o) => o.genre).sort(), sources = unique((o) => o.src).sort();
+  const fil = [bouton("", "cb|tous", () => { for (const [k] of MARQUES) t[k] = false; filtrerChoix(); }, { "aria-pressed": String(!MARQUES.some(([k]) => t[k])), "aria-label": "Everything in the list" }, "All"),
+    ...marques.map(([k, mot, dit]) => bouton("", `cb|${k}`, () => { t[k] = !t[k]; filtrerChoix(); }, { "aria-pressed": String(t[k]), "aria-label": dit }, mot))];
+  return el("div", { cls: "tri-sorts" }, el("div", { cls: "rang-tete" }, el("div", { cls: "fil rgs vg-fm", role: "group", "aria-label": "What to show" }, fil), laLoupe(pli)),
+    el("div", { cls: "outils vg-oc", id: "vg-outils", role: "search", hidden: pli }, el("div", { cls: "cherche" }, el("input", { type: "search", "data-k": "q", value: t.texte, placeholder: "Search", "aria-label": "Search this list", autocomplete: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "search" })),
+      el("div", { cls: "cherche" }, genres.length > 1 && menu("genre", motGenre, genres.map((g) => [g, g])), sources.length > 1 && menu("source", "Any source", sources.map((g) => [g, g])), menu("ordre", "As listed", ORDRES.slice(1)))));
+}
+/** La recherche, les bascules et les menus cachent des lignes sans redessiner ; l'ordre les range dans leur groupe. */
+function filtrerChoix() {
+  const h = hote(), t = ui.tr; if (!h?.querySelector(".vg-oc")) return; let total = 0;
+  const tous = [...ui.choix.values()], devant = { nom: (a, b) => a.nom.localeCompare(b.nom), source: (a, b) => a.src.localeCompare(b.src) || a.nom.localeCompare(b.nom), pris: (a, b) => Number(b.pris) - Number(a.pris) }[t.ordre];
+  h.querySelectorAll(".vg-page .vg-g").forEach((g) => {
+    const lis = [...g.querySelectorAll("li[data-ch]")]; if (!lis.length) return; let n = 0;
+    for (const li of lis) { const ok = vaAvec(ui.choix.get(li.dataset.ch), t); li.hidden = !ok; if (ok) n++; }
+    g.hidden = !n; total += n;
+    const o = (li) => ui.choix.get(li.dataset.ch), veut = lis.slice().sort((a, b) => (devant ? devant(o(a), o(b)) : 0) || o(a).i - o(b).i);
+    if (veut.some((li, i) => li !== lis[i])) for (const li of veut) li.parentNode.append(li);
+  });
+  h.querySelectorAll('[data-k^="cb|"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === "cb|tous" ? !MARQUES.some(([k]) => t[k]) : Boolean(t[b.dataset.k.slice(3)]))));
+  h.querySelectorAll('select[data-k^="cm|"]').forEach((c) => { const q = c.dataset.k.slice(3); c.toggleAttribute("data-actif", Boolean(t[q])); if (q !== "ordre") for (const o of c.options) o.textContent = `${o.dataset.mot} (${tous.filter((x) => vaAvec(x, { ...t, [q]: o.value })).length})`; });
+  h.querySelector(".loupe")?.toggleAttribute("data-actif", Boolean(t.texte.trim() || t.genre || t.source || t.ordre));
+  const rien = h.querySelector(".vg-page .vg-rien"); if (rien) rien.hidden = total > 0;
+}
+
 /* ── les pages ── */
 function pageListe(r, e = r.e, n = r.n, id = e.id) {
   const pose = (noms) => geste({ quoi: "pose", id, noms }, n), plein = e.n > 1 && e.pris.length >= e.n, rangs = [...new Set(e.options.map((o) => o.rang).filter((x) => x !== undefined))].sort((a, b) => a - b);
-  const une = (o) => { const on = e.pris.includes(o.nom); return el("li", { "data-nom": o.nom.toLowerCase() }, option({ k: `o|${id}|${o.nom}`, nom: o.nom, src: source(o), lignes: [sansSource(o), on || !o.x ? o.x : null], non: o.non || (!on && plein ? "" : ""), pris: on, ferme: Boolean(o.non) || (!on && plein), dire: o.non || `${pluriel(e.n, "choice")} at most: take one back first.`,
-    on: () => pose(on ? (e.n === 1 ? (e.facultatif ? [] : e.pris) : e.pris.filter((x) => x !== o.nom)) : e.n === 1 ? [o.nom] : [...e.pris, o.nom]) })); };
-  const corps = [e.options.length > 12 && el("label", { cls: "vg-q" }, el("span", {}, "Find"), el("input", { type: "search", "data-k": "q", value: ui.q, placeholder: "A name", autocomplete: "off", spellcheck: "false" }))];
+  const une = (o) => { const on = e.pris.includes(o.nom), sort = o.rang !== undefined, f = sort ? ui.faits.get(o.nom) : null, r = resume(o);
+    return choix({ k: `o|${id}|${o.nom}`, nom: o.nom, src: source(o), sous: f ? [f.ecole, f.temps, f.conc && "Con", f.rit && "Ritual", f.comp].filter(Boolean).join(" · ") : sort ? r.replace(/, /g, " · ").replace("Concentration", "Con") : r, non: o.non || "", x: o.x || "", lis: !o.x && (sort || o.livre) ? () => M.texte({ id, nom: o.nom }).then((t) => t?.x) : null, sort: sort ? o.nom : "",
+      pris: on, ferme: Boolean(o.non) || (!on && plein), dire: o.non || `${pluriel(e.n, "choice")} at most: take one back first.`, genre: sort ? f?.ecole || ECOLES.find((x) => r.startsWith(x)) || "" : CATS[o.cat] || "", conc: sort && (f ? Boolean(f.conc) : /Concentration/.test(r)), rit: sort && (f ? Boolean(f.rit) : /Ritual/.test(r)),
+      on: () => (on && e.n === 1 && !e.facultatif ? dire("It is the one you have: select another to change it.") : pose(on ? (e.n === 1 ? [] : e.pris.filter((x) => x !== o.nom)) : e.n === 1 ? [o.nom] : [...e.pris, o.nom])) }); };
+  const corps = [], reste = e.bon || e.facultatif ? 0 : Math.max(0, e.n - e.pris.length);
   if (rangs.length > 1) for (const x of rangs) corps.push(groupe(x ? `Level ${x}` : "Cantrips", `${e.pris.filter((p) => e.options.find((o) => o.nom === p)?.rang === x).length} chosen`, e.options.filter((o) => o.rang === x).map(une)));
   else corps.push(groupe("", "", e.options.map(une)));
-  corps.push(el("p", { cls: "vg-note vg-rien", hidden: true }, "No such name here."));
-  if (e.oubli) corps.push(groupe(e.oubli.titre, e.oubli.pris.length ? `${e.oubli.pris.join(", ")} leaves` : "Optional: one leaves, one more is yours to choose", e.oubli.options.map((o) => { const on = e.oubli.pris.includes(o.nom); return el("li", {}, option({ k: `o|${e.oubli.id}|${o.nom}`, nom: o.nom, lignes: [o.sous], pris: on, on: () => geste({ quoi: "pose", id: e.oubli.id, noms: on ? [] : [o.nom] }, n) })); })));
+  if (e.oubli) corps.push(groupe(e.oubli.titre, e.oubli.pris.length ? `${e.oubli.pris.join(", ")} leaves` : "Optional: one leaves, one more is yours to choose", e.oubli.options.map((o) => { const on = e.oubli.pris.includes(o.nom);
+    return choix({ k: `o|${e.oubli.id}|${o.nom}`, nom: o.nom, sous: o.sous || "", lis: () => M.texte({ id: e.oubli.id, nom: o.nom }).then((t) => t?.x), sort: o.nom, pris: on, hors: true, on: () => geste({ quoi: "pose", id: e.oubli.id, noms: on ? [] : [o.nom] }, n) }); })));
   if (r.scores) corps.push(pageScores(r.scores, n));
-  return { titre: e.titre, dit: n ? `${n.classe} ${n.k}, level ${n.n}` : "", intro: [e.mot, e.n > 1 ? `${e.pris.length} of ${e.n} chosen.` : ""].filter(Boolean).join(" "), corps };
+  return { titre: e.titre, dit: n ? `${n.classe} ${n.k}, level ${n.n}` : "", intro: e.mot || "", corps, genre: rangs.length ? "Any school" : "Any kind",
+    compte: e.n > 1 ? [[`${e.pris.length} of ${e.n} chosen`], reste ? [`${reste} to choose`, true] : ["Complete"]] : [e.pris.length ? [`Chosen: ${e.pris[0]}`] : e.facultatif ? ["Optional"] : ["1 to choose", true]] };
 }
 function pageScores(e, n) {
   const plus = (k) => e.pris.filter((x) => x === k).length, reste = e.n - e.pris.length;
@@ -128,7 +190,7 @@ const ICO = [0, 1, 2, 3];
 function pagePoints(r) {
   const e = r.e, n = r.n, prix = (t) => COUT[RANG[t]];
   const rang = (o) => {
-    if (o.genre === "language") return el("li", {}, option({ k: `pt|${o.nom}`, nom: o.nom, lignes: ["Language, 1 point"], pris: Boolean(o.plus), ferme: !o.plus && !o.monte, dire: o.non || "No free point left: take one back first.", on: () => geste({ quoi: "points", nom: o.nom, rangs: o.plus ? 0 : 1 }, n) }));
+    if (o.genre === "language") return choix({ k: `pt|${o.nom}`, nom: o.nom, sous: "Language, 1 point", pris: Boolean(o.plus), ferme: !o.plus && !o.monte, dire: o.non || "No free point left: take one back first.", hors: true, on: () => geste({ quoi: "points", nom: o.nom, rangs: o.plus ? 0 : 1 }, n) });
     const ici = o.r + o.plus, bourse = e.reste + (e.parmi.includes(o.nom) ? e.resteLie : 0);
     return el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, o.nom), el("small", {}, [o.ab, o.r && o.plus ? `was ${MOTS[RANG[o.r]]}` : "", e.parmi.includes(o.nom) ? "bound points go here" : ""].filter(Boolean).join(" · "))),
       el("span", { cls: "vg-t", role: "group", "aria-label": `${o.nom}: ${MOTS[RANG[ici]]}` }, ICO.map((nom, t) => { const non = t < o.r ? `${o.nom} was ${MOTS[RANG[o.r]]} before this level: it cannot go lower here.` : t > (o.haut ?? 2) ? o.non || "Expert is not open to this character yet." : t > ici && prix(t) - prix(ici) > bourse ? `${MOTS[RANG[t]]} costs ${pluriel(prix(t) - prix(ici), "point")} more: ${bourse} left.` : "";
@@ -158,14 +220,18 @@ function pageClasses(L) {
   return { titre: "Classes & Subclasses", dit: `Level ${v.lvl}`, intro: "Plus gains a level in a class, minus takes back the last one gained here. Add several at once if you wish: their choices line up on the left, one level after the other.",
     corps: [groupe("Your classes", "", v.classes.siennes.map((c) => { const k = c.n + neufs(c.nom), moins = neufs(c.nom) > 0 || c.moins; return el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, c.nom), el("small", {}, [c.sous, c.groupe, neufs(c.nom) ? `${pluriel(neufs(c.nom), "new level")}: their choices are on the left` : ""].filter(Boolean).join(" · ") || (moins ? "" : "Its levels came with the sheet"))),
       pas(`lvl|${c.nom}`, String(k), moins ? () => baisse(c) : null, v.vers && k < 20 && total < 20 ? () => monte(c.nom) : null, c.nom))); }).concat(venues.map((nom) => el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, nom), el("small", {}, "New class")), pas(`lvl|${nom}`, String(neufs(nom)), () => baisse({ nom }), total < 20 ? () => monte(nom) : null, nom)))))),
-      ...sous.map(({ n, e }) => groupe(e.titre, `${n.classe} ${n.k}, level ${n.n}`, e.options.map((o) => el("li", {}, option({ k: `o|${n.n}|${e.id}|${o.nom}`, nom: o.nom, src: source(o), lignes: [sansSource(o), e.pris.includes(o.nom) ? o.x : null], non: o.non, pris: e.pris.includes(o.nom), ferme: Boolean(o.non), on: () => geste({ quoi: "pose", id: e.id, noms: [o.nom] }, n) }))))),
-      v.vers && v.classes.autres.length > 0 && groupe("Add a class", "", v.classes.autres.map((c) => el("li", {}, option({ k: `add|${c.nom}`, nom: c.nom, lignes: [c.donne ? `Gives: ${c.donne}` : "Gives its Hit Point Die and its level 1 features"], non: c.non, ferme: Boolean(c.non), dire: c.non, plus: true, on: () => monte(c.nom) })))),
+      ...sous.map(({ n, e }) => groupe(e.titre, `${n.classe} ${n.k}, level ${n.n}`, e.options.map((o) => { const on = e.pris.includes(o.nom);
+        return choix({ k: `o|${n.n}|${e.id}|${o.nom}`, nom: o.nom, src: source(o), sous: resume(o), non: o.non || "", x: o.x || "", lis: !o.x && o.livre ? () => M.texte({ id: e.id, nom: o.nom }).then((t) => t?.x) : null, pris: on, on: () => (on ? dire("It is the one you have: select another to change it.") : geste({ quoi: "pose", id: e.id, noms: [o.nom] }, n)) }); }))),
+      v.vers && v.classes.autres.length > 0 && groupe("Add a class", "", v.classes.autres.map((c) => choix({ k: `add|${c.nom}`, nom: c.nom, sous: c.donne ? `Gives: ${c.donne}` : "Gives its Hit Point Die and its level 1 features", non: c.non || "", mots: ["Add", "Add"], on: () => monte(c.nom) }))),
       P.versLeBuilder && note("The first class and its level 1 choices were made at creation. ", el("button", { cls: "vg-lien", type: "button", on: () => quitter(P.versLeBuilder) }, "Change them in the builder"))] };
 }
 function pageDon(r) {
-  const d = r.don;
+  const d = r.don, cle = `don|${d.nom}`;
+  /* son texte, sous son nom : la page d'un don dit ce qu'il fait avant qu'on le retire */
+  if (ui.textes[cle] === undefined) { ui.textes[cle] = null; const moi = M; M.texte({ id: "", nom: d.nom }).then((t) => { if (M !== moi) return; ui.textes[cle] = t?.x || ""; if (ui.textes[cle]) rendre(); }).catch(() => { ui.textes[cle] = ""; }); }
   return { titre: d.nom, dit: d.sous || "", intro: d.base ? "This feat came with the sheet. Removing it takes its benefits off; you can put it back from this list." : "This feat was added here, outside the levels.",
-    corps: [groupe("", "", [el("li", {}, option({ k: "don|ote", nom: d.base ? "Remove this feat" : "Take it back", lignes: [d.base ? "It leaves the sheet" : "As if it had never been added"], on: () => { aller(null); geste(d.base ? { quoi: "lache", nom: d.nom } : { quoi: "efface", k: d.k }); } }))])] };
+    corps: [ui.textes[cle] && el("div", { cls: "vg-x vg-xd" }, ui.textes[cle].split(/\n\n+/).map((q) => el("p", {}, q))),
+      groupe("", "", [el("li", {}, option({ k: "don|ote", nom: d.base ? "Remove this feat" : "Take it back", lignes: [d.base ? "It leaves the sheet" : "As if it had never been added"], on: () => { aller(null); geste(d.base ? { quoi: "lache", nom: d.nom } : { quoi: "efface", k: d.k }); } }))])] };
 }
 const pageRetire = (r) => ({ titre: r.retire.nom, dit: "Removed", intro: "This feat was on the sheet and was taken off here.", corps: [groupe("", "", [el("li", {}, option({ k: "don|rend", nom: "Put it back", lignes: ["The sheet gets it again, as it was"], on: () => { aller(null); geste({ quoi: "efface", k: r.retire.k }); } }))])] });
 function pageHors(r, L, quoi) {
@@ -192,7 +258,9 @@ function pageDestin(L) {
   const d = L.v.destin;
   return { titre: "Destiny", dit: d.nom || "No card", intro: `Destiny Score ${d.ici.score}, Potency ${d.ici.puissance}. Changing the card changes its ability and its Vibrations.`,
     corps: [groupe("Arcane Awakenings", "", [el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, "Awakenings"), el("small", {}, `Each one adds 1 to the Destiny Score · ${d.depart.eveils} at the start`)), pas("eveil", String(d.eveils), d.eveils > 0 ? () => geste({ quoi: "eveils", n: d.eveils - 1 }) : null, d.eveils < 20 ? () => geste({ quoi: "eveils", n: d.eveils + 1 }) : null, "Arcane Awakenings")))]),
-      groupe("Arcana", "", d.cartes.map((c) => el("li", {}, option({ k: `arc|${c.clef}`, nom: c.nom, src: FATE[0], lignes: [[c.clef, c.carac].filter(Boolean).join(" · ")], pris: c.clef === d.clef, on: () => geste({ quoi: "arcane", arc: c.clef }) }))))] };
+      groupe("Arcana", "", d.cartes.map((c) => { const on = c.clef === d.clef;
+        return choix({ k: `arc|${c.clef}`, nom: c.nom, src: FATE[0], sous: [c.clef, c.carac].filter(Boolean).join(" · "), x: [c.theme, c.pouvoir].filter(Boolean).join("\n\n"), genre: c.carac || "", pris: on, on: () => (on ? dire("It is the card you have: select another to change it.") : geste({ quoi: "arcane", arc: c.clef })) }); }))],
+    genre: "Any ability", compte: [[d.nom ? `Chosen: ${d.nom}` : "No card"]] };
 }
 function pageIdentite() {
   const champ = (q, lab, aide) => el("li", {}, el("label", { cls: "vg-ch" }, el("span", {}, lab), el("input", { type: "text", value: ident[q], maxlength: 200, autocomplete: "off", spellcheck: "false", "data-k": `id|${q}`, "data-id": q, placeholder: aide })));
@@ -244,24 +312,26 @@ async function creer(gestes) {
     if (reste && (ui.id === racine || (ici ? ici.etat === "answered" : String(ui.id).startsWith("sp|")))) suite = `sp|${reste.path}`;
   } catch (e) { dire(e.message); } finally { occupe = false; if (suite) aller(suite); else rendre(); }
 }
+/** Une option d'un livre ouvert, pas encore prise : le builder n'en a que le nom, sa ligne se lit au serveur quand on la demande. */
+const lisCree = (o) => (o.livre && !texteCree(o) && P.creation?.texte ? () => P.creation.texte(o) : null);
+/** Le texte d'une option de création : celui que le builder donne en entier, sinon ce qu'il en dit en court. */
+const texteCree = (o) => o.x || [o.texte, o.texte && o.sous ? `Traits: ${o.sous}.` : ""].filter(Boolean).join("\n\n") || ((o.sous || "").length > 90 ? o.sous : "");
 function pageEspece(L) {
   const auBuilder = (mot) => P.versLeBuilder && el("p", { cls: "vg-act" }, bouton("btn", "builder", () => quitter(P.versLeBuilder), {}, mot));
   if (P.copie) return { titre: "Species", dit: L.v.espece, intro: `This sheet was copied at level ${L.v.base}: what was chosen at its creation is not written in it, so it does not change here.`, corps: [auBuilder("See it in the builder")] };
   if (!cree?.vue) return { titre: "Species", dit: L.v.espece, intro: cree?.attend ? "Reading the builder’s rules…" : cree?.refus || "The species was chosen at creation. From this page it changes in the builder.", corps: [!cree?.attend && auBuilder("Change it in the builder")] };
   /* une espèce d'un livre ouvert par le MJ : sa ligne se lit au serveur quand on la prend (creation-pont.js) */
   const v = cree.vue, une = (e) => { const on = e.id === v.espece?.id;
-    return el("li", { "data-nom": e.nom.toLowerCase() }, option({ k: `esp|${e.id}`, nom: e.nom, src: srcCree(e) || "SRD", lignes: [e.sous || (e.livre ? "From a book your DM opened" : "")], pris: on, on: () => (on ? null : creer([{ quoi: "espece", id: e.id }])) })); };
+    return choix({ k: `esp|${e.id}`, nom: e.nom, src: srcCree(e) || "SRD", sous: e.sous || (e.livre ? "From a book your DM opened" : ""), x: texteCree(e), lis: lisCree(e), pris: on, on: () => (on ? dire("It is the species you have: select another to change it.") : creer([{ quoi: "espece", id: e.id }])) }); };
   return { titre: "Species", dit: L.v.espece, intro: "Changing species gives back what came with the old one and asks for what the new one offers: those lines turn red on the left. The levels gained since are replayed on it. Nothing is written before Save.",
-    corps: [v.especes.length > 12 && el("label", { cls: "vg-q" }, el("span", {}, "Find"), el("input", { type: "search", "data-k": "q", value: ui.q, placeholder: "A name", autocomplete: "off", spellcheck: "false" })),
-      groupe("", "", v.especes.map(une)), el("p", { cls: "vg-note vg-rien", hidden: true }, "No such name here.")] };
+    corps: [groupe("", "", v.especes.map(une))], compte: [[`Chosen: ${v.espece?.nom || L.v.espece}`]] };
 }
 /** L'arrière-plan, là où il se choisit (au SRD) : à Fate's Hand l'Inheritance est donnée, et cette page n'existe pas. */
 function pageFond() {
   const v = cree.vue, une = (e) => { const on = e.id === v.fond?.id;
-    return el("li", { "data-nom": e.nom.toLowerCase() }, option({ k: `fond|${e.id}`, nom: e.nom, src: srcCree(e) || "SRD", lignes: [e.sous || (e.livre ? "From a book your DM opened" : "")], pris: on, on: () => (on ? null : creer([{ quoi: "fond", id: e.id }])) })); };
+    return choix({ k: `fond|${e.id}`, nom: e.nom, src: srcCree(e) || "SRD", sous: e.sous || (e.livre ? "From a book your DM opened" : ""), x: texteCree(e), lis: lisCree(e), pris: on, on: () => (on ? dire("It is the background you have: select another to change it.") : creer([{ quoi: "fond", id: e.id }])) }); };
   return { titre: "Background", dit: v.fond?.nom || "", intro: "Changing background gives back its ability boosts and languages and asks for them again: those lines turn red on the left. Nothing is written before Save.",
-    corps: [v.fonds.length > 12 && el("label", { cls: "vg-q" }, el("span", {}, "Find"), el("input", { type: "search", "data-k": "q", value: ui.q, placeholder: "A name", autocomplete: "off", spellcheck: "false" })),
-      groupe("", "", v.fonds.map(une)), el("p", { cls: "vg-note vg-rien", hidden: true }, "No such name here.")] };
+    corps: [groupe("", "", v.fonds.map(une))], compte: v.fond ? [[`Chosen: ${v.fond.nom}`]] : [["1 to choose", true]] };
 }
 function pageCreation(c, L) {
   const dit = c.racine === "background" ? cree.vue.fond?.nom || "Inheritance" : L.v.espece;
@@ -282,12 +352,20 @@ function pageCreation(c, L) {
   }
   const tenu = new Set(c.pris.map((o) => o.id)), perdu = c.pris.filter((o) => !c.options.some((x) => x.id === o.id));
   return { titre: c.titre, dit, intro: c.mot || (c.etat === "answered" ? "" : "One to choose."),
-    corps: [c.options.length > 12 && el("label", { cls: "vg-q" }, el("span", {}, "Find"), el("input", { type: "search", "data-k": "q", value: ui.q, placeholder: "A name", autocomplete: "off", spellcheck: "false" })),
-      groupe("", "", [...perdu.map((o) => el("li", {}, option({ k: `cr|${o.id}`, nom: nomCree(o), lignes: ["No longer offered: touch to remove it"], pris: true, on: () => creer([{ quoi: "ote", path: c.path }]) }))),
-        ...c.options.map((o) => el("li", { "data-nom": o.nom.toLowerCase() }, option({ k: `cr|${o.id}`, nom: nomCree(o), src: srcCree(o), lignes: [o.sous], pris: tenu.has(o.id), on: () => (tenu.has(o.id) ? null : creer([{ quoi: "pose", path: c.path, id: o.id }])) })))]),
-      el("p", { cls: "vg-note vg-rien", hidden: true }, "No such name here.")] };
+    corps: [groupe("", "", [...perdu.map((o) => choix({ k: `cr|${o.id}`, nom: nomCree(o), note: "No longer offered", pris: true, mots: ["Remove", "Remove"], hors: true, on: () => creer([{ quoi: "ote", path: c.path }]) })),
+        ...c.options.map((o) => choix({ k: `cr|${o.id}`, nom: nomCree(o), src: srcCree(o), sous: o.sous || "", x: texteCree(o), lis: lisCree(o), pris: tenu.has(o.id), on: () => (tenu.has(o.id) ? dire("It is the one you have: select another to change it.") : creer([{ quoi: "pose", path: c.path, id: o.id }])) }))])],
+    compte: [c.pris.length ? [`Chosen: ${c.pris.map(nomCree).join(", ")}`] : ["1 to choose", !cree.dus?.has(c.path)]] };
 }
 function page(L, id) {
+  if (ui.trDe !== id) { ui.tr = TR0(); ui.trDe = id; }
+  ui.choix = new Map(); ui.faits = new Map(L.mg ? [...L.mg.classes.flatMap((x) => x.offre), ...(L.mg.jour?.bassin || [])].map((o) => [o.nom, o]) : []);
+  const p = pageDe(L, id); if (id.startsWith("sp-")) return p;   // la liste d'une classe a son outil à elle
+  const long = ui.choix.size > SEUIL, tete = [p.compte?.length > 0 && el("p", { cls: "vg-cp", role: "status" }, p.compte.map(([mot, rouge]) => el("span", { cls: `vg-pu${rouge ? " td" : ""}` }, mot))), long && outilDeChoix(p.genre)].filter(Boolean);
+  if (tete.length) p.tete = tete;
+  if (long) p.corps = [...p.corps, el("p", { cls: "vg-note vg-rien", hidden: true }, "Nothing matches. ", bouton("vg-lien", "cq|x", () => { ui.tr = TR0(); rendre(); }, {}, "Clear the search and filters"))];
+  return p;
+}
+function pageDe(L, id) {
   const r = L.par[id];
   if (id === "identity") return pageIdentite();
   if (id === "species") return pageEspece(L);
@@ -404,12 +482,14 @@ async function prend(m, o, mg) {
   } finally { occupe = false; rendre(); }
 }
 /** Le bouton qui ouvre le texte d'un sort, sous sa ligne. */
-async function lit(nom) {
-  if (ui.lus.delete(nom)) return void rendre(); ui.lus.add(nom); rendre();
-  if (ui.textes[nom] === undefined) { const t = await M?.texte({ id: "", nom }).catch(() => null); if (!M) return; ui.textes[nom] = t?.x || ""; rendre(); }
+async function lit(cle, dou) {
+  if (ui.lus.delete(cle)) return void rendre();
+  if (typeof dou === "string") ui.textes[cle] = dou;
+  ui.lus.add(cle); rendre();
+  if (ui.textes[cle] === undefined) { const t = await Promise.resolve().then(() => (dou ? dou() : M.texte({ id: "", nom: cle }).then((r) => r?.x))).catch(() => null); if (!M) return; ui.textes[cle] = t || ""; rendre(); }
 }
-function texteDe(nom) {
-  const o = ui.faits?.get(nom), x = ui.textes[nom];
+function texteDe(cle, nom = cle) {
+  const o = nom ? ui.faits?.get(nom) : null, x = ui.textes[cle];
   return el("div", { cls: "vg-x" }, o && el("p", { cls: "f" }, [o.rang ? `Level ${o.rang}` : "Cantrip", o.ecole, o.temps, o.portee, o.comp, o.duree, o.rit && "Ritual", o.src].filter(Boolean).join(" · ")),
     x === undefined ? el("p", {}, "…") : x ? x.split(/\n\n+/).map((q) => el("p", {}, q)) : el("p", {}, "Its text is not on this shelf: read it in its book."));
 }
@@ -434,7 +514,7 @@ function pageSorts(L, id) {
   const une = (o) => { const e = etat(o); return el("li", { "data-so": o.nom }, el("div", { cls: "vg-r vg-sp" }, el("span", {}, el("b", {}, o.nom), el("small", {}, [o.ecole, o.temps, o.conc && "Con", o.rit && "Ritual", o.comp, o.src].filter(Boolean).join(" · ")), (e.fixe || e.note) && el("small", { cls: "pa" }, e.fixe || e.note)), boutonLire(o.nom),
     !e.fixe && bouton("vg-se", `se|${o.nom}`, () => prend(m, o, mg), { "aria-pressed": String(Boolean(e.pris)), "aria-disabled": e.ferme ? "true" : null }, e.pris ? "Selected" : "Select")), ui.lus.has(o.nom) && texteDe(o.nom)); };
   /* la tête : les compteurs, les niveaux, la loupe ; dessous, repliable, ce qu'on tape, ce qu'on presse et les trois menus */
-  const pli = (() => { try { return localStorage.getItem("fh-sorts-pli") === "1"; } catch { return false; } })();
+  const pli = lePli();
   const puce = (mot, rouge) => el("span", { cls: `vg-pu${rouge ? " td" : ""}` }, mot);
   const menu = (q, tous, l) => el("select", { "data-k": `mn|${q}`, "aria-label": tous, "data-actif": t[q] ? "" : null }, [["", tous], ...l.map((k) => [k, k])].map(([v, mot]) => el("option", { value: v, selected: v === t[q], "data-mot": mot }, mot)));
   const outils = el("div", { cls: "outils", id: "vg-outils", role: "search", hidden: pli }, el("div", { cls: "cherche" }, el("input", { type: "search", "data-k": "sq", value: t.texte, placeholder: "Search", "aria-label": "Search this list", autocomplete: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "search" }),
@@ -442,7 +522,7 @@ function pageSorts(L, id) {
     el("div", { cls: "cherche" }, menu("action", "Any action", ACTIONS.filter(([, f]) => offre.some(f)).map(([k]) => k)), menu("ecole", "Any school", [...new Set(offre.map((o) => o.ecole).filter(Boolean))].sort()), menu("source", "Any source", [...new Set(offre.map((o) => o.src))].sort())));
   const tete = [el("p", { cls: "vg-cp", role: "status" }, c.tours + c.lt > 0 && puce(`Cantrips ${c.tours}${c.lt ? ` of ${c.tours + c.lt}` : ""}`), m.genre !== "jour" && puce(`${m.genre === "livre" ? "Spellbook" : "Spells"} ${c.sorts}${c.ls ? ` of ${c.sorts + c.ls}` : ""}`), c.max > 0 && puce(`Prepared ${c.prets} of ${c.max}`), c.lj > 0 && puce(`${c.lj} to prepare`), puce(c.lt + c.ls ? pluriel(c.lt + c.ls, "free slot") : "No free slot", c.lt + c.ls > 0)),
     el("div", { cls: "tri-sorts" }, el("div", { cls: "rang-tete" }, el("div", { cls: "fil rgs", role: "group", "aria-label": "Spell levels" }, [["All", null, "All spells"], ...rangs.map((x) => [String(x), x, x ? `Level ${x} spells` : "Cantrips"])].map(([mot, k, dit]) => bouton("", `rg|${k}`, () => { t.rang = k; filtrerSorts(); scrollTo(0, large.matches ? scrollY : 0); }, { "aria-pressed": String(k === t.rang), "aria-label": dit }, mot))),
-      bouton("loupe", "loupe", () => { const o = document.getElementById("vg-outils"), plie = !o.hidden; o.hidden = plie; try { localStorage.setItem("fh-sorts-pli", plie ? "1" : "0"); } catch { /* le temps de la page */ } hote().querySelector(".loupe").setAttribute("aria-expanded", String(!plie)); }, { "aria-expanded": String(!pli), "aria-controls": "vg-outils", "aria-label": "Search and filters" })), outils)];
+      laLoupe(pli)), outils)];
   const mots = { connus: "Select puts a spell in a free slot; unselect one you know to free its slot.", jour: "Cantrips are known; the other spells are prepared for the day, and change as often as you like.", livre: "Select copies a spell into a free place of the spellbook. Check the ones you prepare in the list of your spells." };
   return { titre: `${m.classe} spell list`, dit: `${GENRE[m.genre]} · ${m.classe} ${m.n}${m.rang ? `, up to level ${m.rang}` : ""}`, tete, intro: mots[m.genre],
     corps: [el("div", { cls: "vg-sorts" }, rangs.map((x) => groupe(rangDit(x), "", offre.filter((o) => o.rang === x).map(une)))), el("p", { cls: "vg-note vg-rien", hidden: true }, "No spell matches. ", bouton("vg-lien", "sq|x", () => { Object.assign(t, TRI0(), { rang: t.rang }); rendre(); }, {}, "Clear the search and filters"))] };
@@ -495,11 +575,6 @@ function section(g, id) {
       el("span", { cls: "vg-sr" }, g.resume || [...new Set(dits)].join(", ") || "Nothing yet"), todos > 0 && el("small", { cls: "td" }, `${pluriel(todos, "choice")} to make`), el("i", { "aria-hidden": "true" }, ouverte ? "–" : "+")),
     ouverte && lis());
 }
-function filtrer() {
-  const q = ui.q.trim().toLowerCase(); let vus = 0; const gs = hote().querySelectorAll(".vg-page .vg-g"); if (!hote().querySelector(".vg-q")) return;
-  gs.forEach((g) => { let n = 0; g.querySelectorAll("li[data-nom]").forEach((li) => { const ok = !q || li.dataset.nom.includes(q); li.hidden = !ok; if (ok) n++; }); if (g.querySelector("li[data-nom]")) { g.hidden = !n; vus += n; } });
-  const rien = hote().querySelector(".vg-rien"); if (rien) rien.hidden = vus > 0;
-}
 function rendre() {
   const h = hote(); if (!h || !M) return;
   if (creable() && !cree && regardeLaCreation()) {
@@ -509,7 +584,6 @@ function rendre() {
   }
   const L = lignes(); if (ui.id && !L.par[ui.id] && !(cree?.attend && /^(background$|sp\|)/.test(String(ui.id)))) ui.id = null;
   const id = ui.id && L.par[ui.id] ? ui.id : null, nouvelle = id !== ui.vu, avant = ui.vu, foyer = document.activeElement?.getAttribute?.("data-k"), y = scrollY, yt = h.querySelector(".vg-tout")?.scrollTop || 0;
-  if (nouvelle) ui.q = "";
   const todos = Object.values(L.par).filter((r) => r.todo).length, ch = change(), p = id && page(L, id);
   h.className = `accueil vg${id ? " vg-ouvert" : ""}${ch ? " vg-modifie" : ""}${avec ? " vg-avec" : ""}`;
   h.replaceChildren(...[
@@ -524,7 +598,7 @@ function rendre() {
     avec && fiche(L),
     ch && el("div", { cls: "vg-barre ink" }, el("div", {}, el("span", {}, el("b", {}, "Changes"), el("small", { cls: todos ? "td" : null }, todos ? `${pluriel(todos, "choice")} left before saving` : "Not saved yet")),
       el("span", { cls: "vg-bb" }, bouton("btn", "undo", defaire, {}, "Undo all"), bouton("btn ok", "save", sauver, { disabled: Boolean(todos) || occupe }, "Save"))))].filter(Boolean));   // replaceChildren écrirait « false »
-  filtrer(); filtrerSorts(); ui.vu = id; const d3 = h.querySelector(".vg-de"); if (d3) mount(d3);
+  filtrerChoix(); filtrerSorts(); ui.vu = id; const d3 = h.querySelector(".vg-de"); if (d3) mount(d3);
   const tout = h.querySelector(".vg-tout");
   if (!nouvelle) { scrollTo(0, y); if (tout) tout.scrollTop = yt; const b = foyer && h.querySelector(`[data-k="${CSS.escape(foyer)}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); return; }
   if (large.matches) { scrollTo(0, Math.min(y, Math.max(0, h.querySelector(".vg-deux").getBoundingClientRect().top + scrollY - 12))); if (tout) tout.scrollTop = yt; }
@@ -568,19 +642,19 @@ const avantDePartir = (ev) => { if (M && change()) { ev.preventDefault(); ev.ret
 /** Ouvre la gestion sur le personnage de la fiche.
     @param {{ o: object, args: object, ecrire: Function, deLancer: Function, demande: Function, versLeBuilder?: Function, copie: boolean, mj: boolean, ferme?: Function }} porte */
 export async function gestion(porte) {
-  P = porte; ui = { id: null, vu: undefined, q: "", yTout: 0, tri: TRI0(), lus: new Set(), textes: {}, offre: new Map(), secs: new Set(porte.section ? [porte.section] : []) }; await ouvrir();
+  P = porte; ui = { id: null, vu: undefined, yTout: 0, tri: TRI0(), tr: TR0(), trDe: null, choix: new Map(), faits: new Map(), lus: new Set(), textes: {}, offre: new Map(), secs: new Set(porte.section ? [porte.section] : []) }; await ouvrir();
   R.classList.add("seuil", "gere"); ui.id = lire() || null; if (lire() === undefined) history.pushState(null, "", "#manage");
   addEventListener("hashchange", surAdresse); addEventListener("beforeunload", avantDePartir); scrollTo(0, 0); rendre();
 }
 /* les champs : l'identité suit à chaque lettre, la recherche filtre sans redessiner */
 addEventListener("input", (ev) => {
   const c = ev.target; if (!M || !hote()?.contains(c)) return;
-  if (c.dataset.k === "q") { ui.q = c.value; return void filtrer(); }
+  if (c.dataset.k === "q") { ui.tr.texte = c.value; return void filtrerChoix(); }
   if (c.dataset.k === "sq") { ui.tri.texte = c.value; return void filtrerSorts(); }
   const q = c.dataset.id; if (!q) return; ident[q] = c.value; if (ev.isComposing) return;
   const a = c.selectionStart, b = c.selectionEnd; rendre(); const n = hote().querySelector(`[data-k="id|${q}"]`); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(a, b); } catch { /* sans sélection */ } }
 });
-addEventListener("change", (ev) => { const c = ev.target; if (!M || !hote()?.contains(c) || !c.dataset.k?.startsWith("mn|")) return; ui.tri[c.dataset.k.slice(3)] = c.value; filtrerSorts(); });
+addEventListener("change", (ev) => { const c = ev.target, k = c.dataset?.k || ""; if (!M || !hote()?.contains(c)) return; if (k.startsWith("mn|")) { ui.tri[k.slice(3)] = c.value; filtrerSorts(); } else if (k.startsWith("cm|")) { ui.tr[k.slice(3)] = c.value; filtrerChoix(); } });
 let avale = false;   // le toucher qui éteint la fiche ne doit rien ouvrir dessous
 addEventListener("click", (ev) => { if (avale) { avale = false; ev.preventDefault(); ev.stopPropagation(); } }, true);
 addEventListener("click", (ev) => { const a = M && ev.target.closest?.("#gestion a[href^='#manage']"); if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); const id = a.getAttribute("href").slice(8); aller(id ? decodeURIComponent(id) : null); });
