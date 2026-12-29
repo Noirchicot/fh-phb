@@ -12,6 +12,7 @@ import { courtDe } from "./sources.js";
 import { lignes, retiens, oublie, entreDans, naissance, compte, deconnecte } from "./carnet.js";
 import { champ, chezSoi, seConnecter } from "./compte.js";
 import { ficheDe, persosIci } from "./du-builder.js";
+import { pontDeCreation } from "./creation-pont.js";
 import { joue, jourDe } from "./regles-jeu.js";
 import { voyant } from "./voyant.js";
 import { aRejouer, classesDites, lisJournal } from "./journal.js";
@@ -41,7 +42,7 @@ const aReprendre = () => { if (APP) try { return JSON.parse(localStorage.getItem
    dans son Sheet, et de « &anvil » pour l'enclume. Là, elle lui rend la main au lieu de changer de page. Avec « &levels »,
    elle ne montre rien : elle compte les niveaux pour les écrans du builder (niveaux-pont.js). */
 const lien_ = () => { const m = /^#open=([^&]+)(&builder)?(&anvil)?(&levels)?$/.exec(location.hash); try { return m && { id: decodeURIComponent(m[1]), enclume: Boolean(m[3]), niveaux: Boolean(m[4]) }; } catch { return null; } };
-const DEDANS = window.parent !== window && /&builder/.test(location.hash), auxParents = (fh, plus) => parent.postMessage({ fh, ...plus }, location.origin);
+const DEDANS = window.parent !== window && /&builder/.test(location.hash), auxParents = (fh, plus) => { parent.postMessage({ fh, ...plus }, location.origin); };   // des accolades : sous Safari, un postMessage en appel terminal d'une flèche (depuis une promesse ou un minuteur) arrive avec pour source la fenêtre qui le reçoit, et le builder, qui n'écoute que son cadre, perdait les réponses d'erreur des niveaux (mesuré au moteur de Safari, 29/12)
 /* Eric, 27/12, 19:23 : « pouvoir transformer en app pour pouvoir réduire la fiche latéralement ». L'app vit chez le builder (fhpc,
    ui/app/) : installée, ou dans une fenêtre étroite qui se range d'elle-même à droite de l'écran. Au doigt, le système tient les
    fenêtres : il ne reste que l'installation. */
@@ -266,13 +267,20 @@ export function enclume() {
   if (ouverte && !ouverte.local) return void gerer();
   enclumeAncienne();
 }
-async function gerer() {
+async function gerer(section) {
   const o = ouverte, mj = vu?.role === "dm"; await enregistrer(); close();
   const avant = o.doc.fiche?.avant && lisJournal(o.doc).fait <= o.base.lvl, main = mj && S.main && Object.values(S.main).some((v) => (typeof v === "object" ? Object.values(v).some(Boolean) : v));
   const { gestion } = await import("./gestion.js");
-  await gestion({ o, mj, copie: Boolean(o.doc.fiche), args: { base: o.base, livres: vu?.books || [], etagere: etagere(o), garde: S.livres },
+  await gestion({ o, mj, section: typeof section === "string" ? section : null, copie: Boolean(o.doc.fiche), args: { base: o.base, livres: vu?.books || [], etagere: etagere(o), garde: S.livres },
     /* tout s'écrit d'un coup : les livres lus dans l'état de jeu, puis le document ; la fiche se recharge dessus */
-    ecrire: async (doc, livres) => { S.livres = livres; await enregistrer(); if (o.arret) return AILLEURS; return ecrireDoc(o, doc); },
+    /* `prets` : Eric, 29/12, « d'autres doivent choisir leur pool de sorts » : ce qui est préparé pour le jour se choisit aussi là */
+    prets: () => S.prep.slice(),
+    /* Eric, 29/12 : « On doit pouvoir changer la species dans modify. » Le builder dit ce qui s'y choisit et recalcule (creation-pont.js) ;
+       `dessine` refait la fiche de départ de ce qu'il rend. Un personnage recopié n'a pas de création : pas de pont. */
+    creation: o.doc.fiche ? null : pontDeCreation(BUILDER.replace("index.html", "creation-pont.html"), { livres: vu?.books || [], etagere: etagere(o) }), dessine,
+    /* ce qu'un niveau gagné là rend préparé d'office y a déjà été montré (et peut-être décoché) : la fiche, en se rouvrant, n'a plus
+       à le rajouter (etat.js, rattrape, ne le fait que si le niveau a monté depuis `vu`) ; les points de vie, eux, suivent toujours */
+    ecrire: async (doc, livres, prets) => { S.livres = livres; if (prets) { S.prep = prets.noms; if (S.vu) S.vu = { ...S.vu, lvl: prets.lvl }; } await enregistrer(); if (o.arret) return AILLEURS; return ecrireDoc(o, doc); },
     ecrisSeul: (doc) => ecrireDoc(o, doc),
     demande: ({ title, sub, mot, oui, non }) => card({ title, sub, body: [el("p", {}, mot)], acts: [btn(non[0], "", () => { close(); non[1](); }), btn(oui[0], "ko", () => { close(); oui[1](); })] }),
     versLeBuilder: DEMO ? null : modifier,
@@ -290,15 +298,17 @@ function enclumeAncienne() {
     el("p", { cls: "aide", id: "garde-dit" }, ditGarde), el("div", { cls: "row" }, btn("Close", "", close)));
 }
 /** Eric, 28/12 : « je ne vois pas de "manage spells" ». Le bouton de la page Spells : tout ce qui touche à ses sorts, et où ça se fait.
-    Préparer pour le jour se fait ici (page-sorts.js le donne) ; apprendre vient avec un niveau, et changer un sort qu'on sait se
-    fait dans le builder, sur la page Class de Modify my character. */
+    Préparer pour le jour se fait ici (page-sorts.js le donne) ; apprendre et changer se font dans Manage (gestion.js). */
 export function gererLesSorts({ preparer } = {}) {
   const o = ouverte; if (!o || !F.spells) return; const mj = vu?.role === "dm", va = (mot, sous, on) => el("button", { cls: "opt va-la", disabled: !on, on }, el("b", {}, mot), el("span", {}, sous));
   const { day, livre } = F.spells;
   open(el("h3", {}, "Manage spells"), el("div", { cls: "st" }, F.cls), el("hr"),
     preparer && va("Prepare for the day", `${S.prep.length} of ${day} chosen, from ${livre ? "your spellbook" : "your whole list"}`, preparer),
-    va("Learn new spells", F.lvl < 20 ? `They come with level ${F.lvl + 1}: Level up` : "Level 20: there is nothing above", F.lvl < 20 ? monter : null),
-    va("Change a spell", `A cantrip or a spell ${mj ? "this character knows" : "you know"}, for another`, changerUnSort),
+    /* Eric, 29/12 : « Le builder n'est utile que pour la découverte au lvl 1 ». Un personnage tenu par le serveur change ses sorts dans
+       Manage, section Spells ouverte ; celui que le builder garde dans ce navigateur garde le chemin du builder. */
+    ...(o.local ? [va("Learn new spells", F.lvl < 20 ? `They come with level ${F.lvl + 1}: Level up` : "Level 20: there is nothing above", F.lvl < 20 ? monter : null),
+      va("Change a spell", `A cantrip or a spell ${mj ? "this character knows" : "you know"}, for another`, changerUnSort)]
+      : [va("Change or learn spells", `Every spell ${mj ? "this character has" : "you have"}, level by level, and the list to choose from`, () => gerer("Spells"))]),
     el("div", { cls: "row" }, btn("Close", "", close)));
 }
 /** Le bouton My characters de la fiche : la liste, ou la table pour le DM. */

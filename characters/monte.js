@@ -60,6 +60,12 @@ export function emplacements(cl) {
 /** Le plus haut rang de sort que cette classe, seule, sait préparer. */
 export const rangMax = (c) => (!lance(c) ? 0 : c.nom === "Warlock" ? ligneDe(c).pacte[1] : copiste(c)?.rang ? copiste(c).rang(c.n) : emplacements([c]).length);
 const caracDe = (c) => (copiste(c) ? 3 : INCANTE[c.nom]);
+/** Eric, 29/12 : « Process différent pour le mago, le clerc ou le sorcier. Certains doivent constituer un spellbook, d'autres doivent
+    choisir leur pool de sorts. » Ce que tient chaque classe qui lance, et comment : `genre` "connus" (elle sait ses sorts), "jour"
+    (elle prépare chaque jour dans toute sa liste), "livre" (un grimoire, où elle prépare) ; `rang` : le plus haut rang qu'elle prépare ;
+    `liste` : celle de ses tours ; `listes` : celles de ses sorts ; `toujours` : ceux que sa sous-classe tient toujours prêts. */
+export const magieDe = (f, livres) => classes(f).filter(lance).map((c) => { const cl = copiste(c) ? ["Wizard"] : [c.nom];
+  return { classe: c.nom, n: c.n, sous: c.sous || "", genre: c.nom === "Wizard" ? "livre" : JOUR.includes(c.nom) ? "jour" : "connus", rang: rangMax(c), liste: cl[0], listes: c.nom === "Bard" && c.n >= 10 ? ["Bard", "Cleric", "Druid", "Wizard"] : cl, toujours: sortsPrets(c, livres).flatMap(([, m]) => m) }; });
 const compte = (c, quoi) => (c.n < 1 ? 0 : copiste(c) ? copiste(c)[quoi](c.n) : lance(c) ? ligneDe(c)[quoi] || 0 : 0);
 
 /* ── les sorts ── */
@@ -87,7 +93,7 @@ export function sortDe(nom, livres, rang = 1) {
   return { l: b?.level ?? rang, t: "Action", r: "See the book", c: "", d: "See the book", x: `Neither the SRD nor a book shared in this campaign has its text. Your DM can say where ${nom} is printed.` };
 }
 /** Ce qu'une classe peut apprendre : [nom, rang, école, rituel, action, livre?] */
-function lesSorts(listes, livres, { min = 1, max, ecoles, rituel, action } = {}) {
+export function lesSorts(listes, livres, { min = 1, max, ecoles, rituel, action } = {}) {
   const ok = (l, k, r, t) => l >= min && l <= max && (!ecoles || ecoles.includes(k)) && (!rituel || r) && (!action || /^Action/.test(t)), l = [];
   for (const [n, s] of Object.entries(SRD)) if (listes.some((c) => offert(s, c)) && ok(s.l, s.k, s.rit, s.t)) l.push({ nom: n, rang: s.l, sous: [s.fh && FATE[0], s.k, s.t, s.d.startsWith("Conc") && "Concentration", s.rit && "Ritual"].filter(Boolean).join(", "), x: s.x });
   for (const [n, s] of Object.entries(livres.sorts)) if ((s.class_keys || []).some((c) => listes.includes(c)) && s.level >= min && s.level <= max && !l.some((x) => cleSort(x.nom) === cleSort(n)) && (s.school_key ? ok(s.level, s.school_key[0].toUpperCase() + s.school_key.slice(1), s.ritual, s.casting_time) : !(ecoles || rituel || action))) l.push({ nom: n, rang: s.level, sous: s.livre, livre: s.livre, x: s.description });

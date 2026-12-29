@@ -186,3 +186,71 @@ li>.vg-note{margin:0 10px 12px}
 .vg-ch select,.vg-ch input[type=number]{display:block;width:100%;height:46px;padding:0 13px;border:0;border-radius:var(--c);background:transparent;box-shadow:inset 0 0 0 1.2px var(--case);font:500 17px Inter,-apple-system,sans-serif;color:inherit;-webkit-appearance:none;appearance:none}
 .vg-autres{margin-top:6px}button.vg-l{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .vg header.ink .btn.vg-vf[aria-pressed=true]{background:var(--a);color:var(--noir);box-shadow:none;opacity:1}
+
+/* Sheet peek (Eric, 29/12, 1 h 56) : « afficher la fiche en un volet pleine largeur et remettre les menus à leur place ».
+   La fiche passe par-dessus, sur toute la largeur ; la liste et la page ne bougent pas dessous. */
+.vg-avec{max-width:1180px}
+.vg-avec .vg-deux{grid-template-columns:minmax(0,404px) minmax(0,1fr);gap:28px}
+.vg .vg-fiche{position:fixed;z-index:26;inset:0 0 0 0;width:auto;max-height:none;padding:14px max(12px,calc((100vw - 1180px)/2));overflow-y:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--sunken) 86%,transparent);box-shadow:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.vg .vg-fiche>.p{padding:16px 18px 12px}
+.vg .vg-fx{display:block}
+@media(min-width:760px){
+  .vg .vg-fiche>.p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 26px;align-items:start}
+  .vg .vg-fiche .vg-ft,.vg .vg-fiche .vg-fn{grid-column:1/-1}
+  .vg .vg-fiche .vg-f3,.vg .vg-fiche .vg-f6{grid-column:span 1;align-self:start}
+  .vg .vg-fiche .vg-f6{grid-column:span 2}
+  .vg .vg-fiche .vg-fb:has(.vg-fl){grid-row:span 4}
+}
+/* le dé de vie en 3D, et la valeur choisie (Eric, 29/12) */
+.vg-de{display:flex;justify-content:center;margin:14px 0 2px;min-height:76px}
+.vg-vals{flex-wrap:wrap;flex:1 1 auto}.vg-vals .vg-tb[aria-pressed=true]{background:var(--text);color:var(--fond);box-shadow:none}
+/* une section repliée sous son résumé (Eric, 29/12) */
+.vg-st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;margin:0 0 8px;padding:10px 14px 11px;border:0;border-radius:8px;background:var(--fond);box-shadow:0 0 0 1px color-mix(in srgb,var(--a) 50%,transparent),0 2px 8px rgba(0,0,0,.14);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.vg-tout .groupe .vg-st h2{margin:0;font-size:22px;text-shadow:none}
+.vg-st .vg-sr{grid-column:1;font-size:14.5px;line-height:1.35;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vg-st small.td{grid-column:1;font-size:13.5px;font-weight:600;color:var(--rouge)}
+.vg-st>i{grid-column:2;grid-row:1/span 3;font:400 26px/1 var(--titre);font-style:normal;color:var(--soft)}
+.vg-sec.ouverte .vg-st{margin-bottom:6px}
+.vg-st:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+
+/* ── les sorts : par classe et par rang, une case par sort ; la liste de la classe à droite (Eric, 29/12) ── */
+.vg-ll>li.vg-rt{display:flex;align-items:baseline;gap:8px;padding:13px 10px 5px;border:0;font:400 15px/1.1 var(--titre);letter-spacing:.07em;text-transform:uppercase;color:var(--soft)}
+.vg-rt small{font:600 11px/1 Inter,sans-serif;letter-spacing:.04em;opacity:.8}
+.vg-l.tete{margin-top:6px;box-shadow:inset 0 0 0 1.2px var(--fin)}
+.vg-l.tete[aria-current=true]{box-shadow:none}
+.vg-so{display:grid;grid-template-columns:44px minmax(0,1fr) 40px;align-items:center;gap:0 6px;min-height:52px;padding:3px 4px 3px 2px}
+.vg-so .t b{display:block;font:700 19px/1.14 var(--titre);letter-spacing:.02em}
+.vg-so .t small{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:var(--soft)}
+.vg-so.non .t b{opacity:.55}
+.vg-so.part .t b{text-decoration:line-through}
+.vg-so.part .t small{color:var(--rouge);font-weight:600}
+.vg-co{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--c)}
+.vg-co i{position:relative;display:block;width:24px;height:24px;border-radius:5px;box-shadow:inset 0 0 0 1.6px var(--case)}
+.vg-co[aria-checked=true] i{background:var(--text);box-shadow:none}
+.vg-co[aria-checked=true] i::after{content:"";position:absolute;left:8.5px;top:4px;width:6px;height:12px;border:solid var(--fond);border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}
+.vg-co[aria-disabled=true]{cursor:default}
+.vg-co[aria-disabled=true] i{opacity:.4}
+.vg-co:focus-visible,.vg-i:focus-visible,.vg-se:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+.vg-i{flex:none;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1.2px var(--fin);font:italic 700 18px/1 Georgia,"Times New Roman",serif;color:var(--soft)}
+.vg-i[aria-expanded=true]{background:var(--text);color:var(--fond);box-shadow:none}
+.vg-x{grid-column:1/-1;margin:4px 2px 8px;padding:10px 12px;border-radius:var(--c);background:color-mix(in srgb,var(--text) 6%,transparent);font-size:14.5px;line-height:1.5}
+.vg-x p{margin:0 0 8px}
+.vg-x p:last-child{margin:0}
+.vg-x .f{font-size:13px;color:var(--soft)}
+li[data-so]>.vg-x{margin:0 10px 10px}
+.vg-se{flex:none;min-width:92px;height:42px;padding:0 12px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--case);font:400 17px/1 var(--titre);letter-spacing:.03em;color:var(--text);transition:background .12s}
+.vg-se[aria-pressed=true]{background:var(--text);color:var(--fond);box-shadow:none}
+.vg-se[aria-disabled=true]{opacity:.38;cursor:default}
+.vg-g[hidden],.vg-ol>li[hidden]{display:none}
+.vg-th{flex:1 0 100%;display:flex;flex-direction:column;gap:8px;min-width:0}
+.vg-cp{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.vg-pu{padding:6px 11px;border-radius:99px;box-shadow:inset 0 0 0 1.2px var(--fin);font:600 12.5px/1.2 Inter,-apple-system,sans-serif;letter-spacing:.02em;color:var(--soft);white-space:nowrap}
+.vg-pu:last-child{box-shadow:inset 0 0 0 1.2px var(--case);color:var(--text)}
+.vg-pu.td:last-child{background:var(--rouge);color:#fff}
+@media(hover:hover){
+.vg-co:hover i,.vg-i:not([aria-expanded=true]):hover,.vg-se:not([aria-pressed=true]):not([aria-disabled=true]):hover{box-shadow:inset 0 0 0 1.6px var(--soft)}
+}
+@media(max-width:700px){
+.vg-se{min-width:84px;padding:0 8px}
+.vg-so .t b{font-size:18.5px}
+}
