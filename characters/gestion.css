@@ -1,0 +1,188 @@
+/* La gestion du personnage en vue globale (gestion.js). Reprise du prototype approuvé par Eric le 28/12 (« C'est ce que je veux pour manage character »). */
+/* ══ La vue globale d'un personnage : tous ses choix depuis la création, et la page de chacun, en listes ══
+   Le décor, les cadres, les boutons, les puces et le pas-à-pas viennent de la fiche (sheet.css, campagne.css).
+   Ici seulement ce que la fiche n'a pas : la ligne d'un choix, la ligne d'une option, la barre de ce qui a changé.
+   Même règle de couleur : le choix courant est en encre pleine ; le rouge et le vert ne sont que des textes fins. */
+.seuil .accueil.vg{padding-bottom:26px}.vg-modifie~.srd{padding-bottom:92px}
+.vg h3{margin:20px 2px 9px;font:700 22px/1.1 var(--titre);letter-spacing:.03em;text-shadow:0 0 5px var(--sunken),0 0 5px var(--sunken)}
+.vg .libre{margin:0 0 16px}.vg .libre a,.vg-note a{color:inherit;text-underline-offset:3px}
+.vg .libre.td{color:var(--rouge);font-weight:600}
+.vg-et{display:none}
+
+/* ── un volet, ou deux à l'ordinateur : la vue globale reste à gauche, la page s'ouvre à droite ── */
+.vg-ouvert .vg-tout,.vg-deux:not(.vg-ouvert) .vg-page{display:none}
+@media(min-width:1040px){
+  .vg-deux{display:grid;grid-template-columns:minmax(0,404px) minmax(0,1fr);gap:28px;align-items:start}
+  .vg-ouvert .vg-tout,.vg-deux:not(.vg-ouvert) .vg-page{display:block}
+  .vg-tout{position:sticky;top:12px;max-height:calc(100vh - 24px);margin:-3px -8px -3px -3px;padding:3px 8px 3px 3px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .vg-modifie .vg-tout{max-height:calc(100vh - 106px)}
+  .vg-ret{display:none}
+}
+
+/* ── la vue globale : un titre, puis une ligne par choix ── */
+.vg-tout .groupe{margin-bottom:18px}.vg-tout .groupe h2{margin-bottom:8px;font-size:24px;text-shadow:0 0 5px var(--sunken),0 0 5px var(--sunken)}
+.vg-ll,.vg-ol{padding:5px 8px}
+.vg-ll>li,.vg-ol>li{border-bottom:1px solid var(--fin)}.vg-ll>li:last-child,.vg-ol>li:last-child{border:0}
+.vg-l{-webkit-tap-highlight-color:transparent;display:grid;grid-template-columns:minmax(0,1fr) 16px;align-items:center;gap:0 10px;min-height:60px;margin:3px 0;padding:8px 6px 8px 10px;border-radius:var(--c);color:var(--text);text-decoration:none;transition:background .12s}
+.vg-l.et{grid-template-columns:84px minmax(0,1fr) 16px}
+.vg-l .e{font:400 15.5px/1.1 var(--titre);letter-spacing:.025em;color:var(--soft)}
+.vg-l b{display:block;font:700 21px/1.14 var(--titre);letter-spacing:.02em}
+.vg-l small{display:block;margin-top:3px;font-size:13.5px;line-height:1.32;color:var(--soft)}
+.vg-l small.td{color:var(--rouge);font-weight:600}
+.vg-l i{font:400 26px/1 var(--titre);font-style:normal;color:var(--soft);text-align:right}
+.vg-l.chg b::before{content:"";display:inline-block;width:8px;height:8px;margin:0 9px 3px 2px;background:var(--a);transform:rotate(45deg)}
+.vg-l[aria-current=true]{background:var(--text);color:var(--fond)}
+.vg-l[aria-current=true] :is(.e,small,i){color:inherit}.vg-l[aria-current=true] small:not(.td){opacity:.82}
+.vg-l.sans{min-height:48px;color:var(--soft)}.vg-l.sans b{font-weight:400;font-size:18px}
+@media(hover:hover){a.vg-l:not([aria-current=true]):hover,.vg-o:not([aria-pressed=true]):not([aria-disabled=true]):hover{background:color-mix(in srgb,var(--text) 7%,transparent)}}
+a.vg-l:active,.vg-o:not([aria-disabled=true]):active{background:color-mix(in srgb,var(--text) 13%,transparent)}
+
+/* ── la page d'un choix : sa tête reste en haut, puis ses listes ── */
+.vg-tete{position:sticky;top:0;z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 16px;padding:10px 0}
+.vg-tete::before{content:"";position:absolute;z-index:-1;inset:0 -50vw;background:var(--fond);border-bottom:1px solid color-mix(in srgb,var(--a) 60%,transparent);box-shadow:0 3px 10px rgba(0,0,0,.16)}
+.vg-ret{flex:none;height:44px;padding:0 15px 0 12px;font-size:17px}
+.vg-ti{flex:1;min-width:0}.vg-ti h2{font-size:26px;line-height:1.05;outline:0}
+.vg-ti small{display:block;margin-top:3px;font-size:14px;line-height:1.3;color:var(--soft)}.vg-ti small.td{color:var(--rouge);font-weight:600}
+@media(max-width:1039px){.vg.vg-ouvert>header{margin-bottom:0}}
+@media(min-width:1040px){.vg-tete{top:8px;padding:12px 18px 13px}.vg-tete::before{inset:0;border:0;border-radius:8px;box-shadow:0 0 0 1px color-mix(in srgb,var(--a) 50%,transparent),0 3px 12px rgba(0,0,0,.2);transition:inset .14s ease-out,border-radius .14s ease-out}
+  /* arrêtée en haut de la fenêtre, la tête s'y accroche : rien ne passe au-dessus d'elle */
+  .vg-tete.vg-colle::before{inset:-8px 0 0;border-radius:0 0 8px 8px}}
+.vg-vide .p{padding:22px 24px 24px}.vg-vide h2{font-size:30px;line-height:1.05}.vg-vide p{margin-top:8px;max-width:62ch;font-size:15.5px;line-height:1.5}.vg-vide p.so{color:var(--soft)}
+
+/* une option : son nom, d'où elle vient, ce qu'elle fait en une ligne */
+.vg-o{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 12px;width:100%;min-height:56px;margin:3px 0;padding:9px 10px;border-radius:var(--c);text-align:left;color:var(--text);transition:background .12s}
+.vg-o b{font:700 21px/1.14 var(--titre);letter-spacing:.02em}
+.vg-o .src{font:600 10.5px/1.2 Inter,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);text-align:right}
+.vg-o .d{grid-column:1/-1;font-size:14px;line-height:1.4;color:var(--soft)}
+.vg-o .non{grid-column:1/-1;font-size:13.5px;line-height:1.3;font-weight:600;color:var(--rouge)}
+.vg-o[aria-pressed=true]{background:var(--text);color:var(--fond)}
+.vg-o[aria-pressed=true] :is(.d,.src){color:inherit;opacity:.84}
+.vg-o[aria-disabled=true]{cursor:default}.vg-o[aria-disabled=true] :is(b,.d,.src){opacity:.5}
+.vg-o.im{grid-template-columns:56px minmax(0,1fr) auto;column-gap:12px}
+.vg-o.im img{grid-row:1/span 3;align-self:start;width:56px;height:56px;border-radius:4px;object-fit:cover;box-shadow:0 0 0 1.4px var(--or)}
+.vg-o.im .d{grid-column:2/-1}
+.vg-o.plus .src{font:400 17px/1 var(--titre);letter-spacing:.03em;text-transform:none;color:var(--text)}
+
+/* ce que le choix courant demande encore : sous lui, en retrait */
+.vg-sous{margin:4px 0 12px 12px;padding:0 0 4px 14px;border-left:2px solid var(--case)}
+.vg-sous h4{margin:11px 0 6px;font:400 16.5px/1.1 var(--titre);letter-spacing:.03em;color:var(--soft)}
+.vg-sous>ul>li{border-bottom:1px solid var(--fin)}.vg-sous>ul>li:last-child{border:0}
+.vg-sous .vg-o{min-height:48px;padding:7px 10px}.vg-sous .vg-o b{font-size:19px}
+.vg-sous .voies{margin-bottom:4px}
+.vg-note{margin:8px 0 4px;font-size:14px;line-height:1.42;color:var(--soft)}
+li>.vg-note{margin:0 10px 12px}
+.vg-app{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 10px 12px}.vg-app .vg-note{flex:1 1 220px;margin:0}.vg-app .lc-o{flex:none;min-height:40px;font-size:16px}
+.vg-voies{margin:0 0 14px!important}
+
+/* une ligne qui porte un réglage : un pas-à-pas, des paliers */
+.vg-r{display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 10px}
+.vg-r>span:first-child{flex:1;min-width:0}
+.vg-r>span:first-child>b{display:block;font:700 21px/1.14 var(--titre);letter-spacing:.02em}
+.vg-r>span:first-child>small{display:block;margin-top:2px;font-size:13.5px;line-height:1.32;color:var(--soft)}
+.vg-r>span:first-child>small.pa{color:var(--text)}
+.vg .pas-a-pas b{min-width:40px}.vg .pas-a-pas.long b{min-width:86px}
+.vg .tch{color:var(--text)}
+.vg-t{display:flex;flex:none;gap:5px}
+.vg-tb{width:44px;height:42px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--case);font:400 20px/1 var(--titre);color:var(--text);transition:background .12s}
+.vg-tb.large{width:52px}
+/* les quatre rangs d'Eric (28/12) : sans compétence, Novice, Adept, Expert. Dessins en masque : ils prennent l'encre du bouton, de jour comme de nuit */
+.vg-rg{display:inline-block;flex:none;width:24px;height:24px;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.vg-rg.r0{-webkit-mask-image:url(img/rang-untrained.webp);mask-image:url(img/rang-untrained.webp)}
+.vg-rg.r1{-webkit-mask-image:url(img/rang-novice.webp);mask-image:url(img/rang-novice.webp)}
+.vg-rg.r2{-webkit-mask-image:url(img/rang-adept.webp);mask-image:url(img/rang-adept.webp)}
+.vg-rg.r3{-webkit-mask-image:url(img/rang-expert.webp);mask-image:url(img/rang-expert.webp)}
+.vg-tb.ic{display:inline-flex;align-items:center;justify-content:center;padding:0}
+/* le rang tenu est en encre pleine ; les autres s'effacent. Sans compétence, rien n'est noirci : l'œil va aux compétences acquises */
+.vg-tb.ic .vg-rg{opacity:.5}
+.vg-tb.ic[aria-pressed=true] .vg-rg{opacity:1}
+.vg-tb.ic[data-n="0"][aria-pressed=true]{background:none;color:var(--text);box-shadow:inset 0 0 0 1.2px var(--case)}
+.vg-leg{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-bottom:8px}
+.vg-leg span{display:inline-flex;align-items:center;gap:7px}
+.vg-leg .vg-rg{width:18px;height:18px}
+.vg-tb[aria-pressed=true]{background:var(--text);color:var(--fond);box-shadow:none}
+.vg-tb:disabled{opacity:.35;cursor:default}
+@media(hover:hover){.vg-tb:not([aria-pressed=true]):not(:disabled):hover{box-shadow:inset 0 0 0 1.2px var(--soft);background:color-mix(in srgb,var(--text) 8%,transparent)}}
+.vg-fin{flex:none;min-width:58px;text-align:right;white-space:nowrap}.vg-fin b{font:700 28px/1 var(--titre)}.vg-fin small{margin-left:6px;font:400 17px/1 var(--titre);color:var(--soft)}
+
+/* les compteurs de points, dans la tête de la page */
+.vg-cpt{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 26px}
+.vg-c{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+.vg-c .lb{font-size:15.5px}.vg-c b{font:700 27px/1 var(--titre)}.vg-c small{font-size:13.5px;color:var(--soft)}
+.vg-c.ko b,.vg-c.ko small{color:var(--rouge)}
+.vg-cpt>small{flex:1 0 100%;font-size:13px;line-height:1.3;color:var(--soft)}
+
+/* un champ à écrire : le nom, le sexe, l'alignement */
+.vg-ch{display:block;padding:10px 10px 12px}.vg-ch span{display:block;margin-bottom:5px;font:400 16.5px/1.1 var(--titre);letter-spacing:.03em;color:var(--soft)}
+.vg-ch input{display:block;width:100%;height:46px;padding:0 13px;border:0;border-radius:var(--c);background:transparent;box-shadow:inset 0 0 0 1.2px var(--case);font:500 17px Inter,-apple-system,sans-serif;-webkit-appearance:none;appearance:none}
+.vg-ch input:focus{outline:2px solid var(--a);outline-offset:1px}
+
+/* chercher dans une longue liste */
+.vg-q{flex:1 0 100%}.vg-q input{display:block;width:100%;height:44px;padding:0 13px;border:0;border-radius:var(--c);background:transparent;box-shadow:inset 0 0 0 1.2px var(--case);font:500 16px Inter,-apple-system,sans-serif;-webkit-appearance:none;appearance:none}
+.vg-q input:focus{outline:2px solid var(--a);outline-offset:1px}
+.vg-g[hidden]+.vg-g h3{margin-top:0}
+
+/* le reste d'une liste, replié */
+.vg-plus{margin-top:12px;border-radius:8px;background:var(--voile)}
+.vg-plus>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;font:400 19px/1 var(--titre);letter-spacing:.03em;cursor:pointer;list-style:none}
+.vg-plus>summary::-webkit-details-marker{display:none}
+.vg-plus>summary::after{content:"+";margin-left:auto;font-size:24px}.vg-plus[open]>summary::after{content:"−"}
+.vg-plus>summary small{font:400 13.5px/1 Inter,sans-serif;letter-spacing:0;color:var(--soft)}
+.vg-plus>ul{padding:0 8px 6px}
+
+/* ── ce qui a changé depuis l'enregistrement : une barre d'encre en bas ── */
+.vg-barre{position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--noir);border-top:1.6px solid var(--a);box-shadow:0 -4px 14px rgba(0,0,0,.35)}
+.vg-barre>div{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;max-width:1180px;margin:0 auto;padding:11px 20px calc(11px + env(safe-area-inset-bottom,0px))}
+.vg-barre b{display:block;font:700 22px/1.1 var(--titre);letter-spacing:.02em}.vg-barre small{display:block;margin-top:2px;font-size:13.5px;color:var(--soft)}.vg-barre small.td{color:var(--rouge);font-weight:600}
+.vg-bb{display:flex;flex:none;gap:10px}.vg-bb .btn{padding:0 18px}
+.vg-mot{position:fixed;z-index:30;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;max-width:min(92vw,560px);padding:11px 16px;border-radius:8px;background:var(--noir);box-shadow:0 0 0 1.2px var(--a),0 6px 18px rgba(0,0,0,.4);font-size:15px;line-height:1.4;text-align:center}
+.vg-modifie~.vg-mot{bottom:98px}
+.srd button{padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+@media(max-width:700px){
+  .vg-lg{display:none}.vg-et{display:inline}
+  .vg-ll,.vg-ol{padding:4px 4px}
+  .vg-l{padding-left:8px}.vg-l.et{grid-template-columns:76px minmax(0,1fr) 14px}.vg-l b,.vg-o b,.vg-r>span:first-child>b{font-size:20px}
+  .vg-o{padding:9px 8px}.vg-r{padding:8px 8px;gap:8px}
+  .vg-sous{margin-left:6px;padding-left:10px}
+  .vg-ti h2{font-size:23px}.vg-ret{padding:0 12px 0 9px;font-size:16px}
+  .vg-tb{width:42px}.vg-t{gap:4px}.vg-tb.ic{width:40px}.vg-t:has(.ic){gap:3px}
+  .vg .pas-a-pas{gap:4px}.vg .pas-a-pas .tch{width:42px}.vg .pas-a-pas.long b{min-width:72px;font-size:20px}
+  .vg-fin{min-width:50px}.vg-fin b{font-size:25px}.vg-fin small{margin-left:4px;font-size:15px}
+  .vg-barre>div{padding-left:12px;padding-right:12px}.vg-bb{gap:8px}.vg-bb .btn{padding:0 13px;font-size:16px}
+  .vg-cpt{gap:2px 18px}.vg-c b{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){.vg-l,.vg-o,.vg-tb{transition:none}}
+
+/* la fiche à droite (Eric, 29/12) : une colonne de plus sur grand écran, un volet qui vient de la droite ailleurs */
+.vg-vf[aria-pressed=true]{background:var(--a);color:var(--noir);box-shadow:none}
+.vg-fiche{position:fixed;z-index:26;top:0;right:0;bottom:0;width:min(88vw,348px);padding:10px;overflow-y:auto;overscroll-behavior:contain;background:var(--sunken);box-shadow:-10px 0 28px rgba(0,0,0,.34)}
+.vg-fiche>.p{padding:14px 14px 10px}
+.vg-ft{display:flex;gap:8px;align-items:flex-start}.vg-ft>div{flex:1;min-width:0}
+.vg-ft h2{margin:0 0 3px;font-size:27px;line-height:1.05}.vg-ft p{margin:0;font-size:14px;line-height:1.35;color:var(--soft)}
+.vg-fx{flex:none;width:40px;height:40px;font-size:24px;line-height:1}
+.vg-f3,.vg-f6{display:grid;gap:6px;margin-top:12px}.vg-f3{grid-template-columns:repeat(3,1fr)}.vg-f6{grid-template-columns:repeat(6,1fr)}
+.vg-f3 span,.vg-f6 span{display:flex;flex-direction:column;align-items:center;padding:6px 2px 7px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--case)}
+.vg-f3 small,.vg-f6 small{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.vg-f3 b,.vg-f6 b{font:700 24px/1.1 var(--titre)}.vg-f6 b{font-size:22px}.vg-f6 i{font-style:normal;font-size:12.5px;color:var(--soft)}
+.vg-fb{margin-top:14px}.vg-fb h3{margin:0 0 4px;font:400 18px/1.1 var(--titre);letter-spacing:.03em;color:var(--soft)}.vg-fb p{margin:0;font-size:15px;line-height:1.4}
+.vg-fl{margin:0;padding:0;list-style:none}.vg-fl li{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:15px}.vg-fl li span{flex:1;min-width:0}.vg-fl li b{font:700 18px/1 var(--titre)}
+.vg-fl .vg-rg{width:16px;height:16px}
+.vg-fn{margin:14px 0 0;font-size:12.5px;line-height:1.35;color:var(--soft)}
+@media(min-width:1040px){
+  .vg-avec{max-width:1500px}
+  .vg-avec .vg-deux{grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,316px);gap:22px}
+  .vg-fiche{position:sticky;z-index:auto;top:12px;bottom:auto;width:auto;max-height:calc(100vh - 24px);padding:3px;background:none;box-shadow:none;scrollbar-width:thin}
+  .vg-modifie .vg-fiche{max-height:calc(100vh - 106px)}
+  .vg-fx{display:none}
+}
+
+/* ── ce que la vraie page ajoute au prototype ── */
+#gestion{display:none}.gere #gestion{display:block}.gere #accueil{display:none}
+.vg-l.gris{opacity:.55}.vg-l.plus b{font-weight:400}
+.vg-act{display:flex;flex-wrap:wrap;gap:10px;margin:12px 2px 4px}
+.vg-lien{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.vg h3 small{margin-left:10px;font:400 14px/1.2 Inter,sans-serif;letter-spacing:0;color:var(--soft);text-shadow:none}
+.vg-ev{display:grid;grid-template-columns:1fr 96px;gap:10px}.vg-ev .long{grid-column:1/-1}
+.vg-ch select,.vg-ch input[type=number]{display:block;width:100%;height:46px;padding:0 13px;border:0;border-radius:var(--c);background:transparent;box-shadow:inset 0 0 0 1.2px var(--case);font:500 17px Inter,-apple-system,sans-serif;color:inherit;-webkit-appearance:none;appearance:none}
+.vg-autres{margin-top:6px}button.vg-l{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.vg header.ink .btn.vg-vf[aria-pressed=true]{background:var(--a);color:var(--noir);box-shadow:none;opacity:1}

@@ -3,6 +3,7 @@
    nombres dans le bloc que la fiche dessine ; on n'en recalcule aucun. Les textes (sorts, traits) viennent du même
    document et rejoignent les bibliothèques de la page, par nom. */
 import SORTS from "./sorts.js";
+import SORTS_FH from "./sorts-fh.js";
 import TRAITS from "./traits.js";
 import ARCANES from "./arcanes.js";
 import { tourDe } from "./calcul.js";
@@ -57,7 +58,7 @@ export function ficheDe(doc) {
 
   /* les sorts, une fois chacun, dans la bibliothèque de la page */
   const tousSorts = [...new Map(sources.flatMap((s) => s.spells || []).map((s) => [s.name, s])).values()];
-  for (const s of tousSorts) SORTS[s.name] ||= sort(s);
+  for (const s of tousSorts) SORTS[s.name] ||= SORTS_FH[s.name] || sort(s);
   const mags = sources[0], slots = Object.entries(sc?.slots || {}).sort(([a], [b]) => a - b).map(([, v]) => v.max);
 
   /* les compteurs : les dés de vie ont leur place à part */

@@ -5,8 +5,8 @@
 
    choix : { classe, pris: { étape: [noms] }, points: { compétence: rangs montés }, pv: null | le dé lancé }
    livres : { dons, sorts, sous } par nom, remplis par manage.js à mesure qu'on choisit */
-import { N } from "./regles-jeu.js";
-import SRD from "./sorts-srd.js";
+import { N, jourDe, offert } from "./regles-jeu.js";
+import SRD from "./listes.js"; // le SRD, et les sorts que Fate's Hand ajoute
 import SORTS from "./sorts.js";
 import TRAITS from "./traits.js";
 import { AB, GROUPS, groupesDe, NOMS, RANGS, evolue, incante, mod, tourDe, INCANTE } from "./calcul.js";
@@ -82,14 +82,14 @@ export function avecLeLivre(f, lignes) {
 }
 /** La ligne d'un sort telle que la fiche l'écrit ; sans texte quand ni le SRD ni un livre ouvert ne l'a. */
 export function sortDe(nom, livres, rang = 1) {
-  const de = (o) => o[nom] || Object.entries(o).find(([n]) => cleSort(n) === cleSort(nom))?.[1], s = de(SRD); if (s) { const { de_, ...e } = s; return e; }
+  const de = (o) => o[nom] || Object.entries(o).find(([n]) => cleSort(n) === cleSort(nom))?.[1], s = de(SRD); if (s) { const { de_, sous_, ...e } = s; return e; }
   const b = de(livres.sorts); if (b?.description) return duLivre(b); const d = de(SORTS); if (d?.x) return d;
   return { l: b?.level ?? rang, t: "Action", r: "See the book", c: "", d: "See the book", x: `Neither the SRD nor a book shared in this campaign has its text. Your DM can say where ${nom} is printed.` };
 }
 /** Ce qu'une classe peut apprendre : [nom, rang, école, rituel, action, livre?] */
 function lesSorts(listes, livres, { min = 1, max, ecoles, rituel, action } = {}) {
   const ok = (l, k, r, t) => l >= min && l <= max && (!ecoles || ecoles.includes(k)) && (!rituel || r) && (!action || /^Action/.test(t)), l = [];
-  for (const [n, s] of Object.entries(SRD)) if (s.de_.some((c) => listes.includes(c)) && ok(s.l, s.k, s.rit, s.t)) l.push({ nom: n, rang: s.l, sous: [s.k, s.t, s.d.startsWith("Conc") && "Concentration", s.rit && "Ritual"].filter(Boolean).join(", "), x: s.x });
+  for (const [n, s] of Object.entries(SRD)) if (listes.some((c) => offert(s, c)) && ok(s.l, s.k, s.rit, s.t)) l.push({ nom: n, rang: s.l, sous: [s.fh && FATE[0], s.k, s.t, s.d.startsWith("Conc") && "Concentration", s.rit && "Ritual"].filter(Boolean).join(", "), x: s.x });
   for (const [n, s] of Object.entries(livres.sorts)) if ((s.class_keys || []).some((c) => listes.includes(c)) && s.level >= min && s.level <= max && !l.some((x) => cleSort(x.nom) === cleSort(n)) && (s.school_key ? ok(s.level, s.school_key[0].toUpperCase() + s.school_key.slice(1), s.ritual, s.casting_time) : !(ecoles || rituel || action))) l.push({ nom: n, rang: s.level, sous: s.livre, livre: s.livre, x: s.description });
   return l.sort((x, y) => x.rang - y.rang || x.nom.localeCompare(y.nom));
 }
@@ -292,7 +292,7 @@ function pointsDe(f, choix, { libre, lie, parmi, mot, expert, outil }) {
   let dans = 0, hors = 0, repris = 0; for (const [n, plus] of Object.entries(p)) { if (plus < 0) repris -= prix(n, plus); else if (N.langues.includes(n)) hors += plus; else if (parmi.includes(n)) dans += prix(n, plus); else hors += prix(n, plus); }
   const garde = Math.max(0, lie - dans), peut = parmi.map((n) => suivant(n, rang(n) + (p[n] || 0), expert)).some((x) => x && x <= garde);
   const rendu = peut ? 0 : garde, resteLie = garde - rendu, reste = libre + rendu + repris - hors - Math.max(0, dans - lie);
-  const une = (n, genre, ab) => { const r = rang(n), plus = p[n] || 0, cout = suivant(n, r + plus, expert); return { nom: n, ab, genre, r, plus, cout, monte: cout > 0 && cout <= reste + (parmi.includes(n) ? resteLie : 0), rend: plus > 0 || r + plus > 1, non: r + plus === 2 && !expert(n) ? "Expert from level 4" : "" }; };
+  const une = (n, genre, ab) => { const r = rang(n), plus = p[n] || 0, cout = suivant(n, r + plus, expert); return { nom: n, ab, genre, r, plus, cout, monte: cout > 0 && cout <= reste + (parmi.includes(n) ? resteLie : 0), rend: plus > 0 || r + plus > 1, haut: expert(n) ? 3 : 2, non: r + plus === 2 && !expert(n) ? "Expert from level 4" : "" }; };
   const outils = [...new Set([...f.tools.filter((t) => t.length > 2).map((t) => t[0]), ...Object.keys(N.outils)])], abDe = (n) => f.sk[n]?.[2] || GROUPS.flatMap(([, l]) => l || []).find(([x]) => x === n)[1];
   const retrait = [...Object.keys(f.sk), ...f.tools.filter((t) => t.length > 2).map((t) => t[0])].some((n) => rang(n) + Math.min(0, p[n] || 0) > 1);
   return { id: "points", titre: "Skill points", genre: "points", libre, lie, rendu, repris, retrait, parmi, mot, reste, resteLie, bon: reste >= 0 && !resteLie, pris: Object.keys(p).filter((n) => p[n]),
@@ -406,8 +406,8 @@ export function monte(f0, choix, livres) {
     for (const [o, l] of [["oubli:tours", "cantrips"], ["oubli:sorts", "known"]]) for (const n of pris[o] || []) { sp[l] = sp[l].filter((x) => x !== n); if (l === "cantrips") f.att = f.att.filter((a) => a.name !== n); }
     for (const n of [...(pris.tours || []), ...(c.n === 3 && copiste(c)?.fixes || [])]) apprend(n, ab);
     if (JOUR.includes(c.nom)) {
-      const n = compte(c, "sorts"); if (sp.jour?.includes(c.nom) || (sp.day && !sp.jour && c.nom === "Druid")) sp.day += n - compte({ ...c, n: c.n - 1 }, "sorts");
-      else { sp.jour = [...(sp.jour || (sp.day ? ["Druid"] : [])), c.nom]; sp.day = (sp.day || 0) + n; if (!neuve) { const siens = new Set(sortsPrets({ ...c, n: 20 }, livres).flatMap(([, m]) => m).map(cle)), jour = sp.known.filter((n) => (SRD[n]?.de_ || []).includes(c.nom) && !siens.has(cle(n)) && !sp.free[n]); sp.known = sp.known.filter((n) => !jour.includes(n)); prets.push(...jour); } }
+      const n = compte(c, "sorts"); if (jourDe(sp).includes(c.nom)) sp.day += n - compte({ ...c, n: c.n - 1 }, "sorts");
+      else { sp.jour = [...jourDe(sp), c.nom]; sp.day = (sp.day || 0) + n; if (!neuve) { const siens = new Set(sortsPrets({ ...c, n: 20 }, livres).flatMap(([, m]) => m).map(cle)), jour = sp.known.filter((n) => (SRD[n]?.de_ || []).includes(c.nom) && !siens.has(cle(n)) && !sp.free[n]); sp.known = sp.known.filter((n) => !jour.includes(n)); prets.push(...jour); } }
       sp.jour ||= [c.nom];
     } else if (c.nom === "Wizard") {
       if (!sp.livre) { const siens = neuve ? [] : sp.known.filter((n) => (SRD[n]?.de_ || livres.sorts[n]?.class_keys || []).includes("Wizard") && !sp.free[n]); sp.livre = siens; sp.known = sans(sp.known, siens); prets.push(...siens); sp.day = (sp.day || 0) + compte(c, "sorts"); } else sp.day += compte(c, "sorts") - compte({ ...c, n: c.n - 1 }, "sorts");
