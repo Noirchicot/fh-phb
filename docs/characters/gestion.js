@@ -516,9 +516,12 @@ function lignesDeSorts(mg, h, l, alias) {
   return mg.classes.map((m) => `${m.classe}: ${ditCompte(m, compte(m, mg))}`).join(" · ");
 }
 /** Préparer ou non : la liste du jour, écrite avec Save. */
+/** Pourquoi un sort ne se prend plus quand la place manque : les mêmes mots sous Select dans la liste et sur la carte du sort. */
+const pleinDit = (m, g, mg) => (g === "sorts" && m.genre === "jour" ? `${pluriel(mg.jour.max, "spell")} prepared at most: uncheck one first.`
+  : g === "tours" ? "No free cantrip slot: uncheck a cantrip first." : m.genre === "livre" ? "No free place in the spellbook: unselect a spell first. Two more come with each Wizard level." : "No free slot: uncheck a spell first.");
 function prepare(nom, mg = M.magie()) {
   if (prets.includes(nom)) { prets = prets.filter((x) => x !== nom); ui.vus.add(nom); }
-  else if (prets.length >= mg.jour.max) return void dire(`${pluriel(mg.jour.max, "spell")} prepared at most: uncheck one first.`);
+  else if (prets.length >= mg.jour.max) return void dire(pleinDit({ genre: "jour" }, "sorts", mg));
   else prets = [...prets, nom];
   rendre();
 }
@@ -542,7 +545,7 @@ async function prend(m, o, mg) {
   const e = m.libres.find((x) => x.id === g && x.libres > 0);
   if (e) return e.offre.includes(o.nom) ? geste({ quoi: "pose", id: g, noms: [...e.pris, o.nom] }) : void dire(`${o.nom} is not open at level ${e.n}.`);
   const p = partis(m, g)[0], s = p && [...m.tours, ...m.sorts].find((x) => x.nom === p.nom);
-  if (!s) return void dire(g === "tours" ? "No free cantrip slot: uncheck a cantrip first." : m.genre === "livre" ? "No free place in the spellbook: unselect a spell first. Two more come with each Wizard level." : "No free slot: uncheck a spell first.");
+  if (!s) return void dire(pleinDit(m, g, mg));
   const fin = () => ui.part.delete(cleP(m.classe, s.nom));
   /* pris à un niveau, et le nouveau s'y choisissait aussi : il change dans ce niveau ; sinon c'est un échange hors des niveaux */
   if (s.n !== undefined && s.id === g) { const n = M.histoire().find((x) => x.n === s.n), et = n?.etapes?.find((x) => x.id === g); if (et?.options.some((x) => x.nom === o.nom && !x.non)) { fin(); return geste({ quoi: "pose", id: g, noms: et.pris.map((x) => (x === s.nom ? o.nom : x)) }, n); } }
@@ -596,7 +599,7 @@ function pageSorts(L, id) {
     if (s) return { pris: !part(m, s), note: part(m, s) ? "Leaves: its slot waits for another" : douVient(s) + (m.genre === "livre" && o.rang ? (prets.includes(o.nom) ? " · prepared" : " · not prepared") : "") };
     return { pris: false, ferme: !libre(g) }; };
   const une = (o) => { const e = etat(o), appuie = () => (e.fixe ? dire(`${e.fixe}: it is not chosen here.`) : prend(m, o, mg)); return el("li", { "data-so": o.nom }, el("div", { cls: "vg-r vg-sp" }, el("span", {}, el("b", {}, o.nom), el("small", {}, [o.ecole, o.temps, o.conc && "Con", o.rit && "Ritual", o.comp, o.src].filter(Boolean).join(" · ")), (e.fixe || e.note) && el("small", { cls: "pa" }, e.fixe || e.note)),
-    boutonVoir(o.nom, o.nom, () => voir({ cle: o.nom, fam: "spell", nom: o.nom, src: o.src || "", sort: o.nom, plus: { classe: m.classe }, select: { pris: Boolean(e.pris || e.fixe), non: e.fixe || "", mots: ["Select", "Selected"], on: appuie } })),
+    boutonVoir(o.nom, o.nom, () => voir({ cle: o.nom, fam: "spell", nom: o.nom, src: o.src || "", sort: o.nom, plus: { classe: m.classe }, select: { pris: Boolean(e.pris || e.fixe), non: e.fixe || (e.ferme ? pleinDit(m, o.rang ? "sorts" : "tours", mg) : ""), mots: ["Select", "Selected"], on: appuie } })),
     bouton("vg-se", `se|${o.nom}`, appuie, { "aria-pressed": String(Boolean(e.pris || e.fixe)), "aria-disabled": e.ferme || e.fixe ? "true" : null }, e.pris || e.fixe ? "Selected" : "Select"))); };
   /* la tête : les compteurs, les niveaux, la loupe ; dessous, repliable, ce qu'on tape, ce qu'on presse et les trois menus */
   const pli = lePli();
