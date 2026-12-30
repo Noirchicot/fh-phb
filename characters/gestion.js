@@ -25,6 +25,10 @@ import { modeleDe } from "./modeles.js";
 
 const R = document.documentElement, IDENT = ["name", "gender", "alignment"];
 let P = null;        // ce que la fiche nous tend : { o, args, ecrire, deLancer, versLeBuilder, copie, mj, ferme }
+/* Eric, 30/12 : « Sur tactile attention aux écrans instables, désactiver le zoom, ou les doubles scrolls ». Au toucher, la page
+   ne défile plus : c'est le corps qui défile, dans une fenêtre qui ne bouge pas (gestion.css, `pointer:coarse`), comme la fiche.
+   Ailleurs c'est la fenêtre. L'un des deux vaut toujours zéro : on lit la somme, on écrit aux deux. */
+const hautVu = () => scrollY + document.body.scrollTop, vaEn = (y) => { scrollTo(0, y); document.body.scrollTop = y; };
 let M = null;        // le journal rejoué : une vue, des gestes
 let ident = null, depart = "", ui = { id: null, vu: undefined, yTout: 0 }, occupe = false, tm = 0;
 const hote = () => document.getElementById("gestion"), toast = () => document.getElementById("gestion-mot");
@@ -601,7 +605,7 @@ function pageSorts(L, id) {
     BASC.filter(([, , , f]) => offre.some(f)).map(([k, mot, dit]) => bouton("bascule", `bs|${k}`, () => { t[k] = !t[k]; filtrerSorts(); }, { "aria-pressed": String(t[k]), "aria-label": dit }, mot))),
     el("div", { cls: "cherche" }, menu("action", "Any action", ACTIONS.filter(([, f]) => offre.some(f)).map(([k]) => k)), menu("ecole", "Any school", [...new Set(offre.map((o) => o.ecole).filter(Boolean))].sort()), menu("source", "Any source", [...new Set(offre.map((o) => o.src))].sort())));
   const tete = [el("p", { cls: "vg-cp", role: "status" }, c.tours + c.lt > 0 && puce(`Cantrips ${c.tours}${c.lt ? ` of ${c.tours + c.lt}` : ""}`), m.genre !== "jour" && puce(`${m.genre === "livre" ? "Spellbook" : "Spells"} ${c.sorts}${c.ls ? ` of ${c.sorts + c.ls}` : ""}`), c.max > 0 && puce(`Prepared ${c.prets} of ${c.max}`), c.lj > 0 && puce(`${c.lj} to prepare`), puce(c.lt + c.ls ? pluriel(c.lt + c.ls, "free slot") : "No free slot", c.lt + c.ls > 0)),
-    el("div", { cls: "tri-sorts" }, el("div", { cls: "rang-tete" }, el("div", { cls: "fil rgs", role: "group", "aria-label": "Spell levels" }, [["All", null, "All spells"], ...rangs.map((x) => [String(x), x, x ? `Level ${x} spells` : "Cantrips"])].map(([mot, k, dit]) => bouton("", `rg|${k}`, () => { t.rang = k; filtrerSorts(); scrollTo(0, lieu.gd ? scrollY : 0); }, { "aria-pressed": String(k === t.rang), "aria-label": dit }, mot))),
+    el("div", { cls: "tri-sorts" }, el("div", { cls: "rang-tete" }, el("div", { cls: "fil rgs", role: "group", "aria-label": "Spell levels" }, [["All", null, "All spells"], ...rangs.map((x) => [String(x), x, x ? `Level ${x} spells` : "Cantrips"])].map(([mot, k, dit]) => bouton("", `rg|${k}`, () => { t.rang = k; filtrerSorts(); vaEn(lieu.gd ? hautVu() : 0); }, { "aria-pressed": String(k === t.rang), "aria-label": dit }, mot))),
       laLoupe(pli)), outils)];
   const mots = { connus: "Select puts a spell in a free slot; unselect one you know to free its slot.", jour: "Cantrips are known; the other spells are prepared for the day, and change as often as you like.", livre: "Select copies a spell into a free place of the spellbook. Check the ones you prepare in the list of your spells." };
   return { titre: `${m.classe} spell list`, dit: `${GENRE[m.genre]} · ${m.classe} ${m.n}${m.rang ? `, up to level ${m.rang}` : ""}`, tete, intro: mots[m.genre],
@@ -710,7 +714,7 @@ function rendre() {
     lisLaCreation();   // pose `cree.attend` tout de suite, puis redessine à la réponse
   }
   const L = lignes(); if (ui.id && !L.par[ui.id] && !(cree?.attend && /^(background$|sp\|)/.test(String(ui.id)))) ui.id = null;
-  const id = ui.id && L.par[ui.id] ? ui.id : null, nouvelle = id !== ui.vu, avant = ui.vu, foyer = document.activeElement?.getAttribute?.("data-k"), y = scrollY, yt = h.querySelector(".vg-tout")?.scrollTop || 0;
+  const id = ui.id && L.par[ui.id] ? ui.id : null, nouvelle = id !== ui.vu, avant = ui.vu, foyer = document.activeElement?.getAttribute?.("data-k"), y = hautVu(), yt = h.querySelector(".vg-tout")?.scrollTop || 0;
   const todos = Object.values(L.par).filter((r) => r.todo).length, ch = change(), p = id && page(L, id);
   h.className = `accueil vg${id ? " vg-ouvert" : ""}${ch ? " vg-modifie" : ""}`; range();
   h.replaceChildren(...[
@@ -726,9 +730,9 @@ function rendre() {
       el("span", { cls: "vg-bb" }, bouton("btn", "undo", defaire, {}, "Undo all"), bouton("btn ok", "save", sauver, { disabled: Boolean(todos) || occupe }, "Save"))))].filter(Boolean));   // replaceChildren écrirait « false »
   filtrerChoix(); filtrerSorts(); suis(); ui.vu = id; const d3 = h.querySelector(".vg-de"); if (d3) mount(d3);
   const tout = h.querySelector(".vg-tout");
-  if (!nouvelle) { scrollTo(0, y); if (tout) tout.scrollTop = yt; const b = foyer && h.querySelector(`[data-k="${CSS.escape(foyer)}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); return; }
-  if (lieu.gd) { scrollTo(0, Math.min(y, Math.max(0, h.querySelector(".vg-deux").getBoundingClientRect().top + scrollY - 12))); if (tout) tout.scrollTop = yt; }
-  else if (id) { if (!avant) ui.yTout = y; scrollTo(0, 0); } else scrollTo(0, avant ? ui.yTout : 0);
+  if (!nouvelle) { vaEn(y); if (tout) tout.scrollTop = yt; const b = foyer && h.querySelector(`[data-k="${CSS.escape(foyer)}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); return; }
+  if (lieu.gd) { vaEn(Math.min(y, Math.max(0, h.querySelector(".vg-deux").getBoundingClientRect().top + hautVu() - 12))); if (tout) tout.scrollTop = yt; }
+  else if (id) { if (!avant) ui.yTout = y; vaEn(0); } else vaEn(avant ? ui.yTout : 0);
   if (avant === undefined) return;
   (id ? document.getElementById("vg-titre") : h.querySelector(`[data-k="${CSS.escape(`l|${avant}`)}"]`))?.focus({ preventScroll: true });
 }
@@ -761,7 +765,7 @@ function quitter(suite) {
 }
 function fermer() {
   if (!M) return; M = null; cree = null; pontLa = false; P.creation?.ferme(); R.classList.remove("seuil", "gere"); removeEventListener("hashchange", surAdresse); removeEventListener("beforeunload", avantDePartir);
-  hote().replaceChildren(); toast().hidden = true; avec = false; clearTimeout(tp); montre = tendu = ou = null; clearTimeout(tn); volet().hidden = true; loge().replaceChildren(); R.style.removeProperty("--vg-fw"); if (lire() !== undefined) history.replaceState(null, "", location.pathname + location.search); scrollTo(0, 0); P.ferme?.();
+  hote().replaceChildren(); toast().hidden = true; avec = false; clearTimeout(tp); montre = tendu = ou = null; clearTimeout(tn); volet().hidden = true; loge().replaceChildren(); R.style.removeProperty("--vg-fw"); if (lire() !== undefined) history.replaceState(null, "", location.pathname + location.search); vaEn(0); P.ferme?.();
 }
 const avantDePartir = (ev) => { if (M && change()) { ev.preventDefault(); ev.returnValue = ""; } };
 
@@ -770,7 +774,7 @@ const avantDePartir = (ev) => { if (M && change()) { ev.preventDefault(); ev.ret
 export async function gestion(porte) {
   P = porte; ui = { id: null, vu: undefined, yTout: 0, tri: TRI0(), tr: TR0(), trDe: null, choix: new Map(), faits: new Map(), lus: new Set(), textes: {}, offre: new Map(), secs: new Set(porte.section ? [porte.section] : []) }; await ouvrir();
   R.classList.add("seuil", "gere"); avec = voulue && place(true).cote; ui.id = lire() || null; if (lire() === undefined) history.pushState(null, "", "#manage");
-  addEventListener("hashchange", surAdresse); addEventListener("beforeunload", avantDePartir); scrollTo(0, 0); rendre();
+  addEventListener("hashchange", surAdresse); addEventListener("beforeunload", avantDePartir); vaEn(0); rendre();
 }
 /* les champs : l'identité suit à chaque lettre, la recherche filtre sans redessiner */
 addEventListener("input", (ev) => {
