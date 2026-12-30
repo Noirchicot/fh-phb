@@ -8,7 +8,8 @@
    d'ici      : { fh: "creation", n, doc, gestes?, livres?, lignes? }
                 doc : le document entier, à chaque fois ; gestes : { quoi: "espece", id }, { quoi: "fond", id },
                 { quoi: "pose", path, id }, { quoi: "ote", path } ; livres : les noms d'un livre ouvert ; lignes : une ligne prise
-   du builder : { fh: "creation", n, doc?, vue?, mot?, refus?, livres?, manque? }
+                { fh: "creation", n, range: { doc, revision } } : le Save d'un personnage que ce navigateur garde seul (plus bas, `range`)
+   du builder : { fh: "creation", n, doc?, vue?, mot?, refus?, livres?, manque?, range? }
                 n: 0, pret : la page est prête ; refus : ce personnage ne se change pas là
 
    Le second appareil (trouvé à l'essai avec le vrai serveur, 29/12) : le livre de campagne se déclare dans tout personnage né au
@@ -111,6 +112,15 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
     texteDe: texteDeLigne,
     /** La ligne d'une option d'un livre ouvert, telle que le serveur la donne : ce qu'elle porte et que le builder ne lit pas. */
     async ligne({ id, livre }) { return (livres.some((x) => x.id === livre) ? (await lis(`/${enc(livre)}/${enc(id)}`))?.data : null) || null; },
+    /** Eric, 30/12 : les niveaux quittent le builder, « pour monter plus haut en niveau il faut aller dans l'expert ». Le personnage
+        créé sans table ni compte ne vit que dans la mémoire du builder, sur cet appareil : son Save passe par là. Cette page n'écrit
+        jamais elle-même dans cette mémoire (révisions, texte canonique, versions datées sont l'affaire du builder) ; elle lui tend le
+        document et la révision lue en ouvrant. Rend { ok: true, revision } ou { ok: false, raison, conflit? } : rien n'est écrit alors. */
+    async range(doc, revision) {
+      let r; try { r = await pose({ range: { doc, revision } }); } catch (e) { return { ok: false, raison: e?.message || "The builder did not open." }; }
+      if (r?.range && typeof r.range.ok === "boolean") return r.range;
+      return { ok: false, raison: r?.mot || "The builder on this site cannot store a character yet. Nothing was changed." };
+    },
     /** La page du builder est-elle en ligne ? Une demande d'en-tête, rien d'autre : ses règles ne se chargent qu'à la première question. */
     existe: () => la().then(() => true, () => false),
     ferme

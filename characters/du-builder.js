@@ -114,7 +114,7 @@ export function persosIci() {
       try {
         const t = base.transaction(["personnages", "reglages"]), lus = t.objectStore("personnages").getAll(), liens = t.objectStore("reglages").get("campagne-personnages");
         t.onabort = () => rend([]);
-        t.oncomplete = () => rend(lus.result.flatMap((v) => { try { const doc = JSON.parse(v.texte); return typeof doc.id === "string" ? [{ doc, code: liens.result?.[doc.id]?.code || null }] : []; } catch { return []; } }).sort((a, b) => String(b.doc.modified).localeCompare(String(a.doc.modified))));
+        t.oncomplete = () => rend(lus.result.flatMap((v) => { try { const doc = JSON.parse(v.texte); return typeof doc.id === "string" ? [{ doc, revision: typeof v.revision === "string" ? v.revision : null, code: liens.result?.[doc.id]?.code || null }] : []; } catch { return []; } }).sort((a, b) => String(b.doc.modified).localeCompare(String(a.doc.modified))));
       } catch { rend([]); }
     };
   });
