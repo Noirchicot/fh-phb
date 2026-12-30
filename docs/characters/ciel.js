@@ -90,7 +90,7 @@ export function ciel() {
   open(el("h3", {}, "The sky"), el("div", { cls: "st" }, leve ? "The moons are rising" : r ? "Rolled for today. Touch a moon to read it or to correct it." : S.ciel ? "A new day. The moons have not been rolled yet." : "The moons have not been rolled yet."),
     scene(leve ? null : r, r && !leve ? (i) => { choisie = choisie === i ? null : i; ciel(); } : null, choisie),
     el("div", { cls: "long effets" }, leve ? null : !r ? prose(regle) : choisie != null ? detail(choisie) : effets()),
-    el("div", { cls: "row" }, btn(r ? "Roll a new sky" : "Roll the sky", "ok", rouler, leve), avant && !leve && btn("Undo", "", () => { S.ciel = { r: avant, aube: false }; choisie = null; ciel(); redessine(); }), !leve && journal.bouton(r ? pli() : { title: TRAIT, sub: "Moonkeeper", body: prose(regle) }), btn("Close", "", close)));
+    el("div", { cls: "row" }, btn(r ? "Roll a new sky" : "Roll the sky", "ok", rouler, leve), avant && !leve && btn("Undo", "", () => { S.ciel = { r: avant, aube: false }; choisie = null; ciel(); redessine(); }), !leve && journal.bouton(r ? pli() : { title: TRAIT, sub: "Moonkeeper", body: prose(regle) })));
 }
 export const ouvreCiel = () => { choisie = null; range(); ciel(); };
 

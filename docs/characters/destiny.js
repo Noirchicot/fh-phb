@@ -5,6 +5,7 @@ import ARCANES from "./arcanes.js";
 import { F } from "./etat.js";
 import { DES as SIDES, potency, slots } from "./destinee.js";
 import { ecranCorrige } from "./corrige.js";
+import { modeleArcane, modeleVibration } from "./cartes-fiche.js";
 
 const OPEN_AT = [1, 5, 8, 10, 12];
 const TRACKER = "https://noirchicot.github.io/fh-phb/destiny/", CHAOS = "https://noirchicot.github.io/fh-phb/chapters/chaos-tables/";
@@ -149,9 +150,9 @@ export const vibrate = (g) => { if (g.vibs) chooseVib(g.vibs); };
 
 function vib(i) {
   const v = A.vib[i], c = v.c, own = tenues(i) > 0;
-  card({ img: image(), tall: true, title: v.name, sub: `Arcane Vibration, VP ${v.vp}${c.spell ? `, casts ${c.spell}` : ""}`, facts: [["Time", c.time], ["Range", c.range], ["Duration", c.duration]], body: prose(c.text),
+  card({ m: modeleVibration(A, v),
     log: { kind: "vibration", title: v.name, sub: `VP ${v.vp} Vibration${c.spell ? `, ${c.spell}` : ""}, ${A.name}`, facts: [["Casting Time", c.time], ["Range/Area", c.range], ["Duration", c.duration]], text: c.text, foot: c.spell ? "Costs 1 Destiny Point. Spell text from the SRD 5.2 (CC-BY-4.0)." : "Costs 1 Destiny Point." },
-    acts: own ? [btn("Cast (−1 Point)", "ok", () => { retiens("Cast " + v.name); D.vibs = sansUne(i); D.pts--; say("Cast " + v.name); paintDestiny(); close(); }, D.pts < 1), btn("Close", "", close)] : [btn("Close", "", close)] });
+    acts: own ? [btn("Cast (−1 Point)", "ok", () => { retiens("Cast " + v.name); D.vibs = sansUne(i); D.pts--; say("Cast " + v.name); paintDestiny(); close(); }, D.pts < 1)] : [] });
 }
 /* The World : le groupe regagne 1 Point chacun, un dé selon sa taille dit ce que ça coûte ; à 0 ou moins, Overreach */
 function monde() {
@@ -166,9 +167,9 @@ const pouvoir = () => {
   if (A.power.mode === "auto") return btn("Applied for you", "info", null, true);
   return btn(D.power ? "Use the power" : "Used until a Long Rest", "info", A.power.mode === "world" ? monde : () => { retiens(`Power of ${A.name}`); D.power = false; say(`Power of ${A.name} used`); paintDestiny(); close(); }, !D.power);
 };
-const arcane = () => A === SANS ? info("No Major Arcana", `${F.nom}, Destiny Score ${D.score}`, `${F.nom} has no Major Arcana, so no power and no Vibrations. Destiny Points and Destiny Dice work as usual.`, [btn("Close", "", close)])
-  : card({ img: image(), tall: true, title: A.name, sub: `Major Arcana ${A.n}, ${A.ability}`, body: [el("p", {}, A.theme), el("p", {}, el("b", {}, A.power.kind + "."), " ", A.power.text), A.power.table && el("p", {}, A.power.table.map(([k, v]) => `${k}: ${v}`).join(", ") + ".")],
-    log: { kind: "power", title: `Power of ${A.name}`, sub: `Arcana power, ${A.power.kind}`, facts: [["Signature Ability", A.ability], ["Destiny Impact", sg(A.impact)]], text: A.power.text, table: A.power.table || [] }, acts: [pouvoir(), el("a", { cls: "btn", href: TRACKER, target: "_blank", rel: "noopener" }, "Open the tracker"), btn("Close", "", close)] });
+const arcane = () => A === SANS ? info("No Major Arcana", `${F.nom}, Destiny Score ${D.score}`, `${F.nom} has no Major Arcana, so no power and no Vibrations. Destiny Points and Destiny Dice work as usual.`, [])
+  : card({ m: modeleArcane(A), apres: A.power.table ? [el("p", {}, el("b", {}, "The power’s table."), ` ${A.power.table.map(([k, v]) => `${k}: ${v}`).join(", ")}.`)] : [],
+    log: { kind: "power", title: `Power of ${A.name}`, sub: `Arcana power, ${A.power.kind}`, facts: [["Signature Ability", A.ability], ["Destiny Impact", sg(A.impact)]], text: A.power.text, table: A.power.table || [] }, acts: [pouvoir(), el("a", { cls: "btn", href: TRACKER, target: "_blank", rel: "noopener" }, "Open the tracker")] });
 
 const pics = {};
 const die = (i, size) => { const s = SIDES[i]; try { pics[s] ||= pickerImage(s, "gold", 64); } catch { pics[s] = null; } return pics[s] ? el("img", { src: pics[s], alt: "", width: size, height: size }) : el("em", {}, String(s)); };

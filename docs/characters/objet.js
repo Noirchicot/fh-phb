@@ -1,20 +1,18 @@
 /* La carte d'un objet, la même sur Gear, Pack et Wares, et les gestes qui valent partout : le boire, le vendre, l'acheter. */
-import { el, card, close, btn, prose, avis, rnd, show } from "./ui.js";
+import { el, card, close, btn, avis, rnd, show } from "./ui.js";
 import { F, S, essaie } from "./etat.js";
 import { fait, attaqueDe, autreNom } from "./calcul.js";
 import { damage } from "./jets.js";
 import { annoncerLEcart } from "./monnaie.js";
-import { G, article, texteDe, valeur, poidsDe, lb, direPrix, peut, payer, encaisser, recevoir, retirer, deposer, porter, sePorte, aUnCommun, basesDe, chargesDe } from "./coffre.js";
+import { modeleObjet } from "./cartes-fiche.js";
+import { G, article, valeur, direPrix, peut, payer, encaisser, recevoir, retirer, deposer, porter, sePorte, aUnCommun, basesDe, chargesDe } from "./coffre.js";
 
-/** Ce que la fiche prête aux trois écrans : trouver une attaque, en dessiner la carte, se redessiner. */
+/** Ce que la fiche prête aux trois écrans : trouver une attaque, en faire la carte, se redessiner. */
 export const ctx = { attaque: null, carte: null, redessiner: null, chiffres: null, repeindre: null };
 /** Quelque chose a été mis ou retiré du corps : les nombres d'abord, l'écran ensuite. */
 export const change = () => { ctx.chiffres(); ctx.repeindre(); };
 
 const SOINS = { "Potion of Healing": [2, 4, 2], "Potion of Greater Healing": [4, 4, 4], "Potion of Superior Healing": [8, 4, 8], "Potion of Supreme Healing": [10, 4, 20] };
-const dessin = (n, x) => (x.bouclier ? "ink-shield-l" : x.armure || /Leather|Petal/.test(n) ? "ink-leather-l" : /^(Cloak|Cape|Mantle|Robe)\b/.test(n) ? "ink-cloak-l" : null);
-const entre = (acts, ...k) => [...acts.slice(0, -1), ...k.flat().filter(Boolean), ...acts.slice(-1)];
-const armureDe = (a) => (a.dex === 0 ? String(a.ac) : `${a.ac} + Dexterity${a.dex ? `, ${a.dex} at most` : ""}`);
 
 /** Sa classe d'armure avec cet objet sur lui, à la place de l'armure ou du bouclier qu'il porte. */
 function avecLui(o, x) {
@@ -26,24 +24,25 @@ function avecLui(o, x) {
 function ligneDesCharges(o, c) {
   const reste = () => c.max - Math.min(c.max, o.ch || 0), b = el("b", { "aria-live": "polite" }), aube = c.aube === "all" ? "all" : c.aube && (c.aube[0] ? `${c.aube[0]}d${c.aube[1]}${c.aube[2] ? " + " + c.aube[2] : ""}` : String(c.aube[2]));
   const moins = el("button", { cls: "tch", "aria-label": "Spend a charge", on: () => pose((o.ch || 0) + 1) }, "−"), plus = el("button", { cls: "tch", "aria-label": "Give a charge back", on: () => pose((o.ch || 0) - 1) }, "+");
-  const dit = () => { b.textContent = `${reste()} / ${c.max}`; moins.disabled = !reste(); plus.disabled = !o.ch; };
+  /* la case « Uses » de la carte suit les boutons */
+  const uses = () => [...document.querySelectorAll(".fc-voile .fc-faits dt")].find((d) => d.textContent === "Uses")?.nextSibling;
+  const dit = () => { b.textContent = `${reste()} / ${c.max}`; moins.disabled = !reste(); plus.disabled = !o.ch; const u = uses(); if (u && b.isConnected) u.textContent = `${reste()} of ${c.max}`; };
   function pose(v) { const n = Math.max(0, Math.min(c.max, v)); if (n) o.ch = n; else delete o.ch; dit(); }
   const leve = () => { const des = c.aube === "all" ? [] : Array.from({ length: c.aube[0] }, () => rnd(c.aube[1])), n = c.aube === "all" ? c.max : des.reduce((a, x) => a + x, 0) + c.aube[2], avant = reste(); pose((o.ch || 0) - n);
     show(o.nom, `${aube === "all" ? "all" : aube} charges at dawn`, reste() - avant, des.map((x) => ({ sides: c.aube[1], result: x }))); };
   dit(); return el("div", { cls: "ln qt chg" }, el("span", {}, "Charges"), moins, b, plus, aube && btn(`Dawn, ${aube}`, "sm", leve));
 }
 
-/** @param {object} o l'objet, sien ou en rayon @param {{neuf?:boolean, sous?:string}} p @returns ce que `card` attend, « Close » en dernier bouton */
+/** La carte d'un objet, sien ou en rayon : ce que `card` attend. Ses charges se comptent au-dessus de son texte.
+    @param {object} o l'objet @param {{neuf?:boolean, sous?:string}} p neuf : en rayon ; sous : où il est, quand ce n'est pas sur lui */
 export function carteObjet(o, { neuf = false, sous } = {}) {
-  const nom = o.nom.replace(/, second$/, ""), x = fait(o), a = article(nom), t = texteDe(nom), v = valeur(nom), p = poidsDe({ nom, qte: 1 }), arme = ctx.attaque(o.nom) || ctx.attaque(nom) || attaqueDe(F, { ...o, attuned: true });
-  const c = arme ? ctx.carte(arme) : { ink: dessin(nom, x), body: [], facts: [], log: true, acts: [btn("Close", "", close)] }, protege = x.armure || x.bouclier || x.magie?.ac || x.magie?.base;
-  const faits = [...c.facts, x.armure && !arme && ["Armor Class", armureDe(x.armure)], x.bouclier && ["Shield", `+${2 + x.plus}`], neuf && protege && ["On you", `AC ${avecLui(o, x)}, now ${F.ac}`], a?.m && !/Varies/.test(a.m) && ["Rarity", a.m], (a?.at || x.at) && ["Attunement", o.attuned ? "Yes" : "Required"],
-    v != null && [neuf ? "Price" : "Worth", direPrix(v * (neuf ? a?.lot || 1 : 1)) + (neuf && a?.lot > 1 ? ` for ${a.lot}` : "")], p && ["Weight", lb(p * (neuf ? a?.lot || 1 : 1))], o.qte > 1 && ["Quantity", o.qte]].filter(Boolean);
-  const ch = chargesDe(nom), corps = [!neuf && ch && ligneDesCharges(o, ch), neuf && ch && el("p", {}, el("b", {}, "Charges."), ` ${ch.max}. The sheet counts them once the item is yours.`), ...(t ? prose(t) : []), ...c.body.filter(Boolean), o.note && el("p", {}, el("b", {}, o.note + ".")), a?.dedans && el("p", {}, el("b", {}, "Inside."), " ", a.dedans.map(([n, q]) => (q > 1 ? `${n} ×${q}` : n)).join(", ") + "."), x.armure?.str && el("p", {}, `Asks for Strength ${x.armure.str}, or Speed drops by 10 feet.`), x.armure?.stealth && el("p", {}, "Disadvantage on Stealth checks.")].filter(Boolean);
-  return { ...c, title: o.nom, sub: sous || c.sub || (x.armure ? `${x.armure.cat} armor` : x.bouclier ? "Shield" : a?.m || x.magie ? "Magic item" : a ? "Gear" : "Personal item"), facts: faits,
-    body: corps.length ? corps : [el("p", {}, a ? "Everyday gear: the DM decides what it can do in a scene." : "No rules text for this one. Ask the DM if it does something special.")], acts: neuf ? c.acts.slice(-1) : c.acts };
+  const nom = o.nom.replace(/, second$/, ""), x = fait(o), arme = ctx.attaque(o.nom) || ctx.attaque(nom) || attaqueDe(F, { ...o, attuned: true }), protege = x.armure || x.bouclier || x.magie?.ac || x.magie?.base, ch = chargesDe(nom);
+  const c = arme && !neuf ? ctx.carte(arme, o) : { apres: [], acts: [] }, m = modeleObjet(o, { neuf, attaque: arme, tags: [sous] });
+  return { ...c, m, log: true, avant: [], apres: [...c.apres, neuf && ch && el("p", {}, el("b", {}, "Charges."), " The sheet counts them once the item is yours.")].filter(Boolean),
+    pied: !neuf && ch ? [ligneDesCharges(o, ch)] : neuf && protege ? [el("p", { cls: "note" }, "On you: ", el("b", {}, `Armor Class ${avecLui(o, x)}`), `, now ${F.ac}`)] : [] };
 }
-export const carte = (c, ...plus) => card({ ...c, acts: entre(c.acts, ...plus) });
+/** Montre la carte, avec d'autres boutons que ses jets. */
+export const carte = (c, ...plus) => card({ ...c, acts: [...(c.acts || []), ...plus.flat()] });
 const refus = (title, mot) => card({ title, body: [el("p", {}, mot)], acts: [btn("OK", "ok", close)] });
 
 /* ── une quantité ── */

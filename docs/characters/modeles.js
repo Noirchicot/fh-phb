@@ -5,7 +5,8 @@
      { nom, src?, srcNom?, sous?, x?, ligne?, faits?, o?, niveau?, classe?, regles? }
        src     la source en trois lettres, telle que sources.js la dit (« SRD », « FHD », « MPM* »)
        x       son texte entier, quand on l'a ; ligne : la ligne de livre entière (sort, don, sous-classe, espèce), quand il y en a une
-       faits   ce que l'écran a mesuré : un sort { rang, ecole, temps, portee, comp, duree, conc, rit }, une espèce { taille, speed, vision, base }
+       e       un sort tel que la fiche l'écrit (une entrée de sorts.js), quand il n'est ni du SRD ni une ligne de livre
+     faits   ce que l'écran a mesuré : un sort { rang, ecole, temps, portee, comp, duree, conc, rit }, une espèce { taille, speed, vision, base }
        o       l'option brute (o.clef d'un arcane, o.cat d'un don) ; regles : "srd" sur une fiche au SRD, sans Destiny ni points libres
 
    ⛔ Une case qu'on ne sait pas remplir garde son tiret : on ne devine jamais une règle.
@@ -15,10 +16,10 @@ import SORTS from "./listes.js"; // le SRD, et les sorts que Fate's Hand ajoute
 import ARCANES from "./arcanes.js";
 import { ESPECES, CLASSES, COMPETENCES, OUTILS } from "./faits.js";
 
-const CARACS = [["Strength", "STR"], ["Dexterity", "DEX"], ["Constitution", "CON"], ["Intelligence", "INT"], ["Wisdom", "WIS"], ["Charisma", "CHA"]];
+export const CARACS = [["Strength", "STR"], ["Dexterity", "DEX"], ["Constitution", "CON"], ["Intelligence", "INT"], ["Wisdom", "WIS"], ["Charisma", "CHA"]];
 const court = (t) => CARACS.reduce((s, [l, c]) => s.replaceAll(l, c), t), sansFh = (nom) => nom.replace(/ \(fh\)$/, "");
-const grand = (t) => (t ? t[0].toUpperCase() + t.slice(1) : "");
-const cle = (t) => String(t || "").normalize("NFD").toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+export const grand = (t) => (t ? t[0].toUpperCase() + t.slice(1) : "");
+export const cle = (t) => String(t || "").normalize("NFD").toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const cherche = (table, nom) => table[nom] ?? Object.entries(table).find(([k]) => cle(k) === cle(nom))?.[1];
 
 /* ── le texte ── */
@@ -30,18 +31,19 @@ export function paragraphe(p) {
 }
 /** L'origine que le serveur écrit au bout d'une ligne du livre de campagne est déjà en haut à gauche de la carte. */
 const sansOrigine = (x) => String(x || "").replace(/\n\nOrigin[^\n]*$/, "");
-export const corps = (x) => sansOrigine(x).split(/\n+/).map((p) => p.trim()).filter(Boolean).map(paragraphe);
+/* une phrase que le changement de colonne du livre a coupée en deux paragraphes se recolle */
+export const corps = (x) => sansOrigine(x).replace(/([a-z,’'-])[ \t]*\n+[ \t]*(?=[a-z])/g, "$1 ").split(/\n+/).map((p) => p.trim()).filter(Boolean).map(paragraphe);
 const libelle = (nom, x) => { const [p, ...r] = corps(x); return p === undefined ? [] : [/^(\*\*|•)/.test(p) ? `**${nom}.**` : `**${nom}.** ${p}`, ...(/^(\*\*|•)/.test(p) ? [p] : []), ...r]; };
-const base = (fam, o, plus) => ({ fam, name: sansFh(o.nom), src: o.src || "", srcNom: o.srcNom, facts: {}, body: [], ...plus });
+export const base = (fam, o, plus) => ({ fam, name: sansFh(o.nom), src: o.src || "", srcNom: o.srcNom, facts: {}, body: [], ...plus });
 /* une case tient sur une ligne : ce qui est plus long se lit dans le texte */
-const case1 = (t, max = 15) => (t && t.length > max ? "In the text" : t);
+export const case1 = (t, max = 15) => (t && t.length > max ? "In the text" : t);
 
 /* ── les espèces ── */
 /** Une espèce du livre de campagne ou d'un livre ouvert (sa ligne entière), ou une espèce du builder (son nom et son texte). */
 export function espece(o) {
   const d = o.ligne || {}, f = o.faits || {}, connue = cherche(ESPECES, sansFh(o.nom)), srd = o.regles === "srd";
   const vue = o.ligne ? d.senses?.find((s) => s.id === "darkvision")?.range_ft || 0 : f.vision ?? connue?.[2];
-  const taille = [...new Set(String(d.size || "").match(/Tiny|Small|Medium|Large|Huge/g) || [])].join(" / ") || connue?.[0] || grand(f.taille), vitesse = (d.speed_ft ?? Number.parseInt(d.speed, 10)) || f.speed || connue?.[1], part = d.destiny?.base ?? f.base ?? (connue ? 2 : null);
+  const taille = [...new Set(String(d.size || (d.size_choice?.options || d.size_choice || [])).match(/Tiny|Small|Medium|Large|Huge/g) || [])].join(" / ") || connue?.[0] || grand(f.taille), vitesse = (d.speed_ft ?? Number.parseInt(d.speed, 10)) || f.speed || connue?.[1], part = d.destiny?.base ?? f.base ?? (connue ? 2 : null);
   /* la vision et la part de Destiny sont dans la grille : leur trait ne se répète pas, sauf s'il dit autre chose */
   const redit = (nom, x) => (/^Darkvision$/.test(nom) && vue && x.length < 90) || /^Destiny$/.test(nom);
   const traits = d.traits?.filter((t) => !redit(t.name, t.text || "")).flatMap((t) => libelle(t.name, t.text));
@@ -52,7 +54,7 @@ export function espece(o) {
 
 /* ── ce qui s'apprend : traits, capacités, invocations, métamagie ── */
 /* une seule façon de l'activer dans son texte, ou rien à dire */
-const geste = (x) => { const l = new Set((x.match(/\b(Bonus Action|Reaction|Magic action)\b/g) || [])); return l.size === 1 ? [...l][0].replace("Magic action", "Magic Action") : ""; };
+export const geste = (x) => { const l = new Set((x.match(/\b(Bonus Action|Reaction|Magic action)\b/g) || [])); return l.size === 1 ? [...l][0].replace("Magic action", "Magic Action") : ""; };
 export function invocation(o) {
   const i = cherche(N.invocations, o.nom), pre = i?.pre || "", n = /^Level (\d+)\+/.exec(pre)?.[1], x = o.x || i?.x || "", reste = pre.replace(/^Level \d+\+ Warlock(, )?/, "");
   return base("feature", o, { kind: "Eldritch Invocation", sub: "Warlock", facts: { Level: n ? `${n}+` : "1+", Activation: /^You can cast .* without expending a spell slot/.test(x) ? "Casting" : geste(x), Uses: /^You can cast .* without expending a spell slot\.?$/.test(x.trim()) ? "At will" : "" },
@@ -91,7 +93,7 @@ export function don(o) {
   const d = cherche(N.dons, o.nom), b = o.ligne, cat = d?.cat || b?.category || o.o?.cat || "", x = o.x || d?.x || b?.description || "", pre = d?.pre ?? b?.prerequisite ?? "", connu = d || b;
   const reste = pre.replace(/^Level \d+\+(, )?/, "").replace(/^Fighting Style Feature$/, ""), niveau = /^Level (\d+)\+/.exec(pre)?.[1], bref = court(reste).replace(/ or /g, " / ").replace(" Feature", "");
   return base("feat", o, { kind: GENRES[cat], sub: o.src === "FHD" ? "Fate’s Hand" : o.src === "SRD" ? "Core rules" : "",
-    facts: { "Taken at": niveau ? `Level ${niveau}+` : cat === "origin" ? (o.regles === "srd" ? "Level 1" : "Inheritance") : cat === "fighting-style" ? "Class feature" : "", Prerequisite: connu ? (reste ? case1(bref) : "None") : "", Ability: connu ? hausse(x, d?.de || b?.ability_increase?.from) : "", Repeatable: connu ? (/\bRepeatable\b|more than once/.test(x) ? "Yes" : "No") : "" },
+    facts: { "Taken at": niveau ? `Level ${niveau}+` : cat === "origin" ? (o.regles === "srd" ? "Level 1" : "Inheritance") : cat === "fighting-style" ? "Class feature" : "", Prerequisite: connu ? (reste ? case1(bref) : "None") : "", Ability: connu ? hausse(x, d?.de || b?.ability_increase?.from) : hausse(x).replace("None", ""), Repeatable: connu ? (/\bRepeatable\b|more than once/.test(x) ? "Yes" : "No") : "" },
     body: [...(reste && case1(bref) !== bref ? [`**Prerequisite.** ${reste}.`] : []), ...corps(x)] });
 }
 export const fond = (o) => {
@@ -101,15 +103,16 @@ export const fond = (o) => {
 
 /* ── les sorts ── */
 const RANGS = ["Cantrip", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"];
-const FORMES = /(\d+)-foot(?:-radius|-long|-wide|-square)?,?(?: \d+-foot-(?:high|wide|deep|tall|thick))?(?: [a-z-]+)? (Sphere|Cone|Cube|Cylinder|Emanation|Line|square)/;
-const temps = (t) => String(t || "").replace(/^(Bonus Action|Reaction|Action)\b.*$/i, (_, a) => a).replace("minutes", "min").replace("minute", "min").replace(/ or Ritual$/i, "");
-const duree = (t) => { const d = String(t || "").replace(/^Concentration, /, "").replace("minutes", "min").replace("minute", "min").replace(/Until dispelled or triggered/i, "Until triggered"); return case1(d.length > 13 && /^Conc/.test(t) ? grand(d.replace(/^up to /i, "")) : grand(d), 17); };
+export const FORMES = /(\d+)-foot(?:-radius|-long|-wide|-square)?,?(?: \d+-foot-(?:high|wide|deep|tall|thick))?(?: [a-z-]+)? (Sphere|Cone|Cube|Cylinder|Emanation|Line|square)/;
+export const temps = (t) => String(t || "").replace(/^(Bonus Action|Reaction|Action)\b.*$/i, (_, a) => a).replace("minutes", "min").replace("minute", "min").replace(/ or Ritual$/i, "");
+export const duree = (t) => { const d = String(t || "").replace(/^Concentration, /, "").replace("minutes", "min").replace("minute", "min").replace(/Until dispelled or triggered/i, "Until triggered"); return case1(d.length > 13 && /^Conc/.test(t) ? grand(d.replace(/^up to /i, "")) : grand(d), 17); };
 const deFaits = (f) => (f ? { l: f.rang, t: f.temps, r: f.portee, c: f.comp, d: f.conc && !/^Conc/.test(f.duree) ? `Concentration, ${f.duree}` : f.duree, k: f.ecole, rit: f.rit } : {});
+const desDe = (t) => { const m = /^(\d+)d(\d+)/.exec(t || ""); return m ? [Number(m[1]), Number(m[2])] : null; };
 /** Un sort : celui du SRD ou de Fate's Hand par son nom, ou la ligne d'un livre. Les cases « Attack / Save » et « Effect » ne disent que ce que les données disent. */
 export function sort(o) {
-  const l = o.ligne?.level !== undefined ? o.ligne : null, s = cherche(SORTS, o.nom), e = l ? { l: l.level, t: l.casting_time, r: l.range, c: l.components, d: l.duration, s: l.save_ability?.toUpperCase(), atk: l.cast_type === "attack", k: grand(l.school_key), rit: l.ritual, x: l.description, dm: (l.damage || []).map((z) => [...(/^(\d+)d(\d+)$/.exec(z.dice || "") || []).slice(1), z.type]).filter((z) => z.length === 3), de_: l.class_keys } : s || deFaits(o.faits);
+  const l = o.ligne?.level !== undefined ? o.ligne : null, s = cherche(SORTS, o.nom), e = l ? { l: l.level, t: l.casting_time, r: l.range, c: l.components, d: l.duration, s: l.save_ability?.toUpperCase(), atk: l.cast_type === "attack", k: grand(l.school_key), rit: l.ritual, x: l.description, dm: (l.damage || []).map((z) => [...(/^(\d+)d(\d+)$/.exec(z.dice || "") || []).slice(1), (z.types || [z.type]).filter(Boolean).join(" or ")]).filter((z) => z.length === 3), h: desDe(l.healing?.dice), hm: l.healing?.modifier, de: desDe(l.extra?.dice), de_: l.class_keys } : o.e || s || deFaits(o.faits);
   const x = o.x || e.x || "", [loin, zone = ""] = String(e.r || "").split(" / "), aire = FORMES.exec(zone) || FORMES.exec(x.split(/\n+Using a Higher|\n+Cantrip Upgrade/)[0]), mesure = /^(\d+) ft\. ?(\w+)?/.exec(zone), pieds = mesure ? mesure[1] : aire?.[1], forme = grand(aire?.[2] || (mesure?.[2] === "radius" ? "" : mesure?.[2] || ""));
-  const portee = loin.replace(/ feet\b/, " ft.").replace(/^Self \((.*)\)$/, "Self"), dm = e.dm || [], des = dm.length === 1 ? `${dm[0][0]}d${dm[0][1]} ${grand(dm[0][2])}` : dm.length ? dm.map((z) => `${z[0]}d${z[1]}`).join(" + ") : e.h ? `${e.h[0]}d${e.h[1]} + mod` : e.de ? `${e.de[0]}d${e.de[1]}` : "";
+  const portee = loin.replace(/ feet\b/, " ft.").replace(/^Self \((.*)\)$/, "Self"), dm = e.dm || [], des = dm.length === 1 ? `${dm[0][0]}d${dm[0][1]} ${grand(dm[0][2])}` : dm.length ? dm.map((z) => `${z[0]}d${z[1]}`).join(" + ") : e.h ? `${e.h[0]}d${e.h[1]}${l && !e.hm ? "" : " + mod"}` : e.de ? `${e.de[0]}d${e.de[1]}` : "";
   const typeLong = dm.length === 1 && des.length > 14; // « 12d6 Bludgeoning » : le type passe en étiquette
   const rang = e.l ?? o.faits?.rang;
   return base("spell", o, { sub: (e.de_ || []).slice(0, 4).join(" · ") + ((e.de_ || []).length > 4 ? " …" : ""), conc: /^Conc/.test(e.d || ""),
@@ -122,7 +125,7 @@ export function sort(o) {
 /** Un arcane, par son chiffre (o.clef ou o.o.clef, « XVIII ») ou par son nom. */
 export function arcane(o) {
   const a = ARCANES[o.clef ?? o.o?.clef] || Object.values(ARCANES).find((x) => cle(x.name) === cle(o.nom)); if (!a) return base("arcana", o, { or: true, body: corps(o.x) });
-  return base("arcana", { ...o, nom: a.name }, { or: true, sub: `Major Arcana · ${a.n}`, facts: { "Signature ability": a.ability, "Destiny Impact": a.impact ? `+${a.impact}`.replace("+-", "−") : "", Power: (a.power?.kind || "").replace(/^Once per (\w)(\w*)( rest)?$/, (_, i, r, q) => `1 / ${i.toUpperCase()}${r}${q ? " Rest" : ""}`).replace(/^After a long rest$/, "On Long Rest") },
+  return base("arcana", { ...o, nom: a.name }, { or: true, sub: `Major Arcana · ${a.n}`, facts: { "Signature ability": a.ability, "Destiny Impact": a.impact ? `+${a.impact}`.replace("+-", "−") : a.impact === 0 ? "0" : "", Power: (a.power?.kind || "").replace(/^Once per (\w)(\w*)( rest)?$/, (_, i, r, q) => `1 / ${i.toUpperCase()}${r}${q ? " Rest" : ""}`).replace(/^After a long rest$/, "On Long Rest") },
     body: [a.theme, a.power && `**Power.** ${a.power.text}`, ...(a.vib || []).map((v) => `**VP ${v.vp}, ${v.name}.** ${grand(v.effect).replace(/\.?$/, ".")}`)].filter(Boolean) });
 }
 

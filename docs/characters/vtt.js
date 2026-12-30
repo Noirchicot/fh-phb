@@ -5,7 +5,7 @@
    La fiche publie le jet, la table lui donne une marque (#K7Q), on le lance DANS AboveVTT, l'extension du MJ relit les dés et la
    table les tient prêts. Ici : ce qu'on attend, et ce que le résultat change. Un jet ne compte qu'une fois : la table ne garde que
    le premier clic, et cette page l'oublie avant de l'appliquer. */
-import { $, el, show, avis } from "./ui.js";
+import { $, el, show, avis, occupe } from "./ui.js";
 import { S, F } from "./etat.js";
 import { table, attends, DEMO } from "./transport.js";
 import { porter, pseudo } from "./gamelog.js";
@@ -61,7 +61,7 @@ addEventListener("visibilitychange", () => { if (!document.hidden) { veille(); a
 /* chaque chose à son tour : ni sur une carte ouverte, ni sur le lanceur, ni dans une page qu'on ne regarde pas */
 const recus = new Set(), file = [];
 let tic = 0;
-const libre = (surLeNotre) => { const a = $("avis"); return !document.hidden && $("veil").hidden && !document.querySelector(".lance") && (a.hidden || (surLeNotre && a.firstChild === mien)); };
+const libre = (surLeNotre) => { const a = $("avis"); return !document.hidden && !occupe() && !document.querySelector(".lance") && (a.hidden || (surLeNotre && a.firstChild === mien)); };
 function avance() { clearTimeout(tic); if (!file.length) return; if (file[0].si()) file.shift().f(); tic = setTimeout(avance, 400); }
 
 /* deux fenêtres ouvertes sur la même fiche : une seule l'applique */

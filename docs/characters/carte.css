@@ -2,19 +2,19 @@
    Tout est sous .fc- : rien d'ici ne touche la page, rien de la page n'entre ici. Le jour par défaut ; la nuit quand la page est en
    nuit (data-lum sur <html>, sheet.js) ou sous .fc-nuit ; .fc-jour garde le jour quoi qu'il arrive. */
 @font-face{font-family:"FH Carte Titre";src:url(fonts/CormorantGaramond-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
-.fc-carte{--fc-fond:radial-gradient(ellipse at 50% 0%,#fffdf9,transparent 65%),#f8f4ed;--fc-ink:#292432;--fc-copy:#373039;--fc-muted:#66575a;--fc-acc:#781e30;--fc-cle:#781e30;--fc-titre:#5d1825;--fc-tag:#751e3010;
+.fc-carte,.fc-fenetre{--fc-fond:radial-gradient(ellipse at 50% 0%,#fffdf9,transparent 65%),#f8f4ed;--fc-ink:#292432;--fc-copy:#373039;--fc-muted:#66575a;--fc-acc:#781e30;--fc-cle:#781e30;--fc-titre:#5d1825;--fc-tag:#751e3010;
   --fc-btn:#fffefb;--fc-btn2:#efe8dd;--fc-btn-ink:#241f22;--fc-arete:inset 0 1px 0 #fff,inset 0 -1px 0 #cfc4b4;--fc-ombre:0 1px 2px #3a281430,0 2px 5px #3a28141c;--fc-ok:#3f8a5f;--fc-ko:#b04a3c;--fc-info:#4a78ac;--fc-sans:#a59d8d;--fc-or:#94691a}
 .fc-carte.fc-or{--fc-acc:var(--fc-or);--fc-cle:var(--fc-or)}
-:root[data-lum=nuit] .fc-carte:not(.fc-jour *),.fc-nuit .fc-carte{--fc-fond:radial-gradient(ellipse at 50% 0%,#302941,transparent 58%),#191924;--fc-ink:#f2eee7;--fc-copy:#d8d6df;--fc-muted:#c0bbca;--fc-acc:#e4c28e;--fc-cle:#ffda99;--fc-titre:#f2eee7;--fc-tag:#dec7fa19;
+:root[data-lum=nuit] :is(.fc-carte,.fc-fenetre):not(.fc-jour *),.fc-nuit :is(.fc-carte,.fc-fenetre){--fc-fond:radial-gradient(ellipse at 50% 0%,#302941,transparent 58%),#191924;--fc-ink:#f2eee7;--fc-copy:#d8d6df;--fc-muted:#c0bbca;--fc-acc:#e4c28e;--fc-cle:#ffda99;--fc-titre:#f2eee7;--fc-tag:#dec7fa19;
   --fc-btn:#0f0e15;--fc-btn2:#17161f;--fc-btn-ink:#f2eee7;--fc-arete:inset 0 1px 0 #393548,inset 0 -1px 0 #000;--fc-ombre:0 1px 2px #0008,0 2px 6px #0006;--fc-ok:#4f9c70;--fc-ko:#cc6252;--fc-info:#5f90c7;--fc-sans:#6d6a78;--fc-or:#d8b469}
 /* la couleur du cadre et de ses angles, une par domaine, de jour et de nuit (Eric, 30/12) */
 .fc-d0{--fc-jour:#883949;--fc-nuit:#b59772}.fc-d1{--fc-jour:#5b3f8c;--fc-nuit:#a99ad6}.fc-d2{--fc-jour:#94691a;--fc-nuit:#e4c28e}
 .fc-d3{--fc-jour:#46586b;--fc-nuit:#9fb2c4}.fc-d4{--fc-jour:#1f6b68;--fc-nuit:#7cc4bc}.fc-d5{--fc-jour:#5f574f;--fc-nuit:#b3aba0}
 /* l'icône, le nom de la famille et les traits intérieurs prennent la couleur du cadre (Eric, 30/12, 02:29 et 02:32) */
-.fc-carte{--fc-line:var(--fc-jour);--fc-filet:color-mix(in srgb,var(--fc-line) 85%,transparent)}:root[data-lum=nuit] .fc-carte:not(.fc-jour *),.fc-nuit .fc-carte{--fc-line:var(--fc-nuit)}
+:is(.fc-carte,.fc-fenetre){--fc-line:var(--fc-jour);--fc-filet:color-mix(in srgb,var(--fc-line) 85%,transparent)}:root[data-lum=nuit] :is(.fc-carte,.fc-fenetre):not(.fc-jour *),.fc-nuit :is(.fc-carte,.fc-fenetre){--fc-line:var(--fc-nuit)}
 
 /* la carte ouverte par-dessus la page */
-.fc-voile{position:fixed;inset:0;z-index:2147483000;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;box-sizing:border-box;background:rgba(0,0,0,.45);overflow:auto;overscroll-behavior:contain;display:grid;justify-items:center;align-items:safe center}
+.fc-voile{position:fixed;inset:0;z-index:2147483000;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;box-sizing:border-box;background:rgba(0,0,0,.45);overflow:hidden;overscroll-behavior:contain;touch-action:none;display:grid;justify-items:center;align-items:safe center;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .fc-voile::backdrop{background:none}
 @media(max-width:639px){.fc-voile{padding:8px}}
 
@@ -42,18 +42,22 @@
 .fc-carte .fc-filet{width:100%;height:0;margin:0;border:0;border-top:1px solid var(--fc-filet);background:none;flex:none}
 .fc-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;flex:none}
 .fc-tags span{padding:2px 10px;border-radius:4px;background:var(--fc-tag);font-size:12.5px;color:var(--fc-ink)}
-.fc-texte{flex:1 1 auto;min-height:92px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--fc-muted) transparent;padding-right:4px;outline-offset:2px}
+.fc-texte{flex:1 1 auto;min-height:92px;overflow:hidden auto;overscroll-behavior:contain;touch-action:none;scrollbar-width:thin;scrollbar-color:var(--fc-muted) transparent;padding-right:4px;outline-offset:2px}
+/* un seul défileur : le texte s'il dépasse, ou le voile quand la carte entière dépasse l'écran ; ailleurs, le doigt ne déplace ni ne pince rien */
+.fc-texte.fc-defile{touch-action:pan-y}.fc-voile.fc-longue{overflow:hidden auto;touch-action:pan-y}.fc-longue .fc-carte{max-height:none}.fc-longue .fc-texte{flex:none;overflow:visible;touch-action:pan-y}
 .fc-texte.fc-suite{-webkit-mask:linear-gradient(#000 calc(100% - 34px),#0000);mask:linear-gradient(#000 calc(100% - 34px),#0000)}
 .fc-carte .fc-texte p{margin:0;font-size:15px;color:var(--fc-copy);line-height:1.5}.fc-carte .fc-texte p+p{margin-top:9px}
 .fc-carte .fc-texte p.fc-li{padding-left:16px;margin-top:4px;position:relative}.fc-texte p.fc-li::before{content:"";position:absolute;left:3px;top:9px;width:5px;height:5px;background:var(--fc-line);transform:rotate(45deg)}
 .fc-carte .fc-texte b{color:var(--fc-cle);font-weight:650}
 .fc-carte .fc-mot{margin:0;text-align:center;font-size:14px;line-height:1.5;color:var(--fc-muted);flex:none}.fc-mot:empty{display:none}.fc-carte .fc-mot b{color:var(--fc-ink);font-size:17px}
 .fc-actes{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;flex:none}
+.fc-pied{flex:none;display:grid;gap:9px}
 /* le bouton du site : son relief et son cadre de couleur, sur du blanc le jour et du noir la nuit */
-.fc-actes button{--fc-li:var(--fc-sans);position:relative;display:inline-block;width:auto;min-width:0;height:44px;margin:0;padding:0 16px;border:0;border-radius:5px;background:linear-gradient(var(--fc-btn),var(--fc-btn2));box-shadow:var(--fc-arete),0 0 0 1px color-mix(in srgb,var(--fc-li) 38%,transparent),var(--fc-ombre);color:var(--fc-btn-ink);font:400 18px/1 Nodesto,sans-serif;letter-spacing:.03em;text-transform:none;white-space:nowrap;cursor:pointer;touch-action:manipulation}
-.fc-actes button::after{content:"";position:absolute;inset:3px;border:1.4px solid var(--fc-li);border-radius:3px;pointer-events:none}
-.fc-actes .fc-ok{--fc-li:var(--fc-ok)}.fc-actes .fc-ko{--fc-li:var(--fc-ko)}.fc-actes .fc-info{--fc-li:var(--fc-info)}
-.fc-actes button:active{transform:translateY(1px)}
+.fc-actes :is(button,a){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--fc-li:var(--fc-sans);position:relative;display:inline-block;width:auto;min-width:0;height:44px;margin:0;padding:0 16px;border:0;border-radius:5px;background:linear-gradient(var(--fc-btn),var(--fc-btn2));box-shadow:var(--fc-arete),0 0 0 1px color-mix(in srgb,var(--fc-li) 38%,transparent),var(--fc-ombre);color:var(--fc-btn-ink);font:400 18px/1 Nodesto,sans-serif;letter-spacing:.03em;text-transform:none;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.fc-actes :is(button,a)::after{content:"";position:absolute;inset:3px;border:1.4px solid var(--fc-li);border-radius:3px;pointer-events:none}
+.fc-actes :is(.fc-ok,.ok){--fc-li:var(--fc-ok)}.fc-actes :is(.fc-ko,.ko){--fc-li:var(--fc-ko)}.fc-actes :is(.fc-info,.info){--fc-li:var(--fc-info)}
+.fc-actes a{display:inline-grid;place-items:center;text-decoration:none}.fc-actes button:disabled{--fc-li:var(--fc-sans);color:var(--fc-muted);opacity:.7;cursor:default}
+.fc-actes :is(button,a):active{transform:translateY(1px)}
 /* Select tenu : le même bouton, plein de sa couleur ; fermé : éteint, sa raison juste au-dessus */
 .fc-actes .fc-select{min-width:118px}
 .fc-actes .fc-pris{background:color-mix(in srgb,var(--fc-ok) 24%,var(--fc-btn))}.fc-actes .fc-pris::after{border-width:2px}
@@ -64,5 +68,5 @@
  .fc-carte{padding:24px 24px 26px}.fc-carte .fc-nom{font-size:35px}
  .fc-carte .fc-4,.fc-carte .fc-8{--fc-n:2!important}
  .fc-4>div:nth-child(odd),.fc-8>div:nth-child(odd){border-left:0}
- .fc-actes{gap:8px}.fc-actes button{padding:0 13px;font-size:17px}
+ .fc-actes{gap:8px}.fc-actes :is(button,a){padding:0 13px;font-size:17px}
 }

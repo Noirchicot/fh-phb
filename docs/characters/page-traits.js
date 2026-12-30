@@ -1,19 +1,21 @@
 /* Les capacités : classe, sous-classe, espèce, dons. Celles qui se comptent portent leurs losanges et leur jet. */
-import { el, card, close, btn, prose, show, avis } from "./ui.js";
+import { el, card, close, btn } from "./ui.js";
 import { F, S, uses, left, spent, spend } from "./etat.js";
 import { damage, fmt, optDegats } from "./jets.js";
 import { avec } from "./menu.js";
 import { estCiel, ligneCiel } from "./ciel.js";
-import TRAITS from "./traits.js";
 import { citeFate } from "./sources.js";
+import { modeleTrait, modeleGroupe } from "./cartes-fiche.js";
 
 let outils = null; // { pips, redessiner }
 export const brancher = (o) => { outils = o; };
+/** Le groupe d'une ligne, son titre : la carte y lit sa famille. */
+const titreDe = (t) => F.traits.find(([, l]) => l.includes(t))?.[0] || "";
 export const tous = () => F.traits.flatMap(([, l]) => l);
 
-function carte([n, sub, o = {}]) {
-  const titre = n;
-  const t = TRAITS[o.x || n], r = o.res && uses(o.res), prix = o.cout || 1, aussi = o.aussi && uses(o.aussi[0]) ? o.aussi : null, reste = r && left(o.res), court = r && (reste < prix || (aussi && left(aussi[0]) < aussi[1])), paie = () => { if (r) spend(o.res, prix); if (aussi) spend(...aussi); }, fait = (f) => () => { f(); close(); outils.redessiner(); }, acts = [];
+function carte(ligne_, groupe) {
+  const [n, , o = {}] = ligne_, titre = n;
+  const r = o.res && uses(o.res), prix = o.cout || 1, aussi = o.aussi && uses(o.aussi[0]) ? o.aussi : null, reste = r && left(o.res), court = r && (reste < prix || (aussi && left(aussi[0]) < aussi[1])), paie = () => { if (r) spend(o.res, prix); if (aussi) spend(...aussi); }, fait = (f) => () => { f(); close(); outils.redessiner(); }, acts = [];
   if (o.rend) { const [k, n] = o.rend, u = uses(k); acts.push(btn(`Use it, up to ${n} ${u.n} back`, "ok", fait(() => { if (r) spend(o.res); if (o.roll) S.hp = Math.min(F.max, S.hp + damage(titre, o.roll.slice(0, 3), "healing")); S.used[k] = Math.max(0, spent(k) - n); }), r && !reste)); }
   else if (o.rage) acts.push(S.rage ? btn("End the Rage", "ko", fait(() => { S.rage = false; })) : btn("Rage", "ok", fait(() => { spend("rage"); S.rage = true; S.conc = null; }), !reste));
   else if (o.heal) acts.push(btn(`Use it, ${fmt(o.heal)}`, "ok", fait(() => { paie(); S.hp = Math.min(F.max, S.hp + damage(n, o.heal, "healing")); }), court));
@@ -24,7 +26,7 @@ function carte([n, sub, o = {}]) {
   }
   else if (o.font) acts.push(...[2, 3, 5, 6, 7].slice(0, F.mag.slots.length).map((c, i) => btn(`Level ${i + 1} slot, ${c} points`, "ok", fait(() => { spend("sp", c); S.slots[i]--; }), reste < c || !S.slots[i])));
   else if (r) acts.push(btn(prix > 1 ? `Spend ${prix}` : "Use one", "ok", fait(() => { paie(); if (o.temp) S.temp = Math.max(S.temp, o.temp); if (o.pact) S.pact = Math.max(0, S.pact - 1); }), court));
-  card({ title: n, sub: [sub, t.own && "in our own words"].filter(Boolean).join(", "), facts: r ? [[r.n, `${reste} of ${r.max}`], ...(aussi ? [[uses(aussi[0]).n, `${left(aussi[0])} of ${uses(aussi[0]).max}, spends ${aussi[1]}`]] : []), ...(o.temp ? [["Temporary Hit Points", o.temp]] : [])] : null, body: prose(t.x), log: true, acts: [...acts, btn("Close", "", close)] });
+  card({ m: modeleTrait(ligne_, groupe || titreDe(ligne_)), log: true, acts });
 }
 /** Une ligne : le nom ouvre la carte ; un compteur se touche tout de suite. */
 export const ligne = (t) => {
@@ -39,6 +41,8 @@ export function compteur(k) {
   return el("span", { cls: "pas-a-pas" }, pas(1, "Spend one of"), el("b", {}, `${left(k)}/${r.max}`), pas(-1, "Give back one of"));
 }
 export const liste = (l) => el("div", { cls: "slots trs" }, l.map(ligne));
-export const pageTraits = () => F.traits.map(([titre, l]) => [el("h2", {}, citeFate(titre)), liste(l)]).flat();
+/* le titre d'un groupe ouvre la carte de la classe, de la sous-classe, de l'espèce */
+const titreOuvert = (titre) => { const m = modeleGroupe(titre); return m ? el("button", { cls: "h-carte", "aria-label": `${titre}, open the card`, on: () => card({ m, log: true }) }, citeFate(titre)) : citeFate(titre); };
+export const pageTraits = () => F.traits.map(([titre, l]) => [el("h2", {}, titreOuvert(titre)), liste(l)]).flat();
 export const parAction = (a) => tous().filter(([, , o]) => o?.a === a);
 export const opportunite = () => el("div", { cls: "slots trs" }, ligne(["Opportunity Attack", "Reaction, one melee attack"]));
