@@ -26,11 +26,11 @@ export async function ouvreLeLivre(campagne, outils) {
   if (!c || c.code !== campagne.code) lignes = null; c = campagne; x = outils; peins();
   const r = await x.demande("GET", chemin()); if (!x.la()) return; if (r.ok) lignes = r.body.lines; peins(r.ok ? "" : r.body.error);
 }
-const quoi = (l) => (l.kind === "feat" ? GENRES[l.category] : l.level ? `Level ${l.level} spell` : "Cantrip");
+const quoi = (l) => (l.kind === "species" ? "Species" : l.kind === "feat" ? GENRES[l.category] : l.level ? `Level ${l.level} spell` : "Cantrip");
 function peins(faute = "") {
   const mj = x.mj, attend = (lignes || []).filter((l) => l.state === "asked"), dedans = (lignes || []).filter((l) => l.state === "open");
   const groupe = (titre, sous, ...k) => el("section", { cls: "groupe" }, el("h2", {}, titre, sous && el("small", {}, sous)), k);
-  const rayons = [["Feats", dedans.filter((l) => l.kind === "feat")], ...Array.from({ length: 10 }, (_, n) => [n ? `Level ${n}` : "Cantrips", dedans.filter((l) => l.kind === "spell" && l.level === n)])].filter(([, l]) => l.length);
+  const rayons = [["Species", dedans.filter((l) => l.kind === "species")], ["Feats", dedans.filter((l) => l.kind === "feat")], ...Array.from({ length: 10 }, (_, n) => [n ? `Level ${n}` : "Cantrips", dedans.filter((l) => l.kind === "spell" && l.level === n)])].filter(([, l]) => l.length);
   x.pose([x.tete("Campaign book", c.title), el("div", { cls: "retour" }, btn(mj ? "Back to the table" : "Back to my characters", "", x.retour)),
     faute && el("p", { cls: "faute seule", role: "alert" }, faute),
     el("p", { cls: "libre" }, mj ? "What your players bring from a book you do not share, a site or their own head goes here, and says where it comes from. A line is open to this campaign as soon as you accept it." : "Found a spell or a feat in no book of this campaign? Ask for it here and say where it comes from. Once your DM accepts it, you can take it like any other."),
@@ -52,12 +52,13 @@ const deLaLigne = (d) => [d.damage?.[0] && `${d.damage[0].dice} ${d.damage[0].ty
 async function lire(l) {
   let d = l.data;
   if (!d) { const id = `campaign-${c.code.toLowerCase()}`, r = await x.demande("GET", `/books/${id}/${encodeURIComponent(l.line)}`); if (!r.ok) return peins(r.body.error); d = { ...r.body.data, description: r.body.data.description.replace(/\n\nOrigin[^\n]*$/, "") }; }
-  const sort = l.kind === "spell", mien = x.mj || l.state === "asked";
+  const sort = l.kind === "spell", espece = l.kind === "species", mien = x.mj || l.state === "asked";
   card({ title: l.name, sub: sort ? `${quoi(l)}, ${d.school_key}${d.ritual ? ", ritual" : ""}` : quoi(l),
     facts: sort ? [["Casting Time", d.casting_time], ["Range", d.range], ["Components", d.components], ["Duration", d.duration], (d.save_ability || d.cast_type) && ["Attack/Save", [d.cast_type === "attack" && "Spell attack", d.save_ability && `${CARACS[d.save_ability]} save`].filter(Boolean).join(", ")], deLaLigne(d) && ["Dice", deLaLigne(d) + (d.higher ? `, +${d.higher} per higher slot` : "")], ["Classes", d.class_keys.join(", ")]].filter(Boolean)
+      : espece ? [["Size", d.size], ["Speed", d.speed], d.senses?.[0] && ["Darkvision", `${d.senses[0].range_ft} feet`], d.resistances && ["Resistance", d.resistances.map(grand).join(", ")]].filter(Boolean)
       : [d.prerequisite && ["Prerequisite", d.prerequisite], d.ability_increase && ["Raises", d.ability_increase.from.map((a) => CARACS[a]).join(" or ") + " by 1"]].filter(Boolean),
-    body: [...prose(d.description || "Its text is not written yet."), el("p", { cls: "origine" }, l.origin.code !== "?" && el("b", {}, "Origin. "), phrase(deLOrigine(l.origin)))],
-    acts: [x.mj && l.state === "asked" && btn("Accept", "ok", () => ecrit("PUT", l.id, {})), mien && btn("Change", "", () => ecrire(l.kind, l, enBrouillon(l, d))), mien && btn(x.mj ? (l.state === "asked" ? "Refuse" : "Remove") : "Take back", "ko", () => (l.state === "open" ? retire(l) : ecrit("DELETE", l.id))), btn("Close", "", close)].filter(Boolean) });
+    body: [...prose([d.description || "Its text is not written yet.", ...(d.traits || []).map((t) => `${t.name}. ${t.text}`)].join("\n\n")), el("p", { cls: "origine" }, l.origin.code !== "?" && el("b", {}, "Origin. "), phrase(deLOrigine(l.origin)))],
+    acts: [x.mj && l.state === "asked" && btn("Accept", "ok", () => ecrit("PUT", l.id, {})), mien && !espece && btn("Change", "", () => ecrire(l.kind, l, enBrouillon(l, d))), mien && btn(x.mj ? (l.state === "asked" ? "Refuse" : "Remove") : "Take back", "ko", () => (l.state === "open" ? retire(l) : ecrit("DELETE", l.id))), btn("Close", "", close)].filter(Boolean) });
 }
 const retire = (l) => card({ title: `Remove ${l.name}?`, sub: quoi(l), body: [el("p", {}, "Nobody can take it any more. A character who already has it keeps its name, and the text it had when it was taken.")], acts: [btn("Keep", "", () => lire(l)), btn("Remove", "ko", () => ecrit("DELETE", l.id))] });
 
