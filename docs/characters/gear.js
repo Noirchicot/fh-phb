@@ -33,10 +33,12 @@ function move(from, to) {
   bouge();
 }
 const harmonises = () => Object.values(G.boites).filter((o) => o?.attuned).length;
+/* trois objets harmonisés, et un de plus pour un Artificer aux niveaux 10, 14 et 18 */
+const permis = () => { const n = Number(/Artificer (\d+)/.exec(F.cls)?.[1] || 0); return 3 + (n >= 10) + (n >= 14) + (n >= 18); }, EN_LETTRES = { 3: "three", 4: "four", 5: "five", 6: "six" };
 
 function fiche(k) {
   const o = at(k), c = carteObjet(o), change = (m) => { o[m] = !o[m]; bouge(); fiche(k); };
-  const flip = (m) => el("button", { cls: "tg", "aria-pressed": String(Boolean(o[m])), on: () => (m === "attuned" && !o.attuned && harmonises() > 2 ? card({ title: "Three at most", sub: "Attunement", body: [el("p", {}, "You are already attuned to three magic items. End one of them first; a new bond takes a Short Rest.")], acts: [btn("OK", "ok", () => fiche(k))] }) : change(m)) }, { equipped: "Equipped", attuned: "Attuned", locked: "Locked" }[m]);
+  const flip = (m) => el("button", { cls: "tg", "aria-pressed": String(Boolean(o[m])), on: () => (m === "attuned" && !o.attuned && harmonises() >= permis() ? card({ title: `${EN_LETTRES[permis()][0].toUpperCase() + EN_LETTRES[permis()].slice(1)} at most`, sub: "Attunement", body: [el("p", {}, `You are already attuned to ${EN_LETTRES[permis()]} magic items. End one of them first; a new bond takes a Short Rest.`)], acts: [btn("OK", "ok", () => fiche(k))] }) : change(m)) }, { equipped: "Equipped", attuned: "Attuned", locked: "Locked" }[m]);
   const b = motBoire(o), dort = !o.attuned && (fait(o).at || ailleurs({ ...o, attuned: true })?.at);
   carte({ ...c, avant: [dort && el("p", {}, el("b", {}, "Asleep."), " This item gives nothing until you attune to it, over a Short Rest."), ...c.avant].filter(Boolean), pied: [...c.pied, el("div", { cls: "tgs" }, ["equipped", "attuned", "locked"].map(flip))] },
     b && btn(b, "ok", () => { if (o.qte > 1) o.qte--; else put(k, null); boire({ ...o, qte: 2 }, bouge); }), !o.locked && btn("Take it off", "", () => { put(k, null); ranger(o); close(); bouge(); }));

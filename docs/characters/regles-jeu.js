@@ -6,12 +6,14 @@ import SRD from "./niveaux-srd.js";
 const MAISON = "Fate’s Hand";
 const dit = (c) => ([n, nom, x, ...r]) => [n, nom, SRD.cap[c]?.[nom] || x, ...r];
 const seul = () => ({ ...FH,
-  classes: Object.fromEntries(Object.entries(FH.classes).map(([c, k]) => [c, { ...k, comp: SRD.comp[c], pts: k.pts.map(() => [0, 0]), sous: k.sous.filter(([, de]) => de !== MAISON).map(([nom, de, sc, ...r]) => [nom, de, sc.map(dit(c)), ...r]), cap: k.cap.map(dit(c)) }])),
+  classes: Object.fromEntries(Object.entries(FH.classes).map(([c, k]) => [c, { ...k, comp: SRD.comp[c] || k.compSrd || [], pts: k.pts.map(() => [0, 0]), sous: k.sous.filter(([, de]) => de !== MAISON).map(([nom, de, sc, ...r]) => [nom, de, sc.map(dit(c)), ...r]), cap: k.cap.map(dit(c)) }])),
   dons: Object.fromEntries(Object.entries(FH.dons).filter(([, d]) => !d.fh).map(([n, d]) => [n, SRD.dons[n] ? { ...d, x: SRD.dons[n] } : d])),
   langues: SRD.langues });
 export let N = FH;
 /** @param {"fh"|"srd"|undefined} rules une fiche qui ne dit rien est une fiche Fate's Hand */
 export const joue = (rules) => { N = rules === "srd" ? seul() : FH; };
+/** Une classe d'un livre de la campagne (classe-livre.js) se range à côté des douze, pour les deux jeux de règles. */
+export const poseClasse = (nom, k) => { FH.classes[nom] = k; if (N !== FH) N = seul(); };
 /** Cette classe peut-elle apprendre ce sort ? Ceux de Fate's Hand (`fh`) ne vont qu'à qui joue Fate's Hand, et certains à une seule
     sous-classe de la liste (`sous_`, le chapitre : « Cleric (Life Domain) »). `sous` : les sous-classes du personnage. */
 export const offert = (e, classe, sous = "") => Boolean(e.de_?.includes(classe)) && (!e.fh || N === FH) && (!e.sous_?.[classe] || sous.includes(e.sous_[classe]));

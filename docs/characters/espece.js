@@ -93,6 +93,7 @@ export function ceQueDonne(doc, { ligne = null, avant = null, own = false } = {}
      son Destiny Base est compté comme celui de la nouvelle, seul ce que la nouvelle a en plus s'ajoute. La ligne d'un livre peut n'en dire
      aucun : toute espèce en a un, le même ; la fiche garde donc le sien, et ne rend que ce que l'ancienne avait en plus */
   const m = mesures(doc), a = avant?.base && Number.isFinite(avant.destin) ? avant : null;
-  return { traits, res, speed: m.speed, avant: Number.isFinite(avant?.speed) ? avant.speed : null, destin: m.base ? m.destin - (a ? a.destin : m.base) : a ? a.base - a.destin : 0,
+  const ac = ligne?.armor_class_bonus?.value;
+  return { traits, res, ...(Number.isInteger(ac) ? { ac } : {}), speed: m.speed, avant: Number.isFinite(avant?.speed) ? avant.speed : null, destin: m.base ? m.destin - (a ? a.destin : m.base) : a ? a.base - a.destin : 0,
     def: (Array.isArray(ligne?.resistances) ? ligne.resistances : []).filter((x) => typeof x === "string"), sorts, ...(own ? { own: 1 } : {}) };
 }

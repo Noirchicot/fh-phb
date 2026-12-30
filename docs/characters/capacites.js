@@ -5,12 +5,16 @@
 
    x : { n: niveau dans la classe, m: modificateurs, t: ligne de la table, pb, sous }
    → { o: options du trait, r: [clé, nom, maximum, rendu par un repos court, mot de la bande], s: [[sort, compteur ou "atwill"]] } */
-const A = "Action", B = "Bonus Action", R = "Reaction", FOR = 0, DEX = 1, CON = 2, SAG = 4, CHA = 5;
+const A = "Action", B = "Bonus Action", R = "Reaction", FOR = 0, DEX = 1, CON = 2, INT = 3, SAG = 4, CHA = 5;
 const fois = (x, i) => Math.max(1, x.m[i]), nombre = (t) => Number(/\d+/.exec(t)?.[0] || 0), des = (t) => /(\d*)d(\d+)/i.exec(t).slice(1).map((n) => Number(n || 1));
 const une = (cle, nom, sr = 0) => [cle, nom, 1, sr], toutes = (cle, nom, n, mot) => [cle, nom, n, n, mot];
 const rage = (x) => nombre(x.t.dit["Rage damage"]);
 
 export const SAIT = {
+  Artificer: {
+    "Tinker’s Magic": (x) => ({ o: { a: A }, r: ["tinker-s-magic", "Tinker’s Magic", fois(x, INT), 0, "Tinker"] }), "Magic Item Tinker": () => ({ o: { a: B }, r: une("drain", "Drain an item"), plus: [une("transmute", "Transmute an item")] }),
+    "Flash of Genius": (x) => ({ o: { a: R }, r: ["flash-of-genius", "Flash of Genius", fois(x, INT), x.n >= 20 ? fois(x, INT) : x.n >= 14 ? 1 : 0, "Genius"] }), "Spell-Storing Item": (x) => ({ o: { a: A }, r: ["spell-storing", "Spell-Storing Item", 2 * fois(x, INT), 0] })
+  },
   Barbarian: {
     Rage: (x) => ({ o: { a: B, rage: 1 }, r: ["rage", "Rage", x.t.res.Rage, 1, "Rage"] }),
     Frenzy: (x) => ({ o: { roll: [rage(x), 6, 0, "extra damage"] } }), Retaliation: () => ({ o: { a: R } }), "Intimidating Presence": () => ({ o: { a: B }, r: une("presence", "Intimidating Presence") }),
