@@ -410,6 +410,8 @@ export async function montee(p) {
       await r.lis([nom], "voir"); const e = brouillon()?.classe && etapes(f, propre(f, choixDe(brouillon()), L), L).flatMap((e) => (e.oubli ? [e, { id: e.oubli.id, liste: e.oubli.liste }] : [e])).find((e) => e.id === id), o = e?.liste?.find((o) => o.nom === nom), b = r.L.sorts[nom] || r.L.dons[nom] || r.L.sous[nom];
       return { titre: nom, sous: o?.sous || "", x: b?.description || (b?.features?.length ? b.features.filter((x) => x.level === 3).map((x) => `${x.name}. ${x.text}`).join("\n\n") : b?.lue ? `Its features are not on the shelf yet: read them in ${b.livre}, page ${b.page}.` : "") || o?.x || SRD[nom]?.x || N.dons[nom]?.x || "" };   // un don déjà sur la fiche se lit aussi (la page d'un don, dans Manage)
     },
+    /** La ligne entière d'une option venue d'un livre ouvert, telle que le livre la donne (pour sa carte), ou rien. */
+    async ligne({ nom }) { await r.lis([nom], "voir"); return r.L.sorts[nom] || r.L.dons[nom] || r.L.sous[nom] || null; },
     /** La création a changé sous les niveaux : on les rejoue. */
     change(d, b) { doc = d; base = b; refais(); },
     /** L'espèce d'un personnage recopié : { nom, id, choix, g } (espece.js), ou rien pour revenir à celle de la copie. */

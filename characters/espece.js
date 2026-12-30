@@ -39,7 +39,10 @@ export const questions = (lignes) => (lignes || []).filter((l) => l.racine === "
     Destiny (`base` : son Destiny Base seul). Le builder dit d'où vient chaque part du Score ; on n'en recalcule aucune. */
 export function mesures(doc) {
   const r = doc?.resolved, parts = ((r?.stats || []).find((s) => s.id === "fh:destiny")?.breakdown || []).filter((x) => x?.source?.kind === "species" && Number.isFinite(x.value));
-  return { speed: Number.isFinite(r?.speeds?.walk) ? r.speeds.walk : null, destin: parts.reduce((t, x) => t + x.value, 0), base: parts.find((x) => /^Destiny Base/.test(x.label || ""))?.value ?? parts[0]?.value ?? 0 };
+  const vision = (r?.senses || []).find((x) => x?.id === "darkvision");
+  return { speed: Number.isFinite(r?.speeds?.walk) ? r.speeds.walk : null, destin: parts.reduce((t, x) => t + x.value, 0), base: parts.find((x) => /^Destiny Base/.test(x.label || ""))?.value ?? parts[0]?.value ?? 0,
+    /* pour la carte de l'espèce (View) : sa taille et sa vision dans le noir, en pieds, 0 quand elle n'en a pas */
+    taille: typeof r?.identity?.size === "string" ? r.identity.size : "", vision: Number.isFinite(vision?.value) ? vision.value : 0 };
 }
 
 /* Le personnage d'emprunt est de niveau 1 : un trait qui vient plus tard, le builder le tait. La ligne d'un livre dit à quel niveau il vient
