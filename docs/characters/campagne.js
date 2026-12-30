@@ -4,7 +4,7 @@
    de jeu au serveur quand il change. Il ne connaît aucune règle d'accès : c'est le serveur qui répond.
    Le même jour, 13:43 : « le DM décide du nom du joueur et du code perso ». Qui se connecte ainsi a un compte (compte.js) ;
    le code de campagne et le nom du personnage n'ouvrent plus que les fiches sans joueur. */
-import { $, el, open, close, btn, card } from "./ui.js";
+import { $, el, open, close, btn, card, avis } from "./ui.js";
 import { appel, table, DEMO } from "./transport.js";
 import { S, F } from "./etat.js";
 import { sure } from "./portrait.js";
@@ -275,6 +275,14 @@ async function gerer(section) {
     /* tout s'écrit d'un coup : les livres lus dans l'état de jeu, puis le document ; la fiche se recharge dessus */
     /* `prets` : Eric, 29/12, « d'autres doivent choisir leur pool de sorts » : ce qui est préparé pour le jour se choisit aussi là */
     prets: () => S.prep.slice(),
+    /* Eric, 29/12 au soir, une image à l'appui : « Le sheet Peek devrait ressembler à ça », la vraie fiche à droite de Manage. Ce que
+       son cadre reçoit (plus bas, `enApercu`) : le document tel que les choix le font, enregistrés ou non, et l'état de jeu d'ici
+       sans ce qui ne se regarde pas ; `la` : l'onglet où le cadre précédent en était. En texte : aucun objet ne passe d'une fenêtre
+       à l'autre. Ce que les choix préparent pour le jour s'y voit comme Save l'écrirait (`ecrire`, plus bas). */
+    apercu: async (doc, prets, la) => {
+      const e = fiche.etat(), f = vu?.lines?.length ? (await import("./monte.js")).avecLeLivre(doc.fiche, vu.lines) : doc.fiche;
+      return JSON.stringify({ mj, doc: { ...doc, fiche: f, depart: o.base, prets: [] }, jeu: { ...e, S: { ...e.S, ...la, livres: null, mode: "single", sat: null, ...(prets && { prep: prets.noms, vu: e.S.vu && { ...e.S.vu, lvl: prets.lvl } }) } } });
+    },
     /* Eric, 29/12 : « On doit pouvoir changer la species dans modify. » Le builder dit ce qui s'y choisit et recalcule (creation-pont.js) ;
        `dessine` refait la fiche de départ de ce qu'il rend. Un personnage recopié n'a pas de création : pas de pont. */
     creation: o.doc.fiche ? null : pontDeCreation(BUILDER.replace("index.html", "creation-pont.html"), { livres: vu?.books || [], etagere: etagere(o) }), dessine,
@@ -374,11 +382,30 @@ async function pont(id) {
   const o = s && { id: s.id, name: s.name, doc: s.build, brev: s.buildRevision };
   (await import("./niveaux-pont.js")).sert({ id, faute, s, livres: vu?.books || [], etagere: s ? etagere(s) : async () => null, dessine, ecrireDoc: (doc) => ecrireDoc(o, doc), dit: auxParents });
 }
+/* ── Sheet peek : cette même page, dans un cadre à côté de Manage (gestion.js, « la fiche, à côté »). Elle se dessine de ce que Manage
+   lui tend, ne connaît ni compte ni campagne et n'écrit rien : `ouverte` reste vide, donc rien ne s'enregistre. Elle se regarde :
+   ses onglets tournent, ses pages défilent ; tout autre geste attend qu'on quitte Manage, et le dit. ── */
+const APERCU = window.parent !== window && location.hash === "#peek";
+async function enApercu() {
+  let d = null; try { d = JSON.parse(parent.fhGestion.apercu()); } catch { /* personne à côté, ou une autre origine : rien à montrer */ }
+  if (!d) return;
+  await bibliotheque(d.doc.fiche); fiche.start(d.doc, d.jeu); demarree = true;
+  $("persos-mot").textContent = d.mj ? "The table" : "Characters";
+  const passe = (e) => e.target.closest?.('[role="tab"],.fil button,#avis') || e.type.startsWith("key");
+  let dit = 0;
+  for (const t of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend", "click", "dblclick", "contextmenu", "input", "change"]) addEventListener(t, (e) => {
+    if (passe(e)) return; e.stopImmediatePropagation(); if (!/^(pointer|touch)/.test(t)) e.preventDefault();
+    if (t === "click" && Date.now() - dit > 3000) { dit = Date.now(); avis({ ico: "ico-manage", titre: "A look at your choices", sous: "This sheet plays again once you leave Manage" }); }
+  }, { capture: true, passive: t.startsWith("touch") });
+  document.documentElement.classList.remove("seuil"); document.documentElement.classList.add("apercu");
+  await Promise.race([document.fonts.ready, new Promise((f) => setTimeout(f, 400))]);
+  try { parent.fhGestion.pret(window, () => JSON.stringify({ tab: S.tab, grp: S.grp, fil: S.fil })); } catch { /* Manage s'est fermé entre-temps */ }
+}
 /* le builder, dans l'app, revient ici sur la liste, quelle que soit la fiche laissée ouverte */
 const LISTE = "#characters", sansAncre = () => history.replaceState(null, "", location.pathname + location.search);
 /** Appelée par la fiche une fois prête : elle attend derrière la porte. */
 export function porte(f) {
-  fiche = f;
+  fiche = f; if (APERCU) return void enApercu();
   /* la même fenêtre, une autre fiche : seule l'adresse change, rien ne se rechargerait */
   addEventListener("hashchange", () => { if (lien_()) location.reload(); else if (location.hash === LISTE) { sansAncre(); if (ouverte) sortir(); } });
   if (DEDANS) addEventListener("message", (e) => { if (e.source === parent && e.origin === location.origin && e.data?.fh === "enclume" && ouverte && $("veil").hidden) enclume(); });
