@@ -5,6 +5,21 @@ function creneauSous(x, y) {
   const cible = document.elementFromPoint(x, y);
   return cible && typeof cible.closest === "function" ? cible.closest("[data-creneau]") : null;
 }
+export function creneauProche(x, y, aimant, jeton) {
+  const racine = (jeton && typeof jeton.closest === "function" && (jeton.closest("[data-demi-ecran]") || jeton.closest(".app"))) || document;
+  if (!racine || typeof racine.querySelectorAll !== "function") return null;
+  const limite = (Number(aimant.rayon) || 0) * (facteurZoomCourant() || 1);
+  let mieux = null, court = Infinity;
+  for (const c of racine.querySelectorAll("[data-creneau]")) {
+    if (aimant.vers && !aimant.vers(c)) continue;
+    let r = null;
+    try { r = c.getBoundingClientRect(); } catch (_) { r = null; }
+    if (!r || !(r.width > 0) || !(r.height > 0)) continue;
+    const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+    if (d < court) { court = d; mieux = c; }
+  }
+  return mieux && court <= limite ? mieux : null;
+}
 function moitieDe(n) {
   return n && typeof n.closest === "function" ? n.closest("[data-demi-ecran]") : null;
 }
@@ -119,6 +134,7 @@ const ATTRIBUTS_DU_GESTE = ["data-glisse", `data-${MARQUE_ARME}`];
 export const MAINTIEN_EQUIPEMENT_MS = 500;
 export function armerJeton(jeton, options) {
   const { onTap, onDepot, onLever, onBouger, onPoser, viseur, onHorsCible, maintien, onDepotVoisin, accepteVoisin,
+    aimant,
     grammaire = false, onVoir, portee, accepte,
     tapAuDoigt,
     clicGauche,
@@ -174,7 +190,7 @@ export function armerJeton(jeton, options) {
     };
     const ouVise = (e) => (viseur ? viseur(e.clientX, e.clientY) : [e.clientX, e.clientY]);
     const cibleSous = (e) => {
-      const c = creneauSous(...ouVise(e));
+      const p = ouVise(e), c = creneauSous(...p) || (aimant ? creneauProche(p[0], p[1], aimant, jeton) : null);
       if (!c || !estUnCreneauVoisin(jeton, c)) return c;
       return onDepotVoisin && c.dataset && c.dataset.recoitVoisin === "true"
         && (!accepteVoisin || accepteVoisin(c)) ? c : null;

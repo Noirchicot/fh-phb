@@ -1,5 +1,6 @@
 /* Repris de fhpc/ui/builder/wares-disposition.mjs par outils/equipement.mjs, sans ses commentaires. Ne pas retoucher ici. */
-import { ORGANES as ORGANES_DU_SAC } from "./sac-disposition.js";
+import { ORGANES as ORGANES_DU_SAC, aQuatre, etatsDuPied } from "./sac-disposition.js";
+export { aQuatre, etatsDuPied };
 export const DALLE = { l: 375, h: 495 };
 export const REMBOURRAGE = 4;
 export const REMBOURRAGE_PIED_BAS = 3;
@@ -39,14 +40,10 @@ function dePack(nom) {
 }
 export const RANGEE = { l: 367, h: TOUCH, borne: TOUCH, porte: { l: 77, h: TOUCH }, carre: { l: 40, h: 40 }, rond: 22 };
 export const PORTES = Object.freeze(["gear", "backpack", "wares", "send"]);
-const Y_RANGEE = 448;
-const X_SEND = (DALLE.l - RANGEE.porte.l) / 2;
-const G_CARRES = (X_SEND - REMBOURRAGE - 3 * RANGEE.carre.l) / 4;
-function carre(nom, mot, rang) {
-  const x = REMBOURRAGE + G_CARRES + rang * (RANGEE.carre.l + G_CARRES);
-  const y = Y_RANGEE + (TOUCH - RANGEE.carre.h) / 2;
-  return { nom, sorte: "porte-carree", dalle: "PIED", x, y, l: RANGEE.carre.l, h: RANGEE.carre.h,
-           cible: { x: x - (TOUCH - RANGEE.carre.l) / 2, y: Y_RANGEE, l: TOUCH, h: TOUCH }, mot, cran: "T0/600" };
+function carre(nom) {
+  const o = DU_SAC[nom];
+  if (!o) throw new Error(`wares-disposition : « ${nom} » n'est pas au plan du sac`);
+  return { ...o, dalle: "PIED" };
 }
 export const ORGANES = [
   { nom: "ROUE CATEGORIES",     sorte: "roue",       dalle: "TAMBOUR", x: 22,     y: 4,   l: 331, h: 40, cible: { x: 22, y: 2, l: 331, h: 44 }, cran: "T1/600" },
@@ -62,27 +59,26 @@ export const ORGANES = [
   { nom: "CHEVRON D",           sorte: "chevron",    dalle: "GRILLE",  x: 340,    y: 194, l: 21,  h: 40, cible: { x: 329, y: 192, l: 44, h: 44 }, mot: "page suivante" },
   { nom: "COMPTE OBJETS",       sorte: "voyant",     dalle: "GRILLE",  x: 4,      y: 238, l: 41,  h: 14, mot: "33", cran: "T1/600" },
   { nom: "COMPTE PAGES",        sorte: "voyant",     dalle: "GRILLE",  x: 330,    y: 238, l: 41,  h: 14, mot: "1/3", cran: "T1/600" },
-  dePack("LUNE"),
+  carre("LUNE"),
   dePack("PARTY TALLY"),
   dePack("TALLY"),
   dePack("COLLECTEUR"),
   dePack("PURSE"),
   { ...(({ x, y, l, h }) => ({ x, y, l, h }))(DU_SAC.PURSE), nom: "MONTANT", sorte: "voyant", dalle: "PIED", dans: "PURSE", mot: "0 gp", cran: "T1/600" },
   (() => {
-    const purse = DU_SAC.PURSE, envoi = DU_SAC["SEND VERS"], rangee = DU_SAC.RANGEE;
-    const axe = purse.x + purse.l / 2;
-    const gauche = envoi.cible.x + envoi.cible.l + REMBOURRAGE;
-    const h = 28;
-    const bas = purse.y + purse.h;
-    return { nom: "ENCOMBREMENT", sorte: "voyant", dalle: "PIED", x: gauche, y: bas + (rangee.y - bas - h) / 2,
-             l: 2 * (axe - gauche), h, mot: "Encumbrance : 0 lb", cran: "T1/600" };
+    const purse = DU_SAC.PURSE;
+    const l = 92, h = 28;
+    const gauche = REMBOURRAGE, droite = purse.x - REMBOURRAGE;
+    return { nom: "ENCOMBREMENT", sorte: "voyant", dalle: "PIED", x: gauche + (droite - gauche - l) / 2, y: purse.y + (purse.h - h) / 2,
+             l, h, mot: "Encumbrance : 0 lb", cran: "T1/600" };
   })(),
   dePack("SEND VERS"),
-  { nom: "RANGEE",              sorte: "rangee",     dalle: "PIED",    x: 4,      y: Y_RANGEE, l: 367, h: 44, cran: "—" },
-  carre("GEAR", "Gear", 0),
-  carre("BACKPACK", "Pack", 1),
-  carre("WARES", "Wares", 2),
-  { nom: "SEND",                sorte: "porte",      dalle: "PIED",    x: X_SEND, y: Y_RANGEE, l: 77,  h: 44, cible: { x: X_SEND, y: Y_RANGEE, l: 77, h: 44 }, mot: "Send", cran: "T2/600" },
+  { ...dePack("SEND"), sorte: "porte" },
+  { ...dePack("PORTES"), sorte: "groupe" },
+  carre("GEAR"),
+  carre("BACKPACK"),
+  carre("WARES"),
+  { ...dePack("RANGEE"), sorte: "rangee" },
   { nom: "?",                   sorte: "rond",       dalle: "PIED",    x: 345,    y: 459, l: 22,  h: 22, cible: { x: 331, y: 448, l: 44, h: 44 }, mot: "?", coquille: true },
 ];
 const PX = { l: 649, h: 600 };
@@ -123,6 +119,7 @@ export const CLEF_DE = Object.freeze({
   "WARES": "wares",
   "GEAR": "gear",
   "SEND": "send",
+  "PORTES": "portes",
   "?": "aide",
 });
 export function pistesDuPied() {
@@ -134,9 +131,11 @@ export function pistesDuPied() {
     return o !== rangee && b.x >= rangee.x && b.y >= rangee.y &&
       b.x + b.l <= rangee.x + rangee.l && b.y + b.h <= rangee.y + rangee.h;
   };
-  const organes = ORGANES.filter((o) => o.dalle === "PIED" && o.coquille !== true && !dansLaRangee(o));
+  const dansUnGroupe = (o) => ORGANES.some((g) => g.sorte === "groupe" && g.nom === o.dans);
+  const organes = ORGANES.filter((o) => o.dalle === "PIED" && o.coquille !== true && !dansLaRangee(o) && !dansUnGroupe(o));
   const lignes = (bords) => [...new Set(bords.map((v) => Math.round(v * 1000) / 1000))].sort((a, b) => a - b);
-  const colonnes = lignes([0, DALLE.l, ...organes.flatMap((o) => { const b = boiteDe(o); return [b.x, b.x + b.l]; })]);
+  const bords = (o) => { const b = boiteDe(o); return [b.x, b.x + b.l]; };
+  const colonnes = lignes([0, DALLE.l, ...organes.flatMap((o) => [...bords(o), ...(o.double ? bords(aQuatre(o)) : [])])]);
   const rangees = lignes([0, dalle.h, ...organes.flatMap((o) => { const b = boiteDe(o); return [b.y - dalle.y, b.y + b.h - dalle.y]; })]);
   return { organes, colonnes, rangees };
 }

@@ -2,7 +2,7 @@
 import {
   DALLE, DALLES, REMBOURRAGE, REMBOURRAGE_GRILLE, ECART, ECART_ETAGES, TOUCH, JETON, ROUE,
   RENDU_GRILLE, RANGEE, PAR_PAGE, COLONNES_GRILLE, RANGEES_GRILLE, FOND, CLEF_DE,
-  ORGANES, JOUR, pistesDuPied,
+  ORGANES, JOUR, pistesDuPied, aQuatre,
 } from "./wares-disposition.js";
 import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.js";
 import { REPOS_MS } from "./sac-ecran.js";
@@ -93,6 +93,11 @@ export function feuilleDesCotesWares() {
       const aire = `${ligne(rangees, b.y - dalle.y)} / ${ligne(colonnes, b.x)} / ` +
                    `${ligne(rangees, b.y + b.h - dalle.y)} / ${ligne(colonnes, b.x + b.l)}`;
       r.push(`.wares-pied > [data-organe="${CLEF_DE[o.nom]}"]{grid-area:${aire}}`);
+      if (o.double) {
+        const q = aQuatre(o).cible || aQuatre(o);
+        r.push(`.wares[data-lune="oui"] .wares-pied > [data-organe="${CLEF_DE[o.nom]}"]{grid-column:` +
+               `${ligne(colonnes, q.x)} / ${ligne(colonnes, q.x + q.l)}}`);
+      }
     }
   }
   {
@@ -103,7 +108,7 @@ export function feuilleDesCotesWares() {
     r.push(`.wares [data-organe="encombrement"]{inline-size:${px(enc.l)};` +
            `block-size:${px(enc.h)};display:grid;place-items:center;text-align:center;` +
            `line-height:${px(enc.h / 2)};overflow:hidden;` +
-           `font-size:${px(11)};color:var(--text-soft)}`);
+           `font-size:var(--t1);color:var(--text-soft)}`);
   }
   const boite = (clef, o) => {
     const c = o.cible || o;
@@ -114,7 +119,7 @@ export function feuilleDesCotesWares() {
           `;border-width:${bords.map(px).join(" ")}`
         : "") + `}`);
   };
-  for (const nom of ["COLLECTEUR", "PURSE", "SEND VERS", "PARTY TALLY", "TALLY", "LUNE"]) {
+  for (const nom of ["COLLECTEUR", "PURSE", "SEND VERS", "PARTY TALLY", "TALLY"]) {
     const o = ORGANES.find((x) => x.nom === nom);
     if (o) boite(CLEF_DE[nom], nom === "SEND VERS" ? { ...o, ...o.cible } : o);
   }
@@ -288,7 +293,7 @@ export function construireLesWares(o = {}) {
     },
   };
   const pied = el("div", "wares-pied wares-dalle");
-  if (o.lune) pied.append(o.lune);
+  if (o.lune) noeud.dataset.lune = "oui";
   const compteurs = { "party-tally": 0, tally: o.compteTally || 0 };
   for (const { id, mot, inerte } of ORGANES_D_ECHANGE) {
     if (id === "purse") continue;
@@ -331,26 +336,30 @@ export function construireLesWares(o = {}) {
   pied.append(poids);
   pied.append(destinationDEnvoi({ destinations: o.sections || [], destination: o.destination,
     surDestination: o.surDestination }));
-  pied.append(rangeeDuPied(o));
+  pied.append(sendDuPied(o), portesDuPied(o));
+  pied.append(rangeeDuPied());
   noeud.append(tambour, piste, pied);
   if (o.bourseOuverte) noeud.append(popupDeLaBourse(o));
   return { noeud };
 }
-function rangeeDuPied(o) {
-  const r = el("div", "wares-rangee");
-  r.dataset.rangee = "wares";
-  r.dataset.organe = "rangee";
-  r.dataset.pied = "equipement";
-  const majeurs = el("div", "rangee-majeurs");
-  const carres = portesCarrees({ courant: "wares", surPorte: o.surPorte });
-  for (const b of carres.children) b.dataset.organe = b.dataset.porte;
-  majeurs.append(carres);
+function portesDuPied(o) {
+  const carres = portesCarrees({ courant: "wares", surPorte: o.surPorte, avant: o.lune || null });
+  carres.dataset.organe = "portes";
+  for (const b of carres.children) b.dataset.organe = b.dataset.porte === "double" ? CLEF_DE.LUNE : b.dataset.porte;
+  return carres;
+}
+function sendDuPied(o) {
   const plan = ORGANES.find((x) => CLEF_DE[x.nom] === "send");
   const send = bouton("wares-porte", plan.mot, "Send — clears the collector and sends", () => o.surPorte && o.surPorte("send"));
   send.dataset.porte = "send";
   send.dataset.organe = "send";
-  majeurs.append(send);
-  r.append(majeurs);
+  return send;
+}
+function rangeeDuPied() {
+  const r = el("div", "wares-rangee");
+  r.dataset.rangee = "wares";
+  r.dataset.organe = "rangee";
+  r.dataset.pied = "equipement";
   return r;
 }
 export { PAR_PAGE, RANGEE };

@@ -2,9 +2,9 @@
    jeton, les portes carrées et le collecteur sont ses modules, copiés sans retouche ; l'habit est dans builder-gear.css. */
 import { ORGANES } from "./gear-disposition.js";
 import { corpsDuJeton, motDuJeton } from "./jeton-objet.js";
-import { portesCarrees } from "./porte-carree.js";
+import { portesCarrees, carreAMenu } from "./porte-carree.js";
 import { destinationDEnvoi } from "./collecteur-envoi.js";
-import { armerJeton, armerImmobile, fantome, MAINTIEN_EQUIPEMENT_MS } from "./appuis.js";
+import { armerJeton, armerImmobile, fantome, montantDeLaBourse, MAINTIEN_EQUIPEMENT_MS } from "./appuis.js";
 import { el, open, card, close, btn } from "./ui.js";
 import { F, S, habille } from "./etat.js";
 import { fait, ailleurs } from "./calcul.js";
@@ -51,15 +51,15 @@ function recap() {
 const boutonAide = (page) => el("button", { cls: "aide", "aria-label": "Guide", on: () => aide(page) }, "?");
 function aide(page = "gear") {
   card({ title: PAGES[page], sub: "How it works", body: [
-    page === "wares" && el("p", {}, el("b", {}, "The shop."), " The two wheels choose a shelf: click an arrow or a neighbouring tile, roll the mouse wheel on an arrow, or slide a finger. To buy, put an item on the Send collector, choose where it goes and press Send: nothing is paid before you confirm."),
+    page === "wares" && el("p", {}, el("b", {}, "The shop."), " The two wheels choose a shelf: click an arrow or a neighbouring tile, roll the mouse wheel on an arrow, or slide a finger. To buy, put an item on “Drop here”, choose where it goes and press Send: nothing is paid before you confirm."),
     page === "backpack" && el("p", {}, el("b", {}, "The pack."), " The wheel at the top goes from one bag to the next. Sort tidies the bag you are looking at."),
-    page === "backpack" && el("p", {}, el("b", {}, "Storages."), " “edit sections” adds, renames, moves and deletes your storages. A Backpack Storage is carried: it counts in Encumbrance. An Other Storage is kept away, on a horse or in a chest: it never weighs on you. To move an item into one, put it on the Send collector, turn the wheel, then pick it up again and place it."),
+    page === "backpack" && el("p", {}, el("b", {}, "Storages."), " “edit sections” adds, renames, moves and deletes your storages. A Backpack Storage is carried: it counts in Encumbrance. An Other Storage is kept away, on a horse or in a chest: it never weighs on you. To move an item into one, put it on “Drop here”, turn the wheel, then pick it up again and place it."),
     el("p", {}, el("b", {}, "Mouse."), " Click an item to pick it up: the free places turn blue, click one to put it there. Right-click opens its card."),
     el("p", {}, el("b", {}, "Finger."), " Hold an item to pick it up, then tap a blue place. A tap opens its card."),
     el("p", {}, "Dragging works too, and on another item the two trade places. To change your mind, click the item again or anywhere else."),
     el("p", {}, "What you wear counts at once: Armor Class, attacks and saves follow. An item on the ground, not equipped, or waiting for attunement counts for nothing."),
-    el("p", {}, "To send something away, put it on the Send collector, choose a destination and press Send. Dropped outside, it goes back to its place."),
-    grand && el("p", {}, "The moon opens Pack or Wares beside Gear: drag from one to the other.")].filter(Boolean), acts: [btn("OK", "ok", close)] });
+    el("p", {}, "To send something away, put it on “Drop here”, choose a destination and press Send. Dropped outside, it goes back to its place."),
+    grand && el("p", {}, "The Double button opens Pack or Wares beside Gear: drag from one to the other.")].filter(Boolean), acts: [btn("OK", "ok", close)] });
 }
 
 /** Le geste du builder : clic droit ou toucher pour voir, clic ou appui long pour prendre, puis on pose. Seules les cases libres
@@ -85,27 +85,28 @@ function collecteur() {
   const c = el("div", { cls: "gear-collecteur" }); c.dataset.organe = "collecteur"; c.dataset.compte = G.col ? "1" : "0";
   if (G.col) { c.dataset.occupe = "oui"; c.append(el("span", { cls: "jeton-nom" }, G.col.nom)); c.setAttribute("aria-label", "Send collector: " + G.col.nom); armer(c, "collecteur"); return c; }
   c.dataset.creneau = "collecteur"; c.dataset.vise = "false"; if (voisine()) c.dataset.recoitVoisin = "true";
-  c.append(el("span", { cls: "gear-nom" }, "Send collector")); c.setAttribute("aria-label", "Send collector, empty"); return c;
+  c.append(el("span", { cls: "gear-nom" }, "Drop here")); c.setAttribute("aria-label", "Send collector, empty"); return c;
 }
 async function envoyer() {
-  if (!G.col) return card({ title: "Nothing to send", sub: "The collector is empty", body: [el("p", {}, "Put an item on the Send collector first.")], acts: [btn("OK", "ok", close)] });
+  if (!G.col) return card({ title: "Nothing to send", sub: "The collector is empty", body: [el("p", {}, "Put an item on “Drop here” first.")], acts: [btn("OK", "ok", close)] });
   const o = G.col; G.col = G.colDe = null; if (G.dest === "party") { G.sacs.backpack.push(o); await donner(o); } else ranger(o);
   bouge();
 }
 
 /* ── deux pages côte à côte ──
-   À droite, la page que les portes pilotent. Sur un grand écran, sa lune en ouvre une autre à gauche (S.sat), qui a ses propres
+   À droite, la page que les portes pilotent. Sur un grand écran, le carré « Double » en ouvre une autre à gauche (S.sat), qui a ses propres
    portes ; un objet glissé de l'une à l'autre y va. */
 const PAGES = { gear: "Gear", backpack: "Backpack", wares: "Wares" }, demis = { droite: null, gauche: null };
 let vue = "gear", grand = false, surVoisine = null, ouvertes = [];
 /** La page de gauche, ou null. Deux fois la même ne servirait à rien : Gear prend alors sa place, ou le sac à côté de Gear. */
 const voisine = () => (!grand || !S.sat ? null : S.sat !== vue ? S.sat : vue === "gear" ? "backpack" : "gear");
 function va(cote, p) { if (cote === "gauche") S.sat = p; else vue = p; G.bourse = false; paintGear(); }
-function lune(cote) {
+/* un carré à côté des portes ; l'écran Blueprint, qui n'a pas de portes, garde la lune ronde, comme dans le builder */
+function lune(cote, ronde = false) {
   if (!grand || cote === "gauche") return null;
-  const v = voisine(), s = el("select", { cls: "lune-ecrans", "aria-label": "Second screen" }, el("option", { value: "", disabled: true, hidden: true, selected: true }), Object.keys(PAGES).filter((p) => p !== vue && p !== v).map((p) => el("option", { value: p }, PAGES[p])), v && el("option", { value: "close" }, "Close side screen"));
-  s.dataset.organe = "lune"; if (v) s.dataset.actif = "true"; s.value = "";
-  s.addEventListener("change", () => { const p = s.value; s.blur(); if (p) surVoisine(p === "close" ? null : p); }); return s;
+  const v = voisine(), s = el("select", { cls: ronde ? "lune-ecrans" : "porte-double-choix", "aria-label": "Second screen" }, el("option", { value: "", disabled: true, hidden: true, selected: true }), Object.keys(PAGES).filter((p) => p !== vue && p !== v).map((p) => el("option", { value: p }, PAGES[p])), v && el("option", { value: "close" }, "Close side screen"));
+  s.value = ""; if (ronde) { s.dataset.organe = "lune"; if (v) s.dataset.actif = "true"; }
+  s.addEventListener("change", () => { const p = s.value; s.blur(); if (p) surVoisine(p === "close" ? null : p); }); return ronde ? s : carreAMenu({ id: "double", mot: "Double" }, s, { actif: Boolean(v) });
 }
 /** Un objet de Gear lâché dans Pack, à côté. */
 async function versLeSac(k, creneau, cible) { const o = at(k); put(k, null); if (k === "collecteur") G.colDe = null; const fini = dansLeSac(o, creneau, cible); bouge(); await fini; ctx.repeindre(); }
@@ -131,19 +132,20 @@ function dessine(cote, page) {
   root.dataset.vue = page; root.setAttribute("aria-label", PAGES[page]); if (double) root.dataset.demiEcran = cote; else delete root.dataset.demiEcran;
   if (page === "gear") return corps(root, cote);
   if (!pret) return root.replaceChildren(el("p", { cls: "attend", role: "status" }, "Opening the shop…"));
-  const { noeud, poser } = (page === "wares" ? ecranWares : ecranPack)((p) => va(cote, p), { lune: lune(cote), acheterIci: double ? acheterIci : null, double }); root.replaceChildren(noeud, boutonAide(page)); poser();
+  const { noeud, poser } = (page === "wares" ? ecranWares : ecranPack)((p) => va(cote, p), { lune: lune(cote), luneRonde: lune(cote, true), acheterIci: double ? acheterIci : null, double }); root.replaceChildren(noeud, boutonAide(page)); poser();
 }
 function corps(root, cote) {
   const b = (cls, organe, label, on, ...k) => { const x = el("button", { cls, "aria-label": label, on }, ...k); x.dataset.organe = organe; return x; };
   const dalle = (n) => { const d = el("div", { cls: "gear-dalle", "aria-hidden": "true" }); d.dataset.dalle = n; return d; };
   const done = b("gear-porte", "done", "Done, read the summary", recap, "Done"); done.dataset.porte = "done";
   const comp = b("gear-porte", "companions", "Companions, not here yet", null, "Companions"); comp.dataset.porte = "companions"; comp.disabled = true;
-  const liste = b("gear-bouton", "tally", "Tally", tally), party = b("gear-bouton", "party-tally", "Party Tally, not here yet"); party.disabled = true; liste.dataset.compte = G.tally.length;
-  const send = b("gear-porte", "", "Send, clears the collector", envoyer, "Send"); send.dataset.porte = "send"; delete send.dataset.organe;
-  const montant = el("div", { cls: "gear-montant", "aria-hidden": "true" }, `${total()} gp`); montant.dataset.organe = "montant";
-  const rang = el("div", { cls: "gear-rangee" }, el("div", { cls: "rangee-majeurs" }, portesCarrees({ courant: "gear", surPorte: (p) => va(cote, p) }), send)); rang.dataset.rangee = "gear"; rang.dataset.pied = "equipement";
+  const liste = b("gear-bouton", "tally", "Tally", tally), party = b("gear-bouton", "party-tally", "Party Tally, not here yet"); party.disabled = true; party.dataset.compte = 0; liste.dataset.compte = G.tally.length; // vides, ils ne se montrent pas (la feuille)
+  const send = b("gear-porte", "send", "Send, clears the collector", envoyer, "Send"); send.dataset.porte = "send";
+  /* le carré du double écran, quand il y en a un : la feuille centre alors les quatre */
+  const double = lune(cote); if (double) root.dataset.lune = "oui"; else delete root.dataset.lune;
+  const carres = portesCarrees({ courant: "gear", surPorte: (p) => va(cote, p), avant: double }); carres.dataset.organe = "portes";
   root.replaceChildren(...[dalle("corps"), dalle("pied"), el("div", { cls: "gear-pantin", "aria-hidden": "true" }), ...ORGANES.filter((o) => CLEF[o.nom]).map(place), collecteur(),
-    b("gear-bouton", "purse", `Purse, ${total()} gp`, () => { G.bourse = "gear"; paintGear(); }), montant, liste, party, destinationDEnvoi({ destinations: DEST(), destination: G.dest, surDestination: (v) => { G.dest = v; }, organe: "send-to" }), done, comp, rang, lune(cote), boutonAide("gear"), G.bourse === "gear" && popupBourse(G)].filter(Boolean));
+    b("gear-bouton", "purse", `Purse, ${total()} gp`, () => { G.bourse = "gear"; paintGear(); }), montantDeLaBourse(), destinationDEnvoi({ destinations: DEST(), destination: G.dest, surDestination: (v) => { G.dest = v; }, organe: "send-to" }), send, party, carres, liste, comp, done, boutonAide("gear"), G.bourse === "gear" && popupBourse(G)].filter(Boolean));
 }
 /** Les deux moitiés, vides : la page les pose, puis `paintGear` les remplit (un sac ouvert à sa troisième page a besoin d'être là).
     @param {{grand:boolean, surVoisine:(page:string|null) => void}} o ce que la fiche prête ; `grand` : la fenêtre a la place de deux écrans */

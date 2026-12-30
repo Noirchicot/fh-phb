@@ -10,6 +10,14 @@ export const DALLES = { x: 0, y: 100, l: 375, h: 228, jour: 52.63 };
 export const COLONNES = [49, 144, 239];
 export const RANGEES = [106, 162, 218, 274];
 export const EDITION = { notice: { x: 0, y: 44, l: 375, h: 451 } };
+export const PAS_DES_CARRES = 46.25;
+export const DEMI_PAS_DES_CARRES = PAS_DES_CARRES / 2;
+export const aQuatre = (o) => {
+  if (!o.double) return o;
+  const { dx = 0, dl = 0 } = o.double;
+  return { ...o, x: o.x + dx, l: o.l + dl, ...(o.cible ? { cible: { ...o.cible, x: o.cible.x + dx, l: o.cible.l + dl } } : {}) };
+};
+export const etatsDuPied = (organes) => [organes.filter((o) => !(o.sorte === "lune" && o.grandEcran === true)), organes.map(aQuatre)];
 export const ORGANES = [
   { nom: "ROUE",        sorte: "roue",     x:     22, y:      4, l:    331, h:    40, cible: { x: 22, y: 2, l: 331, h: 44 }, cran: "T1/600" },
   { nom: "LOUPE",       sorte: "loupe",    x:    152, y:      4, l:     71, h:    40, dans: "ROUE", mot: "Potions", cran: "T1/600", dominant: true },
@@ -43,16 +51,17 @@ export const ORGANES = [
   { nom: "CASE 4.3",    sorte: "jeton",    x:    239, y:    274, l:     87, h:    48, dans: "DALLES" },
   { nom: "NOTICE",      sorte: "bande",    x:      0, y:     44, l:    375, h:   451, mot: "le panneau du mode edit" },
   { nom: "COLLECTEUR",  sorte: "collecteur", x:    144, y:    348, l:     87, h:    48, cible: { x: 144, y: 348, l: 87, h: 48 }, mot: "SEND COLLECTOR", cran: "T1/600" },
-  { nom: "PURSE",       sorte: "bouton",   x:  260.5, y:    344, l:     50, h:    50, cible: { x: 260.5, y: 344, l: 50, h: 50 }, mot: "Purse", cran: "T1/600" },
-  { nom: "PARTY TALLY", sorte: "bouton",   x:     32, y:    404, l:     40, h:    40, cible: { x: 30, y: 402, l: 44, h: 44 }, mot: "Party Tally", cran: "T1/600" },
-  { nom: "TALLY",       sorte: "bouton",   x:     80, y:    404, l:     40, h:    40, cible: { x: 78, y: 402, l: 44, h: 44 }, mot: "Tally", cran: "T1/600" },
-  { nom: "LUNE",        sorte: "lune",     x:      4, y:    355, l:     30, h:    30, cible: { x: 0, y: 348, l: 44, h: 44 }, mot: "Screens", grandEcran: true },
-  { nom: "SEND VERS",   sorte: "dropdown", x:  139.5, y:    404, l:     96, h:    40, cible: { x: 139.5, y: 402, l: 96, h: 44 }, mot: "Send to — Backpack", cran: "T1/600" },
-  { nom: "RANGEE",      sorte: "rangee",   x:      4, y:    448, l:    367, h:    44, cran: "—" },
-  { nom: "GEAR",        sorte: "porte-carree", x:  10.25, y:    450, l:     40, h:    40, cible: { x: 8.25, y: 448, l: 44, h: 44 }, mot: "Gear", cran: "T0/600" },
-  { nom: "BACKPACK",    sorte: "porte-carree", x:   56.5, y:    450, l:     40, h:    40, cible: { x: 54.5, y: 448, l: 44, h: 44 }, mot: "Pack", cran: "T0/600" },
-  { nom: "WARES",       sorte: "porte-carree", x: 102.75, y:    450, l:     40, h:    40, cible: { x: 100.75, y: 448, l: 44, h: 44 }, mot: "Wares", cran: "T0/600" },
-  { nom: "SEND",        sorte: "porte",    x:    149, y:    448, l:     77, h:    44, cible: { x: 149, y: 448, l: 77, h: 44 }, mot: "Send", cran: "T2/600" },
+  { nom: "SEND VERS",   sorte: "dropdown", x:     30, y:    352, l:     96, h:    40, cible: { x: 30, y: 350, l: 96, h: 44 }, mot: "Send to — Backpack", cran: "T1/600" },
+  { nom: "SEND",        sorte: "porte",    x:    249, y:    350, l:     77, h:    44, cible: { x: 249, y: 350, l: 77, h: 44 }, mot: "Send", cran: "T2/600" },
+  { nom: "PARTY TALLY", sorte: "bouton",   x:     71, y:    402, l:     40, h:    40, cible: { x: 69, y: 400, l: 44, h: 44 }, mot: "Party Tally", cran: "T1/600", double: { dx: -DEMI_PAS_DES_CARRES } },
+  { nom: "PORTES",      sorte: "groupe",   x:    115, y:    400, l:    145, h:    44, mot: "Gear · Pack · Wares", edition: { y: 448 }, double: { dx: -DEMI_PAS_DES_CARRES, dl: PAS_DES_CARRES } },
+  { nom: "GEAR",        sorte: "porte-carree", x: 121.25, y:    402, l:     40, h:    40, cible: { x: 119.25, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Gear", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "BACKPACK",    sorte: "porte-carree", x:  167.5, y:    402, l:     40, h:    40, cible: { x: 165.5, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Pack", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "WARES",       sorte: "porte-carree", x: 213.75, y:    402, l:     40, h:    40, cible: { x: 211.75, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Wares", cran: "T0/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "TALLY",       sorte: "bouton",   x:    264, y:    402, l:     40, h:    40, cible: { x: 262, y: 400, l: 44, h: 44 }, mot: "Tally", cran: "T1/600", double: { dx: DEMI_PAS_DES_CARRES } },
+  { nom: "LUNE",        sorte: "lune",     x: 98.125, y:    402, l:     40, h:    40, cible: { x: 96.125, y: 400, l: 44, h: 44 }, dans: "PORTES", mot: "Double", cran: "T0/600", grandEcran: true },
+  { nom: "PURSE",       sorte: "bouton",   x:  165.5, y:    448, l:     44, h:    44, cible: { x: 165.5, y: 448, l: 44, h: 44 }, mot: "Purse", cran: "T1/600" },
+  { nom: "RANGEE",      sorte: "rangee",   x:    331, y:    448, l:     44, h:    44, cran: "—" },
   { nom: "?",           sorte: "rond",     x:    345, y:    459, l:     22, h:    22, cible: { x: 331, y: 448, l: 44, h: 44 }, mot: "?" },
 ];
 export const FOND = { image: "sac-fond.webp", x: 90.48, y: 100, l: 194.03, h: 228, rapport: 0.851 };
