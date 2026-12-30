@@ -75,6 +75,12 @@ h2,.h2{font-size:17px;font-weight:700;color:var(--text);letter-spacing:.03em}
 .rd[data-t="½"]{border:1.4px solid var(--text);background:linear-gradient(90deg,var(--text) 50%,transparent 50%)}
 .rd[data-t="1"]{border:0;background:var(--text)}
 .rd[data-t="2"]{border:0;background:var(--text);box-shadow:0 0 0 1.6px var(--fond),0 0 0 2.9px var(--text)}
+/* les rangs de Fate's Hand en phases de lune (Eric, 28/12 ; les mêmes dessins que Manage, gestion.css `.vg-rg`). En masque : ils prennent
+   l'encre de la ligne, de jour comme de nuit. Sans rang, le pointillé reste. */
+.rd.rg-fh:not([data-t="0"]){width:13px;height:13px;margin:0 -1.5px;border:0;border-radius:0;background:var(--text);box-shadow:none;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.rd.rg-fh[data-t="½"]{-webkit-mask-image:url(img/rang-novice.webp);mask-image:url(img/rang-novice.webp)}
+.rd.rg-fh[data-t="1"]{-webkit-mask-image:url(img/rang-adept.webp);mask-image:url(img/rang-adept.webp)}
+.rd.rg-fh[data-t="2"]{-webkit-mask-image:url(img/rang-expert.webp);mask-image:url(img/rang-expert.webp)}
 /* le choix courant : encre pleine, sans couleur */
 .grp button,.fil button,.sw button{border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--fin);font-size:16px;color:var(--soft);white-space:nowrap}
 .grp [aria-selected=true],.fil [aria-pressed=true],.sw [aria-selected=true]{background:var(--text)!important;color:var(--fond);box-shadow:none}
