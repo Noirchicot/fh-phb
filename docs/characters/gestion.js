@@ -115,7 +115,8 @@ const pas = (k, texte, moins, plus, nom) => el("span", { cls: "pas-a-pas", role:
   bouton("tch", `${k}|-1`, moins, { disabled: !moins, "aria-label": "Less" }, "−"), el("b", {}, texte), bouton("tch", `${k}|1`, plus, { disabled: !plus, "aria-label": "More" }, "+"));
 const note = (...t) => el("p", { cls: "vg-note" }, ...t);
 const titre = (t, sous) => el("h3", { cls: "vg-h" }, t, sous && el("small", {}, sous));
-const groupe = (t, sous, lis) => el("div", { cls: "vg-g" }, t && titre(t, sous), el("ul", { cls: "p vg-ol" }, lis));
+/* un groupe titré porte lui-même le cadre (`p vg-ca`) : son titre est dedans, en tête, plus posé sur l'image de fond (Eric, 30/12) */
+const groupe = (t, sous, lis) => el("div", { cls: t ? "vg-g p vg-ca vg-cg" : "vg-g" }, t && titre(t, sous), el("ul", { cls: "p vg-ol" }, lis));
 
 /* ── Eric, 29/12, 13:00 UTC : « dans modif perso, il faut avoir une logique idem aux sorts, select et info. et outil de tri. » ──
    Toute option d'une liste est une ligne comme celle d'un sort : son nom, son résumé et sa source, un bouton « i » qui ouvre son
@@ -261,7 +262,7 @@ function pageCaracs(L) {
   return { titre: "Abilities", dit: v.caracs.map((c) => `${c.clef} ${c.score}`).join(" · "), intro: "Scores come from creation and from the feats of your levels. Something else can change one: say what it is.",
     corps: [groupe("", "", v.caracs.map((c) => el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, c.nom), el("small", {}, [`${c.depart} at the start`, ...c.niveaux.map((x) => `${sg(x.plus)} at level ${x.n}${x.don ? ` (${x.don})` : ""}`), ...c.evenements.map((x) => `${sg(x.plus)} ${x.note}`), c.porte !== c.score ? `${c.porte} with what is worn` : ""].filter(Boolean).join(" · "))), el("span", { cls: "vg-fin" }, el("b", {}, String(c.score)), el("small", {}, sg(c.mod))))))),
       v.caracs.some((c) => c.evenements.length) && groupe("What changed a score", "", v.caracs.flatMap((c) => c.evenements.map((x) => el("li", {}, option({ k: `ev|${x.k}`, nom: `${c.nom} ${sg(x.plus)}`, lignes: [x.note, "Touch to take it back"], on: () => geste({ quoi: "efface", k: x.k }) }))))),
-      titre("Change a score", "A magic item, a boon, a curse"), el("ul", { cls: "p vg-ol" }, el("li", {}, el("div", { cls: "vg-ch vg-ev" }, el("label", {}, el("span", {}, "Score"), qui), el("label", {}, el("span", {}, "By"), combien), el("label", { cls: "long" }, el("span", {}, "What changed it"), dou)))),
+      el("div", { cls: "vg-g p vg-ca vg-cg" }, titre("Change a score", "A magic item, a boon, a curse"), el("ul", { cls: "p vg-ol" }, el("li", {}, el("div", { cls: "vg-ch vg-ev" }, el("label", {}, el("span", {}, "Score"), qui), el("label", {}, el("span", {}, "By"), combien), el("label", { cls: "long" }, el("span", {}, "What changed it"), dou))))),
       el("p", { cls: "vg-act" }, bouton("btn ok", "ev|va", () => geste({ quoi: "evenement", ab: qui.value, plus: Number(combien.value), note: dou.value }), {}, "Add this change"))] };
 }
 function pageDestin(L) {
@@ -698,9 +699,11 @@ function section(g, id) {
      pour Feats & Inheritance et Spells, et le même cadre pour toutes. Une ligne `haut` (les classes) reste en vue au-dessus du pli. */
   const li = (r) => (r.rt ? el("li", { cls: "vg-rt" }, r.val, r.sub && el("small", {}, r.sub)) : el("li", {}, r.s ? ligneSort(r) : r.sans ? el("span", { cls: "vg-l sans" }, el("span", {}, el("b", {}, r.val), r.sub && el("small", {}, r.sub))) : ligne(r, id)));
   const titre = el("h2", {}, el("span", {}, g.titre), g.note && el("small", {}, g.note)), haut = g.rows.filter((r) => r.haut), bas = g.rows.filter((r) => !r.haut);
-  if (bas.length < 2) return el("div", { cls: "groupe vg-g" }, titre, el("ul", { cls: "p vg-ll" }, g.rows.map(li)));
+  /* Eric, 30/12 : « les noms de catégories qui flottent dans le vide même s'ils sont bien localisés, pas joli ». Le cadre est
+     celui de la section entière (`p vg-ca`) : son nom est dedans, à sa place, plus posé sur l'image de fond. */
+  if (bas.length < 2) return el("div", { cls: "groupe vg-g p vg-ca" }, titre, el("ul", { cls: "p vg-ll" }, g.rows.map(li)));
   const todos = bas.filter((r) => r.todo).length, ouverte = Boolean(ui.secs?.has(g.titre)) || todos > 0 || g.rows.some((r) => r.id === id) || Boolean(g.resume && String(id).startsWith("sp-")), dits = bas.filter((r) => !r.plus && !r.gris).map((r) => r.val);
-  return el("div", { cls: `groupe vg-g vg-sec${ouverte ? " ouverte" : ""}`, "data-sec": g.titre }, titre,
+  return el("div", { cls: `groupe vg-g p vg-ca vg-sec${ouverte ? " ouverte" : ""}`, "data-sec": g.titre }, titre,
     el("ul", { cls: "p vg-ll" }, haut.map(li),
       el("li", {}, bouton("vg-st", `sec|${g.titre}`, () => { ui.secs ||= new Set(); if (!ui.secs.delete(g.titre)) ui.secs.add(g.titre); rendre(); }, { "aria-expanded": String(ouverte), title: ouverte ? "Fold" : "Unfold" },
         el("span", { cls: "vg-sr" }, g.resume || [...new Set(dits)].join(", ") || "Nothing yet"), todos > 0 && el("small", { cls: "td" }, `${pluriel(todos, "choice")} to make`), el("i", { "aria-hidden": "true" }, ouverte ? "–" : "+"))),
@@ -723,7 +726,7 @@ function rendre() {
     el("div", { cls: `vg-deux${id ? " vg-ouvert" : ""}` },
       el("section", { cls: "vg-tout", "aria-label": "Every choice made since creation" }, el("p", { cls: `libre${todos ? " td" : ""}` }, todos ? `${pluriel(todos, "choice")} left to make: ${todos === 1 ? "it is" : "they are"} written in red.` : `Every choice made since creation. Touch a line to change it.${ch ? "" : " Everything is saved."}`),
         L.secs.map((g) => section(g, id)),
-        P.autres?.length > 0 && el("div", { cls: "groupe vg-g vg-autres" }, el("h2", {}, el("span", {}, "More")), el("ul", { cls: "p vg-ll" }, P.autres.map(([mot, sous, on], i) => el("li", {}, bouton("vg-l", `autre|${i}`, () => quitter(on), {}, el("span", {}, el("b", {}, mot), el("small", {}, sous)), el("i", { "aria-hidden": "true" }, "›"))))))),
+        P.autres?.length > 0 && el("div", { cls: "groupe vg-g p vg-ca vg-autres" }, el("h2", {}, el("span", {}, "More")), el("ul", { cls: "p vg-ll" }, P.autres.map(([mot, sous, on], i) => el("li", {}, bouton("vg-l", `autre|${i}`, () => quitter(on), {}, el("span", {}, el("b", {}, mot), el("small", {}, sous)), el("i", { "aria-hidden": "true" }, "›"))))))),
       p ? el("section", { cls: "vg-page", "aria-labelledby": "vg-titre" }, el("div", { cls: "vg-tete" }, el("a", { cls: "btn vg-ret", href: "#manage", "data-k": "ret" }, "‹ All choices"), el("div", {}, el("h2", { id: "vg-titre", tabindex: "-1" }, p.titre), p.dit && el("p", {}, p.dit)), p.tete && el("div", { cls: "vg-th" }, p.tete)), p.intro && el("p", { cls: "libre" }, p.intro), p.corps)
         : el("section", { cls: "vg-page vg-vide" }, el("div", { cls: "p" }, el("h2", {}, ident.name.trim() || L.v.nom), el("p", {}, `Level ${L.v.lvl} · ${L.v.espece} · ${L.v.cls}`), el("p", { cls: "so" }, "Every choice made since creation is listed on the left. Touch a line: its page opens here, with all its options as a list.")))),
     ch && el("div", { cls: "vg-barre ink" }, el("div", {}, el("span", {}, el("b", {}, "Changes"), el("small", { cls: todos ? "td" : null }, todos ? `${pluriel(todos, "choice")} left before saving` : "Not saved yet")),
