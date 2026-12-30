@@ -178,7 +178,7 @@ li>.vg-note{margin:0 10px 12px}
 .vg-rt small{font:600 11px/1 Inter,sans-serif;letter-spacing:.04em;opacity:.8}
 .vg-l.tete{margin-top:6px;box-shadow:inset 0 0 0 1.2px var(--fin)}
 .vg-l.tete[aria-current=true]{box-shadow:none}
-.vg-so{display:grid;grid-template-columns:44px minmax(0,1fr) 40px;align-items:center;gap:0 6px;min-height:52px;padding:3px 4px 3px 2px}
+.vg-so{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:0 6px;min-height:52px;padding:3px 4px 3px 2px}
 .vg-so .t b{display:block;font:700 19px/1.14 var(--titre);letter-spacing:.02em}
 .vg-so .t small{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:var(--soft)}
 .vg-so.non .t b{opacity:.55}
@@ -190,9 +190,9 @@ li>.vg-note{margin:0 10px 12px}
 .vg-co[aria-checked=true] i::after{content:"";position:absolute;left:8.5px;top:4px;width:6px;height:12px;border:solid var(--fond);border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}
 .vg-co[aria-disabled=true]{cursor:default}
 .vg-co[aria-disabled=true] i{opacity:.4}
-.vg-co:focus-visible,.vg-i:focus-visible,.vg-se:focus-visible{outline:2px solid var(--a);outline-offset:1px}
-.vg-i{flex:none;width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1.2px var(--fin);font:italic 700 18px/1 Georgia,"Times New Roman",serif;color:var(--soft)}
-.vg-i[aria-expanded=true]{background:var(--text);color:var(--fond);box-shadow:none}
+.vg-co:focus-visible,.vg-v:focus-visible,.vg-se:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+/* View : la carte de l'option ; à côté de Select, plus discret que lui (Eric, 30/12 : « Toujours un bouton sélectionner, un bouton View ») */
+.vg-v{flex:none;min-width:64px;height:42px;padding:0 10px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--fin);font:400 17px/1 var(--titre);letter-spacing:.03em;color:var(--soft);transition:background .12s}
 .vg-x{grid-column:1/-1;margin:4px 2px 8px;padding:10px 12px;border-radius:var(--c);background:color-mix(in srgb,var(--text) 6%,transparent);font-size:14.5px;line-height:1.5}
 .vg-x p{margin:0 0 8px}
 .vg-x p:last-child{margin:0}
@@ -214,9 +214,10 @@ li[data-so]>.vg-x,li[data-ch]>.vg-x{margin:0 10px 10px}
 .vg-pu:last-child{box-shadow:inset 0 0 0 1.2px var(--case);color:var(--text)}
 .vg-pu.td:last-child{background:var(--rouge);color:#fff}
 @media(hover:hover){
-.vg-co:hover i,.vg-i:not([aria-expanded=true]):hover,.vg-se:not([aria-pressed=true]):not([aria-disabled=true]):hover{box-shadow:inset 0 0 0 1.6px var(--soft)}
+.vg-co:hover i,.vg-v:hover,.vg-se:not([aria-pressed=true]):not([aria-disabled=true]):hover{box-shadow:inset 0 0 0 1.6px var(--soft)}
 }
 :where(.vg-tel) .vg-se{min-width:84px;padding:0 8px}
+:where(.vg-tel) .vg-v{min-width:56px;padding:0 6px}
 :where(.vg-tel) .vg-so .t b{font-size:18.5px}
 
 /* ── la liste compacte. Eric, 30/12, sur sa capture annotée : « Objectif gain d'espace vertical, voir tout le parcours dans un écran. »

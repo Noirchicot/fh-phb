@@ -20,6 +20,8 @@ import { journal } from "./ui.js";
 import { lisJournal, avecJournal, niveauVide } from "./journal.js";
 import { ceQueDonne, choixDEspece, emprunt, mesures, questions } from "./espece.js";
 import TRAITS from "./traits.js";
+import { ouvrirCarte, carteOuverte } from "./carte.js";
+import { modeleDe } from "./modeles.js";
 
 const R = document.documentElement, IDENT = ["name", "gender", "alignment"];
 let P = null;        // ce que la fiche nous tend : { o, args, ecrire, deLancer, versLeBuilder, copie, mj, ferme }
@@ -27,7 +29,8 @@ let M = null;        // le journal rejoué : une vue, des gestes
 let ident = null, depart = "", ui = { id: null, vu: undefined, yTout: 0 }, occupe = false, tm = 0;
 const hote = () => document.getElementById("gestion"), toast = () => document.getElementById("gestion-mot");
 const pluriel = (n, m) => `${n} ${m}${n === 1 ? "" : "s"}`;
-function dire(t) { const m = toast(); m.textContent = t; m.hidden = false; clearTimeout(tm); tm = setTimeout(() => { m.hidden = true; }, 4600); }
+let dit = "";   // le dernier mot dit : la carte ouverte par View le montre, elle couvre le bandeau
+function dire(t) { dit = t; const m = toast(); m.textContent = t; m.hidden = false; clearTimeout(tm); tm = setTimeout(() => { m.hidden = true; }, 4600); }
 /** D'où vient une option : son livre en trois lettres, FHD pour Fate's Hand, SRD sinon. */
 const source = (o) => o.livre || (/^(FHD|Fate.s Hand)\b/.test(o.sous || "") ? FATE[0] : "SRD");
 const sansSource = (o) => (o.sous || "").replace(/^(FHD|Fate.s Hand)(, |\. | · )?/, "");
@@ -127,14 +130,13 @@ const vaAvec = (o, t) => (!t.genre || o.genre === t.genre) && (!t.source || o.sr
 const resume = (o) => { const x = sansSource(o); return o.livre && x.startsWith(o.livre) ? x.slice(o.livre.length).replace(/^(, | · |\. )/, "") : x; };
 /** Une option, dessinée comme un sort de la liste d'une classe.
     `x` son texte, ou `lis` de quoi aller le chercher ; `non` pourquoi elle est fermée ; `hors` : elle ne s'inscrit pas à l'outil. */
-function choix({ k, cle = k, nom, src = "", sous = "", note = "", non = "", x = "", lis = null, sort = "", pris = false, ferme = Boolean(non), dire: mot, on, mots: [prends, tenu] = ["Select", "Selected"], genre = "", conc = false, rit = false, hors = false }) {
+function choix({ k, cle = k, nom, src = "", sous = "", note = "", non = "", x = "", lis = null, sort = "", pris = false, ferme = Boolean(non), dire: mot, on, mots: [prends, tenu] = ["Select", "Selected"], genre = "", conc = false, rit = false, hors = false, fam = "", ligne = null, faits = null, plus = null }) {
   if (!hors) ui.choix.set(cle, { cle, nom, src, genre, conc, rit, pris: Boolean(pris), ferme: Boolean(non), i: ui.choix.size, mots: [sous, src, genre].join(" ").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean) });
-  const lu = ui.lus.has(cle);
+  const presse = () => (ferme ? dire(mot || non) : on());
   return el("li", { "data-ch": hors ? null : cle },
     el("div", { cls: `vg-r vg-sp${non && !pris ? " clos" : ""}` }, el("span", {}, el("b", {}, nom), (sous || src) && el("small", {}, [src, sous].filter(Boolean).join(" · ")), (non || note) && el("small", { cls: `pa${non ? " non" : ""}` }, non || note)),
-      (x || lis) && bouton("vg-i", `i|${cle}`, () => lit(cle, x || lis), { "aria-expanded": String(lu), "aria-label": `Description of ${nom}`, title: "Description" }, "i"),
-      bouton("vg-se", k, () => (ferme ? dire(mot || non) : on()), { "aria-pressed": String(Boolean(pris)), "aria-disabled": ferme ? "true" : null }, pris ? tenu : prends)),
-    lu && texteDe(cle, sort));
+      fam && boutonVoir(cle, nom, () => voir({ cle, fam, nom, src, sous, x, lis, ligne, faits, sort, plus, select: { pris: Boolean(pris), non: ferme ? mot || non || "" : "", mots: [prends, tenu], on: presse } })),
+      bouton("vg-se", k, presse, { "aria-pressed": String(Boolean(pris)), "aria-disabled": ferme ? "true" : null }, pris ? tenu : prends)));
 }
 const lePli = () => { try { return localStorage.getItem("fh-sorts-pli") === "1"; } catch { return false; } };
 /** La loupe : elle plie et déplie la recherche et les menus, et s'en souvient (la même que sur la liste des sorts). */
@@ -173,14 +175,14 @@ function filtrerChoix() {
 function pageListe(r, e = r.e, n = r.n, id = e.id) {
   const pose = (noms) => geste({ quoi: "pose", id, noms }, n), plein = e.n > 1 && e.pris.length >= e.n, rangs = [...new Set(e.options.map((o) => o.rang).filter((x) => x !== undefined))].sort((a, b) => a - b);
   const une = (o) => { const on = e.pris.includes(o.nom), sort = o.rang !== undefined, f = sort ? ui.faits.get(o.nom) : null, r = resume(o);
-    return choix({ k: `o|${id}|${o.nom}`, nom: o.nom, src: source(o), sous: f ? [f.ecole, f.temps, f.conc && "Con", f.rit && "Ritual", f.comp].filter(Boolean).join(" · ") : sort ? r.replace(/, /g, " · ").replace("Concentration", "Con") : r, non: o.non || "", x: o.x || "", lis: !o.x && (sort || o.livre) ? () => M.texte({ id, nom: o.nom }).then((t) => t?.x) : null, sort: sort ? o.nom : "",
+    return choix({ k: `o|${id}|${o.nom}`, nom: o.nom, src: source(o), sous: f ? [f.ecole, f.temps, f.conc && "Con", f.rit && "Ritual", f.comp].filter(Boolean).join(" · ") : sort ? r.replace(/, /g, " · ").replace("Concentration", "Con") : r, non: o.non || "", x: o.x || "", lis: !o.x && (sort || o.livre) ? () => M.texte({ id, nom: o.nom }).then((t) => t?.x) : null, sort: sort ? o.nom : "", fam: familleDe(id, o), plus: { id, o, niveau: n?.n, classe: n?.classe },
       pris: on, ferme: Boolean(o.non) || (!on && plein), dire: o.non || `${pluriel(e.n, "choice")} at most: take one back first.`, genre: sort ? f?.ecole || ECOLES.find((x) => r.startsWith(x)) || "" : CATS[o.cat] || "", conc: sort && (f ? Boolean(f.conc) : /Concentration/.test(r)), rit: sort && (f ? Boolean(f.rit) : /Ritual/.test(r)),
       on: () => (on && e.n === 1 && !e.facultatif ? dire("It is the one you have: select another to change it.") : pose(on ? (e.n === 1 ? [] : e.pris.filter((x) => x !== o.nom)) : e.n === 1 ? [o.nom] : [...e.pris, o.nom])) }); };
   const corps = [], reste = e.bon || e.facultatif ? 0 : Math.max(0, e.n - e.pris.length);
   if (rangs.length > 1) for (const x of rangs) corps.push(groupe(x ? `Level ${x}` : "Cantrips", `${e.pris.filter((p) => e.options.find((o) => o.nom === p)?.rang === x).length} chosen`, e.options.filter((o) => o.rang === x).map(une)));
   else corps.push(groupe("", "", e.options.map(une)));
   if (e.oubli) corps.push(groupe(e.oubli.titre, e.oubli.pris.length ? `${e.oubli.pris.join(", ")} leaves` : "Optional: one leaves, one more is yours to choose", e.oubli.options.map((o) => { const on = e.oubli.pris.includes(o.nom);
-    return choix({ k: `o|${e.oubli.id}|${o.nom}`, nom: o.nom, sous: o.sous || "", lis: () => M.texte({ id: e.oubli.id, nom: o.nom }).then((t) => t?.x), sort: o.nom, pris: on, hors: true, on: () => geste({ quoi: "pose", id: e.oubli.id, noms: on ? [] : [o.nom] }, n) }); })));
+    return choix({ k: `o|${e.oubli.id}|${o.nom}`, nom: o.nom, sous: o.sous || "", lis: () => M.texte({ id: e.oubli.id, nom: o.nom }).then((t) => t?.x), sort: o.nom, fam: "spell", plus: { id: e.oubli.id, o, niveau: n?.n, classe: n?.classe }, pris: on, hors: true, on: () => geste({ quoi: "pose", id: e.oubli.id, noms: on ? [] : [o.nom] }, n) }); })));
   if (r.scores) corps.push(pageScores(r.scores, n));
   return { titre: e.titre, dit: n ? `${n.classe} ${n.k}, level ${n.n}` : "", intro: e.mot || "", corps, genre: rangs.length ? "Any school" : "Any kind",
     compte: e.n > 1 ? [[`${e.pris.length} of ${e.n} chosen`], reste ? [`${reste} to choose`, true] : ["Complete"]] : [e.pris.length ? [`Chosen: ${e.pris[0]}`] : e.facultatif ? ["Optional"] : ["1 to choose", true]] };
@@ -225,8 +227,8 @@ function pageClasses(L) {
     corps: [groupe("Your classes", "", v.classes.siennes.map((c) => { const k = c.n + neufs(c.nom), moins = neufs(c.nom) > 0 || c.moins; return el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, c.nom), el("small", {}, [c.sous, c.groupe, neufs(c.nom) ? `${pluriel(neufs(c.nom), "new level")}: their choices are on the left` : ""].filter(Boolean).join(" · ") || (moins ? "" : "Its levels came with the sheet"))),
       pas(`lvl|${c.nom}`, String(k), moins ? () => baisse(c) : null, v.vers && k < 20 && total < 20 ? () => monte(c.nom) : null, c.nom))); }).concat(venues.map((nom) => el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, nom), el("small", {}, "New class")), pas(`lvl|${nom}`, String(neufs(nom)), () => baisse({ nom }), total < 20 ? () => monte(nom) : null, nom)))))),
       ...sous.map(({ n, e }) => groupe(e.titre, `${n.classe} ${n.k}, level ${n.n}`, e.options.map((o) => { const on = e.pris.includes(o.nom);
-        return choix({ k: `o|${n.n}|${e.id}|${o.nom}`, nom: o.nom, src: source(o), sous: resume(o), non: o.non || "", x: o.x || "", lis: !o.x && o.livre ? () => M.texte({ id: e.id, nom: o.nom }).then((t) => t?.x) : null, pris: on, on: () => (on ? dire("It is the one you have: select another to change it.") : geste({ quoi: "pose", id: e.id, noms: [o.nom] }, n)) }); }))),
-      v.vers && v.classes.autres.length > 0 && groupe("Add a class", "", v.classes.autres.map((c) => choix({ k: `add|${c.nom}`, nom: c.nom, sous: c.donne ? `Gives: ${c.donne}` : "Gives its Hit Point Die and its level 1 features", non: c.non || "", mots: ["Add", "Add"], on: () => monte(c.nom) }))),
+        return choix({ k: `o|${n.n}|${e.id}|${o.nom}`, nom: o.nom, src: source(o), sous: resume(o), non: o.non || "", x: o.x || "", lis: !o.x && o.livre ? () => M.texte({ id: e.id, nom: o.nom }).then((t) => t?.x) : null, fam: familleDe(e.id, o), plus: { id: e.id, o, niveau: n.n, classe: n.classe }, pris: on, on: () => (on ? dire("It is the one you have: select another to change it.") : geste({ quoi: "pose", id: e.id, noms: [o.nom] }, n)) }); }))),
+      v.vers && v.classes.autres.length > 0 && groupe("Add a class", "", v.classes.autres.map((c) => choix({ k: `add|${c.nom}`, nom: c.nom, src: "SRD", sous: c.donne ? `Gives: ${c.donne}` : "Gives its Hit Point Die and its level 1 features", non: c.non || "", mots: ["Add", "Add"], fam: "class", plus: { o: c }, on: () => monte(c.nom) }))),
       P.versLeBuilder && note("The first class and its level 1 choices were made at creation. ", el("button", { cls: "vg-lien", type: "button", on: () => quitter(P.versLeBuilder) }, "Change them in the builder"))] };
 }
 function pageDon(r) {
@@ -263,7 +265,7 @@ function pageDestin(L) {
   return { titre: "Destiny", dit: d.nom || "No card", intro: `Destiny Score ${d.ici.score}, Potency ${d.ici.puissance}. Changing the card changes its ability and its Vibrations.`,
     corps: [groupe("Arcane Awakenings", "", [el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, "Awakenings"), el("small", {}, `Each one adds 1 to the Destiny Score · ${d.depart.eveils} at the start`)), pas("eveil", String(d.eveils), d.eveils > 0 ? () => geste({ quoi: "eveils", n: d.eveils - 1 }) : null, d.eveils < 20 ? () => geste({ quoi: "eveils", n: d.eveils + 1 }) : null, "Arcane Awakenings")))]),
       groupe("Arcana", "", d.cartes.map((c) => { const on = c.clef === d.clef;
-        return choix({ k: `arc|${c.clef}`, nom: c.nom, src: FATE[0], sous: [c.clef, c.carac].filter(Boolean).join(" · "), x: [c.theme, c.pouvoir].filter(Boolean).join("\n\n"), genre: c.carac || "", pris: on, on: () => (on ? dire("It is the card you have: select another to change it.") : geste({ quoi: "arcane", arc: c.clef })) }); }))],
+        return choix({ k: `arc|${c.clef}`, nom: c.nom, src: FATE[0], sous: [c.clef, c.carac].filter(Boolean).join(" · "), x: [c.theme, c.pouvoir].filter(Boolean).join("\n\n"), genre: c.carac || "", fam: "arcana", plus: { o: c }, pris: on, on: () => (on ? dire("It is the card you have: select another to change it.") : geste({ quoi: "arcane", arc: c.clef })) }); }))],
     genre: "Any ability", compte: [[d.nom ? `Chosen: ${d.nom}` : "No card"]] };
 }
 function pageIdentite() {
@@ -308,6 +310,10 @@ const memeNom = (a, b) => String(a).trim().toLowerCase() === String(b).trim().to
 let mesurees = new Map();
 async function mesuresDe(vue, nom) {
   const e = vue.especes.find((x) => memeNom(nomCree(x), nom)); if (!e) return null;
+  return mesuresDeLEspece(e);
+}
+async function mesuresDeLEspece(e) {
+  if (!P.creation) return null;
   if (!mesurees.has(e.id)) { const r = await P.creation.demande(emprunt(), [{ quoi: "espece", id: e.id }], { tous: true }); mesurees.set(e.id, r.doc ? mesures(r.doc) : null); }
   return mesurees.get(e.id);
 }
@@ -358,6 +364,8 @@ async function creerSurCopie(gestes) {
   return reste && (ui.id === "species" || !ici || ici.etat === "answered") ? `sp|${reste.path}` : null;
 }
 /** Une option d'un livre ouvert, pas encore prise : le builder n'en a que le nom, sa ligne se lit au serveur quand on la demande. */
+const ligneCree = (o) => (o.livre && P.creation?.ligne ? () => lues.get(clefLue(o)) || P.creation.ligne(o) : () => null);
+const familleCree = (chemin) => (/originFeat|\.feat\b/i.test(chemin) ? "feat" : /lineage|ancestry|legacy/i.test(chemin) ? "trait" : /skill/i.test(chemin) ? "skill" : "");
 const lisCree = (o) => (o.livre && !texteCree(o) && P.creation?.texte ? () => P.creation.texte(o) : null);
 /** Le texte d'une option de création : celui que le builder donne en entier, sinon ce qu'il en dit en court. */
 const texteCree = (o) => o.x || [o.texte, o.texte && o.sous ? `Traits: ${o.sous}.` : ""].filter(Boolean).join("\n\n") || ((o.sous || "").length > 90 ? o.sous : "");
@@ -367,7 +375,7 @@ function pageEspece(L) {
   if (!cree?.vue) return { titre: "Species", dit: L.v.espece, intro: cree?.attend ? "Reading the builder’s rules…" : cree?.refus || "The species was chosen at creation. From this page it changes in the builder.", corps: [!cree?.attend && auBuilder("Change it in the builder")] };
   /* une espèce d'un livre ouvert par le MJ : sa ligne se lit au serveur quand on la prend (creation-pont.js) */
   const v = cree.vue, une = (e) => { const on = e.id === v.espece?.id;
-    return choix({ k: `esp|${e.id}`, nom: e.nom, src: srcCree(e) || "SRD", sous: e.sous || (e.livre ? "From a book your DM opened" : ""), x: texteCree(e), lis: lisCree(e), pris: on, on: () => (on ? dire("It is the species you have: select another to change it.") : creer([{ quoi: "espece", id: e.id }])) }); };
+    return choix({ k: `esp|${e.id}`, nom: e.nom, src: srcCree(e) || "SRD", sous: e.sous || (e.livre ? "From a book your DM opened" : ""), x: texteCree(e), lis: lisCree(e), fam: "species", ligne: ligneCree(e), faits: () => mesuresDeLEspece(e), plus: { o: e }, pris: on, on: () => (on ? dire("It is the species you have: select another to change it.") : creer([{ quoi: "espece", id: e.id }])) }); };
   return { titre: "Species", dit: L.v.espece, intro: "Changing species gives back what came with the old one and asks for what the new one offers: those lines turn red on the left. The levels gained since are replayed on it. Nothing is written before Save.",
     corps: [groupe("", "", v.especes.map(une))], compte: [[`Chosen: ${v.espece?.nom || L.v.espece}`]] };
 }
@@ -377,11 +385,11 @@ function pageEspece(L) {
 function pageEspeceDeCopie(L) {
   const base = M.depart(), prise = M.especePrise(), retour = () => creer([{ quoi: "copie" }]);
   const siens = (base.traits.find(([t]) => memeNom(t, base.esp))?.[1] || []).map(([n, , o]) => { const x = base.textes?.traits?.[o?.x || n]?.x ?? TRAITS[o?.x || n]?.x; return x ? `${n}. ${x}` : n; });
-  const copiee = (plus = {}) => choix({ k: "esp|copie", nom: base.esp, sous: `As copied on this sheet at level ${L.v.base}`, x: siens.join("\n\n"), pris: !prise, on: () => (prise ? retour() : dire("It is the species you have: select another to change it.")), ...plus });
+  const copiee = (plus = {}) => choix({ k: "esp|copie", nom: base.esp, sous: `As copied on this sheet at level ${L.v.base}`, x: siens.join("\n\n"), fam: "species", ligne: () => null, plus: { copie: true }, pris: !prise, on: () => (prise ? retour() : dire("It is the species you have: select another to change it.")), ...plus });
   if (!cree?.vue) return { titre: "Species", dit: L.v.espece, intro: cree?.attend ? "Reading the builder’s rules…" : cree?.refus || (base.rules === "srd" ? "This sheet was copied: its species stays the one it was copied with." : "The list of species is read from the builder’s rules, which this page cannot reach just now."), corps: [!cree?.attend && prise && groupe("", "", [copiee()])] };
   const v = cree.vue, connue = v.especes.some((e) => memeNom(nomCree(e), base.esp));
   const une = (e) => { const laSienne = memeNom(nomCree(e), base.esp), on = prise ? e.id === prise.id : laSienne;
-    return choix({ k: `esp|${e.id}`, nom: e.nom, src: srcCree(e) || "SRD", sous: [laSienne && !prise && "As copied on this sheet", e.sous || (e.livre ? "From a book your DM opened" : "")].filter(Boolean).join(" · "), x: texteCree(e), lis: lisCree(e), pris: on,
+    return choix({ k: `esp|${e.id}`, nom: e.nom, src: srcCree(e) || "SRD", sous: [laSienne && !prise && "As copied on this sheet", e.sous || (e.livre ? "From a book your DM opened" : "")].filter(Boolean).join(" · "), x: texteCree(e), lis: lisCree(e), fam: "species", ligne: ligneCree(e), faits: () => mesuresDeLEspece(e), plus: { o: e }, pris: on,
       on: () => (on ? dire("It is the species you have: select another to change it.") : laSienne ? retour() : creer([{ quoi: "espece", id: e.id }])) }); };
   return { titre: "Species", dit: L.v.espece, intro: `This sheet was copied at level ${L.v.base}. Another species brings its name, its traits and their uses, its speed, its resistances and its spells, in place of the copied ones. Skills, languages, feats and ability scores stay as they are: they change in their own sections. Nothing is written before Save.`,
     corps: [groupe("", "", [!connue && copiee(), ...v.especes.map(une)])], compte: [[`Chosen: ${L.v.espece}`]] };
@@ -389,7 +397,7 @@ function pageEspeceDeCopie(L) {
 /** L'arrière-plan, là où il se choisit (au SRD) : à Fate's Hand l'Inheritance est donnée, et cette page n'existe pas. */
 function pageFond() {
   const v = cree.vue, une = (e) => { const on = e.id === v.fond?.id;
-    return choix({ k: `fond|${e.id}`, nom: e.nom, src: srcCree(e) || "SRD", sous: e.sous || (e.livre ? "From a book your DM opened" : ""), x: texteCree(e), lis: lisCree(e), pris: on, on: () => (on ? dire("It is the background you have: select another to change it.") : creer([{ quoi: "fond", id: e.id }])) }); };
+    return choix({ k: `fond|${e.id}`, nom: e.nom, src: srcCree(e) || "SRD", sous: e.sous || (e.livre ? "From a book your DM opened" : ""), x: texteCree(e), lis: lisCree(e), fam: "background", ligne: ligneCree(e), plus: { o: e }, pris: on, on: () => (on ? dire("It is the background you have: select another to change it.") : creer([{ quoi: "fond", id: e.id }])) }); };
   return { titre: "Background", dit: v.fond?.nom || "", intro: "Changing background gives back its ability boosts and languages and asks for them again: those lines turn red on the left. Nothing is written before Save.",
     corps: [groupe("", "", v.fonds.map(une))], compte: v.fond ? [[`Chosen: ${v.fond.nom}`]] : [["1 to choose", true]] };
 }
@@ -413,7 +421,7 @@ function pageCreation(c, L) {
   const tenu = new Set(c.pris.map((o) => o.id)), perdu = c.pris.filter((o) => !c.options.some((x) => x.id === o.id));
   return { titre: c.titre, dit, intro: c.mot || (c.etat === "answered" ? "" : "One to choose."),
     corps: [groupe("", "", [...perdu.map((o) => choix({ k: `cr|${o.id}`, nom: nomCree(o), note: "No longer offered", pris: true, mots: ["Remove", "Remove"], hors: true, on: () => creer([{ quoi: "ote", path: c.path }]) })),
-        ...c.options.map((o) => choix({ k: `cr|${o.id}`, nom: nomCree(o), src: srcCree(o), sous: o.sous || "", x: texteCree(o), lis: lisCree(o), pris: tenu.has(o.id), on: () => (tenu.has(o.id) ? dire("It is the one you have: select another to change it.") : creer([{ quoi: "pose", path: c.path, id: o.id }])) }))])],
+        ...c.options.map((o) => choix({ k: `cr|${o.id}`, nom: nomCree(o), src: srcCree(o), sous: o.sous || "", x: texteCree(o), lis: lisCree(o), fam: familleCree(c.path), ligne: ligneCree(o), plus: { o, chemin: c.path }, pris: tenu.has(o.id), on: () => (tenu.has(o.id) ? dire("It is the one you have: select another to change it.") : creer([{ quoi: "pose", path: c.path, id: o.id }])) }))])],
     compte: [c.pris.length ? [`Chosen: ${c.pris.map(nomCree).join(", ")}`] : ["1 to choose", !cree.dus?.has(c.path)]] };
 }
 function page(L, id) {
@@ -542,22 +550,33 @@ async function prend(m, o, mg) {
   } finally { occupe = false; rendre(); }
 }
 /** Le bouton qui ouvre le texte d'un sort, sous sa ligne. */
-async function lit(cle, dou) {
-  if (ui.lus.delete(cle)) return void rendre();
-  if (typeof dou === "string") ui.textes[cle] = dou;
-  ui.lus.add(cle); rendre();
-  if (ui.textes[cle] === undefined) { const t = await Promise.resolve().then(() => (dou ? dou() : M.texte({ id: "", nom: cle }).then((r) => r?.x))).catch(() => null); if (!M) return; ui.textes[cle] = t || ""; rendre(); }
+/* ── View : la carte standard de l'option (carte.js et modeles.js, tenus par le fil des cartes ; Eric, 30/12 : « Toujours un bouton
+   sélectionner, un bouton View »). On lit d'abord ce qui manque : le texte, puis la ligne du livre quand l'option en vient. ── */
+const boutonVoir = (cle, nom, on) => bouton("vg-v", `v|${cle}`, on, { "aria-label": `View ${nom}`, "aria-haspopup": "dialog" }, "View");
+/** La famille de carte d'une option de niveau : un sort a un rang ; sinon c'est la liste d'où elle vient qui le dit. */
+const familleDe = (id, o) => { const q = String(id).split(":")[0];
+  return o.rang !== undefined ? "spell" : q === "sous" ? "subclass" : q === "invoc" ? "invocation" : q === "meta" ? "metamagic" : ["apprend", "skilled", "expert"].includes(q) ? "skill" : q === "langues" ? "" : o.cat || ["hausse", "style", "option"].includes(q) ? "feat" : "feature"; };
+async function voir({ cle, fam, nom, src = "", sous = "", x = "", lis = null, ligne = null, faits = null, sort = "", plus = null, select = null }) {
+  if (ui.voit) return; ui.voit = cle; const moi = M;
+  try {
+    let texte = x || ui.textes[cle] || "";
+    if (!texte) texte = (await Promise.resolve().then(() => (lis ? lis() : M.texte({ id: "", nom: sort || nom }).then((r) => r?.x))).catch(() => "")) || "";
+    if (M !== moi) return; ui.textes[cle] = texte;
+    const l = await Promise.resolve().then(() => (ligne ? ligne() : M.ligne({ nom: sort || nom }))).catch(() => null);
+    if (M !== moi) return;
+    /* les faits de la grille : ceux d'un sort sont déjà là ; ceux d'une espèce se mesurent au builder (taille, vitesse, vision, Destiny) */
+    let f = faits ? await Promise.resolve().then(faits).catch(() => null) : (sort && ui.faits?.get(sort)) || null;
+    if (faits && f && !f.base) f = { ...f, base: null }; // une ligne de livre sans Destiny Base : la fiche garde la sienne (espece.js), la carte montre un tiret, pas « Base 0 »
+    if (M !== moi) return;
+    /* Select sur la carte : le geste de la ligne ; s'il dit un mot (un refus), la carte le montre et reste ouverte */
+    const sel = select && { ...select, on: async () => { dit = ""; await select.on(); return dit || undefined; } };
+    ouvrirCarte(modeleDe(fam, { nom, src, sous, x: texte, ligne: l || null, faits: f || null, regles: M.fiche().rules === "srd" ? "srd" : "", ...(plus || {}) }), { select: sel, hote: hote() });
+  } finally { ui.voit = null; }
 }
-function texteDe(cle, nom = cle) {
-  const o = nom ? ui.faits?.get(nom) : null, x = ui.textes[cle];
-  return el("div", { cls: "vg-x" }, o && el("p", { cls: "f" }, [o.rang ? `Level ${o.rang}` : "Cantrip", o.ecole, o.temps, o.portee, o.comp, o.duree, o.rit && "Ritual", o.src].filter(Boolean).join(" · ")),
-    x === undefined ? el("p", {}, "…") : x ? x.split(/\n\n+/).map((q) => el("p", {}, q)) : el("p", {}, "Its text is not on this shelf: read it in its book."));
-}
-const boutonLire = (nom) => bouton("vg-i", `i|${nom}`, () => lit(nom), { "aria-expanded": String(ui.lus.has(nom)), "aria-label": `Description of ${nom}`, title: "Description" }, "i");
 function ligneSort(r) {
   const { s, coche } = r;
   return el("div", { cls: `vg-so${coche ? "" : " non"}${r.part ? " part" : ""}${s.fixe ? " tenu" : ""}` }, bouton("vg-co", `co|${r.m.classe || ""}|${s.nom}`, r.on, { role: "checkbox", "aria-checked": String(coche), "aria-disabled": s.fixe ? "true" : null, "aria-label": s.nom }, el("i", { "aria-hidden": "true" })),
-    el("span", { cls: "t" }, el("b", {}, s.nom), el("small", {}, r.note)), boutonLire(s.nom), ui.lus.has(s.nom) && texteDe(s.nom));
+    el("span", { cls: "t" }, el("b", {}, s.nom), el("small", {}, r.note)), boutonVoir(s.nom, s.nom, () => voir({ cle: s.nom, fam: "spell", nom: s.nom, src: ui.faits?.get(s.nom)?.src || "", sort: s.nom, plus: { classe: r.m.classe || "" } })));
 }
 /** La liste d'une classe, à droite : ses compteurs toujours en vue, la recherche de la fiche, puis les sorts rang par rang. */
 function pageSorts(L, id) {
@@ -571,8 +590,9 @@ function pageSorts(L, id) {
     if (jour) return { pris: prets.includes(o.nom), ferme: !prets.includes(o.nom) && !libre(g), note: prets.includes(o.nom) ? "Prepared" : "" };
     if (s) return { pris: !part(m, s), note: part(m, s) ? "Leaves: its slot waits for another" : douVient(s) + (m.genre === "livre" && o.rang ? (prets.includes(o.nom) ? " · prepared" : " · not prepared") : "") };
     return { pris: false, ferme: !libre(g) }; };
-  const une = (o) => { const e = etat(o); return el("li", { "data-so": o.nom }, el("div", { cls: "vg-r vg-sp" }, el("span", {}, el("b", {}, o.nom), el("small", {}, [o.ecole, o.temps, o.conc && "Con", o.rit && "Ritual", o.comp, o.src].filter(Boolean).join(" · ")), (e.fixe || e.note) && el("small", { cls: "pa" }, e.fixe || e.note)), boutonLire(o.nom),
-    !e.fixe && bouton("vg-se", `se|${o.nom}`, () => prend(m, o, mg), { "aria-pressed": String(Boolean(e.pris)), "aria-disabled": e.ferme ? "true" : null }, e.pris ? "Selected" : "Select")), ui.lus.has(o.nom) && texteDe(o.nom)); };
+  const une = (o) => { const e = etat(o), appuie = () => (e.fixe ? dire(`${e.fixe}: it is not chosen here.`) : prend(m, o, mg)); return el("li", { "data-so": o.nom }, el("div", { cls: "vg-r vg-sp" }, el("span", {}, el("b", {}, o.nom), el("small", {}, [o.ecole, o.temps, o.conc && "Con", o.rit && "Ritual", o.comp, o.src].filter(Boolean).join(" · ")), (e.fixe || e.note) && el("small", { cls: "pa" }, e.fixe || e.note)),
+    boutonVoir(o.nom, o.nom, () => voir({ cle: o.nom, fam: "spell", nom: o.nom, src: o.src || "", sort: o.nom, plus: { classe: m.classe }, select: { pris: Boolean(e.pris || e.fixe), non: e.fixe || "", mots: ["Select", "Selected"], on: appuie } })),
+    bouton("vg-se", `se|${o.nom}`, appuie, { "aria-pressed": String(Boolean(e.pris || e.fixe)), "aria-disabled": e.ferme || e.fixe ? "true" : null }, e.pris || e.fixe ? "Selected" : "Select"))); };
   /* la tête : les compteurs, les niveaux, la loupe ; dessous, repliable, ce qu'on tape, ce qu'on presse et les trois menus */
   const pli = lePli();
   const puce = (mot, rouge) => el("span", { cls: `vg-pu${rouge ? " td" : ""}` }, mot);
@@ -767,7 +787,8 @@ addEventListener("click", (ev) => { const a = M && ev.target.closest?.("#gestion
 /* Eric, 29/12 : « Les fenêtres de droite ne se réduisent pas quand tap en dehors ». Un toucher hors de la fiche allumée l'éteint ; hors
    de la page ouverte, de la liste, de la tête et de la barre, il referme la page. */
 addEventListener("pointerdown", (ev) => {
-  if (!M || document.getElementById("veil")?.hidden === false || ev.target.closest?.("#gestion-mot")) return;
+  /* une carte ouverte par View est par-dessus tout : un toucher sur elle ou sur son voile ne regarde qu'elle */
+  if (!M || document.getElementById("veil")?.hidden === false || ev.target.closest?.("#gestion-mot") || carteOuverte() || ev.target.closest?.("[data-fc]")) return;
   const dans = (s) => ev.target.closest?.(s);
   if (dans("header") || dans(".vg-barre") || dans("#gestion-fiche")) return;
   if (ui.id && !dans(".vg-page") && !dans(".vg-tout .groupe")) return void aller(null);
@@ -776,4 +797,4 @@ addEventListener("pointerdown", (ev) => {
 });
 let aReplier = false;
 addEventListener("click", () => { if (!aReplier) return; aReplier = false; if (M && ui.secs?.size) { ui.secs.clear(); rendre(); } });
-addEventListener("keydown", (ev) => { if (!M || ev.key !== "Escape" || !document.getElementById("veil")?.hidden) return; if (avec && !lieu.cote) bascule(); else if (ui.id && !lieu.gd) aller(null); });
+addEventListener("keydown", (ev) => { if (!M || ev.key !== "Escape" || !document.getElementById("veil")?.hidden || carteOuverte()) return; if (avec && !lieu.cote) bascule(); else if (ui.id && !lieu.gd) aller(null); });
