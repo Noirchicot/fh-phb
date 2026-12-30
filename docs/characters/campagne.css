@@ -202,7 +202,7 @@
 /* ── le livre de la campagne (livre.js) ── */
 .pastille{display:inline-block;min-width:22px;margin-left:7px;padding:0 6px;border-radius:11px;background:#efe4cd;color:#17130d;font:600 13px/22px Inter,sans-serif;text-align:center;vertical-align:2px}
 .au-livre{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px;font-size:14.5px;color:var(--text)}.au-livre .btn{height:44px;padding:0 18px;background:var(--voile)}
-.a-elles{margin-top:28px}.deux{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 26px}.deux .btn{height:48px;padding:0 24px;background:var(--voile)}
+.deux{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 26px}.deux .btn{height:48px;padding:0 24px;background:var(--voile)}
 .accueil .tomes .lc-o{text-align:left;background:var(--voile)}.sigles{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 28px;margin:0;padding:10px 16px;border-radius:6px;background:var(--voile);font-size:15.5px;line-height:1.5}.sigles div{display:flex;gap:12px;padding:3px 0}.sigles dt{flex:none;width:3.1em;font-weight:700}.sigles dd{margin:0}.livres b i{margin-left:11px;font:400 15px/1.3 Inter,sans-serif;letter-spacing:0;color:var(--soft)}.accueil .tomes small{color:var(--text)}.origine{color:var(--encre2)}
 .pop .champ select,.pop .champ textarea{display:block;box-sizing:border-box;width:100%;margin-top:5px;padding:0 13px;border:0;border-radius:var(--c);background:color-mix(in srgb,#fff 34%,transparent);box-shadow:inset 0 0 0 1.2px var(--case);color:var(--encre);font:500 17px Inter,-apple-system,sans-serif}
 .pop .champ select{height:48px}.pop .champ textarea{padding:10px 13px;line-height:1.4;resize:vertical}.pop .champ select:focus,.pop .champ textarea:focus{outline:2px solid var(--encre);outline-offset:1px}
@@ -213,3 +213,5 @@
 [data-lum=nuit] .pop .champ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23f1e7d3' stroke-width='1.8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
 /* l'avis de la lune (absente, dominante) a sa ligne, la troisième */
 .at.so .nm small.sous-le-ciel{display:block}.at.so:has(.sous-le-ciel){padding-block:5px}
+/* un livre qui va avec les règles d'un personnage déjà fait : dit, pas touché */
+.lc-o.acquis{display:inline-flex;flex-direction:column;justify-content:center;background:var(--encre);color:var(--papier);box-shadow:none}.lc-o.acquis small{color:var(--papier)}
