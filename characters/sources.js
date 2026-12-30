@@ -39,8 +39,11 @@ export const sourceDuLivre = (id, nom) => fait(LIVRES[id]) || (nom ? { code: cod
 /** Une ligne qui dit d'où elle vient, Fate’s Hand par son code : « Moonkeeper, FHD ». ⛔ À l'affichage seulement : les fiches gardent
     leurs titres, et les tables leurs mots. */
 export const citeFate = (t) => t.replace(/(^|, )Fate’s Hand$/, `$1${FATE[0]}`);
-/** Un livre dans une liste : « PHB ». Celui de la campagne n'est pas un livre publié : il garde ses mots. */
-export const courtDe = (b) => (b.own ? b.name : sourceDuLivre(b.id, b.name).code);
+/** Le livre d'une campagne se cite par le code de sa campagne. Eric, 30/12, 04:36 : « c'est un livre à part entière donc fait le
+    apparaître dans la liste des livres, c'est le livre FH2 (comme ça ça se distingue d'un potentiel livre FHD qui couvre le lore) ». */
+export const codeDuSien = (code) => code.toUpperCase();
+/** Un livre dans une liste : « PHB », « FH2 ». */
+export const courtDe = (b) => (b.own ? codeDuSien(b.id.replace(/^campaign-/, "")) : sourceDuLivre(b.id, b.name).code);
 /** Celle que le serveur dit d'une ligne du livre de la campagne. */
 export const deLOrigine = (o) => ({ code: o.code, nom: o.name, adapte: o.adapted, ...(o.page ? { page: o.page } : {}) });
 /** La source d'un sort tel que la fiche l'écrit (une entrée de SORTS).
