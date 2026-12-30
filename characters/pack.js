@@ -65,7 +65,7 @@ function deplacer_(sens) {
    « + Backpack Dropdown » : son sac s'allonge seul d'un écran quand il est plein. */
 const habiller = (noeud) => { noeud.querySelector('.sac-notice [data-organe="ajout-depot"]')?.remove(); };
 
-async function relire() { if (await lireCommun()) repeins(); else if (commun.dit) card({ title: "Party bag", sub: "No answer", body: [el("p", {}, commun.dit)], acts: [btn("Try again", "ok", () => { close(); relire(); }), btn("Close", "", close)] }); }
+async function relire() { if (await lireCommun()) repeins(); else if (commun.dit) card({ title: "Party bag", sub: "No answer", body: [el("p", {}, commun.dit)], acts: [btn("Try again", "ok", () => { close(); relire(); })] }); }
 async function prend(i, suite) {
   if (await reprendre(i)) { P.col = null; if (suite) return suite(siens().find((o) => o.nom === i.name)); return repeins(); }
   repeins(); card({ title: "Too late", sub: "Party bag", body: [el("p", {}, `${i.name} is no longer in the party bag: someone took it first, or the table is not answering.`)], acts: [btn("OK", "ok", () => { close(); relire(); })] });

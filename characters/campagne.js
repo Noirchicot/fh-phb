@@ -4,7 +4,7 @@
    de jeu au serveur quand il change. Il ne connaît aucune règle d'accès : c'est le serveur qui répond.
    Le même jour, 13:43 : « le DM décide du nom du joueur et du code perso ». Qui se connecte ainsi a un compte (compte.js) ;
    le code de campagne et le nom du personnage n'ouvrent plus que les fiches sans joueur. */
-import { $, el, open, close, btn, card, avis } from "./ui.js";
+import { $, el, open, close, btn, card, avis, occupe } from "./ui.js";
 import { appel, table, DEMO } from "./transport.js";
 import { S, F } from "./etat.js";
 import { sure } from "./portrait.js";
@@ -49,7 +49,7 @@ const DEDANS = window.parent !== window && /&builder/.test(location.hash), auxPa
 const APPLI = BUILDER.replace("builder/index.html", "app/"), ONGLET = !APP && !DEDANS && !DEMO, ETROITE = ONGLET && !matchMedia("(pointer: coarse)").matches;
 async function enFenetre() {
   const w = window.open("", "sowlreach", `popup,width=420,height=${Math.min(760, screen.availHeight)},left=${(screen.availLeft || 0) + screen.availWidth - 420},top=${screen.availTop || 0}`);
-  if (!w) return card({ title: "Narrow window", sub: "Your browser blocked it", body: [el("p", {}, "Allow pop-ups for this site, then try again.")], acts: [btn("Close", "", close)] });
+  if (!w) return card({ title: "Narrow window", sub: "Your browser blocked it", body: [el("p", {}, "Allow pop-ups for this site, then try again.")] });
   const o = ouverte; if (!o && w.sowlreach) return w.focus(); /* déjà ouverte : elle revient devant telle qu'elle est */
   if (o) { await enregistrer(); try { localStorage.setItem(PORTE_APP, sessionStorage.getItem(PORTE)); } catch { /* elle s'ouvrira sur la liste */ } }
   w.location.href = APPLI; w.focus(); if (o) sortir();
@@ -209,7 +209,7 @@ let demarree = false;
 function pasFinie(doc) {
   if (dehorsEncore()) accueil(); const mj = vu?.role === "dm";
   card({ title: doc.name, sub: ditDe(doc, null), body: [el("p", {}, `This character is not finished. ${mj ? "Its sheet" : "The sheet"} appears once the builder has a class and the six ability scores.`)],
-    acts: [...(mj ? [btn("Close", "", close)] : [btn("Continue in the builder", "ok", () => { close(); aller("#open=" + encodeURIComponent(doc.id)); }), btn("Close", "", close)])] });
+    acts: [!mj && btn("Continue in the builder", "ok", () => { close(); aller("#open=" + encodeURIComponent(doc.id)); })] });
 }
 
 /* ── l'enregistrement : un envoi groupé, deux secondes après le dernier geste ── */
@@ -304,7 +304,7 @@ function enclumeAncienne() {
     avant && va(`Undo level ${F.lvl}`, "It was taken on the sheet, before levels moved to the builder", defaireLAncien),
     main && va("Clear the hand changes", "Made with the old Cheat: the sheet follows its document again", effacerLaMain),
     ETROITE && va("Narrow window", "This sheet alone, at the right of your screen", enFenetre),
-    el("p", { cls: "aide", id: "garde-dit" }, ditGarde), el("div", { cls: "row" }, btn("Close", "", close)));
+    el("p", { cls: "aide", id: "garde-dit" }, ditGarde));
 }
 /** Eric, 28/12 : « je ne vois pas de "manage spells" ». Le bouton de la page Spells : tout ce qui touche à ses sorts, et où ça se fait.
     Préparer pour le jour se fait ici (page-sorts.js le donne) ; apprendre et changer se font dans Manage (gestion.js). */
@@ -317,8 +317,7 @@ export function gererLesSorts({ preparer } = {}) {
        Manage, section Spells ouverte ; celui que le builder garde dans ce navigateur garde le chemin du builder. */
     ...(o.local ? [va("Learn new spells", F.lvl < 20 ? `They come with level ${F.lvl + 1}: Level up` : "Level 20: there is nothing above", F.lvl < 20 ? monter : null),
       va("Change a spell", `A cantrip or a spell ${mj ? "this character knows" : "you know"}, for another`, changerUnSort)]
-      : [va("Change or learn spells", `Every spell ${mj ? "this character has" : "you have"}, level by level, and the list to choose from`, () => gerer("Spells"))]),
-    el("div", { cls: "row" }, btn("Close", "", close)));
+      : [va("Change or learn spells", `Every spell ${mj ? "this character has" : "you have"}, level by level, and the list to choose from`, () => gerer("Spells"))]));
 }
 /** Le bouton My characters de la fiche : la liste, ou la table pour le DM. */
 export const mesPersos = () => { if (ouverte) sortir(); };
@@ -350,7 +349,7 @@ async function ancien() {
   if (builder && main) S.main = main; await enregistrer(); location.reload(); return null;
 }
 const defaireLAncien = () => card({ title: `Undo level ${F.lvl}?`, sub: F.nom, body: [el("p", {}, "The sheet goes back to what it was before this level. Gear, coin and Destiny stay as they are.")],
-  acts: [btn("Keep it", "", close), btn(`Undo level ${F.lvl}`, "ko", async () => { const mot = await ancien(); if (mot) card({ title: "Nothing was changed", sub: F.nom, body: [el("p", {}, mot)], acts: [btn("Close", "", close)] }); })] });
+  acts: [btn("Keep it", "", close), btn(`Undo level ${F.lvl}`, "ko", async () => { const mot = await ancien(); if (mot) card({ title: "Nothing was changed", sub: F.nom, body: [el("p", {}, mot)] }); })] });
 /* Le Cheat est parti (Eric, 28/12) ; ce qu'il avait changé à la main reste appliqué (modifie.js) tant que le DM ne l'efface pas. */
 const effacerLaMain = () => card({ title: "Clear the hand changes?", sub: F.nom, body: [el("p", {}, "Scores, hit points, skills, card or Destiny Score changed by hand with the old Cheat go back to what the character’s document says. Modify this character, in the builder, is where they change now.")],
   acts: [btn("Keep them", "", close), btn("Clear them", "ko", async () => { S.main = null; await enregistrer(); location.reload(); })] });
@@ -359,7 +358,7 @@ const effacerLaMain = () => card({ title: "Clear the hand changes?", sub: F.nom,
 export function carteCampagne() {
   card({ title: vu?.campaign?.title || F.nom, sub: `${vu?.campaign ? `Campaign ${vu.campaign.code}` : vu ? "On its own, in no campaign" : "On this device, in no campaign"}`, body: [vu?.campaign && livres(vu.books || []), voyant(vu?.role === "dm"), el("div", { cls: "ln" }, el("span", {}, "Rolls and spells go to the game log"), el("button", { cls: "btn", role: "switch", "aria-checked": String(S.auto), on: () => { S.auto = !S.auto; carteCampagne(); } }, S.auto ? "On" : "Off")),
       el("p", {}, `Rules: ${F.rules === "srd" ? "SRD" : "Fate’s Hand"}.`, vu?.campaign?.rules && vu.campaign.rules !== (F.rules || "fh") && el("b", {}, " This campaign plays other rules: this character no longer fits it.")), el("p", {}, "Any card can also be sent by hand, with its Send to game log button.", DEMO && " In this demo the log stays in this browser; on the site it is the AboveVTT log of the table.")].filter(Boolean),
-    acts: [DEMO && btn("See the game log", "info", DEMO.voir), lien("Rules", REGLES), btn(vu?.role === "dm" ? "The table" : "My characters", "", sortir), btn("Close", "", close)].filter(Boolean) });
+    acts: [DEMO && btn("See the game log", "info", DEMO.voir), lien("Rules", REGLES), btn(vu?.role === "dm" ? "The table" : "My characters", "", sortir)].filter(Boolean) });
 }
 
 /** Un personnage par l'id de son document : celui du compte, sinon celui que le builder garde dans ce navigateur. */
@@ -409,7 +408,7 @@ export function porte(f) {
   fiche = f; if (APERCU) return void enApercu();
   /* la même fenêtre, une autre fiche : seule l'adresse change, rien ne se rechargerait */
   addEventListener("hashchange", () => { if (lien_()) location.reload(); else if (location.hash === LISTE) { sansAncre(); if (ouverte) sortir(); } });
-  if (DEDANS) addEventListener("message", (e) => { if (e.source === parent && e.origin === location.origin && e.data?.fh === "enclume" && ouverte && $("veil").hidden) enclume(); });
+  if (DEDANS) addEventListener("message", (e) => { if (e.source === parent && e.origin === location.origin && e.data?.fh === "enclume" && ouverte && !occupe()) enclume(); });
   const demande = lien_(); if (location.hash === LISTE) { sansAncre(); reprendra(null); }
   outils.entre = (x) => seConnecter(outils) && outils.entre(x);
   if (demande) { if (!DEDANS) accueil(); addEventListener("focus", relireIci); return void ouvrirParLien(demande); }
@@ -423,7 +422,7 @@ export function porte(f) {
 let peint = "";
 async function relireIci() {
   if (!dehorsEncore()) return;
-  ici = await persosIci(); if (compte()) return void ($("veil").hidden && chezSoi(outils));
+  ici = await persosIci(); if (compte()) return void (!occupe() && chezSoi(outils));
   const t = JSON.stringify([lignes(), ici]);
   if (t === peint || !dehorsEncore() || [...$("accueil").querySelectorAll("input")].some((i) => i.value)) return; // rien de neuf, ou quelqu'un écrit
   if (peint || ici.length) accueil(); peint = t;

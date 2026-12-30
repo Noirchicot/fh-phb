@@ -1,6 +1,6 @@
-/* Les organes communs : fabrique de nœuds, plateau de dés 3D, parchemin. */
+/* Les organes communs : fabrique de nœuds, plateau de dés 3D, cartes et fenêtres. */
 import { createDieHost, mount, rendreLeContexte, rollDurationMs } from "./dice3d.js";
-import { habilleEnParchemin } from "./parchemin.js";
+import { ouvrirCarte, fermerCarte, carteOuverte, faitsDe, retient } from "./carte.js";
 
 export const $ = (i) => document.getElementById(i);
 export const el = (tag, attrs = {}, ...kids) => {
@@ -66,27 +66,46 @@ export function dehors(ouvert, garde, ferme) {
   document.addEventListener("click", (e) => { if (t && e.timeStamp - t < 700) { e.stopPropagation(); e.preventDefault(); } t = 0; }, true);
 }
 
-/* ── le parchemin ── */
-let back = null;
+/* ── les cartes et les fenêtres ──
+   Eric, 30/12, 02:33 : « Parfait je valide tu peux peupler tout le site web avec ces fiches ». Ce qui se lit (une arme, un sort, un don…)
+   est une carte : un modèle, dessiné par carte.js. Ce qui se demande ou se règle est une fenêtre, dans le même habit, sans emblème ni
+   grille. Pas de bouton Close (01:14, « on a la croix » ; 01:15, « cliquer en dehors ferme aussi ») : Cancel, Keep ou OK restent, ce sont des réponses. */
+const COUCHE = 40; // celle de .veil : le résultat d'un dé (50) et ses options (45) se voient par-dessus la carte
+let back = null, lue = null;
+const CROIX = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(s.namespaceURI, "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", "M6 6L18 18M6 18L18 6"); s.append(p); return s; };
+/** Une fenêtre ou une carte est ouverte. */
+export const occupe = () => !$("veil").hidden || carteOuverte();
+const range_ = () => { if ($("veil").hidden) return; $("veil").hidden = true; back?.focus?.({ preventScroll: true }); };
 export function open(...kids) {
+  fermerCarte();
   const pop = $("pop"), first = $("veil").hidden;
   if (first) back = document.activeElement;
-  pop.replaceChildren(habilleEnParchemin(pop, () => 10), ...kids.flat().filter(Boolean));
+  pop.replaceChildren(el("button", { cls: "fc-x", type: "button", "aria-label": "Close", on: close }, CROIX()), ...kids.flat().filter(Boolean));
+  for (const r of pop.querySelectorAll(":scope > .row, :scope > form > .row")) { r.classList.add("fc-actes"); if (!r.childNodes.length) r.remove(); }
   $("veil").hidden = false;
   if (first) pop.focus({ preventScroll: true });
 }
-export function close() { $("veil").hidden = true; back?.focus?.({ preventScroll: true }); }
+export function close() { fermerCarte(); range_(); }
+retient($("veil"));
 $("veil").addEventListener("click", (e) => { if (e.target === $("veil")) close(); });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("veil").hidden) close(); });
 export const prose = (t) => t.split(/\n+/).map((p) => {
   const m = p.match(/^([A-Z][^.]{2,44}\.) (.+)$/s);
   return m && !/^(You|The|When|Once|In|As|While|If|On|A|An) /.test(m[1]) ? el("p", {}, el("b", {}, m[1]), " ", m[2]) : el("p", {}, p);
 });
-/** Une carte : image, titre, sous-titre, corps, boutons. `log` : elle peut partir au journal, telle quelle (true) ou dans la forme donnée. */
-export function card({ img, ink, tall, title, sub, facts, body, acts, log }) {
-  if (log) acts = [...(acts || []).slice(0, -1), journal.bouton(log === true ? { title, sub, facts, body } : log), ...(acts || []).slice(-1)];
+/** Un modèle de carte, dit au journal de la table : ses faits connus, son texte sans la mise en forme. */
+export const plisDe = (m) => ({ title: m.name, sub: [m.kind, m.sub].filter(Boolean).join(", "), facts: faitsDe(m).filter(([, v]) => v !== "—"), text: (m.body || []).join("\n\n").replace(/\*\*/g, ""), foot: m.src === "SRD" ? "Text from the SRD 5.2 (CC-BY-4.0)." : m.srcNom || m.src || "" });
+/** Une carte (`m`, un modèle de modeles.js, et ce que la page y ajoute : `avant` et `apres` son texte, `pied` au-dessus des boutons), ou, sans
+    `m`, une fenêtre : image, titre, sous-titre, corps, boutons. `log` : elle peut partir au journal, telle quelle (true) ou dans la forme donnée. */
+export function card({ m, avant, apres, pied, img, ink, tall, title, sub, facts, body, acts, log }) {
+  acts = (acts || []).filter(Boolean); if (log) acts.push(journal.bouton(log === true ? (m ? plisDe(m) : { title, sub, facts, body }) : log));
+  if (m) {
+    /* la même carte redessinée (un autre rang de sort, « Equipped ») garde sa place dans le texte */
+    const y = carteOuverte() && lue?.nom === m.name ? lue.c.place : 0;
+    range_(); lue = { nom: m.name, c: ouvrirCarte(m, { actes: acts, avant, apres, pied, couche: COUCHE }) }; if (y) lue.c.place = y; return lue.c;
+  }
   open(ink && encre(ink, "enc art"), img && el("img", { cls: "art" + (tall ? " tall" : ""), src: img, alt: "" }), el("h3", {}, title), sub && el("div", { cls: "st" }, sub),
     facts && el("div", { cls: "facts" }, facts.map(([k, v]) => el("div", {}, el("span", {}, k), " ", el("b", {}, v)))),
-    el("hr"), body && el("div", { cls: "long" }, body), acts && el("div", { cls: "row" }, acts));
+    el("hr"), body && el("div", { cls: "long" }, body), el("div", { cls: "row" }, acts));
 }
 export const btn = (label, cls, on, disabled) => el("button", { type: "button", cls: "btn " + cls, on, disabled }, label);

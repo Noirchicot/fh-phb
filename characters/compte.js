@@ -5,7 +5,7 @@
    13:43 : « le DM décide du nom du joueur et du code perso ».
    Une porte, deux maisons : le joueur trouve ses personnages, le DM trouve la table. Qui a droit à quoi, c'est le serveur
    qui le sait (comptes.js) : chaque geste lui est envoyé, et l'écran se repeint de ce qu'il répond. */
-import { $, el, open, close, btn, card } from "./ui.js";
+import { $, el, open, close, btn, card, occupe } from "./ui.js";
 import { appel } from "./transport.js";
 import { sure } from "./portrait.js";
 import { compte, connecte, deconnecte } from "./carnet.js";
@@ -51,7 +51,7 @@ export async function chezSoi(outils) {
   o = outils; outils.entre = entre;
   if (chez) peins(outils.faute); else $("accueil").replaceChildren(o.tete(compte().role === "dm" ? "The table" : "My characters", "Opening…"));
   const r = await demande("GET", ""); if (!compte() || !o.peint()) return;
-  if (r.ok) { chez = r.body; return $("veil").hidden && peins(outils.faute); }
+  if (r.ok) { chez = r.body; return !occupe() && peins(outils.faute); }
   if (r.status === 401) { chez = null; deconnecte(); return o.accueil("", "Your name or your code has changed. Ask your DM for the new one."); }
   $("accueil").replaceChildren(o.tete(compte().role === "dm" ? "The table" : "My characters", `Signed in as ${compte().player}`), el("div", { cls: "p rejoindre" }, el("p", { cls: "faute", role: "alert" }, r.body.error), el("div", { cls: "champs" }, btn("Try again", "ok", () => chezSoi(o)))), ...lesIci());
 }
@@ -113,7 +113,7 @@ function reglages(s, faute = "") {
     siens.length > 0 && [el("h4", {}, "Books"), choix(siens.map((b) => [b.id, courtDe(b)]), (v) => s.books.includes(v), (v) => livreDe(s, siens, v))],
     mj && [el("h4", {}, "Belongs to"), choix([...chez.players.map((p) => [p.id, p.name]), [null, "No player"]], (v) => v === s.player, (v) => v !== s.player && place({ player: v }))],
     el("p", { cls: "aide" }, mj ? "The sheet moves as it is: hit points, gear and levels follow. Its player joins the campaign with it." : "The sheet moves as it is: hit points, gear and levels follow. A campaign brings its books; on its own, it has no party bag and no game log."),
-    el("div", { cls: "row" }, btn("Open", "ok", () => { close(); o.ouvre(s.id); }), btn("Duplicate", "", () => double(s)), btn("Delete", "ko", () => efface(s)), btn("Close", "", close)));
+    el("div", { cls: "row" }, btn("Open", "ok", () => { close(); o.ouvre(s.id); }), btn("Duplicate", "", () => double(s)), btn("Delete", "ko", () => efface(s))));
 }
 /* un livre pris ou rendu : la fenêtre reste ouverte, on en choisit souvent deux */
 async function livreDe(s, siens, v) {

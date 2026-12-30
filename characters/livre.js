@@ -4,7 +4,8 @@
    Une page par campagne, la même pour tous : le joueur demande une ligne, le DM la lit, la corrige s'il faut, et l'ouvre. Ouverte,
    elle se lit et se prend comme celle de n'importe quel livre, sur la fiche et dans le builder ; c'est le serveur qui la sert.
    Rien n'entre sans dire d'où il vient, même « I do not know ». */
-import { btn, card, close, el, open, prose } from "./ui.js";
+import { btn, card, close, el, open } from "./ui.js";
+import { modeleDe } from "./modeles.js";
 import { CONNUES, codeDe, deLOrigine, legende, mot, parOrdre, phrase } from "./sources.js";
 
 const ECOLES = ["Abjuration", "Conjuration", "Divination", "Enchantment", "Evocation", "Illusion", "Necromancy", "Transmutation"], CLASSES = ["Artificer", "Bard", "Cleric", "Druid", "Paladin", "Ranger", "Sorcerer", "Warlock", "Wizard"];
@@ -48,17 +49,13 @@ async function ecrit(method, id, body, rate) {
 }
 
 /* ── lire une ligne ── */
-const deLaLigne = (d) => [d.damage?.[0] && `${d.damage[0].dice} ${d.damage[0].types.join(" or ")}`, d.healing && `${d.healing.dice}${d.healing.modifier ? " + modifier" : ""} healing`, d.extra && `${d.extra.dice} ${d.extra.what}`].filter(Boolean).join(", ");
 async function lire(l) {
   let d = l.data;
   if (!d) { const id = `campaign-${c.code.toLowerCase()}`, r = await x.demande("GET", `/books/${id}/${encodeURIComponent(l.line)}`); if (!r.ok) return peins(r.body.error); d = { ...r.body.data, description: r.body.data.description.replace(/\n\nOrigin[^\n]*$/, "") }; }
-  const sort = l.kind === "spell", espece = l.kind === "species", mien = x.mj || l.state === "asked";
-  card({ title: l.name, sub: sort ? `${quoi(l)}, ${d.school_key}${d.ritual ? ", ritual" : ""}` : quoi(l),
-    facts: sort ? [["Casting Time", d.casting_time], ["Range", d.range], ["Components", d.components], ["Duration", d.duration], (d.save_ability || d.cast_type) && ["Attack/Save", [d.cast_type === "attack" && "Spell attack", d.save_ability && `${CARACS[d.save_ability]} save`].filter(Boolean).join(", ")], deLaLigne(d) && ["Dice", deLaLigne(d) + (d.higher ? `, +${d.higher} per higher slot` : "")], ["Classes", d.class_keys.join(", ")]].filter(Boolean)
-      : espece ? [["Size", d.size], ["Speed", d.speed], d.senses?.[0] && ["Darkvision", `${d.senses[0].range_ft} feet`], d.resistances && ["Resistance", d.resistances.map(grand).join(", ")]].filter(Boolean)
-      : [d.prerequisite && ["Prerequisite", d.prerequisite], d.ability_increase && ["Raises", d.ability_increase.from.map((a) => CARACS[a]).join(" or ") + " by 1"]].filter(Boolean),
-    body: [...prose([d.description || "Its text is not written yet.", ...(d.traits || []).map((t) => `${t.name}. ${t.text}`)].join("\n\n")), el("p", { cls: "origine" }, l.origin.code !== "?" && el("b", {}, "Origin. "), phrase(deLOrigine(l.origin)))],
-    acts: [x.mj && l.state === "asked" && btn("Accept", "ok", () => ecrit("PUT", l.id, {})), mien && !espece && btn("Change", "", () => ecrire(l.kind, l, enBrouillon(l, d))), mien && btn(x.mj ? (l.state === "asked" ? "Refuse" : "Remove") : "Take back", "ko", () => (l.state === "open" ? retire(l) : ecrit("DELETE", l.id))), btn("Close", "", close)].filter(Boolean) });
+  const espece = l.kind === "species", mien = x.mj || l.state === "asked", o = deLOrigine(l.origin), connue = l.origin.code !== "?";
+  const m = modeleDe(l.kind, { nom: l.name, src: connue ? mot(o) : "", srcNom: connue ? legende(o) : undefined, ligne: d, x: d.description || "Its text is not written yet." });
+  card({ m, apres: [d.higher && el("p", {}, el("b", {}, "Higher slots."), ` +${d.higher} ${d.higher > 1 ? "dice" : "die"} for each slot level above ${d.level}.`), (o.page || !connue) && el("p", { cls: "origine" }, connue && el("b", {}, "Origin."), ` ${phrase(o)}${connue ? "." : ""}`)].filter(Boolean),
+    acts: [x.mj && l.state === "asked" && btn("Accept", "ok", () => ecrit("PUT", l.id, {})), mien && !espece && btn("Change", "", () => ecrire(l.kind, l, enBrouillon(l, d))), mien && btn(x.mj ? (l.state === "asked" ? "Refuse" : "Remove") : "Take back", "ko", () => (l.state === "open" ? retire(l) : ecrit("DELETE", l.id)))].filter(Boolean) });
 }
 const retire = (l) => card({ title: `Remove ${l.name}?`, sub: quoi(l), body: [el("p", {}, "Nobody can take it any more. A character who already has it keeps its name, and the text it had when it was taken.")], acts: [btn("Keep", "", () => lire(l)), btn("Remove", "ko", () => ecrit("DELETE", l.id))] });
 

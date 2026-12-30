@@ -67,7 +67,7 @@ export function tally() {
   const tout = async () => { if (!payer(total)) return; close(); for (const l of G.tally.filter((l) => prixNeuf(l.nom) != null)) await livrer(l.nom, l.qte, "backpack"); G.tally = G.tally.filter((l) => prixNeuf(l.nom) == null); change(); annoncerLEcart(-total); };
   card({ title: "Tally", sub: G.tally.length ? `${direPrix(total)} in all` : "Your shopping list is empty", body: [...G.tally.map((l) => el("div", { cls: "ln qt" }, el("span", {}, l.nom, el("small", {}, prixNeuf(l.nom) == null ? " no known price" : ` ${direPrix(prixNeuf(l.nom))}`)), el("button", { cls: "tch", "aria-label": `One less ${l.nom}`, on: () => { if (--l.qte < 1) G.tally.splice(G.tally.indexOf(l), 1); ctx.repeindre(); tally(); } }, "−"), el("b", {}, String(l.qte)), el("button", { cls: "tch", "aria-label": `One more ${l.nom}`, on: () => { l.qte++; tally(); } }, "+"))),
     !G.tally.length && el("p", {}, "Choose Tally as the destination and press Send: items wait here, then you pay for everything at once."), G.tally.length > 0 && !peut(total) && el("p", {}, "Not enough coin in the purse."), sans > 0 && el("p", {}, "Items without a known price stay on the list: agree on them with the DM.")].filter(Boolean),
-    acts: [G.tally.length > 0 && btn("Buy it all", "ok", tout, !total || !peut(total)), G.tally.length > 0 && btn("Clear the list", "", () => { G.tally = []; ctx.repeindre(); tally(); }), btn("Close", "", close)].filter(Boolean) });
+    acts: [G.tally.length > 0 && btn("Buy it all", "ok", tout, !total || !peut(total)), G.tally.length > 0 && btn("Clear the list", "", () => { G.tally = []; ctx.repeindre(); tally(); })].filter(Boolean) });
 }
 
 export function ecranWares(porte, { lune, acheterIci }) {

@@ -38,13 +38,13 @@ function fiche(k) {
   const o = at(k), c = carteObjet(o), change = (m) => { o[m] = !o[m]; bouge(); fiche(k); };
   const flip = (m) => el("button", { cls: "tg", "aria-pressed": String(Boolean(o[m])), on: () => (m === "attuned" && !o.attuned && harmonises() > 2 ? card({ title: "Three at most", sub: "Attunement", body: [el("p", {}, "You are already attuned to three magic items. End one of them first; a new bond takes a Short Rest.")], acts: [btn("OK", "ok", () => fiche(k))] }) : change(m)) }, { equipped: "Equipped", attuned: "Attuned", locked: "Locked" }[m]);
   const b = motBoire(o), dort = !o.attuned && (fait(o).at || ailleurs({ ...o, attuned: true })?.at);
-  carte({ ...c, body: [...c.body, dort && el("p", {}, el("b", {}, "Asleep."), " This item gives nothing until you attune to it, over a Short Rest."), el("div", { cls: "tgs" }, ["equipped", "attuned", "locked"].map(flip))].filter(Boolean) },
+  carte({ ...c, avant: [dort && el("p", {}, el("b", {}, "Asleep."), " This item gives nothing until you attune to it, over a Short Rest."), ...c.avant].filter(Boolean), pied: [...c.pied, el("div", { cls: "tgs" }, ["equipped", "attuned", "locked"].map(flip))] },
     b && btn(b, "ok", () => { if (o.qte > 1) o.qte--; else put(k, null); boire({ ...o, qte: 2 }, bouge); }), !o.locked && btn("Take it off", "", () => { put(k, null); ranger(o); close(); bouge(); }));
 }
 function recap() {
   const l = ORGANES.filter((o) => o.sorte === "jeton" && G.boites[CLEF[o.nom]]);
   open(el("h3", {}, "Gear"), el("div", { cls: "st" }, `Armor Class ${F.ac}, ${total()} gp in the purse`), el("hr"), el("div", { cls: "long" }, l.map((o) => el("div", { cls: "ln" }, el("span", {}, o.nom), el("b", {}, G.boites[CLEF[o.nom]].nom))), el("div", { cls: "ln" }, el("span", {}, "BACKPACK"), el("b", {}, G.sacs.backpack.map((o) => o.nom + (o.qte > 1 ? ` ×${o.qte}` : "")).join(", ") || "Empty")), F.gear?.note && el("p", {}, F.gear.note)),
-    el("div", { cls: "row" }, btn("Done", "ok", close)));
+    el("div", { cls: "row" }, btn("OK", "ok", close)));
 }
 const boutonAide = (page) => el("button", { cls: "aide", "aria-label": "Guide", on: () => aide(page) }, "?");
 function aide(page = "gear") {

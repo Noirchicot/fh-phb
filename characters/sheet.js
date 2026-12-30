@@ -8,7 +8,8 @@ import SORTS from "./sorts.js";
 import { F, S, mods, uses, spent, ouvre, malus } from "./etat.js";
 import { D, initDestiny, paintDestiny, restDestiny, restCourt, twiceBorn, parRepos, vibrate } from "./destiny.js";
 import { gearScreen, paintGear } from "./gear.js";
-import { G, initGear } from "./coffre.js";
+import { G, initGear, boutique } from "./coffre.js";
+import { modeleObjet, modeleFrappe, modeleAction } from "./cartes-fiche.js";
 import { initHP, fermer } from "./hitpoints.js";
 import { porte, carteCampagne, gardePortrait, enclume, mesPersos, gererLesSorts } from "./campagne.js";
 import { initDice, fermer as fermerDes } from "./dice.js";
@@ -16,7 +17,7 @@ import { initInspiration, jet } from "./inspiration.js";
 import { d20, damage, fmt, num, dit, token, optTest, optAttaque, optDegats, office, enMots } from "./jets.js";
 import { avec } from "./menu.js";
 import { NOMS, AB, groupesDe } from "./calcul.js";
-import { pageSorts } from "./page-sorts.js";
+import { pageSorts, carteSort } from "./page-sorts.js";
 import { brancher, pageTraits, liste, parAction, opportunite, tous } from "./page-traits.js";
 import { choisir, sure } from "./portrait.js";
 import { bandeau, brancherCiel, aube, veilleur } from "./ciel.js";
@@ -36,17 +37,20 @@ const dot = (t) => el("span", { cls: "rd", "data-t": t || "0", role: "img", "ari
 /* ══ LES PARCHEMINS ════════════════════════════════════════════════════════ */
 /* la Rage ajoute 2 aux dégâts des attaques de Force, puis 3 et 4 avec les niveaux */
 const enrage = () => F.rage || 2, rage = (a, d) => (S.rage && a.str ? [d[0], d[1], d[2] + enrage()] : d), plat = (a) => a.flat + (S.rage && a.str ? enrage() : 0);
-function weaponCard(a) {
-  const jet = (mot, cls, f, opt) => avec(btn(mot, cls, () => { close(); f(); }), opt), dm = (a.dmg || []).map((d) => rage(a, d));
-  return { ink: a.ink, title: a.name, sub: a.sub, facts: [[a.spell ? "Range" : a.rs === "Reach" ? "Reach" : "Range", a.rs.startsWith("Thrown") || a.rs.startsWith("Long") ? `${a.rg} ${a.rs}` : a.rg], ["Hit", sg(a.hit)], ["Damage", (a.dmg ? dm.map(fmt).join(" or ") : plat(a)) + " " + a.type + office(a).map((e) => ` ${enMots(e)}`).join("")]], log: true,
-    body: [...(a.spell ? prose(SORTS[a.name].x) : a.rules ? a.rules.map((r) => el("p", {}, el("b", {}, r + "."), " ", TRAITS[r].x)) : prose(SRD.unarmed)), ...(a.plus || []).map((r) => el("p", {}, el("b", {}, r + "."), " ", TRAITS[r].x)),
-      ...(a.en || []).map((e) => el("p", {}, el("b", {}, e.de + "."), ` ${enMots(e)} damage${e.quand ? " " + e.quand : ""}. ${e.office ? "Rolled with the damage; hold a damage box to leave it out." : "Hold a damage box to add it."}`)),
-      a.heavy && el("p", {}, el("b", {}, "Great Weapon Master."), ` On your turn, each hit deals +${a.heavy} damage. Hold a damage box to add it.`), S.rage && a.str && el("p", {}, el("b", {}, "Rage."), ` +${enrage()} damage, counted above.`)].filter(Boolean),
-    acts: [jet("Attack", "info", () => d20(a.name, a.hit), () => optAttaque(a)), ...dm.map((d, i) => jet((dm.length > 1 ? (i ? "Two hands " : "One hand ") + fmt(d) : "Damage " + fmt(d)) + (office(a).length ? "+" : ""), "ko", () => damage(a.name, d, "damage", a.gwf ? 3 : 0, office(a)), () => optDegats(a.name, d, a))), btn("Close", "", close)] };
+/** La carte d'une attaque : l'arme telle que les règles la décrivent, et les jets du personnage dans ses boutons. `o` : l'objet, quand il est à lui. */
+function weaponCard(a, o) {
+  const jet = (mot, cls, f, opt) => avec(btn(mot, cls, () => { close(); f(); }), opt), dm = (a.dmg || []).map((d) => rage(a, d)), dit = (nom, x) => el("p", {}, el("b", {}, nom + "."), ` ${x}`);
+  return { m: a.rules ? modeleObjet({ nom: a.name, qte: 1, attuned: porte_(a.name)?.attuned, ...o }, { attaque: a }) : modeleFrappe(a, a.dmg ? dm.map(fmt).join(" or ") : plat(a)), log: true,
+    apres: [...(a.plus || []).map((r) => dit(r, TRAITS[r].x)), ...(a.en || []).map((e) => dit(e.de, `${enMots(e)} damage${e.quand ? " " + e.quand : ""}. ${e.office ? "Rolled with the damage; hold a damage box to leave it out." : "Hold a damage box to add it."}`)),
+      a.heavy && dit("Great Weapon Master", `On your turn, each hit deals +${a.heavy} damage. Hold a damage box to add it.`), S.rage && a.str && dit("Rage", `+${enrage()} damage, counted in the damage button.`)].filter(Boolean),
+    acts: [jet(`Attack ${sg(a.hit)}`, "info", () => d20(a.name, a.hit), () => optAttaque(a)), ...dm.map((d, i) => jet((dm.length > 1 ? (i ? "Two hands " : "One hand ") : "Damage ") + fmt(d) + (office(a).length ? "+" : ""), "ko", () => damage(a.name, d, "damage", a.gwf ? 3 : 0, office(a)), () => optDegats(a.name, d, a))), !dm.length && jet(`Damage ${plat(a)}`, "ko", () => show(a.name, a.type + " damage", plat(a), []))].filter(Boolean) };
 }
+const porte_ = (nom) => Object.values(G.boites).find((o) => o?.nom === nom);
+/* un sort qui attaque garde sa carte de sort ; le prix et le poids d'une arme se lisent dans la boutique, qu'on charge une fois */
+const carteAttaque = (a) => { if (a.spell && F.spells && SORTS[a.name]) return carteSort(a.name); const f = () => card(weaponCard(a)); boutique().then(f, f); };
 function action(n) {
   const us = (k) => SRD.unarmed.split(/\n+/).find((p) => p.startsWith(k + ".")).slice(k.length + 2), u = n === "Grapple" || n === "Shove";
-  card({ title: n, sub: u ? "Unarmed Strike option" : "Action", body: prose(n === "Improvise" ? "Anything the other actions don’t cover. Describe what you try; your GM says whether it can work and what to roll." : u ? us(n) : SRD.actions[n]), log: true, acts: [btn("Close", "", close)] });
+  card({ m: modeleAction(n, n === "Improvise" ? "Anything the other actions don’t cover. Describe what you try; your GM says whether it can work and what to roll." : u ? us(n) : SRD.actions[n], u ? "Unarmed Strike option" : ""), log: true });
 }
 /* le barème maison, chapitre Fate's Hand 5.1 */
 const FATIGUE = "Each level gives −1 to every d20 test: ability checks, attacks and saving throws. That is the whole penalty in Fate’s Hand.\n\nLevel 6 is death.\n\nA Long Rest removes one level. Once per Long Rest, a Short Rest removes one more.";
@@ -59,7 +63,7 @@ function conditions() {
       return el("button", { "aria-pressed": String(on), on: () => { if (ex) S.exh = (S.exh + 1) % 7; else S.cond = on ? S.cond.filter((c) => c !== n) : [...S.cond, n]; shown = n; paint(); conditions(); } }, ex && S.exh ? `Exhaustion ${S.exh}` : n);
     })), shown && el("div", { cls: "long", style: "max-height:24vh;margin-top:12px" }, el("p", {}, el("b", {}, shown)), shown === "Exhaustion" ? prose(epuise()) : prose(SRD.conditions[shown]).slice(1)),
     S.conc && el("div", { cls: "ln" }, el("span", {}, `Concentrating on ${S.conc}`), btn("End it", "", () => { S.conc = null; paint(); page(); conditions(); })),
-    el("div", { cls: "row" }, shown && journal.bouton({ title: shown === "Exhaustion" && S.exh ? `Exhaustion ${S.exh}` : shown, sub: "Condition", body: prose(shown === "Exhaustion" ? epuise() : SRD.conditions[shown]) }), btn("Close", "", close)));
+    el("div", { cls: "row" }, shown && journal.bouton({ title: shown === "Exhaustion" && S.exh ? `Exhaustion ${S.exh}` : shown, sub: "Condition", body: prose(shown === "Exhaustion" ? epuise() : SRD.conditions[shown]) })));
 }
 const PAS = "ready", PLUS = "used until a Long Rest";
 /* ce que chaque repos rend : les compteurs disent eux-mêmes combien (sr), l'emplacement du Pacte revient entier */
@@ -129,17 +133,17 @@ function reservesCard() {
   const m = F.mag, l = (nom, ...k) => el("div", {}, el("span", {}, nom), ...k), de = (r) => (r.max < 5 ? pips(r.max, spent(r.k), (v) => { S.used[r.k] = v; reservesCard(); }, r.n) : [el("b", {}, `${r.max - spent(r.k)}/${r.max}`), el("button", { cls: "tch", "aria-label": `Spend one of ${r.n}`, on: () => { S.used[r.k] = Math.min(r.max, spent(r.k) + 1); page(); reservesCard(); } }, "−"), el("button", { cls: "tch", "aria-label": `Give back one of ${r.n}`, on: () => { S.used[r.k] = Math.max(0, spent(r.k) - 1); page(); reservesCard(); } }, "+")]);
   open(el("h3", {}, m ? "Spells and uses" : "Limited uses"), el("div", { cls: "st" }, "Tap a diamond to spend it or give it back"), el("hr"),
     el("div", { cls: "slots long" }, m && m.slots.map((n, i) => l(`Level ${i + 1} slots`, pips(n, S.slots[i], (v) => { S.slots[i] = v; reservesCard(); }, `Level ${i + 1} slot`))), m?.pact && l(m.pactLong ? "Rigged slots" : "Pact slots", pips(m.pact, S.pact, (v) => { S.pact = v; reservesCard(); }, m.pactLong ? "Rigged slot" : "Pact slot")), F.res.map((r) => l(r.dawn ? `${r.n}, ${r.dawn}` : r.n, de(r)))),
-    el("div", { cls: "row" }, m && btn(`Spell attack ${sg(m.hit)}`, "info", () => { close(); d20("Spell attack", m.hit); }), btn("Close", "", close)));
+    el("div", { cls: "row" }, m && btn(`Spell attack ${sg(m.hit)}`, "info", () => { close(); d20("Spell attack", m.hit); })));
 }
 $("res").onclick = reservesCard;
 
 /* ══ LES AUTRES PAGES ══════════════════════════════════════════════════════ */
 const attack = (a) => { const dm = a.dmg?.map((d) => rage(a, d)); return avec(el("div", { cls: "at" },
-  el("button", { cls: "ic", "aria-label": a.name + " details", on: () => card(weaponCard(a)) }, encre("ico-" + a.ico)),
-  el("button", { cls: "nm", on: () => card(weaponCard(a)) }, a.magic || a.spell ? el(a.magic ? "em" : "i", {}, a.name + (a.magic ? "*" : "")) : a.name, el("small", {}, a.notes)),
+  el("button", { cls: "ic", "aria-label": a.name + " details", on: () => carteAttaque(a) }, encre("ico-" + a.ico)),
+  el("button", { cls: "nm", on: () => carteAttaque(a) }, a.magic || a.spell ? el(a.magic ? "em" : "i", {}, a.name + (a.magic ? "*" : "")) : a.name, el("small", {}, a.notes)),
   el("div", { cls: "rg" }, a.rg, el("small", {}, a.rs)), token(a.name, a.hit, { options: () => optAttaque(a) }),
   el("div", { cls: "dm" }, dm ? dm.map((d, i) => avec(el("button", { cls: "r" + (i ? " alt" : ""), "aria-label": `Roll ${fmt(d)} ${a.type} damage${office(a).map((e) => ` ${enMots(e)}`).join("")}`, title: (i ? "Two hands" : a.type) + office(a).map((e) => ` ${enMots(e)}`).join(""), on: () => damage(a.name, d, "damage", a.gwf ? 3 : 0, office(a)) }, el("span", {}, fmt(d) + (office(a).length ? "+" : "")), !i && glyph(a.type)), () => optDegats(a.name, d, a)))
-    : el("button", { cls: "r", "aria-label": `${plat(a)} ${a.type} damage`, title: a.type, on: () => show(a.name, a.type + " damage", plat(a), []) }, String(plat(a)), glyph(a.type)))), () => card(weaponCard(a))); };
+    : el("button", { cls: "r", "aria-label": `${plat(a)} ${a.type} damage`, title: a.type, on: () => show(a.name, a.type + " damage", plat(a), []) }, String(plat(a)), glyph(a.type)))), () => carteAttaque(a)); };
 const pips = (n, spent, set, what) => Array.from({ length: n }, (_, i) => el("button", { cls: "pip", "aria-pressed": String(i >= n - spent), "aria-label": `${what} ${i + 1}, ${i >= n - spent ? "spent" : "ready"}`, on: () => { set(i >= n - spent ? spent - 1 : spent + 1); page(); } }));
 const PAGES = {
   Spells: () => pageSorts({ glyph, pips, redessiner, gerer: gererLesSorts }),
@@ -252,11 +256,11 @@ const chiffres = () => { identite(); caracs(); skills(); reserves(); paint(); };
 /** D'où vient la classe d'armure, terme par terme. */
 /* Ce que les objets portés ajoutent à la marche : vol, nage, escalade, et ce qu'ils font voir (calcul.js, `aussi`). */
 function carteVitesses() {
-  card({ title: `Speed ${$("speed").textContent} ft.`, sub: "And what your items add", log: true, body: [el("div", { cls: "ln" }, el("span", {}, "Walking"), el("b", {}, `${$("speed").textContent} ft.`)), ...(F.aussi || []).map(([mot, v, de]) => el("div", { cls: "ln" }, el("span", {}, `${mot}, ${de}`), el("b", {}, v)))], acts: [btn("Close", "", close)] });
+  card({ title: `Speed ${$("speed").textContent} ft.`, sub: "And what your items add", log: true, body: [el("div", { cls: "ln" }, el("span", {}, "Walking"), el("b", {}, `${$("speed").textContent} ft.`)), ...(F.aussi || []).map(([mot, v, de]) => el("div", { cls: "ln" }, el("span", {}, `${mot}, ${de}`), el("b", {}, v)))] });
 }
 function carteArmure() {
   card({ title: `Armor Class ${F.ac}`, sub: "What you wear, counted now", log: true, body: [...F.detail.map(([n, v], i) => el("div", { cls: "ln" }, el("span", {}, n), el("b", {}, i ? sg(v) : String(v)))), ...F.alertes.map((a) => el("p", {}, a))],
-    acts: [btn("Open Gear", "ok", () => { close(); S[dbl ? "side" : "tab"] = TABS.indexOf("Gear"); arrange(); }), btn("Close", "", close)] });
+    acts: [btn("Open Gear", "ok", () => { close(); S[dbl ? "side" : "tab"] = TABS.indexOf("Gear"); arrange(); })] });
 }
 /* Avec l'Avantage (War Caster, Eldritch Mind) : deux d20, le plus haut compte. */
 function concentration(dc) {
@@ -276,7 +280,7 @@ function portrait() {
   open(el("div", { cls: "tableau" }, g ? el("img", { src: g, alt: `Portrait of ${F.nom}` }) : initiale()), el("h3", {}, F.nom), el("div", { cls: "st" }, `${F.esp}, ${metier()}`),
     el("div", { cls: "tons", role: "group", "aria-label": "Frame colour" }, el("span", {}, "Frame colour"), fhTon.liste.map((t) => el("button", { style: "--t:" + fhTon.couleur(t), title: t, "aria-label": t, "aria-pressed": String(t === fhTon.get()), on: () => { fhTon.set(t); S.ton = t; portrait(); } }))),
     el("div", { cls: "row" }, btn(g ? "Change the portrait" : "Add a portrait", "ok", () => choisir(async (p, leger) => { const pris = await gardePortrait(p, leger); if (!pris) return false; F.portrait = pris; identite(); return true; }, portrait)),
-      journal.bouton({ kind: "power", title: F.nom, sub: `${F.esp}, ${metier()}, level ${F.lvl}`, facts: [["Armor Class", F.ac], ["Hit Points", `${S.hp}/${F.max}`]], text: "", img: g }), btn("Close", "", close)));
+      journal.bouton({ kind: "power", title: F.nom, sub: `${F.esp}, ${metier()}, level ${F.lvl}`, facts: [["Armor Class", F.ac], ["Hit Points", `${S.hp}/${F.max}`]], text: "", img: g })));
 }
 function identite() {
   const f = facePetit(); $("face").setAttribute("aria-label", `${F.nom}, open the portrait`); $("face").replaceChildren(f ? el("img", { src: f, alt: "" }) : initiale());
