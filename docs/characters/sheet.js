@@ -32,7 +32,11 @@ const groupe = (i) => (GROUPES()[i][1] ? GROUPES()[i][1].map(skill) : F.tools);
 const GLYPH = { slashing: "M4 20C10 16 16 10 20 3M3 13C7 11 11 7 13 3M11 21c4-2 8-6 10-10", bludgeoning: "M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8M12 10.2a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 0 0 0-3.6", piercing: "M3 21L20 4M20 4l-7 2M20 4l-2 7M4 15l5 5", radiant: "M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" };
 const glyph = (t) => glyphe(GLYPH[t] || GLYPH.radiant), glyphe = (d) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(s.namespaceURI, "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", d); s.append(p); return s; };
 
-const dot = (t) => el("span", { cls: "rd", "data-t": t || "0", role: "img", "aria-label": t === "½" ? "Half proficiency" : t === "2" ? "Expertise" : t ? "Proficient" : "Not proficient" });
+/* `lune` : les rangs de Fate's Hand, dessinés par Eric (28/12) en phases de lune : croissant Novice, lune gibbeuse Adept, pleine lune
+   Expert ; « le pointillé de l'absence de skill » reste (gestion.css les montre déjà ainsi dans Manage). Une sauvegarde, une ligne
+   « Trained » et une fiche au SRD gardent les marques de D&D : là, on maîtrise ou non. */
+const LUNES = { "½": "Novice", "1": "Adept", "2": "Expert" };
+const dot = (t, lune = false) => el("span", { cls: lune ? "rd rg-fh" : "rd", "data-t": t || "0", role: "img", "aria-label": lune ? LUNES[t] || "Untrained" : t === "½" ? "Half proficiency" : t === "2" ? "Expertise" : t ? "Proficient" : "Not proficient" });
 
 /* ══ LES PARCHEMINS ════════════════════════════════════════════════════════ */
 /* la Rage ajoute 2 aux dégâts des attaques de Force, puis 3 et 4 avec les niveaux */
@@ -108,7 +112,7 @@ function caracs() {
 }
 
 const skillRow = ([n, ab, m, t]) => m == null ? el("div", { cls: "sk tr on" }, dot("1"), el("span", { cls: "n", title: n }, n), el("em", {}, "Trained"))
-  : avec(el("button", { cls: "sk" + (t ? " on" : "") + (F.skAv?.[n] ? " av" : ""), "aria-label": `Roll ${n}, ${dit(m)}${avSur(n) ? `, Advantage with ${avSur(n)}` : ""}`, on: () => d20(n, m, avSur(n) ? `, Advantage with ${avSur(n)}: hold to roll it` : "") }, dot(t), el("small", {}, ab), el("span", { cls: n.length > 20 ? "n lg" : "n" }, n, F.skAv?.[n] ? el("i", { cls: "avm", "aria-hidden": "true", title: `Advantage with ${avSur(n)}` }, "A") : null), el("span", { cls: "r" }, num(m))), () => optTest(n, m, F.skAv?.[n] ? [{ mot: `${F.skAv[n][0]}, Advantage`, pente: 1, actif: !F.skAv[n][1] }] : []));
+  : avec(el("button", { cls: "sk" + (t ? " on" : "") + (F.skAv?.[n] ? " av" : ""), "aria-label": `Roll ${n}, ${dit(m)}${avSur(n) ? `, Advantage with ${avSur(n)}` : ""}`, on: () => d20(n, m, avSur(n) ? `, Advantage with ${avSur(n)}: hold to roll it` : "") }, dot(t, !srd()), el("small", {}, ab), el("span", { cls: n.length > 20 ? "n lg" : "n" }, n, F.skAv?.[n] ? el("i", { cls: "avm", "aria-hidden": "true", title: `Advantage with ${avSur(n)}` }, "A") : null), el("span", { cls: "r" }, num(m))), () => optTest(n, m, F.skAv?.[n] ? [{ mot: `${F.skAv[n][0]}, Advantage`, pente: 1, actif: !F.skAv[n][1] }] : []));
 /* l'Avantage qu'un objet porté donne sur une compétence (calcul.js, `skAv`) : son nom, et quand il vaut */
 const avSur = (n) => (F.skAv?.[n] ? F.skAv[n][0] + (F.skAv[n][1] ? " " + F.skAv[n][1] : "") : "");
 const skh = () => el("div", { cls: "skh", "aria-hidden": "true" }, el("span"), el("span", {}, "Mod"), el("span", {}, "Skill"), el("span", {}, "Bonus"));
