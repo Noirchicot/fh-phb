@@ -13,7 +13,7 @@ import { lignes, retiens, oublie, entreDans, naissance, compte, deconnecte } fro
 import { champ, chezSoi, seConnecter } from "./compte.js";
 import { ficheDe, persosIci } from "./du-builder.js";
 import { pontDeCreation } from "./creation-pont.js";
-import { joue, jourDe } from "./regles-jeu.js";
+import { N, joue, jourDe } from "./regles-jeu.js";
 import { voyant } from "./voyant.js";
 import { aRejouer, classesDites, especeDite, lisJournal } from "./journal.js";
 import SORTS from "./sorts.js";
@@ -191,16 +191,18 @@ async function bibliotheque(f) {
 async function dessine(doc) { const f = ficheDe(doc); if (f) joue(f.rules); return f && (await import("./monte.js")).acquis(f); }
 async function montrer(s) {
   /* Recopié de Beyond, le document porte son dessin ; né au builder, la fiche se dessine de ce qu'il a calculé. */
+  /* une classe du livre de la campagne se lit d'abord : la fiche ne sait compter que celles qu'elle connaît */
+  const porte = { livres: vu?.books || [], etagere: etagere(s) }, brute = s.build.fiche || ficheDe(s.build), gardees = brute && classesDites(brute.cls, s.build).split(", ").some((c) => !N.classes[c.replace(/ \d+$/, "")]) ? await (await import("./rejoue.js")).classesDuPersonnage(brute, s.build, porte, s.play?.S?.livres) : null;
   const base = s.build.fiche || await dessine(s.build); souvenir(s, base);
   if (!base) return pasFinie(s.build);
   reprendra(s.local ? { local: s.build.id } : moi.player ? { id: s.id } : moi);
   if (demarree) return location.reload();
   /* les niveaux gagnés se rejouent sur ce départ */
-  const m = aRejouer(s.build) ? await (await import("./rejoue.js")).ficheMontee(s.build, base, { livres: vu?.books || [], etagere: etagere(s) }, s.play?.S?.livres) : { fiche: base, prets: [] };
+  const m = aRejouer(s.build) ? await (await import("./rejoue.js")).ficheMontee(s.build, base, porte, gardees || s.play?.S?.livres) : { fiche: base, prets: [] };
   const vraie = vu?.lines?.length ? (await import("./monte.js")).avecLeLivre(m.fiche, vu.lines) : m.fiche;
   await bibliotheque(vraie); fiche.start({ ...s.build, fiche: vraie, depart: base, prets: m.prets }, s.play); demarree = true;
   ouverte = { id: s.id, name: s.name, doc: s.build, brev: s.buildRevision, rev: s.playRevision, texte: null, local: s.local, base, fiche: m.fiche };
-  ouverte.texte = JSON.stringify(fiche.etat()); if (m.livres) S.livres = m.livres;
+  ouverte.texte = JSON.stringify(fiche.etat()); if (m.livres || gardees) S.livres = m.livres || gardees;
   $("persos-mot").textContent = vu?.role === "dm" ? "The table" : "Characters"; $("persos").setAttribute("aria-label", vu?.role === "dm" ? "The table: every character, campaign and player" : "My characters");
   document.documentElement.classList.remove("seuil"); close(); scrollTo(0, 0); garde("Saved"); dispatchEvent(new Event("fh-ouverte"));
 }

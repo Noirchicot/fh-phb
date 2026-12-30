@@ -8,6 +8,7 @@ import { N, joue, jourDe, sansHeroic } from "./regles-jeu.js";
 import SRD from "./listes.js"; // le SRD, et les sorts que Fate's Hand ajoute
 import { AB, NOMS, evolue, mod, vivant } from "./calcul.js";
 import { APPRENTIS, classes, classesOuvertes, cible, cle, etapes, lesSorts, magieDe, maitrise, monte, prochainDon, rangsPris, sortDe, MOTS, RANG } from "./monte.js";
+import { avecSesClasses, entre } from "./classe-livre.js";
 import ARCANES from "./arcanes.js";
 import { FATE, deLOrigine, mot, sourceDuLivre } from "./sources.js";
 import { DES, potency, slots as nbDes } from "./destinee.js";
@@ -17,7 +18,7 @@ const sg = (n) => (n < 0 ? "−" : "+") + Math.abs(n), rnd = (f) => (crypto.getR
 /* ── les livres ouverts à ce personnage ──
    La page n'a que leurs noms ; une ligne entière ne vient qu'une fois choisie, et reste avec l'état de jeu (S.livres). Elle
    est redemandée quand le livre a changé de version : une ligne complétée depuis arrive ainsi chez qui l'avait déjà prise. */
-const COTE = { feat: "dons", spell: "sorts", subclass: "sous" }, vides = () => ({ dons: {}, sorts: {}, sous: {} });
+const COTE = { feat: "dons", spell: "sorts", subclass: "sous", class: "classes" }, vides = () => ({ dons: {}, sorts: {}, sous: {}, classes: {} });
 /* Le livre de la campagne n'est l'origine de rien : il dit d'où vient chacune de ses lignes. */
 const cite = (src) => ({ livre: src.code === "?" ? src.nom : mot(src), src });
 const deQuelLivre = (x, b) => cite(x.origin ? deLOrigine(x.origin) : sourceDuLivre(b.id, b.name));
@@ -27,19 +28,32 @@ export function rayon({ livres, etagere }, garde) {
   const versionDe = (id) => livres.find((b) => b.id === id)?.version || null, vieille = (x) => x.lue && x.ligne && livres.some((b) => b.id === x.idLivre) && versionDe(x.idLivre) !== (x.version || null);
   /* prise dans un livre refermé depuis : si un livre ouvert porte le même nom (son adaptation), c'est lui qui parle */
   const refermee = (x) => x.idLivre && !livres.some((b) => b.id === x.idLivre);
-  const demande = (chemin) => etagere(chemin).then((r) => (r?.ok ? r.body : null), () => null); let ouvert = null;
-  const ligne = (n) => [L.dons, L.sorts, L.sous].map((o) => o[n] || Object.entries(o).find(([x]) => cle(x) === cle(n))?.[1]).find(Boolean);
-  return { L, perime: () => Object.values(L).some((o) => Object.values(o).some(vieille)),
-    ouvre: () => (ouvert ||= Promise.all(livres.map(async (b) => { for (const x of (await demande(`/${encodeURIComponent(b.id)}`))?.lines || []) if (COTE[x.kind]) { const o = L[COTE[x.kind]]; if (!o[x.name] || refermee(o[x.name])) o[x.name] = { ...x, ligne: x.id, idLivre: b.id, ...deQuelLivre(x, b) }; } }))),
+  const demande = (chemin) => etagere(chemin).then((r) => (r?.ok ? r.body : null), () => null), offertes = new Set(); let ouvert = null;
+  const ligne = (n) => [L.dons, L.sorts, L.sous, L.classes].map((o) => o[n] || Object.entries(o).find(([x]) => cle(x) === cle(n))?.[1]).find(Boolean);
+  return { L, offertes, perime: () => Object.values(L).some((o) => Object.values(o).some(vieille)),
+    ouvre: () => (ouvert ||= Promise.all(livres.map(async (b) => { for (const x of (await demande(`/${encodeURIComponent(b.id)}`))?.lines || []) if (COTE[x.kind]) { if (x.kind === "class") offertes.add(x.name); const o = L[COTE[x.kind]]; if (!o[x.name] || refermee(o[x.name])) o[x.name] = { ...x, ligne: x.id, idLivre: b.id, ...deQuelLivre(x, b) }; } }))),
     /* `pour` "voir" : le bouton « i » lit une ligne sans la prendre. Elle sert tant que la page est ouverte, mais ne reste pas avec l'état de jeu,
        que le serveur borne (120 dons et autant de sorts se lisent maintenant ainsi) ; la prendre ensuite la garde. */
     lis: (noms, pour) => Promise.all([...new Set(noms)].map(ligne).filter((x) => { if (x && pour !== "voir") delete x.vue; return x && (!x.lue || vieille(x)) && x.ligne; }).map(async (x) => { if (pour === "voir" && !x.lue) x.vue = true; const r = await demande(`/${encodeURIComponent(x.idLivre)}/${encodeURIComponent(x.ligne)}`); if (r) relit(Object.assign(x, r.data, { livre: x.livre, src: x.src, version: versionDe(x.idLivre), lue: true })); })),
     lues: () => Object.fromEntries(Object.entries(L).map(([q, o]) => [q, Object.fromEntries(Object.entries(o).filter(([, x]) => x.lue && !x.vue))])) };
 }
+/* Une classe du livre de la campagne (l'Artificier, quand Eberron est ouvert) se lit avant tout le reste : sans sa table, ni ses niveaux
+   ni ses sorts ne se comptent. `tout` : celles qu'on peut encore choisir aussi (Manage) ; sinon, celles que le personnage a. */
+const classesNommees = (f, j) => [...(f?.cls || "").split(", ").map((c) => c.replace(/ \d+$/, "")), ...Object.values(j?.niveaux || {}).map((n) => n.classe)].filter(Boolean);
+async function lisLesClasses(r, f, j, tout) {
+  await r.lis(classesNommees(f, j).filter((n) => r.L.classes[n])); if (tout) await r.lis(Object.keys(r.L.classes), "voir");
+  entre(r.L.classes, (x) => r.offertes.has(x.name)); // une classe dont le livre s'est refermé reste à qui l'a prise, sans plus se proposer
+}
+const inconnue = (f, j, L) => classesNommees(f, j).some((n) => !N.classes[n] && !L.classes[n]?.lue);
+/** Avant de dessiner une fiche née au builder : sa classe, si elle vient d'un livre. @returns {Promise<object|null>} `garde`, avec elle ; rien quand il n'y a rien à garder */
+export async function classesDuPersonnage(f, doc, porte, garde) {
+  joue(f?.rules); const j = lisJournal(doc); if (classesNommees(f, j).every((n) => N.classes[n])) return null;
+  const r = rayon(porte, garde); if (inconnue(f, j, r.L) || r.perime()) await r.ouvre(); await lisLesClasses(r, f, j); return Object.keys(r.lues().classes).length ? { ...garde, classes: r.lues().classes } : null;
+}
 /* un nom pris dans un livre qu'on ne voit plus (refermé, serveur muet) reste acquis : il garde sa place, sans son texte */
 const srd = new Set(Object.keys(SRD).map(cle));
 function comble(j, L) {
-  const l = { dons: { ...L.dons }, sorts: { ...L.sorts }, sous: { ...L.sous } }, a = (o, n) => Object.keys(o).some((x) => cle(x) === cle(n)), livre = "a book that is closed for now"; l.fermes = new Set();
+  const l = { dons: { ...L.dons }, sorts: { ...L.sorts }, sous: { ...L.sous }, classes: L.classes }, a = (o, n) => Object.keys(o).some((x) => cle(x) === cle(n)), livre = "a book that is closed for now"; l.fermes = new Set();
   const ferme = (o, nom, x) => { o[nom] = { livre, ...x }; l.fermes.add(cle(nom)); };
   for (const n of [...Object.values(j.niveaux), ...j.evenements.filter((e) => e.feat || e.spells)]) for (const [id, noms] of Object.entries(n.pris)) for (const nom of noms) {
     const q = id.split(":")[0];
@@ -47,6 +61,7 @@ function comble(j, L) {
     else if (["hausse", "lecon", "style"].includes(q)) { if (!a(l.dons, nom) && !a(N.dons, nom) && !/^(Druidic|Blessed) Warrior$/.test(nom)) ferme(l.dons, nom, { category: q === "style" ? "fighting-style" : q === "lecon" ? "origin" : "general", description: "Its text is in a book that is closed for now.", ...(q === "hausse" && n.pris.scores ? { ability_increase: { from: n.pris.scores } } : {}) }); }
     else if (["tours", "sorts", "ecole", "trouvailles", "arcane", "un"].includes(q) && !srd.has(cle(nom)) && !a(l.sorts, nom)) ferme(l.sorts, nom, { level: q === "tours" ? 0 : 1, class_keys: Object.keys(N.classes) });
   }
+  for (const [n, s] of Object.entries(l.sorts)) { const c = avecSesClasses(n, s.class_keys); if (c.length !== (s.class_keys || []).length) l.sorts[n] = { ...s, class_keys: c }; }
   return l;
 }
 
@@ -131,7 +146,7 @@ const marqueDe = (doc, livres) => { let h = 5381; for (const c of JSON.stringify
 export async function ficheMontee(doc, base, porte, garde) {
   const j = lisJournal(doc); if (j.fait <= base.lvl && !j.evenements.length && !destinChange(j) && !j.espece) return { fiche: base, prets: [], livres: garde };
   joue(base.rules); const marque = marqueDe(doc, porte.livres), r = rayon(porte, garde);
-  if (garde?.marque !== marque || r.perime()) { await r.ouvre(); await r.lis([...nomsPris(j), ...classes(base).map((c) => c.sous).filter(Boolean)]); const { fiche } = rejoue(base, j, r.L); await r.lis([...nomsDe(fiche), ...duJour(fiche, r.L)]); }
+  if (garde?.marque !== marque || r.perime() || inconnue(base, j, r.L)) { await r.ouvre(); await lisLesClasses(r, base, j); await r.lis([...nomsPris(j), ...classes(base).map((c) => c.sous).filter(Boolean)]); const { fiche } = rejoue(base, j, r.L); await r.lis([...nomsDe(fiche), ...duJour(fiche, comble(j, r.L))]); } else await lisLesClasses(r, base, j);
   return { ...rejoue(base, j, r.L), livres: { marque, ...r.lues() } };
 }
 
@@ -189,7 +204,7 @@ function espece(a, b) {
     base : la fiche avant tout niveau du journal ; garde : S.livres ; jet : le journal de la table entend le dé de vie */
 export async function montee(p) {
   joue(p.base.rules); let doc = p.doc, base = p.base; const j = lisJournal(doc), r = rayon(p, p.garde);
-  await r.ouvre(); await r.lis([...nomsPris(j), ...classes(base).map((c) => c.sous).filter(Boolean)]);
+  await r.ouvre(); await lisLesClasses(r, base, j, true); await r.lis([...nomsPris(j), ...classes(base).map((c) => c.sous).filter(Boolean)]);
   let f = null, L = null, hausses = [], suivi = [], avantDeRouvrir = null;
   /* Eric, 28/12, Modify my character : « Ajouter enlever des feats ». Un don hors des niveaux se choisit par les mêmes gestes qu'un
      niveau (pose, points, signe, confirme), sur un brouillon qui n'est écrit nulle part avant `confirme`. */
@@ -239,7 +254,7 @@ export async function montee(p) {
          ou un sort à changer, et ce qu'elles permettent ; `echanges`, ceux déjà faits hors des niveaux (ils se défont) */
       echange: don?.quoi === "sorts" ? don.classe : null, echangeables: don || n?.classe ? [] : echangeables(),
       echanges: j.evenements.map((e, k) => ({ k, classe: e.spells, n: e.at, part: [...(e.pris?.["oubli:tours"] || []), ...(e.pris?.["oubli:sorts"] || [])], vient: [...(e.pris?.tours || []), ...(e.pris?.sorts || [])] })).filter((x) => x.classe), retires: j.evenements.map((e, k) => ({ k, nom: e.drop })).filter((x) => x.nom),
-      classes: { siennes: siennes.map((c) => ({ ...c, plein: c.n >= 20, moins: dernierDe(c.nom) })), autres: autres.map((c) => ({ ...c, donne: N.classes[c.nom].multi || "" })) },
+      classes: { siennes: siennes.map((c) => ({ ...c, plein: c.n >= 20, moins: dernierDe(c.nom) })), autres: autres.map((c) => ({ ...c, donne: N.classes[c.nom].multi || "", ...(N.classes[c.nom].livre ? { livre: N.classes[c.nom].livre } : {}) })) },
       etapes: l, attend: ok ? [...new Set(l.filter((e) => e.attend).map((e) => e.ou))] : n?.classe ? ["class"] : [], pret: Boolean(ok) && !trous.length && !(don?.quoi === "sorts" && !aChange(c)),
       resume: apporte && !trous.length ? apporte : null, base: base.lvl, avant: Boolean(base.avant) && j.fait <= base.lvl, fait: j.fait,
       niveaux: Object.entries(j.niveaux).filter(([n, x]) => Number(n) <= j.fait && Number(n) <= f.lvl && x.classe).map(([n, x]) => ({ n: Number(n), classe: x.classe, sous: x.pris.sous?.[0] || "", don: ditDon(x.pris) })),
@@ -293,7 +308,7 @@ export async function montee(p) {
     const lesClasses = M.map((m) => {
       const miens = tous.filter(([x, tour]) => aQui(x, tour) === m.classe && !vus.has(cle(x))); for (const [x] of miens) vus.add(cle(x));
       const ouvert = c?.classe === m.classe ? etapesDuNiveau.filter((e) => e.id === "tours" || e.id === "sorts").map((e) => ({ id: e.id, n: f.lvl + 1, titre: e.titre, combien: e.n, pris: e.pris, libres: Math.max(0, e.n - e.pris.length), offre: e.liste.filter((o) => !o.non).map((o) => o.nom) })) : [];
-      return { ...m, genre: m.genre === "livre" && !sp.livre ? "connus" : m.genre, tours: rangs(miens.filter(([, tour]) => tour).map(([x, , ou]) => un(m, x, true, ou))), sorts: rangs(miens.filter(([, tour]) => !tour).map(([x, , ou]) => un(m, x, false, ou))), libres: ouvert,
+      return { ...m, genre: (m.genre === "livre" && !sp.livre) || (m.genre === "jour" && !jourDe(sp).includes(m.classe)) ? "connus" : m.genre, /* née au builder, au niveau 1 : ce qu'elle a préparé là est ce qu'elle sait, jusqu'au premier niveau gagné */ tours: rangs(miens.filter(([, tour]) => tour).map(([x, , ou]) => un(m, x, true, ou))), sorts: rangs(miens.filter(([, tour]) => !tour).map(([x, , ou]) => un(m, x, false, ou))), libres: ouvert,
         offre: [...lesSorts([m.liste], L, { min: 0, max: 0 }), ...lesSorts(m.listes, L, { max: m.rang })].map(champ) };
     });
     const jours = jourDe(sp), max = fc.mag?.slots.length || 0, su = (x) => Boolean(SRD[x] || L.sorts[x]?.description || fc.textes?.sorts?.[x]);
@@ -331,7 +346,7 @@ export async function montee(p) {
       j.evenements.push({ drop: d.nom, at: f.lvl, note: "" }); refais();
     },
     /** changer de classe repart de zéro ; un dé de vie lancé, lui, reste lancé */
-    classe: ({ classe }) => { if (don) return don.quoi === "sorts" ? "A spell change has no class to choose." : "A feat has no class to choose."; const n = brouillon(); if (n?.classe === classe) return; j.niveaux[f.lvl + 1] = { ...niveauVide(n?.des), classe, ouvert: Boolean(n?.ouvert) }; const de = N.classes[classe]?.de; if (n?.des[de]) mets({ pv: "die" }); },
+    classe: async ({ classe }) => { if (don) return don.quoi === "sorts" ? "A spell change has no class to choose." : "A feat has no class to choose."; const n = brouillon(); if (n?.classe === classe) return; await r.lis([classe].filter((c) => r.L.classes[c])); j.niveaux[f.lvl + 1] = { ...niveauVide(n?.des), classe, ouvert: Boolean(n?.ouvert) }; const de = N.classes[classe]?.de; if (n?.des[de]) mets({ pv: "die" }); },
     async pose({ id, noms }) { touche(id, id.replace(/^oubli:/, ""), ...(id === "hausse" ? ["scores", ...(don ? ["vu"] : [])] : [])); const n = brouillon(); mets({ pris: { ...n.pris, [id]: noms } }); if (id === "hausse") { const { scores, ...reste } = brouillon().pris; mets({ pris: reste }); } await r.lis(noms); refais(); const x = brouillon(); if (x?.classe) mets({ pris: propre(f, choixDe(x), L).pris }); },
     points({ nom, rangs }) { touche("points"); const { [nom]: _, ...reste } = brouillon().points; mets({ points: rangs ? { ...reste, [nom]: rangs } : reste }); },
     signe({ id }) { touche(); const n = brouillon(); mets({ vus: [...new Set([...n.vus, id])] }); },
@@ -378,9 +393,9 @@ export async function montee(p) {
     },
     /** Eric, 29/12 : « On devrait pouvoir rajouter 3 lvl de guerrier d'un coup et résoudre à la fin. » Un niveau de plus au-dessus de
         celui qu'on choisit : il attend, avec sa classe, que ceux d'avant tiennent. `depile` retire le plus haut de ceux qui attendent. */
-    empile({ classe }) {
+    async empile({ classe }) {
       if (don) return occupe(); if (!brouillon()?.classe) return "Start a level first."; if (!N.classes[classe]) return "Which class?";
-      let n = f.lvl + 2; while (j.niveaux[n]?.classe) n++; if (n > 20) return "Level 20 is the last one.";
+      await r.lis([classe].filter((c) => r.L.classes[c])); let n = f.lvl + 2; while (j.niveaux[n]?.classe) n++; if (n > 20) return "Level 20 is the last one.";
       j.niveaux[n] = { ...niveauVide(j.niveaux[n]?.des), classe };
     },
     depile() {
@@ -411,7 +426,7 @@ export async function montee(p) {
       return { titre: nom, sous: o?.sous || "", x: b?.description || (b?.features?.length ? b.features.filter((x) => x.level === 3).map((x) => `${x.name}. ${x.text}`).join("\n\n") : b?.lue ? `Its features are not on the shelf yet: read them in ${b.livre}, page ${b.page}.` : "") || o?.x || SRD[nom]?.x || N.dons[nom]?.x || "" };   // un don déjà sur la fiche se lit aussi (la page d'un don, dans Manage)
     },
     /** La ligne entière d'une option venue d'un livre ouvert, telle que le livre la donne (pour sa carte), ou rien. */
-    async ligne({ nom }) { await r.lis([nom], "voir"); return r.L.sorts[nom] || r.L.dons[nom] || r.L.sous[nom] || null; },
+    async ligne({ nom }) { await r.lis([nom], "voir"); return r.L.sorts[nom] || r.L.dons[nom] || r.L.sous[nom] || r.L.classes[nom] || null; },
     /** La création a changé sous les niveaux : on les rejoue. */
     change(d, b) { doc = d; base = b; refais(); },
     /** L'espèce d'un personnage recopié : { nom, id, choix, g } (espece.js), ou rien pour revenir à celle de la copie. */
