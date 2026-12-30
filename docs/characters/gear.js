@@ -11,7 +11,7 @@ import { fait, ailleurs } from "./calcul.js";
 import { G, total, ranger, rendre, article, boutique, aUnCommun } from "./coffre.js";
 import { ctx, carteObjet, carte, boire, motBoire, donner, acheter, livrer } from "./objet.js";
 import { popupBourse } from "./bourse.js";
-import { ecranWares, tally } from "./wares.js";
+import { ecranWares, ouvrirWares, tally } from "./wares.js";
 import { ecranPack, ouvrirPack, dansLeSac, livrerIci } from "./pack.js";
 
 const CLEF = { "BODY FORGING": "forge1", "BODY FORGING opt": "forge2", "HEAD/NECK 1": "tete1", "HEAD/NECK 2": "tete2", "TORSO/BACK 1": "torse1", "TORSO/BACK 2": "torse2", "TORSO/BACK 3": "torse3",
@@ -54,6 +54,7 @@ function aide(page = "gear") {
     page === "wares" && el("p", {}, el("b", {}, "The shop."), " The two wheels choose a shelf: click an arrow or a neighbouring tile, roll the mouse wheel on an arrow, or slide a finger. To buy, put an item on “Drop here”, choose where it goes and press Send: nothing is paid before you confirm."),
     page === "backpack" && el("p", {}, el("b", {}, "The pack."), " The wheel at the top goes from one bag to the next. Sort tidies the bag you are looking at."),
     page === "backpack" && el("p", {}, el("b", {}, "Storages."), " “edit sections” adds, renames, moves and deletes your storages. A Backpack Storage is carried: it counts in Encumbrance. An Other Storage is kept away, on a horse or in a chest: it never weighs on you. To move an item into one, put it on “Drop here”, turn the wheel, then pick it up again and place it."),
+    page !== "gear" && el("p", {}, el("b", {}, "Encumbrance."), " Tap it for the detail, and to choose who carries the party bag: the whole group, or one of you."),
     el("p", {}, el("b", {}, "Mouse."), " Click an item to pick it up: the free places turn blue, click one to put it there. Right-click opens its card."),
     el("p", {}, el("b", {}, "Finger."), " Hold an item to pick it up, then tap a blue place. A tap opens its card."),
     el("p", {}, "Dragging works too, and on another item the two trade places. To change your mind, click the item again or anywhere else."),
@@ -123,7 +124,7 @@ function acheterIci(nom, cible, fini) {
 /** Redessine les pages ouvertes. */
 export function paintGear() {
   if (!demis.droite) return;
-  const avant = ouvertes; ouvertes = [vue, voisine()]; if (ouvertes.includes("backpack") && !avant.includes("backpack")) ouvrirPack();
+  const avant = ouvertes; ouvertes = [vue, voisine()]; if (ouvertes.includes("backpack") && !avant.includes("backpack")) ouvrirPack(); else if (ouvertes.includes("wares") && !avant.includes("wares")) ouvrirWares();
   dessine("droite", vue); dessine("gauche", voisine());
 }
 /* La boutique se charge la première fois qu'on ouvre l'équipement ; Gear n'attend pas après elle. */
