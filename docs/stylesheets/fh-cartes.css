@@ -1,0 +1,29 @@
+/* ══ LE SIGNE D'UNE CARTE SUR LES PAGES DU SITE (javascripts/fh-cartes.js) ══
+   L'emblème de la famille devant le nom, dans la couleur de nuit de son domaine (carte.css, .fc-d0 à .fc-d5). */
+@font-face{font-family:Nodesto;src:url(../characters/fonts/NodestoCapsCondensed.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(../characters/fonts/InterVariable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+.fh-fc-d0{--fh-fc:#b59772}.fh-fc-d1{--fh-fc:#a99ad6}.fh-fc-d2{--fh-fc:#e4c28e}.fh-fc-d3{--fh-fc:#9fb2c4}.fh-fc-d4{--fh-fc:#7cc4bc}.fh-fc-d5{--fh-fc:#b3aba0}
+button.fh-fc{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:3px;transition:color .12s}
+button.fh-fc>svg{display:inline-block;width:1.15em;height:1.15em;margin-right:.38em;vertical-align:-.2em;fill:none;stroke:var(--fh-fc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+:is(h1,h2) button.fh-fc>svg{width:.95em;height:.95em;vertical-align:-.13em;stroke-width:1.4}
+button.fh-fc-cite{color:var(--fh-fc)}
+button.fh-fc:focus-visible{outline:2px solid #b98d5a;outline-offset:3px}
+button.fh-fc[aria-busy=true]{cursor:progress}
+@media(hover:hover){button.fh-fc:hover{color:#fff}button.fh-fc:hover>svg{stroke:#fff}}
+/* dans une colonne étroite, l'emblème reste sur la ligne du nom */
+:is(td,dt) button.fh-fc:not(.fh-fc-cite){display:inline-flex;align-items:baseline;text-align:start}:is(td,dt) button.fh-fc:not(.fh-fc-cite)>svg{flex:none;align-self:flex-start;margin-top:.14em}
+@media(pointer:coarse){button.fh-fc:not(.fh-fc-cite){padding:.6em 0;margin:-.6em 0}:is(h1,h2,h3) button.fh-fc{padding:.25em 0;margin:-.25em 0}}
+
+/* l'index : un nom, sa ligne ; le texte est sur la carte */
+.md-typeset .fh-srd-cite__list.fh-fc-index{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(13.5rem,100%),1fr));gap:0 1.1rem;margin:0 .5rem .6rem}
+.md-typeset .fh-fc-index>div{border-bottom:1px solid #d8b46924}
+.md-typeset .fh-fc-index>div>dt{margin:0;padding:0}
+.fh-fc-index dt button.fh-fc.fh-fc{display:block;margin:0;position:relative;width:100%;min-height:44px;padding:.42rem .2rem .42rem 1.75rem}
+.fh-fc-index dt button.fh-fc.fh-fc>svg{position:absolute;left:.1rem;top:.5rem;width:1.15rem;height:1.15rem;margin:0}
+.fh-fc-index button.fh-fc>small{display:block;font-size:.6rem;line-height:1.35;font-weight:400;font-style:normal;letter-spacing:0;color:#c0bbca;opacity:.9}
+.md-typeset .fh-fc-index>div>dd{margin:0 0 .6rem 1.75rem}
+@media(hover:hover){.md-typeset .fh-fc-index>div:hover{background:#d8b4690d}}
+
+/* les pages à part */
+button.fh-fc.fh-fc-voie{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 10px;vertical-align:middle}button.fh-fc.fh-fc-voie>svg{width:24px;height:24px}
+.fh-fc-vue{margin:6px 0 2px;text-align:center}.fh-fc-vue button.fh-fc{margin:0;padding:10px 14px}

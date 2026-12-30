@@ -1856,7 +1856,7 @@ def _replier(bloc, quoi):
     if quoi == "class-cards":
         n = bloc.count('class="fh-srd-cite__group"')
     else:
-        n = bloc.count("<dt>") + bloc.count("<tr><td>")
+        n = len(re.findall(r"<dt[ >]", bloc)) + bloc.count("<tr><td>")  # un sort porte son ancre : <dt id="spell-…">
     # ⚠️ Deux critères, parce qu'un seul ment. Douze fiches de classe font
     #    douze « entrées » mais huit mille caractères : compter les entrées les
     #    laissait dépliées. On replie sur le NOMBRE ou sur la LONGUEUR — c'est
@@ -3261,7 +3261,8 @@ def build_arcana():
             continue
         key = ARCANA_FIELDS.get(field.group(1).strip().lower())
         if key:
-            current[key] = re.sub(r"\*{1,2}(.+?)\*{1,2}", r"\1", field.group(2)).strip()
+            texte = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]|]+)\]\]", r"\1", field.group(2))  # un lien du coffre n'est pas du texte
+            current[key] = re.sub(r"\*{1,2}(.+?)\*{1,2}", r"\1", texte).strip()
     # ⚠️ `numeral` est une CLÉ DE JOINTURE, pas un champ d'affichage : c'est par
     #    lui que FH_ARCANA_STARTERS se résout, et que le builder retrouvera la
     #    carte. Deux cartes au même numéral, ou une qui le perd, ne casseraient

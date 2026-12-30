@@ -108,7 +108,7 @@ Each entry opens with the shape of the spell — school, casting time, range, co
 duration, and whether it is a ritual or needs concentration — then the text itself.
 
 <details class="fh-fold">
-<summary><strong>0 spells</strong> — open to read them</summary>
+<summary><strong>339 spells</strong> — open to read them</summary>
 <!-- GENERATED — cité depuis fh-srd spell.json (run=84bc651f48a7c1dd0077f076cd35bf73). Ne pas éditer. -->
 <div class="fh-srd-cite fh-srd-cite--spells">
 <p class="fh-srd-cite__group">Cantrips</p>

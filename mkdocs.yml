@@ -48,6 +48,7 @@ extra_css:
   - stylesheets/fh-night.css?v=c3498d0
   - stylesheets/fh-home-night.css
   - stylesheets/fh-sidenav.css?v=m1228
+  - stylesheets/fh-cartes.css?v=c1230
 
 extra_javascript:
   - javascripts/fh-widget.js
@@ -63,6 +64,10 @@ extra_javascript:
   # window.FH_CHAOS to quote a Chaos row instead of linking to the chapter.
   - javascripts/chaos-tables.js
   - javascripts/arcana.js
+  # Les cartes (2026-12-30) : un nom de sort, d'objet, de capacité… ouvre sa carte, celle de
+  # la fiche (docs/characters/carte.js). Module : il ne charge ses données qu'au premier geste.
+  - path: javascripts/fh-cartes.js?v=c1230
+    type: module
   # L'ancien Player Companion (fh-player-sheet.js, ses panneaux et ses dés) n'est plus chargé :
   # Eric, 2026-12-27, « le player companion v1 n'a plus lieu d'être ». Ses fichiers et ses tests
   # restent dans le dépôt ; les fiches vivent dans docs/characters/.

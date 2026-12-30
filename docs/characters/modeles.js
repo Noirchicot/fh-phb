@@ -143,7 +143,16 @@ export function outil(o) {
   return base("tool", o, { sub: "", facts: { Ability: ab, Difficulty: dd.length > 1 ? `DC ${dd[0]} to ${dd.at(-1)}` : dd.length ? `DC ${dd[0]}` : "", Weight: lb ? `${lb} lb.` : "", Cost: sous }, body: corps(x) });
 }
 
-const PAR = { species: espece, background: fond, feat: don, spell: sort, class: classe, subclass: sousClasse, arcana: arcane, invocation, metamagic: metamagie, skill: competence, tool: outil, feature: capacite, trait: (d) => capacite({ ...d, fam: "trait" }), subfeature: (d) => capacite({ ...d, fam: "subfeature" }) };
+/* ── les entraînements ── */
+/* seuls le Garrot et les rites noirs s'achètent et ont une carte (Eric, 30/12, 01:39 ; chapitre Trainings) : [coût, à partir de, donné à] */
+const FORMATIONS = { garrot: ["1 free point", "Level 4", "Silent Blade"], "dark rite": ["1 free point", "Level 1", "No one"] };
+/** Un entraînement, par son nom. @param o.rite : l'étude d'un rite noir */
+export function formation(o) {
+  const [cout, des, pour] = FORMATIONS[o.rite ? "dark rite" : cle(o.nom).replace(/^the /, "")] || [], x = o.x || o.ligne?.description || "";
+  return base("training", o, { sub: o.sous || (o.rite ? "Study of a dark rite" : cout ? "Weapon training" : ""), facts: { Cost: cout, From: des, "Free for": pour }, body: corps(x) });
+}
+
+const PAR = { species: espece, training: formation, background: fond, feat: don, spell: sort, class: classe, subclass: sousClasse, arcana: arcane, invocation, metamagic: metamagie, skill: competence, tool: outil, feature: capacite, trait: (d) => capacite({ ...d, fam: "trait" }), subfeature: (d) => capacite({ ...d, fam: "subfeature" }) };
 /** Le modèle d'une option. Sans famille connue, son nom ou sa ligne de livre dit ce qu'elle est.
     @returns le modèle que carte.js dessine (`ouvrirCarte(modeleDe("feat", d), { select })`) */
 export function modeleDe(fam, d) {
