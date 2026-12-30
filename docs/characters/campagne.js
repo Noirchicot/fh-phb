@@ -15,7 +15,7 @@ import { ficheDe, persosIci } from "./du-builder.js";
 import { pontDeCreation } from "./creation-pont.js";
 import { joue, jourDe } from "./regles-jeu.js";
 import { voyant } from "./voyant.js";
-import { aRejouer, classesDites, lisJournal } from "./journal.js";
+import { aRejouer, classesDites, especeDite, lisJournal } from "./journal.js";
 import SORTS from "./sorts.js";
 import SORTS_FH from "./sorts-fh.js";
 import { APP } from "./volet.js";
@@ -172,7 +172,7 @@ const souvenir = (s, f) => { /* f : sa fiche au départ ; les niveaux gagnés so
   retiens({ ...x, sheet: { id: s.build.id, name: s.name, face: s.play?.S?.portrait?.grand || s.build.portrait?.grand || null, ton: s.play?.S?.ton || f?.ton || null, quoi: ditDe(s.build, f), fiche: Boolean(s.build.fiche) } }); };
 /** « Elf Wizard 1 » ; sans classe encore, ce que ses choix en disent. */
 function ditDe(doc, f) {
-  if (f) { const cls = classesDites(f.cls, doc); return `${cls.includes(",") ? "" : f.esp + " "}${cls}`; }
+  if (f) { const cls = classesDites(f.cls, doc); return `${cls.includes(",") ? "" : especeDite(f.esp, doc) + " "}${cls}`; }
   const de = (p) => doc.build.choices.find((x) => x.path === p); return qui({ species: de("species")?.ref?.id.split(":").pop(), class: de("class")?.ref?.id.split(":").pop(), level: de("class") && de("level")?.value });
 }
 const livres = (l) => el("p", {}, l.length ? ["Books shared by the DM: ", el("b", {}, l.map(courtDe).join(", ")), "."] : "The DM has not shared any book yet: SRD and Fate’s Hand only.");
@@ -284,8 +284,9 @@ async function gerer(section) {
       return JSON.stringify({ mj, doc: { ...doc, fiche: f, depart: o.base, prets: [] }, jeu: { ...e, S: { ...e.S, ...la, livres: null, mode: "single", sat: null, ...(prets && { prep: prets.noms, vu: e.S.vu && { ...e.S.vu, lvl: prets.lvl } }) } } });
     },
     /* Eric, 29/12 : « On doit pouvoir changer la species dans modify. » Le builder dit ce qui s'y choisit et recalcule (creation-pont.js) ;
-       `dessine` refait la fiche de départ de ce qu'il rend. Un personnage recopié n'a pas de création : pas de pont. */
-    creation: o.doc.fiche ? null : pontDeCreation(BUILDER.replace("index.html", "creation-pont.html"), { livres: vu?.books || [], etagere: etagere(o) }), dessine,
+       `dessine` refait la fiche de départ de ce qu'il rend. Un personnage recopié n'a pas de création : le pont ne lui sert qu'à
+       choisir son espèce (Eric, 29/12 au soir : « les races accessibles ici » ; espece.js). */
+    creation: pontDeCreation(BUILDER.replace("index.html", "creation-pont.html"), { livres: vu?.books || [], etagere: etagere(o) }), dessine,
     /* ce qu'un niveau gagné là rend préparé d'office y a déjà été montré (et peut-être décoché) : la fiche, en se rouvrant, n'a plus
        à le rajouter (etat.js, rattrape, ne le fait que si le niveau a monté depuis `vu`) ; les points de vie, eux, suivent toujours */
     ecrire: async (doc, livres, prets) => { S.livres = livres; if (prets) { S.prep = prets.noms; if (S.vu) S.vu = { ...S.vu, lvl: prets.lvl }; } await enregistrer(); if (o.arret) return AILLEURS; return ecrireDoc(o, doc); },

@@ -18,6 +18,8 @@ import { createDieHost, mount } from "./dice3d.js";
 import { S } from "./etat.js";
 import { journal } from "./ui.js";
 import { lisJournal, avecJournal, niveauVide } from "./journal.js";
+import { ceQueDonne, choixDEspece, emprunt, mesures, questions } from "./espece.js";
+import TRAITS from "./traits.js";
 
 const R = document.documentElement, IDENT = ["name", "gender", "alignment"];
 let P = null;        // ce que la fiche nous tend : { o, args, ecrire, deLancer, versLeBuilder, copie, mj, ferme }
@@ -47,7 +49,9 @@ function lignes() {
   l("identity", { id: "identity", val: ident.name.trim() || "No name", sub: [ident.gender, ident.alignment].map((x) => x.trim()).filter(Boolean).join(" · "), todo: ident.name.trim() ? "" : "Give a name" });
   /* le builder ne se charge qu'à la première demande (75 fichiers) : d'ici là, la ligne dit la lignée que le document porte déjà */
   const lignee = !cree && creable() ? (M.doc().build?.choices || []).filter((c) => /^species\.lineage\[\d+\]$/.test(c.path)).map((c) => c.label).filter(Boolean) : [];
-  l("species", { id: "species", val: v.espece, sub: cree?.vue || (!cree && creable()) ? lignee.join(" · ") : cree?.attend ? "Reading the builder’s rules…" : "" });
+  /* un personnage recopié : la lignée que son espèce prise ici porte, et celle qu'elle remplace */
+  const prise = P.copie ? M.especePrise() : null, deCopie = prise ? [...prise.choix.filter((c) => /^species\.lineage\[\d+\]$/.test(c.path)).map((c) => c.label).filter(Boolean), `In place of ${M.depart().esp}`].join(" · ") : "";
+  l("species", { id: "species", val: v.espece, sub: P.copie ? (cree?.attend ? "Reading the builder’s rules…" : deCopie) : cree?.vue || (!cree && creable()) ? lignee.join(" · ") : cree?.attend ? "Reading the builder’s rules…" : "" });
   for (const c of cree?.vue?.lignes || []) if (c.racine === "species") l("species", ligneDeCreation(c));
   if (cree?.vue?.ailleurs.length) l("species", { id: "sp-ailleurs", val: "Elsewhere at creation", sub: "The builder has a word on another creation choice: it shows it when the character is opened there", sans: true });
   const ouvert = h.find((n) => n.etat === "ouvert");
@@ -62,7 +66,7 @@ function lignes() {
     }
   }
   /* avant la lecture, une ligne tient la place de l'origine : les boosts que le document porte déjà ; la toucher, ou développer la section, lit le builder */
-  if (!cree && creable()) l("feats", { id: "sp|background", lab: "Origin", val: (M.doc().build?.choices || []).filter((c) => /^background\.boost\.\w+$/.test(c.path) && c.value > 0).sort((a, b) => b.value - a.value).map((c) => `${ABR[c.path.split(".").pop()] || c.path.split(".").pop()} +${c.value}`).join(", ") || "Chosen at creation", sub: "Ability boosts, origin feat, languages: touch to change" });
+  if (!cree && creable() && !P.copie) l("feats", { id: "sp|background", lab: "Origin", val: (M.doc().build?.choices || []).filter((c) => /^background\.boost\.\w+$/.test(c.path) && c.value > 0).sort((a, b) => b.value - a.value).map((c) => `${ABR[c.path.split(".").pop()] || c.path.split(".").pop()} +${c.value}`).join(", ") || "Chosen at creation", sub: "Ability boosts, origin feat, languages: touch to change" });
   if (cree?.attend && ui.secs?.has("Feats & Inheritance")) l("feats", { id: "sp-lit", val: "Reading the builder’s rules…", sub: "What was chosen at creation comes here", sans: true });
   if (cree?.vue?.fonds.length) l("feats", { id: "background", lab: "Origin", val: cree.vue.fond?.nom || "Background", sub: cree.vue.fond ? "Background: touch to change" : "Background: left open at creation", todo: cree.vue.fond || cree.dus.has("background") ? "" : "To choose" });
   const heritage = (cree?.vue?.lignes || []).filter((c) => c.racine === "background"), dOrigine = new Set((cree?.vue?.lignes || []).filter((c) => /originFeat\[\d+\]$/.test(c.path)).flatMap((c) => c.pris.map(nomCree)));
@@ -282,14 +286,37 @@ const ligneDeCreation = (c) => pasDIci( (c.genre === "hausses"
   ? { id: `sp|${c.path}`, val: c.competences.filter((x) => x.rang).map((x) => `${x.nom} ${motRang(x.rang)}`).join(", ") || c.titre, sub: `${c.titre}: ${c.pris} of ${c.attendu} placed`, todo: c.etat === "locked" ? "Too many points placed" : c.reste > 0 ? `${c.reste} to place` : "", cree: c }
   : { id: `sp|${c.path}`, val: c.pris.map(nomCree).join(", ") || c.titre, sub: c.pris.length ? c.titre : "", todo: c.etat === "answered" ? "" : c.mot || "To choose", cree: c }), c);
 /* la création ne se change ici que si la page du builder est en ligne (`pontLa`, su d'une demande d'en-tête à l'ouverture) */
-const creable = () => Boolean(P.creation && !P.copie && pontLa);
+/* Eric, 29/12 au soir : « les races accessibles ici ». Un personnage recopié n'a pas de création, mais son espèce se choisit ici aussi,
+   avec un personnage d'emprunt que le builder dérive (espece.js) ; au SRD, une fiche recopiée garde la sienne. */
+const creable = () => Boolean(P.creation && pontLa && (!P.copie || M.fiche().rules !== "srd"));
 /** Faut-il lire la création ? Dès qu'on la regarde : la page Species, une ligne d'origine, la section Feats & Inheritance développée. */
-const regardeLaCreation = () => /^(species$|background$|sp\|)/.test(String(ui.id)) || Boolean(ui.secs?.has("Feats & Inheritance"));
+const regardeLaCreation = () => /^(species$|background$|sp\|)/.test(String(ui.id)) || Boolean(!P.copie && ui.secs?.has("Feats & Inheritance"));
+/* ce que le pont dit du personnage d'emprunt, réduit à ce qui compte pour une fiche recopiée : la liste des espèces toujours, celle
+   qui est prise et ses questions seulement quand il en a pris une ici */
+/* Une espèce d'un livre ouvert n'a que son nom tant que sa ligne n'est pas lue. Il y en a peu : on les lit à l'ouverture, pour
+   citer leur livre d'origine en trois lettres et dire leurs traits comme pour les autres (Eric, 28/12 : « tj 3 lettres »). */
+const lues = new Map(), clefLue = (e) => `${e.livre}|${e.id}`;
+const avecLesLues = (vue) => ({ ...vue, especes: vue.especes.map((e) => { const d = e.livre && !e.origine && lues.get(clefLue(e));
+  return d ? { ...e, ...(typeof d.origin?.code === "string" ? { origine: d.origin } : {}), sous: e.sous || (Array.isArray(d.traits) ? d.traits.map((t) => t?.name).filter(Boolean).join(", ") : ""), ...(e.x ? {} : { x: P.creation?.texteDe?.(d) || undefined }) } : e; }) });
+async function lisLesEspeces(vue) {
+  if (P.creation?.ligne) await Promise.all(vue.especes.filter((e) => e.livre && !e.origine && !lues.has(clefLue(e))).map(async (e) => { lues.set(clefLue(e), await P.creation.ligne(e).catch(() => null)); }));
+  return avecLesLues(vue);
+}
+const vueDeCopie = (vue, prise) => ({ ...vue, espece: prise ? vue.espece : null, lignes: prise ? questions(vue.lignes) : [], fonds: [], fond: null, ailleurs: [] });
+const memeNom = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+/** La vitesse et la part de Destiny de l'espèce que la fiche recopiée portait, quand la liste la connaît : le builder les dit, au personnage d'emprunt. */
+let mesurees = new Map();
+async function mesuresDe(vue, nom) {
+  const e = vue.especes.find((x) => memeNom(nomCree(x), nom)); if (!e) return null;
+  if (!mesurees.has(e.id)) { const r = await P.creation.demande(emprunt(), [{ quoi: "espece", id: e.id }], { tous: true }); mesurees.set(e.id, r.doc ? mesures(r.doc) : null); }
+  return mesurees.get(e.id);
+}
 async function lisLaCreation() {
   if (!creable() || cree) return;
   const moi = M; cree = { attend: true };
   try {
-    const r = await P.creation.demande(M.doc()); if (M !== moi) return;
+    if (P.copie) { const prise = M.especePrise(), r = await P.creation.demande(emprunt(prise?.choix), [], { tous: true }); if (M !== moi) return; if (r.vue) r.vue = await lisLesEspeces(r.vue); if (M !== moi) return; cree = r.vue ? { vue: vueDeCopie(r.vue, prise), dus: new Set() } : { refus: r.refus || r.mot || "The builder did not answer." }; return void rendre(); }
+    const r = await P.creation.demande(M.doc()); if (M !== moi) return; if (r.vue) r.vue = await lisLesEspeces(r.vue); if (M !== moi) return;
     cree = r.vue ? { vue: r.vue, dus: new Set([...r.vue.lignes.filter((l) => l.etat !== "answered").map((l) => l.path), ...(r.vue.fonds.length && !r.vue.fond ? ["background"] : [])]) } : { refus: r.refus || r.mot || "The builder did not answer." };
   } catch (e) { if (M !== moi) return; cree = e.absent ? { absent: true } : { refus: e.message }; }
   rendre();
@@ -298,6 +325,7 @@ async function lisLaCreation() {
 async function creer(gestes) {
   if (occupe || !P.creation) return; occupe = true; rendre(); let suite = null;
   try {
+    if (P.copie) { suite = await creerSurCopie(gestes); return; }
     const r = await P.creation.demande(M.doc(), gestes);
     if (r.mot) dire(r.mot);
     if (r.refus) { cree = { refus: r.refus }; return; }
@@ -305,12 +333,29 @@ async function creer(gestes) {
     const base = await P.dessine(r.doc); if (!base) return void dire("The builder’s answer could not be drawn as a sheet: nothing was changed.");
     /* ce qu'on vient de toucher, ou ce qui vivait sous une racine qu'on change, n'est plus « dû depuis la création » */
     const dus = new Set([...(cree?.dus || [])].filter((d) => !gestes.some((g) => (g.quoi === "espece" ? /^species/.test(d) : g.quoi === "fond" ? /^background/.test(d) : g.path === d || String(g.path).startsWith(`${d}.`)))));
-    M.change(r.doc, base); cree = { vue: r.vue, dus }; await tiens();
+    M.change(r.doc, base); cree = { vue: avecLesLues(r.vue), dus }; await tiens();
     /* ce que la nouvelle espèce demande s'ouvre à la suite, une question après l'autre : sur un téléphone, la liste est derrière la page */
     const ici = cree.vue.lignes.find((l) => `sp|${l.path}` === ui.id), racine = ui.id === "species" || ui.id === "background" ? ui.id : ici?.racine || (/^sp\|(\w+)/.exec(String(ui.id)) || [])[1];
     const reste = cree.vue.lignes.find((l) => l.racine === racine && l.etat !== "answered" && !dus.has(l.path));
     if (reste && (ui.id === racine || (ici ? ici.etat === "answered" : String(ui.id).startsWith("sp|")))) suite = `sp|${reste.path}`;
   } catch (e) { dire(e.message); } finally { occupe = false; if (suite) aller(suite); else rendre(); }
+}
+/** Le même geste pour un personnage recopié : le builder le fait au personnage d'emprunt, et ce que l'espèce donne se pose sur la fiche
+    de départ à la place de l'espèce recopiée (espece.js, monte.js). `{ quoi: "copie" }` : revenir à celle-là. @returns la page à ouvrir ensuite */
+async function creerSurCopie(gestes) {
+  const prise = M.especePrise(), base = M.depart(), change = gestes.some((g) => g.quoi === "espece");
+  if (gestes.some((g) => g.quoi === "copie")) { M.espece(null); if (cree?.vue) cree = { vue: { ...cree.vue, espece: null, lignes: [] }, dus: new Set() }; await tiens(); return null; }
+  const r = await P.creation.demande(emprunt(change ? null : prise?.choix), gestes, { tous: true });
+  if (r.mot) dire(r.mot);
+  if (r.refus) return void dire(r.refus);
+  if (!r.doc || !r.vue?.espece) return null;
+  const e = r.vue.especes.find((x) => x.id === r.vue.espece.id) || {}, ligne = e.livre && P.creation.ligne ? await P.creation.ligne({ id: e.id, livre: e.livre }) : null;
+  const g = ceQueDonne(r.doc, { ligne, avant: await mesuresDe(r.vue, base.esp), own: Boolean(e.livre) });
+  if (!g) return void dire("The builder’s answer could not be read as a species: nothing was changed.");
+  M.espece({ nom: nomCree(r.vue.espece), id: r.vue.espece.id, choix: choixDEspece(r.doc), g }); cree = { vue: vueDeCopie(avecLesLues(r.vue), true), dus: new Set() }; await tiens();
+  /* ce que la nouvelle espèce demande s'ouvre à la suite, une question après l'autre */
+  const ici = cree.vue.lignes.find((l) => `sp|${l.path}` === ui.id), reste = cree.vue.lignes.find((l) => l.etat !== "answered");
+  return reste && (ui.id === "species" || !ici || ici.etat === "answered") ? `sp|${reste.path}` : null;
 }
 /** Une option d'un livre ouvert, pas encore prise : le builder n'en a que le nom, sa ligne se lit au serveur quand on la demande. */
 const lisCree = (o) => (o.livre && !texteCree(o) && P.creation?.texte ? () => P.creation.texte(o) : null);
@@ -318,13 +363,28 @@ const lisCree = (o) => (o.livre && !texteCree(o) && P.creation?.texte ? () => P.
 const texteCree = (o) => o.x || [o.texte, o.texte && o.sous ? `Traits: ${o.sous}.` : ""].filter(Boolean).join("\n\n") || ((o.sous || "").length > 90 ? o.sous : "");
 function pageEspece(L) {
   const auBuilder = (mot) => P.versLeBuilder && el("p", { cls: "vg-act" }, bouton("btn", "builder", () => quitter(P.versLeBuilder), {}, mot));
-  if (P.copie) return { titre: "Species", dit: L.v.espece, intro: `This sheet was copied at level ${L.v.base}: what was chosen at its creation is not written in it, so it does not change here.`, corps: [auBuilder("See it in the builder")] };
+  if (P.copie) return pageEspeceDeCopie(L);
   if (!cree?.vue) return { titre: "Species", dit: L.v.espece, intro: cree?.attend ? "Reading the builder’s rules…" : cree?.refus || "The species was chosen at creation. From this page it changes in the builder.", corps: [!cree?.attend && auBuilder("Change it in the builder")] };
   /* une espèce d'un livre ouvert par le MJ : sa ligne se lit au serveur quand on la prend (creation-pont.js) */
   const v = cree.vue, une = (e) => { const on = e.id === v.espece?.id;
     return choix({ k: `esp|${e.id}`, nom: e.nom, src: srcCree(e) || "SRD", sous: e.sous || (e.livre ? "From a book your DM opened" : ""), x: texteCree(e), lis: lisCree(e), pris: on, on: () => (on ? dire("It is the species you have: select another to change it.") : creer([{ quoi: "espece", id: e.id }])) }); };
   return { titre: "Species", dit: L.v.espece, intro: "Changing species gives back what came with the old one and asks for what the new one offers: those lines turn red on the left. The levels gained since are replayed on it. Nothing is written before Save.",
     corps: [groupe("", "", v.especes.map(une))], compte: [[`Chosen: ${v.espece?.nom || L.v.espece}`]] };
+}
+/* Eric, 29/12 au soir, une flèche vers cette page sur la capture de son druide : « PROBLÈME POURQUOI TU DOIS ALLER FOUILLER DANS LE
+   BUILDER ? » La fiche recopiée choisit son espèce ici, dans la même liste qu'un personnage né au builder. Celle qu'elle portait reste
+   en tête : y revenir rend la fiche telle qu'elle a été recopiée. */
+function pageEspeceDeCopie(L) {
+  const base = M.depart(), prise = M.especePrise(), retour = () => creer([{ quoi: "copie" }]);
+  const siens = (base.traits.find(([t]) => memeNom(t, base.esp))?.[1] || []).map(([n, , o]) => { const x = base.textes?.traits?.[o?.x || n]?.x ?? TRAITS[o?.x || n]?.x; return x ? `${n}. ${x}` : n; });
+  const copiee = (plus = {}) => choix({ k: "esp|copie", nom: base.esp, sous: `As copied on this sheet at level ${L.v.base}`, x: siens.join("\n\n"), pris: !prise, on: () => (prise ? retour() : dire("It is the species you have: select another to change it.")), ...plus });
+  if (!cree?.vue) return { titre: "Species", dit: L.v.espece, intro: cree?.attend ? "Reading the builder’s rules…" : cree?.refus || (base.rules === "srd" ? "This sheet was copied: its species stays the one it was copied with." : "The list of species is read from the builder’s rules, which this page cannot reach just now."), corps: [!cree?.attend && prise && groupe("", "", [copiee()])] };
+  const v = cree.vue, connue = v.especes.some((e) => memeNom(nomCree(e), base.esp));
+  const une = (e) => { const laSienne = memeNom(nomCree(e), base.esp), on = prise ? e.id === prise.id : laSienne;
+    return choix({ k: `esp|${e.id}`, nom: e.nom, src: srcCree(e) || "SRD", sous: [laSienne && !prise && "As copied on this sheet", e.sous || (e.livre ? "From a book your DM opened" : "")].filter(Boolean).join(" · "), x: texteCree(e), lis: lisCree(e), pris: on,
+      on: () => (on ? dire("It is the species you have: select another to change it.") : laSienne ? retour() : creer([{ quoi: "espece", id: e.id }])) }); };
+  return { titre: "Species", dit: L.v.espece, intro: `This sheet was copied at level ${L.v.base}. Another species brings its name, its traits and their uses, its speed, its resistances and its spells, in place of the copied ones. Skills, languages, feats and ability scores stay as they are: they change in their own sections. Nothing is written before Save.`,
+    corps: [groupe("", "", [!connue && copiee(), ...v.especes.map(une)])], compte: [[`Chosen: ${L.v.espece}`]] };
 }
 /** L'arrière-plan, là où il se choisit (au SRD) : à Fate's Hand l'Inheritance est donnée, et cette page n'existe pas. */
 function pageFond() {
@@ -665,7 +725,7 @@ async function gardeLesDes() {
   for (const [n, x] of Object.entries(neuf.niveaux)) for (const [de, jet] of Object.entries(x.des || {})) { j.niveaux[n] ||= niveauVide(); if (j.niveaux[n].des[de] !== jet) { j.niveaux[n].des = { ...j.niveaux[n].des, [de]: jet }; vu = true; } }
   return vu ? P.ecrisSeul(avecJournal(P.o.doc, j)) : null;
 }
-async function ouvrir() { M = await montee({ ...P.args, doc: structuredClone(P.o.doc), boites: G.boites, jet: (x) => S.auto && journal.jet?.(x) }); ident = Object.fromEntries(IDENT.map((q) => [q, P.o.doc[q] || ""])); prets = (P.prets?.() || []).slice(); Object.assign(ui, { part: new Map(), vus: new Set(), venus: new Set(), prets0: prets.slice(), lvl0: M.fiche().lvl }); depart = empreinte(); cree = null; if (P.creation && !P.copie && !pontLa) { const moi = P; P.creation.existe().then((oui) => { if (P === moi && M && oui) { pontLa = true; rendre(); } }); } }
+async function ouvrir() { M = await montee({ ...P.args, doc: structuredClone(P.o.doc), boites: G.boites, jet: (x) => S.auto && journal.jet?.(x) }); ident = Object.fromEntries(IDENT.map((q) => [q, P.o.doc[q] || ""])); prets = (P.prets?.() || []).slice(); Object.assign(ui, { part: new Map(), vus: new Set(), venus: new Set(), prets0: prets.slice(), lvl0: M.fiche().lvl }); depart = empreinte(); cree = null; mesurees = new Map(); if (P.creation && !pontLa) { const moi = P; P.creation.existe().then((oui) => { if (P === moi && M && oui) { pontLa = true; rendre(); } }); } }
 async function defaire() { if (occupe) return; occupe = true; try { await ouvrir(); dire("Back to what was saved."); } finally { occupe = false; rendre(); } }
 async function sauver() {
   if (occupe) return; occupe = true; rendre();

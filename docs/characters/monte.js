@@ -19,6 +19,7 @@ const DU_SRD = new Set(Object.keys(SRD).map(cle));
 const cleSort = (t) => { const p = cle(t), court = /^\p{L}+’s (.+)$/u.exec(p)?.[1]; return court && !DU_SRD.has(p) && DU_SRD.has(court) ? court : p; };
 const pareil = (l, n) => l.some((x) => cleSort(x) === cleSort(n)), sans = (l, m) => l.filter((x) => !pareil(m, x));
 const PLEIN = ["Bard", "Cleric", "Druid", "Sorcerer", "Wizard"], DEMI = ["Paladin", "Ranger"], JOUR = ["Cleric", "Druid"]; // JOUR : la liste entière, choisie chaque jour
+const DEGATS = ["Acid", "Bludgeoning", "Cold", "Fire", "Force", "Lightning", "Necrotic", "Piercing", "Poison", "Psychic", "Radiant", "Slashing", "Thunder"], DES_DONS = /^feats?$/i;
 export const APPRENTIS = /^(Araag|Elestu)/; // Fast Learner : +2 aux niveaux 3 et 6
 /** Eric, 28/12 : le Rogue pris en seconde classe reçoit les 4 points libres de son Expertise de niveau 1. Le premier Rogue les a
     déjà : ils sont payés dans ses 6 points liés, qu'une seconde classe ne reçoit jamais. */
@@ -173,6 +174,7 @@ export function etapes(f, choix, livres) {
   /* Eric, 28/12 : « je ne vois pas de "manage spells" ». Un tour ou un sort changé HORS des niveaux (choix.quoi === "sorts") : un de
      ceux qu'il sait pour un autre de la même liste, comme un niveau le permet ; le compte ne bouge pas, rien d'autre non plus. Le
      magicien copie dans son grimoire, le clerc et le druide choisissent chaque jour : eux n'échangent que leurs tours. */
+  if (hors && choix.quoi === "espece") return l; // l'espèce d'un personnage recopié (plus bas, `changeDEspece`) : tout est déjà choisi
   if (hors && choix.quoi === "sorts") {
     if (!lance(c)) return l;
     const deja = [...(f.spells?.cantrips || []), ...(f.spells?.known || []), ...(f.spells?.livre || []), ...(f.spells?.only || [])], prets = sortsPrets(c, livres).flatMap(([, m]) => m), cl = copiste(c) ? ["Wizard"] : [c.nom], max = rangMax(c);
@@ -434,14 +436,25 @@ export function monte(f0, choix, livres) {
   }
   /* les sorts qu'une capacité donne d'office, ceux d'une lignée aux niveaux 3 et 5 du personnage */
   for (const [nom] of caps) for (const [n, r] of neufs.get(`${c.nom}:${nom}`)?.s || []) apprend(n, caracDe(c) ?? 4, r);
-  const lignee = !hors && (lvl === 3 || lvl === 5) && traits(f).map(([n, d]) => `${n}, ${d}`).join("|").match(/: (Drow|High Elf|Wood Elf|Abyssal|Chthonic|Infernal)\b/)?.[1];
-  if (lignee) { const n = LIGNEES[lignee][lvl === 3 ? 0 : 1], r = "ligne" + lvl; ressource([r, `${n}, no slot`, 1, 0]); if (!f.mag) { const i = [3, 4, 5].reduce((a, b) => (m[b] > m[a] ? b : a)); f.mag = { dc: 8 + pb + m[i], hit: pb + m[i], mod: m[i], ab: i, slots: [] }; f.spells = { cantrips: [], known: [], only: [], free: {} }; } apprend(n, incante(f), r, !f.mag.slots.length); }
-  if (lvl === 5 && !hors) for (const q of A_CINQ) {
+  const ligneeA = (a) => {
+    const lignee = traits(f).map(([n, d]) => `${n}, ${d}`).join("|").match(/: (Drow|High Elf|Wood Elf|Abyssal|Chthonic|Infernal)\b/)?.[1];
+    if (lignee) { const n = LIGNEES[lignee][a === 3 ? 0 : 1], r = "ligne" + a; ressource([r, `${n}, no slot`, 1, 0]); if (!f.mag) { const i = [3, 4, 5].reduce((a, b) => (m[b] > m[a] ? b : a)); f.mag = { dc: 8 + pb + m[i], hit: pb + m[i], mod: m[i], ab: i, slots: [] }; f.spells = { cantrips: [], known: [], only: [], free: {} }; } apprend(n, incante(f), r, !f.mag.slots.length); }
+  };
+  const aCinq = () => { for (const q of A_CINQ) {
     const du = f.traits.find(([, l]) => l.some((t) => q.du.test(t[2]?.res || ""))); if (!du && !q.espece.test(f.esp) && !trait(f, q.nom)) continue;
     if (!trait(f, q.nom)) pose(du?.[0] || f.esp, q.nom, "Bonus Action", q.x); const t = trait(f, q.nom);
     if (!t[2]?.res) { ressource([q.res, q.nom, 1, 0, q.nom]); t[2] = { ...t[2], a: "Bonus Action", res: q.res }; }
+  } };
+  const souffleA = (a) => { const souffle = trait(f, "Breath Weapon") || traits(f).find(([n]) => /^Breath Weapon \(/.test(n)); if (souffle) souffle[2] = { ...souffle[2], roll: [{ 5: 2, 11: 3, 17: 4 }[a], 10, 0, "damage"] }; };
+  if (hors && choix.quoi === "espece") {
+    /* posée au niveau où la fiche en est : ce que ses niveaux 3, 5, 11 et 17 lui auraient apporté vient avec elle */
+    changeDEspece(choix.espece); for (const a of [3, 5]) if (lvl >= a) ligneeA(a); if (lvl >= 5) aCinq(); const a = [17, 11, 5].find((x) => lvl >= x); if (a) souffleA(a);
+  } else {
+    if (!hors && (lvl === 3 || lvl === 5)) ligneeA(lvl);
+    if (lvl === 5 && !hors) aCinq();
+    if (!hors && f.tard?.nom === f.esp) traitsDEspece(f.tard, f.traits.find(([t]) => t === f.esp)?.[1] || [], (a) => a === lvl);
+    if ([5, 11, 17].includes(lvl)) souffleA(lvl);
   }
-  const souffle = trait(f, "Breath Weapon"); if (souffle && [5, 11, 17].includes(lvl)) souffle[2] = { ...souffle[2], roll: [{ 5: 2, 11: 3, 17: 4 }[lvl], 10, 0, "damage"] };
   if (f.spells?.puissant) puissant(f.spells.puissant.de, f.spells.puissant.ab);
 
   /* compétences, langues */
@@ -464,6 +477,41 @@ export function monte(f0, choix, livres) {
     const mien = [...sp.cantrips, ...sp.known, ...sp.only].find((x) => cleSort(x) === cleSort(n)) || n;
     if (mien === n && ![...sp.cantrips, ...sp.known, ...sp.only].includes(n)) { (e.l ? (seul ? sp.only : sp.known) : sp.cantrips).push(n); if (!e.l && e.atk && e.dm && !f.att.some((a) => a.name === n)) { const i = f.att.findIndex((a) => a.ico === "unarmed"), t = tourDe(n, e, lvl, { hit: m[ab] + pb, ab }); f.att.splice(i < 0 ? f.att.length : i, 0, t); } }
     if (libre && e.l) sp.free[mien] ||= libre;
+  }
+  /* Eric, 29/12 au soir, devant l'espèce de son druide dans Manage : « POURQUOI TU DOIS ALLER FOUILLER DANS LE BUILDER ? », « les
+     races accessibles ici ». Un personnage recopié n'a pas de création : son espèce se change donc sur la fiche. Celle qu'il portait
+     s'en va avec ce qui était à elle (son groupe de traits, leurs compteurs, les sorts qu'ils donnaient sans emplacement, les
+     résistances qu'ils disaient) ; la nouvelle se pose telle que le builder l'a dérivée (espece.js, `g`). Compétences, langues, dons
+     et caractéristiques restent ceux de la copie : ils se changent dans leurs sections. */
+  function changeDEspece(g) {
+    const texteDe = (t) => { const k = t[2]?.x || t[0]; return textes.traits[k]?.x ?? TRAITS[k]?.x ?? ""; }, maj = (t) => t[0].toUpperCase() + t.slice(1).toLowerCase();
+    const i = f.traits.findIndex(([t]) => cle(t) === cle(f.esp)), partis = i < 0 ? [] : f.traits[i][1], dits = partis.map((t) => `${t[0]}. ${texteDe(t)}`).join("\n"), sp = f.spells;
+    const autres = f.traits.filter((_, k) => k !== i).flatMap(([, l]) => l), clefs = new Set(partis.map((t) => t[2]?.res).filter((k) => k && !autres.some((t) => t[2]?.res === k)));
+    for (const [n, k] of Object.entries(sp?.free || {})) { const r = f.res.find((x) => x.k === k); if (!r || !cle(r.n).startsWith(cle(n)) || !cle(dits).includes(cle(n))) continue; clefs.add(k); delete sp.free[n]; for (const q of ["known", "only"]) if (sp[q]) sp[q] = sp[q].filter((x) => x !== n); if (sp.par) delete sp.par[n]; }
+    f.res = f.res.filter((r) => !clefs.has(r.k));
+    /* « You have Resistance to Poison damage. », « Resistance to Necrotic and Radiant damage. », ou le trait que sa lignée nomme : « Damage Resistance (Acid) » */
+    const resiste = (t) => [...String(t).matchAll(/(?:^|[.\n])\s*(?:You have )?Resistance to ((?:\w+(?: damage)?(?:,? and |, ))*\w+) damage(?=\s*(?:[.\n]|$))|Damage Resistance \((\w+)\)/gi)].flatMap((x) => (x[1] || x[2]).split(/\W+/)).map(maj).filter((x) => DEGATS.includes(x)), dort = (t) => /magic can(?:not|[’']t) put you to sleep/i.test(t);
+    const venu = (a) => a <= lvl, neufs = g.traits.filter((t) => venu(t[4] || 1)).map((t) => `${t[0]}. ${t[3] || ""}`).join("\n"), otes = resiste(dits), mises = [...new Set([...(g.def || []).map(maj).filter((x) => DEGATS.includes(x)), ...resiste(neufs)])];
+    if (f.def) f.def = { ...f.def, r: (f.def.r || []).filter((x) => !otes.includes(x)), i: (f.def.i || []).filter((x) => !(dort(dits) && /^magic sleep$/i.test(x))) };
+    if (mises.length || dort(neufs)) f.def = { ...f.def, r: [...new Set([...(f.def?.r || []), ...mises])], i: [...new Set([...(f.def?.i || []), ...(dort(neufs) ? ["Magic sleep"] : [])])] };
+    if (Number.isFinite(g.speed) && Number.isFinite(g.avant)) f.speed += g.speed - g.avant;
+    if (f.score && f.rules !== "srd" && Number.isFinite(g.destin)) f.score = Math.max(1, f.score + g.destin);
+    /* le nain a un point de vie de plus par niveau : ceux des niveaux déjà gagnés viennent, ou repartent, avec lui */
+    const dur = (l) => (l.some((t) => cle(t[0]) === cle("Dwarven Toughness")) ? lvl : 0); f.max += dur(g.traits) - dur(partis);
+    const ou = f.traits.findIndex(([t]) => DES_DONS.test(t)), liste = []; f.esp = g.nom; if (i < 0) f.traits.splice(ou < 0 ? f.traits.length : ou, 0, [g.nom, liste]); else f.traits[i] = [g.nom, liste];
+    traitsDEspece(g, liste, venu); const tard = g.traits.filter((t) => !venu(t[4] || 1)); if (tard.length) f.tard = { nom: g.nom, own: g.own, traits: tard, res: (g.res || []).filter((r) => !venu(r[6] || 1)) }; else delete f.tard;
+    for (const [n, ab, k] of g.sorts || []) {
+      if (!f.mag) f.mag = { dc: 8 + pb + m[ab], hit: pb + m[ab], mod: m[ab], ab, slots: [] };
+      f.spells ||= { cantrips: [], known: [], only: [], free: {} }; for (const [q, v] of [["cantrips", []], ["known", []], ["only", []], ["free", {}]]) f.spells[q] ||= v;
+      apprend(n, ab, k && f.res.some((r) => r.k === k) ? k : null, !f.mag.slots.length && !f.mag.pact);
+    }
+  }
+  /** Les traits d'une espèce prise dans Manage et leurs compteurs, dans son groupe `liste`. `du` : ce niveau-là est-il venu ? Un trait qui
+      vient plus tard attend dans `f.tard` que la fiche y soit. */
+  function traitsDEspece(g, liste, du) {
+    for (const [n, sous, o, x, a = 1] of g.traits) { if (!du(a)) continue; let k = n; if (x && connu(n) !== x) { if (connu(n) !== undefined || trait(f, n)) k = `${n}, ${g.nom}`; textes.traits[k] = { x, ...(g.own ? { own: 1 } : {}) }; } liste.push([n, sous || "", { ...o, ...(k === n ? {} : { x: k }) }]); }
+    /* un compteur qui suit le bonus de maîtrise est dit au niveau 1 : il vient à la mesure du niveau d'ici */
+    for (const [k, n, max, sr, strip, suit, a = 1] of g.res || []) { if (!du(a)) continue; const v = max + (suit ? pb - 2 : 0); ressource([k, n, v, sr === max ? v : sr || 0, strip]); }
   }
   function puissant(de, ab) { const sp = f.spells, l = sp.cantrips.filter((n) => (SRD[n]?.de_ || livres.sorts[n]?.class_keys || SORTS[n]?.de_ || (SORTS[n]?.druid ? ["Druid"] : [])).some((c) => de.includes(c))), neufs = l.filter((n) => !sp.puissant?.l.includes(n)); f.att = f.att.map((a) => (neufs.includes(a.name) && a.name !== "Shillelagh" ? { ...a, dmg: a.dmg.map(([k, d, p]) => [k, d, p + m[ab]]) } : a)); sp.puissant = { de, ab, l }; }
   function sortsDon(d) {

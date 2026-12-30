@@ -22,6 +22,12 @@ const ATTENTE = 25000;
 /** @param {string} adresse la page du builder
  *  @param {{ livres?: {id:string, name:string, version?:string|null}[], etagere?: (chemin: string) => Promise<{ok:boolean, body:object}> }} [porte] les livres ouverts à ce personnage
  *  @returns {{ demande: (doc: object, gestes?: object[]) => Promise<object>, existe: () => Promise<boolean>, ferme: () => void } | null} */
+/** Le texte que porte la ligne d'un livre ouvert, pour le bouton « i » : sa description, puis ses traits un à un. */
+export function texteDeLigne(d) {
+  d ||= {}; const dit = (x) => (Array.isArray(x) ? x.join(", ") : typeof x === "string" ? x : "");
+  return [dit(d.description), ...(Array.isArray(d.traits) ? d.traits : []).filter((x) => x?.text).map((x) => `${x.name}. ${x.text}`),
+    ...(d.description ? [] : [["Ability Scores", dit(d.ability_scores)], ["Skill Proficiencies", dit(d.skill_proficiencies)]].filter(([, x]) => x).map(([titre, x]) => `${titre}. ${x}`))].filter(Boolean).join("\n\n");
+}
 export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
   let ici; try { ici = new URL(adresse, location.href).origin === location.origin; } catch { ici = false; }
   if (!ici) return null;
@@ -55,6 +61,19 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
   };
   const lis = (chemin) => (etagere ? etagere(chemin).then((r) => (r?.ok ? r.body : null), () => null) : Promise.resolve(null)), enc = encodeURIComponent;
   /* les noms d'un livre : seulement s'il est ouvert à ce personnage */
+  /* tous les livres ouverts à ce personnage, ceux qui se lisent : pour qui n'en déclare aucun (plus bas, `tous`) */
+  const tousLesNoms = async () => { const noms = []; for (const b of livres) { const r = await lis(`/${enc(b.id)}`); if (Array.isArray(r?.lines)) noms.push({ id: b.id, name: r.name || b.name, version: b.version || null, lines: r.lines }); } return noms; };
+  let apportes = null, pile = null;
+  /* Le builder monte ÉTEINTS les livres de la table : c'est le personnage qui les allume, en les déclarant. Le personnage d'emprunt
+     déclare donc la pile que le builder donne à qui n'en déclare aucune, plus chaque livre ouvert qui porte une espèce (lui seul a
+     quelque chose à offrir ici, et il a forcément sa couche). `table.` est le nom que le builder donne à la couche d'un livre de la
+     table (fhpc, interrupteurs.mjs, `coucheDuLivre`) ; il la recale lui-même sur ce qu'il a monté (trouvé à l'essai, 30/12). */
+  const DE_LA_TABLE = "table.";
+  const laPile = async (doc, noms) => {
+    const r = await pose({ doc: { ...doc, build: { ...doc.build, layers: [] } }, gestes: [], livres: noms }), montee = r.doc?.build?.layers;
+    if (!Array.isArray(montee)) { pile = null; return []; }
+    return [...montee, ...noms.filter((l) => l.lines.some((x) => x?.kind === "species")).map((l) => ({ id: DE_LA_TABLE + l.id }))];
+  };
   const lesNoms = async (ids) => {
     const noms = [];
     for (const id of ids) { const b = livres.find((x) => x.id === id), r = b && await lis(`/${enc(id)}`); if (!Array.isArray(r?.lines)) return null; noms.push({ id, name: r.name || b.name, version: b.version || null, lines: r.lines }); }
@@ -66,8 +85,12 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
     return lues;
   };
   return {
-    async demande(doc, gestes = []) {
-      let plus = {}, r = null;
+    /* `tous` : Eric, 29/12 au soir, « les races accessibles ici ». Un personnage recopié n'a pas de création : la fiche demande alors ce
+       qu'une espèce donne avec un personnage d'emprunt, qui ne déclare aucun livre (le builder lui donne sa pile montée). Les livres
+       ouverts à ce personnage partent donc avec la première question, pour que leurs espèces soient dans la liste. */
+    async demande(doc, gestes = [], { tous = false } = {}) {
+      let plus = tous ? { livres: await (apportes ||= tousLesNoms()) } : {}, r = null;
+      if (tous) doc = { ...doc, build: { ...doc.build, layers: await (pile ||= laPile(doc, plus.livres)) } };
       for (let tour = 0; tour < 4; tour++) {
         r = await pose({ doc, gestes, ...plus });
         if (r.manque?.length) {
@@ -83,10 +106,11 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
     },
     /** Le texte d'une option d'un livre ouvert, avant de la prendre (le bouton « i ») : sa ligne, lue au serveur. Rien n'est gardé, rien ne bouge. */
     async texte({ id, livre }) {
-      const r = livres.some((x) => x.id === livre) ? await lis(`/${enc(livre)}/${enc(id)}`) : null, d = r?.data || {}, dit = (x) => (Array.isArray(x) ? x.join(", ") : typeof x === "string" ? x : "");
-      return [dit(d.description), ...(Array.isArray(d.traits) ? d.traits : []).filter((x) => x?.text).map((x) => `${x.name}. ${x.text}`),
-        ...(d.description ? [] : [["Ability Scores", dit(d.ability_scores)], ["Skill Proficiencies", dit(d.skill_proficiencies)]].filter(([, x]) => x).map(([titre, x]) => `${titre}. ${x}`))].filter(Boolean).join("\n\n");
+      return texteDeLigne((livres.some((x) => x.id === livre) ? await lis(`/${enc(livre)}/${enc(id)}`) : null)?.data);
     },
+    texteDe: texteDeLigne,
+    /** La ligne d'une option d'un livre ouvert, telle que le serveur la donne : ce qu'elle porte et que le builder ne lit pas. */
+    async ligne({ id, livre }) { return (livres.some((x) => x.id === livre) ? (await lis(`/${enc(livre)}/${enc(id)}`))?.data : null) || null; },
     /** La page du builder est-elle en ligne ? Une demande d'en-tête, rien d'autre : ses règles ne se chargent qu'à la première question. */
     existe: () => la().then(() => true, () => false),
     ferme

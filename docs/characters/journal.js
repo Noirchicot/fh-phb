@@ -23,10 +23,14 @@
                               dont la liste sert ; .at, .note, et .pick[0] « oubli:sorts|nom » celui qui part, « sorts|nom » celui qui
                               vient (« oubli:tours », « tours » pour un tour de magie)
      levels.destiny.arcana    l'Arcane majeur changé depuis Modify my character : sa clef, ou "none" (Eric, 28/12 : « Changer mon arcane »)
-     levels.destiny.awakenings  les Arcane Awakenings de plus (ou de moins) que la fiche de départ : « +1 à mon score » chacun */
+     levels.destiny.awakenings  les Arcane Awakenings de plus (ou de moins) que la fiche de départ : « +1 à mon score » chacun
+     levels.species.name      l'espèce d'un personnage RECOPIÉ, changée depuis Manage (Eric, 29/12 au soir, devant l'espèce de son druide :
+                              « POURQUOI TU DOIS ALLER FOUILLER DANS LE BUILDER ? », « les races accessibles ici ») : son nom
+     levels.species.data      ce qu'elle pose sur la fiche à la place de celle qui y était recopiée, en un texte JSON (espece.js) :
+                              { id, choix, g } l'espèce dans les règles du builder, ce qui a été choisi sous elle, et ce qu'elle donne */
 const DIT = /^levels\[(\d+)\]\.([a-z]+)(\d+)?(?:\[\d+\])?$/;
 const EVENEMENT = /^levels\.events\[(\d+)\]\.(ab|by|at|note|feat|drop|spells)$/, DE_L_EVENEMENT = /^levels\.events\[(\d+)\]\.(pick|points)\[\d+\]$/;
-const DESTIN = /^levels\.destiny\.(arcana|awakenings)$/;
+const DESTIN = /^levels\.destiny\.(arcana|awakenings)$/, ESPECE = /^levels\.species\.(name|data)$/;
 const mien = (c) => /^levels[.[]/.test(c.path);
 export const sansNiveaux = (choices) => choices.filter((c) => !mien(c));
 
@@ -36,8 +40,9 @@ export const niveauVide = (des = {}) => ({ classe: null, pris: {}, points: {}, p
     { spells, at, note, pris } un tour ou un sort changé.
     @returns {{fait:number, niveaux:Object<number, object>, evenements:object[], destin:{arc?:string, eveils?:number}}} fait : 0 quand aucun niveau n'a été gagné ici */
 export function lisJournal(doc) {
-  const j = { fait: 0, niveaux: {}, evenements: [], destin: {} };
+  const j = { fait: 0, niveaux: {}, evenements: [], destin: {}, espece: null }, esp = {};
   for (const { path, value } of doc.build.choices) {
+    const s = ESPECE.exec(path); if (s) { esp[s[1]] = value; continue; }
     if (path === "levels.done") { j.fait = Number(value) || 0; continue; }
     const e = EVENEMENT.exec(path); if (e) { (j.evenements[e[1]] ||= {})[e[2]] = value; continue; }
     const q = DE_L_EVENEMENT.exec(path); if (q) { const x = j.evenements[q[1]] ||= {}, [avant, apres] = coupe(value); if (q[2] === "pick") ((x.pris ||= {})[avant] ||= []).push(apres); else (x.points ||= {})[avant] = Number(apres); continue; }
@@ -47,11 +52,15 @@ export function lisJournal(doc) {
     if (m[2] === "class") n.classe = value; else if (m[2] === "pick") (n.pris[avant] ||= []).push(apres); else if (m[2] === "points") n.points[avant] = Number(apres);
     else if (m[2] === "hp") n.pv = value; else if (m[2] === "d") n.des[m[3]] = value; else if (m[2] === "seen") n.vus.push(value); else if (m[2] === "open") n.ouvert = value === true;
   }
+  /* une espèce dont le texte ne se relit pas n'a rien à poser : la fiche garde celle qu'elle portait */
+  if (typeof esp.name === "string" && esp.name && typeof esp.data === "string") try { const d = JSON.parse(esp.data); if (d?.g && Array.isArray(d.g.traits)) j.espece = { nom: esp.name, id: d.id || null, choix: Array.isArray(d.choix) ? d.choix : [], g: d.g }; } catch { /* illisible */ }
   j.evenements = j.evenements.filter((e) => (e?.ab && Math.round(e.by)) || e?.feat || e?.drop || e?.spells).map((e) => (e.feat ? { ...e, pris: e.pris || { hausse: [e.feat] }, points: e.points || {} } : e.spells ? { ...e, pris: e.pris || {}, points: {} } : e));
   return j;
 }
 /** Ce document a-t-il quelque chose à rejouer sur sa création ? */
-export const aRejouer = (doc) => { const j = lisJournal(doc); return Boolean(j.fait || j.evenements.length || destinChange(j)); };
+export const aRejouer = (doc) => { const j = lisJournal(doc); return Boolean(j.fait || j.evenements.length || destinChange(j) || j.espece); };
+/** « Elf », ou l'espèce qu'il a prise depuis dans Manage. Pour les listes, sans rejouer la fiche. */
+export const especeDite = (esp, doc) => lisJournal(doc).espece?.nom || esp;
 /** Modify my character a-t-il touché au Destin ? */
 export const destinChange = (j) => j.destin.arc !== undefined || Boolean(j.destin.eveils);
 /* la barre qui sépare est la dernière : un nom n'en porte jamais */
@@ -72,6 +81,7 @@ export function choixDuJournal(j) {
     Object.entries(e.points || {}).filter(([, r]) => r).forEach(([nom, r], k) => l.push({ path: `levels.events[${i}].points[${k}]`, value: `${nom}|${r}` }));
   });
   if (j.destin.arc !== undefined) l.push({ path: "levels.destiny.arcana", value: j.destin.arc }); if (j.destin.eveils) l.push({ path: "levels.destiny.awakenings", value: j.destin.eveils });
+  if (j.espece) l.push({ path: "levels.species.name", value: j.espece.nom }, { path: "levels.species.data", value: JSON.stringify({ id: j.espece.id, choix: j.espece.choix, g: j.espece.g }) });
   return l;
 }
 /** Le document avec ce journal, le reste intact. */
