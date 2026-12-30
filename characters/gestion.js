@@ -19,7 +19,7 @@ import { S } from "./etat.js";
 import { journal } from "./ui.js";
 import { lisJournal, avecJournal, niveauVide } from "./journal.js";
 
-const R = document.documentElement, large = matchMedia("(min-width:1040px)"), IDENT = ["name", "gender", "alignment"];
+const R = document.documentElement, IDENT = ["name", "gender", "alignment"];
 let P = null;        // ce que la fiche nous tend : { o, args, ecrire, deLancer, versLeBuilder, copie, mj, ferme }
 let M = null;        // le journal rejoué : une vue, des gestes
 let ident = null, depart = "", ui = { id: null, vu: undefined, yTout: 0 }, occupe = false, tm = 0;
@@ -47,11 +47,11 @@ function lignes() {
   l("identity", { id: "identity", val: ident.name.trim() || "No name", sub: [ident.gender, ident.alignment].map((x) => x.trim()).filter(Boolean).join(" · "), todo: ident.name.trim() ? "" : "Give a name" });
   /* le builder ne se charge qu'à la première demande (75 fichiers) : d'ici là, la ligne dit la lignée que le document porte déjà */
   const lignee = !cree && creable() ? (M.doc().build?.choices || []).filter((c) => /^species\.lineage\[\d+\]$/.test(c.path)).map((c) => c.label).filter(Boolean) : [];
-  l("species", { id: "species", val: v.espece, sub: cree?.vue || (!cree && creable()) ? [...lignee, "Touch to change"].join(" · ") : cree?.attend ? "Reading the builder’s rules…" : "Chosen at creation" });
+  l("species", { id: "species", val: v.espece, sub: cree?.vue || (!cree && creable()) ? lignee.join(" · ") : cree?.attend ? "Reading the builder’s rules…" : "" });
   for (const c of cree?.vue?.lignes || []) if (c.racine === "species") l("species", ligneDeCreation(c));
   if (cree?.vue?.ailleurs.length) l("species", { id: "sp-ailleurs", val: "Elsewhere at creation", sub: "The builder has a word on another creation choice: it shows it when the character is opened there", sans: true });
   const ouvert = h.find((n) => n.etat === "ouvert");
-  l("class", { id: "classes", val: ouvert ? `${v.cls} → ${ouvert.classe} ${ouvert.k || ""}`.trim() : v.cls, sub: v.sub ? (Array.isArray(v.sub) ? v.sub.filter(Boolean).join(", ") : v.sub) : "", todo: ouvert?.ferme ? "This class is closed to this character" : "" });
+  l("class", { id: "classes", haut: true, cases: [...v.classes.siennes.map((c) => [`${c.nom} ${c.n}`, c.sous || ""]), ...(ouvert ? [[`${ouvert.classe} ${ouvert.k || ""}`.trim(), "", true]] : [])], val: ouvert ? `${v.cls} → ${ouvert.classe} ${ouvert.k || ""}`.trim() : v.cls, sub: v.sub ? (Array.isArray(v.sub) ? v.sub.filter(Boolean).join(", ") : v.sub) : "", todo: ouvert?.ferme ? "This class is closed to this character" : "" });
   for (const n of h) {
     if (n.etat === "attend") { l("class", { id: `l${n.n}`, lab: `Lvl ${n.n}`, val: n.classe, sub: "Waits for the level before it", gris: true, n }); continue; }
     const etapes = n.etapes.filter((e) => e.genre !== "scores"), scores = n.etapes.find((e) => e.genre === "scores");
@@ -73,7 +73,7 @@ function lignes() {
   else l("feats", { id: "add-feat", val: "Add a feat", sub: "Outside the levels: a gift, a boon, a reward", plus: true });
   if (!S.skills.length) l("skills", { id: "skills", val: "On the sheet", sub: v.vers ? "Skill points come with a level" : "", sans: true });
   const alias = {}, resume = mg ? lignesDeSorts(mg, h, (r) => l("spells", r), alias) : "";
-  l("abilities", { id: "abilities", val: v.caracs.map((c) => `${c.clef} ${c.score}`).join(" · "), sub: "" });
+  l("abilities", { id: "abilities", six: v.caracs.map((c) => [c.clef, c.score]), val: v.caracs.map((c) => `${c.clef} ${c.score}`).join(" · "), sub: "" });
   if (v.destin) l("destiny", { id: "destiny", val: v.destin.nom || "No card", sub: `${pluriel(v.destin.eveils, "Arcane Awakening")} · Destiny Score ${v.destin.ici.score}`, todo: "" });
   const T = [["Identity", "identity"], ["Species", "species"], ["Classes & Subclasses", "class", `Level ${v.lvl}`], ["Feats & Inheritance", "feats"], ["Skills", "skills"], ["Spells", "spells"], ["Abilities", "abilities"], ["Hit Points", "pv"], ["Destiny", "destiny"]];
   if (resume) S.spells = [...S.spells.filter((r) => r.m || r.rt), ...S.spells.filter((r) => !r.m && !r.rt)];   // les choix d'un niveau qui ne sont ni tours ni sorts (une école, un arcane) viennent après
@@ -521,7 +521,7 @@ function pageSorts(L, id) {
     BASC.filter(([, , , f]) => offre.some(f)).map(([k, mot, dit]) => bouton("bascule", `bs|${k}`, () => { t[k] = !t[k]; filtrerSorts(); }, { "aria-pressed": String(t[k]), "aria-label": dit }, mot))),
     el("div", { cls: "cherche" }, menu("action", "Any action", ACTIONS.filter(([, f]) => offre.some(f)).map(([k]) => k)), menu("ecole", "Any school", [...new Set(offre.map((o) => o.ecole).filter(Boolean))].sort()), menu("source", "Any source", [...new Set(offre.map((o) => o.src))].sort())));
   const tete = [el("p", { cls: "vg-cp", role: "status" }, c.tours + c.lt > 0 && puce(`Cantrips ${c.tours}${c.lt ? ` of ${c.tours + c.lt}` : ""}`), m.genre !== "jour" && puce(`${m.genre === "livre" ? "Spellbook" : "Spells"} ${c.sorts}${c.ls ? ` of ${c.sorts + c.ls}` : ""}`), c.max > 0 && puce(`Prepared ${c.prets} of ${c.max}`), c.lj > 0 && puce(`${c.lj} to prepare`), puce(c.lt + c.ls ? pluriel(c.lt + c.ls, "free slot") : "No free slot", c.lt + c.ls > 0)),
-    el("div", { cls: "tri-sorts" }, el("div", { cls: "rang-tete" }, el("div", { cls: "fil rgs", role: "group", "aria-label": "Spell levels" }, [["All", null, "All spells"], ...rangs.map((x) => [String(x), x, x ? `Level ${x} spells` : "Cantrips"])].map(([mot, k, dit]) => bouton("", `rg|${k}`, () => { t.rang = k; filtrerSorts(); scrollTo(0, large.matches ? scrollY : 0); }, { "aria-pressed": String(k === t.rang), "aria-label": dit }, mot))),
+    el("div", { cls: "tri-sorts" }, el("div", { cls: "rang-tete" }, el("div", { cls: "fil rgs", role: "group", "aria-label": "Spell levels" }, [["All", null, "All spells"], ...rangs.map((x) => [String(x), x, x ? `Level ${x} spells` : "Cantrips"])].map(([mot, k, dit]) => bouton("", `rg|${k}`, () => { t.rang = k; filtrerSorts(); scrollTo(0, lieu.gd ? scrollY : 0); }, { "aria-pressed": String(k === t.rang), "aria-label": dit }, mot))),
       laLoupe(pli)), outils)];
   const mots = { connus: "Select puts a spell in a free slot; unselect one you know to free its slot.", jour: "Cantrips are known; the other spells are prepared for the day, and change as often as you like.", livre: "Select copies a spell into a free place of the spellbook. Check the ones you prepare in the list of your spells." };
   return { titre: `${m.classe} spell list`, dit: `${GENRE[m.genre]} · ${m.classe} ${m.n}${m.rang ? `, up to level ${m.rang}` : ""}`, tete, intro: mots[m.genre],
@@ -538,42 +538,89 @@ function filtrerSorts() {
   const rien = h.querySelector(".vg-sorts ~ .vg-rien"); if (rien) rien.hidden = total > 0;
 }
 
-/* ── la fiche, à droite. Eric, 29/12 : « Rajoute une sheet view, qui se met à droite. On peut l'allumer l'éteindre » ──
-   Ce que le journal rejoué donne en ce moment, enregistré ou non : les nombres sont ceux de la fiche, pas un calcul d'ici. */
-const AVEC = "fh-gestion-fiche";
-let avec = (() => { try { return localStorage.getItem(AVEC) === "1"; } catch { return false; } })();
-function bascule() { avec = !avec; try { localStorage.setItem(AVEC, avec ? "1" : "0"); } catch { /* sans stockage, le temps de la visite */ } rendre(); }
-function fiche(L) {
-  const f = M.ficheEnCours(), v = L.v, bloc = (t, ...x) => el("div", { cls: "vg-fb" }, el("h3", {}, t), ...x), tenus = (o) => Object.entries(o || {}).filter(([, x]) => x[1]), outils = (f.tools || []).filter((x) => x[3]).map(([nom, , bonus, r]) => [nom, [bonus, r]]);
-  const rang = ([nom, x]) => el("li", {}, el("i", { cls: `vg-rg r${RANG.indexOf(x[1])}`, "aria-hidden": "true" }), el("span", {}, nom), el("b", {}, sg(x[0])));
-  const comp = tenus(f.sk);
-  return el("aside", { cls: "vg-fiche", "aria-label": "Sheet peek" }, el("div", { cls: "p" },
-    el("div", { cls: "vg-ft" }, el("div", {}, el("h2", {}, ident.name.trim() || v.nom), el("p", {}, [v.espece, ident.gender, ident.alignment].map((x) => x.trim()).filter(Boolean).join(" · ")), el("p", {}, f.cls)), bouton("tch vg-fx", "sheetview-x", bascule, { "aria-label": "Close the sheet peek" }, "×")),
-    el("div", { cls: "vg-f3" }, [["Level", f.lvl], ["Prof.", sg(f.pb)], ["Hit Points", f.max]].map(([q, x]) => el("span", {}, el("small", {}, q), el("b", {}, String(x))))),
-    el("div", { cls: "vg-f6" }, v.caracs.map((c, i) => el("span", {}, el("small", {}, c.clef), el("b", {}, sg(Math.floor((f.abil[i] - 10) / 2))), el("i", {}, String(f.abil[i]))))),
-    el("div", { cls: "vg-f3" }, [["Armor", f.ac], ["Initiative", sg(f.init)], v.destin ? ["Destiny", v.destin.ici.score] : ["Speed", f.speed]].map(([q, x]) => el("span", {}, el("small", {}, q), el("b", {}, String(x))))),
-    bloc("Skills", comp.length ? el("ul", { cls: "vg-fl" }, comp.map(rang)) : el("p", {}, "None yet")), outils.length > 0 && bloc("Tools", el("ul", { cls: "vg-fl" }, outils.map(rang))),
-    bloc("Feats", el("p", {}, v.dons.map((d) => d.nom).join(", ") || "None")), f.train?.[3] && bloc("Languages", el("p", {}, f.train[3])),
-    v.destin && bloc("Destiny", el("p", {}, v.destin.nom ? `${v.destin.nom} · ${v.destin.carac}` : "No card"), el("p", {}, pluriel(v.destin.eveils, "Arcane Awakening"))),
-    el("p", { cls: "vg-fn" }, "It follows your choices as you make them, saved or not.")));
+/* ── la fiche, à côté. Eric, 28/12 : « Rajoute une sheet view, qui se met à droite. On peut l'allumer l'éteindre ». Le 29/12 au
+   soir, une image à l'appui : « Le sheet Peek devrait ressembler à ça », Manage à gauche dans sa colonne, la VRAIE fiche à droite
+   avec son aspect de toujours. C'est donc la page de la fiche elle-même, dans un cadre (#peek, campagne.js) : elle se dessine de
+   ce que les choix donnent en ce moment, enregistrés ou non, n'écrit rien et ne joue rien. À chaque choix, un cadre neuf se
+   dessine derrière l'ancien et ne prend sa place qu'une fois prêt : rien ne clignote. ── */
+const AVEC = "fh-gestion-fiche", UN = [560, 836];   // UN : la fiche à un écran (sheet.js, layout)
+let voulue = (() => { try { return localStorage.getItem(AVEC) === "1"; } catch { return false; } })();   // allumée la dernière fois
+let avec = false, lieu = { cote: false, fw: 0, gd: false, mg: false, tel: true };
+/** Où tient la fiche. À côté dès que les deux colonnes ont leur place : la sienne prend la largeur que la hauteur de la fenêtre lui
+    laisse remplir, 58 % au plus (la proportion de l'image d'Eric), et Manage garde 340 px au moins. Sinon, en volet sur tout
+    l'écran (un téléphone). Ce qui reste à Manage décide de sa forme : deux volets, les titres dans la marge, ou étroite. */
+function place(oui = avec) {
+  const w = R.clientWidth, fw = Math.round(Math.min(w * 0.58, (innerHeight - 16) * UN[0] / UN[1] + 8, w - 340)), cote = oui && fw >= 380, reste = w - (cote ? fw : 0);
+  return { cote, fw: cote ? fw : 0, gd: reste >= 1040, mg: reste >= 520, tel: reste <= 700 };
 }
+/** La place de chacun, posée sur la page : au dessin, et quand la fenêtre change de taille. */
+function range() {
+  const h = hote(); lieu = place();
+  for (const [c, x] of [["vg-cote", lieu.cote], ["vg-gd", lieu.gd], ["vg-mg", lieu.mg], ["vg-tel", lieu.tel]]) h.classList.toggle(c, x);
+  R.style.setProperty("--vg-fw", `${lieu.fw}px`);
+  const v = volet(); v.hidden = !avec; v.classList.toggle("cote", lieu.cote);
+}
+/** Le volet de la fiche : posé une fois dans la page, hors de ce que `rendre` redessine. */
+function volet() {
+  let v = document.getElementById("gestion-fiche");
+  if (!v) { v = el("aside", { id: "gestion-fiche", cls: "vg-cadre", "aria-label": "Sheet peek", hidden: true }, el("p", { cls: "vg-cn" }), el("div", { cls: "vg-cf" }), el("div", { cls: "vg-cb ink" }, el("button", { cls: "btn", type: "button", on: bascule }, "‹ My choices"), el("small", {}, "Your sheet as your choices make it, saved or not. It plays again once you leave Manage."))); document.body.append(v); }
+  return v;
+}
+const loge = () => volet().querySelector(".vg-cf"), cadres = () => [...loge().children];
+/* tant qu'aucun cadre n'est dessiné, le volet le dit ; là où la page ne peut pas s'ouvrir dans un cadre, il le dit aussi au lieu de rester vide */
+let tn = 0;
+function patiente() { const n = volet().querySelector(".vg-cn"); n.textContent = "Drawing your sheet…"; clearTimeout(tn); tn = setTimeout(() => { if (!cadres().some((c) => c.classList.contains("la"))) n.textContent = "Your sheet cannot be shown beside your choices here."; }, 9000); }
+function bascule() { avec = !avec; voulue = avec; try { localStorage.setItem(AVEC, avec ? "1" : "0"); } catch { /* sans stockage, le temps de la visite */ } rendre(); }
+let montre = null, tendu = null, tp = 0, ou = null;   // ce que la fiche à côté montre déjà ; ce qu'on tend au cadre qui se dessine ; où elle en est (son onglet)
+/** La fiche suit les choix : dès que ce qu'ils donnent change, un cadre neuf se dessine. */
+function suis() {
+  range();
+  if (!avec) { clearTimeout(tp); clearTimeout(tn); montre = null; loge().replaceChildren(); return; }
+  const f = M.ficheEnCours(), t = JSON.stringify([ident, prets, f]);
+  if (t === montre) return;
+  const premier = montre === null; montre = t; clearTimeout(tp); if (premier) patiente(); tp = setTimeout(() => tends(f, t), premier ? 0 : 200);
+}
+async function tends(f, t) {
+  const doc = { ...M.doc(), fiche: f }; for (const q of IDENT) { const x = ident[q].trim().slice(0, 200); if (x || q !== "name") doc[q] = x; }
+  let la = null; try { la = JSON.parse(ou?.() || "null"); } catch { /* un cadre déjà parti : la fiche reprend à l'onglet d'ici */ }
+  const texte = await P.apercu(doc, M.magie()?.jour ? { noms: prets, lvl: f.lvl } : null, la);
+  if (t !== montre || !avec || !M) return;
+  tendu = texte; loge().append(el("iframe", { src: `${location.pathname}${location.search}#peek`, title: "Your sheet, as your choices make it", name: "fh-peek" }));
+}
+/* ce que le cadre lit en s'ouvrant, et ce qu'il dit une fois dessiné (campagne.js, apercu). En texte : aucun objet ne passe d'une fenêtre à l'autre. */
+window.fhGestion = {
+  apercu: () => (M && avec ? tendu : null),
+  pret(w, etat) { const l = cadres(), i = l.findIndex((c) => c.contentWindow === w); if (i < 0) return; l[i].classList.add("la"); for (const c of l.slice(0, i)) c.remove(); ou = etat; },
+};
+/** Le jour et la nuit se choisissent d'ici : la fiche à côté suit. */
+const accorde = () => { for (const c of cadres()) try { c.contentWindow.fhLum.set(window.fhLum.get()); } catch { /* pas encore dessinée : elle le lira en s'ouvrant */ } };
+addEventListener("resize", () => { if (M && hote()?.firstChild) range(); });
 
 /* ── dessiner ── */
 function ligne(r, id) {
   return el("a", { cls: `vg-l${r.lab ? " et" : ""}${r.gris ? " gris" : ""}${r.plus ? " plus" : ""}${r.tete ? " tete" : ""}`, href: `#manage/${encodeURIComponent(r.id)}`, "aria-current": r.id === id ? "true" : null, "data-k": `l|${r.id}` },
-    r.lab && el("span", { cls: "e" }, r.lab), el("span", {}, el("b", {}, r.val), r.sub && el("small", {}, r.sub), r.todo && el("small", { cls: "td" }, r.todo)), el("i", { "aria-hidden": "true" }, "›"));
+    r.lab && el("span", { cls: "e" }, r.lab),
+    /* Eric, 30/12, sur sa capture : « Druid 6 | Fighter 2 | Bard 1 » dans un seul cadre, la sous-classe dessous ; les six
+       caractéristiques en colonnes, le nom au-dessus de la valeur */
+    r.cases ? el("span", { cls: "vg-cl" }, r.cases.map(([nom, sous, neuf]) => el("span", { cls: neuf ? "neuf" : null }, el("b", {}, neuf ? `→ ${nom}` : nom), sous && el("small", {}, sous))), r.todo && el("small", { cls: "td" }, r.todo))
+      : r.six ? el("span", { cls: "vg-c6" }, r.six.map(([q, x]) => el("span", {}, el("small", {}, q), el("b", {}, String(x)))))
+      : el("span", {}, el("b", {}, r.val), r.sub && el("small", {}, r.sub), r.todo && el("small", { cls: "td" }, r.todo)), el("i", { "aria-hidden": "true" }, "›"));
 }
 /* Eric, 29/12 : « Chacun des items class, species etc. devraient avoir juste un court résumé en dessous, cliquer dessus développe. En
    dehors referme. » Une section d'une seule ligne est cette ligne ; les autres se replient sous leur résumé. Reste développée celle
    qu'on a touchée, celle de la page ouverte, et celles où un choix manque : ce qui est en rouge ne se cache pas. */
 function section(g, id) {
-  const lis = () => el("ul", { cls: "p vg-ll" }, g.rows.map((r) => (r.rt ? el("li", { cls: "vg-rt" }, r.val, r.sub && el("small", {}, r.sub)) : el("li", {}, r.s ? ligneSort(r) : r.sans ? el("span", { cls: "vg-l sans" }, el("span", {}, el("b", {}, r.val), r.sub && el("small", {}, r.sub))) : ligne(r, id)))));
-  if (g.rows.length === 1) return el("div", { cls: "groupe" }, el("h2", {}, g.titre, g.note && el("small", {}, g.note)), lis());
-  const todos = g.rows.filter((r) => r.todo).length, ouverte = Boolean(ui.secs?.has(g.titre)) || todos > 0 || g.rows.some((r) => r.id === id) || Boolean(g.resume && String(id).startsWith("sp-")), dits = g.rows.filter((r) => !r.plus && !r.gris).map((r) => r.val);
-  return el("div", { cls: `groupe vg-sec${ouverte ? " ouverte" : ""}`, "data-sec": g.titre },
-    bouton("vg-st", `sec|${g.titre}`, () => { ui.secs ||= new Set(); if (!ui.secs.delete(g.titre)) ui.secs.add(g.titre); rendre(); }, { "aria-expanded": String(ouverte) }, el("h2", {}, g.titre, g.note && el("small", {}, g.note)),
-      el("span", { cls: "vg-sr" }, g.resume || [...new Set(dits)].join(", ") || "Nothing yet"), todos > 0 && el("small", { cls: "td" }, `${pluriel(todos, "choice")} to make`), el("i", { "aria-hidden": "true" }, ouverte ? "–" : "+")),
-    ouverte && lis());
+  /* Eric, 30/12, sur sa capture : le titre de chaque section dans la marge de gauche (gestion.css, .vg-mg), « je veux un titre »
+     pour Feats & Inheritance et Spells, et le même cadre pour toutes. Une ligne `haut` (les classes) reste en vue au-dessus du pli. */
+  const li = (r) => (r.rt ? el("li", { cls: "vg-rt" }, r.val, r.sub && el("small", {}, r.sub)) : el("li", {}, r.s ? ligneSort(r) : r.sans ? el("span", { cls: "vg-l sans" }, el("span", {}, el("b", {}, r.val), r.sub && el("small", {}, r.sub))) : ligne(r, id)));
+  const titre = el("h2", {}, el("span", {}, g.titre), g.note && el("small", {}, g.note)), haut = g.rows.filter((r) => r.haut), bas = g.rows.filter((r) => !r.haut);
+  if (bas.length < 2) return el("div", { cls: "groupe vg-g" }, titre, el("ul", { cls: "p vg-ll" }, g.rows.map(li)));
+  const todos = bas.filter((r) => r.todo).length, ouverte = Boolean(ui.secs?.has(g.titre)) || todos > 0 || g.rows.some((r) => r.id === id) || Boolean(g.resume && String(id).startsWith("sp-")), dits = bas.filter((r) => !r.plus && !r.gris).map((r) => r.val);
+  return el("div", { cls: `groupe vg-g vg-sec${ouverte ? " ouverte" : ""}`, "data-sec": g.titre }, titre,
+    el("ul", { cls: "p vg-ll" }, haut.map(li),
+      el("li", {}, bouton("vg-st", `sec|${g.titre}`, () => { ui.secs ||= new Set(); if (!ui.secs.delete(g.titre)) ui.secs.add(g.titre); rendre(); }, { "aria-expanded": String(ouverte), title: ouverte ? "Fold" : "Unfold" },
+        el("span", { cls: "vg-sr" }, g.resume || [...new Set(dits)].join(", ") || "Nothing yet"), todos > 0 && el("small", { cls: "td" }, `${pluriel(todos, "choice")} to make`), el("i", { "aria-hidden": "true" }, ouverte ? "–" : "+"))),
+      ouverte && bas.map(li)));
 }
 function rendre() {
   const h = hote(); if (!h || !M) return;
@@ -585,23 +632,22 @@ function rendre() {
   const L = lignes(); if (ui.id && !L.par[ui.id] && !(cree?.attend && /^(background$|sp\|)/.test(String(ui.id)))) ui.id = null;
   const id = ui.id && L.par[ui.id] ? ui.id : null, nouvelle = id !== ui.vu, avant = ui.vu, foyer = document.activeElement?.getAttribute?.("data-k"), y = scrollY, yt = h.querySelector(".vg-tout")?.scrollTop || 0;
   const todos = Object.values(L.par).filter((r) => r.todo).length, ch = change(), p = id && page(L, id);
-  h.className = `accueil vg${id ? " vg-ouvert" : ""}${ch ? " vg-modifie" : ""}${avec ? " vg-avec" : ""}`;
+  h.className = `accueil vg${id ? " vg-ouvert" : ""}${ch ? " vg-modifie" : ""}`; range();
   h.replaceChildren(...[
     el("header", { cls: "ink" }, el("div", {}, el("div", { cls: "chemin" }, el("span", { cls: "marque" }, "Sowlreach")), el("h1", {}, P.mj ? "Manage this character" : "Manage my character"), el("p", {}, `${ident.name.trim() || L.v.nom}, level ${L.v.lvl}`)),
-      el("div", { cls: "droite" }, bouton("btn vg-vf", "sheetview", bascule, { "aria-pressed": String(avec), title: "Show or hide the sheet beside your choices" }, el("span", { cls: "vg-lg" }, "Sheet peek"), el("span", { cls: "vg-et" }, "Peek")), bouton("btn", "fiche", () => quitter(), {}, el("span", { cls: "vg-lg" }, "Back to the sheet"), el("span", { cls: "vg-et" }, "Sheet")), bouton("astre", "lum", () => document.getElementById("astre")?.click(), { "aria-label": "Switch between day and night" }, el("span")))),
+      el("div", { cls: "droite" }, bouton("btn vg-vf", "sheetview", bascule, { "aria-pressed": String(avec), title: "Show or hide your sheet beside your choices: it follows them, saved or not" }, el("span", { cls: "vg-lg" }, "Sheet peek"), el("span", { cls: "vg-et" }, "Peek")), bouton("btn", "fiche", () => quitter(), {}, el("span", { cls: "vg-lg" }, "Back to the sheet"), el("span", { cls: "vg-et" }, "Sheet")), bouton("astre", "lum", () => { document.getElementById("astre")?.click(); accorde(); }, { "aria-label": "Switch between day and night" }, el("span")))),
     el("div", { cls: `vg-deux${id ? " vg-ouvert" : ""}` },
       el("section", { cls: "vg-tout", "aria-label": "Every choice made since creation" }, el("p", { cls: `libre${todos ? " td" : ""}` }, todos ? `${pluriel(todos, "choice")} left to make: ${todos === 1 ? "it is" : "they are"} written in red.` : `Every choice made since creation. Touch a line to change it.${ch ? "" : " Everything is saved."}`),
         L.secs.map((g) => section(g, id)),
-        P.autres?.length > 0 && el("div", { cls: "groupe vg-autres" }, el("h2", {}, "More"), el("ul", { cls: "p vg-ll" }, P.autres.map(([mot, sous, on], i) => el("li", {}, bouton("vg-l", `autre|${i}`, () => quitter(on), {}, el("span", {}, el("b", {}, mot), el("small", {}, sous)), el("i", { "aria-hidden": "true" }, "›"))))))),
+        P.autres?.length > 0 && el("div", { cls: "groupe vg-g vg-autres" }, el("h2", {}, el("span", {}, "More")), el("ul", { cls: "p vg-ll" }, P.autres.map(([mot, sous, on], i) => el("li", {}, bouton("vg-l", `autre|${i}`, () => quitter(on), {}, el("span", {}, el("b", {}, mot), el("small", {}, sous)), el("i", { "aria-hidden": "true" }, "›"))))))),
       p ? el("section", { cls: "vg-page", "aria-labelledby": "vg-titre" }, el("div", { cls: "vg-tete" }, el("a", { cls: "btn vg-ret", href: "#manage", "data-k": "ret" }, "‹ All choices"), el("div", {}, el("h2", { id: "vg-titre", tabindex: "-1" }, p.titre), p.dit && el("p", {}, p.dit)), p.tete && el("div", { cls: "vg-th" }, p.tete)), p.intro && el("p", { cls: "libre" }, p.intro), p.corps)
         : el("section", { cls: "vg-page vg-vide" }, el("div", { cls: "p" }, el("h2", {}, ident.name.trim() || L.v.nom), el("p", {}, `Level ${L.v.lvl} · ${L.v.espece} · ${L.v.cls}`), el("p", { cls: "so" }, "Every choice made since creation is listed on the left. Touch a line: its page opens here, with all its options as a list.")))),
-    avec && fiche(L),
     ch && el("div", { cls: "vg-barre ink" }, el("div", {}, el("span", {}, el("b", {}, "Changes"), el("small", { cls: todos ? "td" : null }, todos ? `${pluriel(todos, "choice")} left before saving` : "Not saved yet")),
       el("span", { cls: "vg-bb" }, bouton("btn", "undo", defaire, {}, "Undo all"), bouton("btn ok", "save", sauver, { disabled: Boolean(todos) || occupe }, "Save"))))].filter(Boolean));   // replaceChildren écrirait « false »
-  filtrerChoix(); filtrerSorts(); ui.vu = id; const d3 = h.querySelector(".vg-de"); if (d3) mount(d3);
+  filtrerChoix(); filtrerSorts(); suis(); ui.vu = id; const d3 = h.querySelector(".vg-de"); if (d3) mount(d3);
   const tout = h.querySelector(".vg-tout");
   if (!nouvelle) { scrollTo(0, y); if (tout) tout.scrollTop = yt; const b = foyer && h.querySelector(`[data-k="${CSS.escape(foyer)}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); return; }
-  if (large.matches) { scrollTo(0, Math.min(y, Math.max(0, h.querySelector(".vg-deux").getBoundingClientRect().top + scrollY - 12))); if (tout) tout.scrollTop = yt; }
+  if (lieu.gd) { scrollTo(0, Math.min(y, Math.max(0, h.querySelector(".vg-deux").getBoundingClientRect().top + scrollY - 12))); if (tout) tout.scrollTop = yt; }
   else if (id) { if (!avant) ui.yTout = y; scrollTo(0, 0); } else scrollTo(0, avant ? ui.yTout : 0);
   if (avant === undefined) return;
   (id ? document.getElementById("vg-titre") : h.querySelector(`[data-k="${CSS.escape(`l|${avant}`)}"]`))?.focus({ preventScroll: true });
@@ -635,7 +681,7 @@ function quitter(suite) {
 }
 function fermer() {
   if (!M) return; M = null; cree = null; pontLa = false; P.creation?.ferme(); R.classList.remove("seuil", "gere"); removeEventListener("hashchange", surAdresse); removeEventListener("beforeunload", avantDePartir);
-  hote().replaceChildren(); toast().hidden = true; if (lire() !== undefined) history.replaceState(null, "", location.pathname + location.search); scrollTo(0, 0); P.ferme?.();
+  hote().replaceChildren(); toast().hidden = true; avec = false; clearTimeout(tp); montre = tendu = ou = null; clearTimeout(tn); volet().hidden = true; loge().replaceChildren(); R.style.removeProperty("--vg-fw"); if (lire() !== undefined) history.replaceState(null, "", location.pathname + location.search); scrollTo(0, 0); P.ferme?.();
 }
 const avantDePartir = (ev) => { if (M && change()) { ev.preventDefault(); ev.returnValue = ""; } };
 
@@ -643,7 +689,7 @@ const avantDePartir = (ev) => { if (M && change()) { ev.preventDefault(); ev.ret
     @param {{ o: object, args: object, ecrire: Function, deLancer: Function, demande: Function, versLeBuilder?: Function, copie: boolean, mj: boolean, ferme?: Function }} porte */
 export async function gestion(porte) {
   P = porte; ui = { id: null, vu: undefined, yTout: 0, tri: TRI0(), tr: TR0(), trDe: null, choix: new Map(), faits: new Map(), lus: new Set(), textes: {}, offre: new Map(), secs: new Set(porte.section ? [porte.section] : []) }; await ouvrir();
-  R.classList.add("seuil", "gere"); ui.id = lire() || null; if (lire() === undefined) history.pushState(null, "", "#manage");
+  R.classList.add("seuil", "gere"); avec = voulue && place(true).cote; ui.id = lire() || null; if (lire() === undefined) history.pushState(null, "", "#manage");
   addEventListener("hashchange", surAdresse); addEventListener("beforeunload", avantDePartir); scrollTo(0, 0); rendre();
 }
 /* les champs : l'identité suit à chaque lettre, la recherche filtre sans redessiner */
@@ -663,12 +709,11 @@ addEventListener("click", (ev) => { const a = M && ev.target.closest?.("#gestion
 addEventListener("pointerdown", (ev) => {
   if (!M || document.getElementById("veil")?.hidden === false || ev.target.closest?.("#gestion-mot")) return;
   const dans = (s) => ev.target.closest?.(s);
-  if (avec && !dans(".vg-fiche>.p") && !dans('[data-k="sheetview"]')) { ev.preventDefault(); avale = true; setTimeout(() => { avale = false; }, 400); return void bascule(); }
-  if (dans("header") || dans(".vg-barre") || dans(".vg-fiche")) return;
+  if (dans("header") || dans(".vg-barre") || dans("#gestion-fiche")) return;
   if (ui.id && !dans(".vg-page") && !dans(".vg-tout .groupe")) return void aller(null);
   /* rien d'ouvert à droite : un toucher hors de la section développée la replie */
   if (!ui.id && ui.secs?.size && !dans(".vg-sec")) aReplier = true;   // au clic qui suit : redessiner maintenant perdrait ce toucher
 });
 let aReplier = false;
 addEventListener("click", () => { if (!aReplier) return; aReplier = false; if (M && ui.secs?.size) { ui.secs.clear(); rendre(); } });
-addEventListener("keydown", (ev) => { if (!M || ev.key !== "Escape" || !document.getElementById("veil")?.hidden) return; if (avec) bascule(); else if (ui.id && !large.matches) aller(null); });
+addEventListener("keydown", (ev) => { if (!M || ev.key !== "Escape" || !document.getElementById("veil")?.hidden) return; if (avec && !lieu.cote) bascule(); else if (ui.id && !lieu.gd) aller(null); });

@@ -11,13 +11,13 @@
 
 /* ── un volet, ou deux à l'ordinateur : la vue globale reste à gauche, la page s'ouvre à droite ── */
 .vg-ouvert .vg-tout,.vg-deux:not(.vg-ouvert) .vg-page{display:none}
-@media(min-width:1040px){
-  .vg-deux{display:grid;grid-template-columns:minmax(0,404px) minmax(0,1fr);gap:28px;align-items:start}
-  .vg-ouvert .vg-tout,.vg-deux:not(.vg-ouvert) .vg-page{display:block}
-  .vg-tout{position:sticky;top:12px;max-height:calc(100vh - 24px);margin:-3px -8px -3px -3px;padding:3px 8px 3px 3px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
-  .vg-modifie .vg-tout{max-height:calc(100vh - 106px)}
-  .vg-ret{display:none}
-}
+/* la largeur qui compte est celle de la COLONNE de Manage, pas celle de la fenêtre : la fiche peut tenir à côté (Sheet peek).
+   gestion.js pose .vg-gd (deux volets, 1040 px et plus), .vg-mg (titres dans la marge, 520 et plus), .vg-tel (700 et moins). */
+:where(.vg-gd) .vg-deux{display:grid;grid-template-columns:minmax(0,508px) minmax(0,1fr);gap:28px;align-items:start}
+:where(.vg-gd).vg-ouvert .vg-tout,:where(.vg-gd) .vg-deux:not(.vg-ouvert) .vg-page{display:block}
+:where(.vg-gd) .vg-tout{position:sticky;top:12px;max-height:calc(100vh - 24px);margin:-3px -8px -3px -3px;padding:3px 8px 3px 3px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+:where(.vg-gd).vg-modifie .vg-tout{max-height:calc(100vh - 106px)}
+:where(.vg-gd) .vg-ret{display:none}
 
 /* ── la vue globale : un titre, puis une ligne par choix ── */
 .vg-tout .groupe{margin-bottom:18px}.vg-tout .groupe h2{margin-bottom:8px;font-size:24px;text-shadow:0 0 5px var(--sunken),0 0 5px var(--sunken)}
@@ -43,10 +43,10 @@ a.vg-l:active,.vg-o:not([aria-disabled=true]):active{background:color-mix(in srg
 .vg-ret{flex:none;height:44px;padding:0 15px 0 12px;font-size:17px}
 .vg-ti{flex:1;min-width:0}.vg-ti h2{font-size:26px;line-height:1.05;outline:0}
 .vg-ti small{display:block;margin-top:3px;font-size:14px;line-height:1.3;color:var(--soft)}.vg-ti small.td{color:var(--rouge);font-weight:600}
-@media(max-width:1039px){.vg.vg-ouvert>header{margin-bottom:0}}
-@media(min-width:1040px){.vg-tete{top:8px;padding:12px 18px 13px}.vg-tete::before{inset:0;border:0;border-radius:8px;box-shadow:0 0 0 1px color-mix(in srgb,var(--a) 50%,transparent),0 3px 12px rgba(0,0,0,.2);transition:inset .14s ease-out,border-radius .14s ease-out}
+.vg.vg-ouvert:where(:not(.vg-gd))>header{margin-bottom:0}
+:where(.vg-gd) .vg-tete{top:8px;padding:12px 18px 13px}:where(.vg-gd) .vg-tete::before{inset:0;border:0;border-radius:8px;box-shadow:0 0 0 1px color-mix(in srgb,var(--a) 50%,transparent),0 3px 12px rgba(0,0,0,.2);transition:inset .14s ease-out,border-radius .14s ease-out}
   /* arrêtée en haut de la fenêtre, la tête s'y accroche : rien ne passe au-dessus d'elle */
-  .vg-tete.vg-colle::before{inset:-8px 0 0;border-radius:0 0 8px 8px}}
+  :where(.vg-gd) .vg-tete.vg-colle::before{inset:-8px 0 0;border-radius:0 0 8px 8px}
 .vg-vide .p{padding:22px 24px 24px}.vg-vide h2{font-size:30px;line-height:1.05}.vg-vide p{margin-top:8px;max-width:62ch;font-size:15.5px;line-height:1.5}.vg-vide p.so{color:var(--soft)}
 
 /* une option : son nom, d'où elle vient, ce qu'elle fait en une ligne */
@@ -129,50 +129,28 @@ li>.vg-note{margin:0 10px 12px}
 
 /* ── ce qui a changé depuis l'enregistrement : une barre d'encre en bas ── */
 .vg-barre{position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--noir);border-top:1.6px solid var(--a);box-shadow:0 -4px 14px rgba(0,0,0,.35)}
-.vg-barre>div{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;max-width:1180px;margin:0 auto;padding:11px 20px calc(11px + env(safe-area-inset-bottom,0px))}
+.vg-barre>div{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;max-width:var(--vg-w);margin:0 auto;padding:11px 20px calc(11px + env(safe-area-inset-bottom,0px))}
 .vg-barre b{display:block;font:700 22px/1.1 var(--titre);letter-spacing:.02em}.vg-barre small{display:block;margin-top:2px;font-size:13.5px;color:var(--soft)}.vg-barre small.td{color:var(--rouge);font-weight:600}
 .vg-bb{display:flex;flex:none;gap:10px}.vg-bb .btn{padding:0 18px}
 .vg-mot{position:fixed;z-index:30;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;max-width:min(92vw,560px);padding:11px 16px;border-radius:8px;background:var(--noir);box-shadow:0 0 0 1.2px var(--a),0 6px 18px rgba(0,0,0,.4);font-size:15px;line-height:1.4;text-align:center}
 .vg-modifie~.vg-mot{bottom:98px}
 .srd button{padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px}
 
-@media(max-width:700px){
-  .vg-lg{display:none}.vg-et{display:inline}
-  .vg-ll,.vg-ol{padding:4px 4px}
-  .vg-l{padding-left:8px}.vg-l.et{grid-template-columns:76px minmax(0,1fr) 14px}.vg-l b,.vg-o b,.vg-r>span:first-child>b{font-size:20px}
-  .vg-o{padding:9px 8px}.vg-r{padding:8px 8px;gap:8px}
-  .vg-sous{margin-left:6px;padding-left:10px}
-  .vg-ti h2{font-size:23px}.vg-ret{padding:0 12px 0 9px;font-size:16px}
-  .vg-tb{width:42px}.vg-t{gap:4px}.vg-tb.ic{width:40px}.vg-t:has(.ic){gap:3px}
-  .vg .pas-a-pas{gap:4px}.vg .pas-a-pas .tch{width:42px}.vg .pas-a-pas.long b{min-width:72px;font-size:20px}
-  .vg-fin{min-width:50px}.vg-fin b{font-size:25px}.vg-fin small{margin-left:4px;font-size:15px}
-  .vg-barre>div{padding-left:12px;padding-right:12px}.vg-bb{gap:8px}.vg-bb .btn{padding:0 13px;font-size:16px}
-  .vg-cpt{gap:2px 18px}.vg-c b{font-size:24px}
-}
+/* une colonne étroite : celle d'un téléphone, ou celle de Manage à côté de la fiche */
+:where(.vg-tel) .vg-lg{display:none}:where(.vg-tel) .vg-et{display:inline}
+:where(.vg-tel) .vg-ll,:where(.vg-tel) .vg-ol{padding:4px 4px}
+:where(.vg-tel) .vg-l{padding-left:8px}:where(.vg-tel) .vg-l.et{grid-template-columns:76px minmax(0,1fr) 14px}:where(.vg-tel) .vg-l b,:where(.vg-tel) .vg-o b,:where(.vg-tel) .vg-r>span:first-child>b{font-size:20px}
+:where(.vg-tel) .vg-o{padding:9px 8px}:where(.vg-tel) .vg-r{padding:8px 8px;gap:8px}
+:where(.vg-tel) .vg-sous{margin-left:6px;padding-left:10px}
+:where(.vg-tel) .vg-ti h2{font-size:23px}:where(.vg-tel) .vg-ret{padding:0 12px 0 9px;font-size:16px}
+:where(.vg-tel) .vg-tb{width:42px}:where(.vg-tel) .vg-t{gap:4px}:where(.vg-tel) .vg-tb.ic{width:40px}:where(.vg-tel) .vg-t:has(.ic){gap:3px}
+.vg:where(.vg-tel) .pas-a-pas{gap:4px}.vg:where(.vg-tel) .pas-a-pas .tch{width:42px}.vg:where(.vg-tel) .pas-a-pas.long b{min-width:72px;font-size:20px}
+:where(.vg-tel) .vg-fin{min-width:50px}:where(.vg-tel) .vg-fin b{font-size:25px}:where(.vg-tel) .vg-fin small{margin-left:4px;font-size:15px}
+:where(.vg-tel) .vg-barre>div{padding-left:12px;padding-right:12px}:where(.vg-tel) .vg-bb{gap:8px}:where(.vg-tel) .vg-bb .btn{padding:0 13px;font-size:16px}
+:where(.vg-tel) .vg-cpt{gap:2px 18px}:where(.vg-tel) .vg-c b{font-size:24px}
 @media(prefers-reduced-motion:reduce){.vg-l,.vg-o,.vg-tb{transition:none}}
 
-/* la fiche à droite (Eric, 29/12) : une colonne de plus sur grand écran, un volet qui vient de la droite ailleurs */
 .vg-vf[aria-pressed=true]{background:var(--a);color:var(--noir);box-shadow:none}
-.vg-fiche{position:fixed;z-index:26;top:0;right:0;bottom:0;width:min(88vw,348px);padding:10px;overflow-y:auto;overscroll-behavior:contain;background:var(--sunken);box-shadow:-10px 0 28px rgba(0,0,0,.34)}
-.vg-fiche>.p{padding:14px 14px 10px}
-.vg-ft{display:flex;gap:8px;align-items:flex-start}.vg-ft>div{flex:1;min-width:0}
-.vg-ft h2{margin:0 0 3px;font-size:27px;line-height:1.05}.vg-ft p{margin:0;font-size:14px;line-height:1.35;color:var(--soft)}
-.vg-fx{flex:none;width:40px;height:40px;font-size:24px;line-height:1}
-.vg-f3,.vg-f6{display:grid;gap:6px;margin-top:12px}.vg-f3{grid-template-columns:repeat(3,1fr)}.vg-f6{grid-template-columns:repeat(6,1fr)}
-.vg-f3 span,.vg-f6 span{display:flex;flex-direction:column;align-items:center;padding:6px 2px 7px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--case)}
-.vg-f3 small,.vg-f6 small{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
-.vg-f3 b,.vg-f6 b{font:700 24px/1.1 var(--titre)}.vg-f6 b{font-size:22px}.vg-f6 i{font-style:normal;font-size:12.5px;color:var(--soft)}
-.vg-fb{margin-top:14px}.vg-fb h3{margin:0 0 4px;font:400 18px/1.1 var(--titre);letter-spacing:.03em;color:var(--soft)}.vg-fb p{margin:0;font-size:15px;line-height:1.4}
-.vg-fl{margin:0;padding:0;list-style:none}.vg-fl li{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:15px}.vg-fl li span{flex:1;min-width:0}.vg-fl li b{font:700 18px/1 var(--titre)}
-.vg-fl .vg-rg{width:16px;height:16px}
-.vg-fn{margin:14px 0 0;font-size:12.5px;line-height:1.35;color:var(--soft)}
-@media(min-width:1040px){
-  .vg-avec{max-width:1500px}
-  .vg-avec .vg-deux{grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,316px);gap:22px}
-  .vg-fiche{position:sticky;z-index:auto;top:12px;bottom:auto;width:auto;max-height:calc(100vh - 24px);padding:3px;background:none;box-shadow:none;scrollbar-width:thin}
-  .vg-modifie .vg-fiche{max-height:calc(100vh - 106px)}
-  .vg-fx{display:none}
-}
 
 /* ── ce que la vraie page ajoute au prototype ── */
 #gestion{display:none}.gere #gestion{display:block}.gere #accueil{display:none}
@@ -185,30 +163,14 @@ li>.vg-note{margin:0 10px 12px}
 .vg-autres{margin-top:6px}button.vg-l{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .vg header.ink .btn.vg-vf[aria-pressed=true]{background:var(--a);color:var(--noir);box-shadow:none;opacity:1}
 
-/* Sheet peek (Eric, 29/12, 1 h 56) : « afficher la fiche en un volet pleine largeur et remettre les menus à leur place ».
-   La fiche passe par-dessus, sur toute la largeur ; la liste et la page ne bougent pas dessous. */
-.vg-avec{max-width:1180px}
-.vg-avec .vg-deux{grid-template-columns:minmax(0,404px) minmax(0,1fr);gap:28px}
-.vg .vg-fiche{position:fixed;z-index:26;inset:0 0 0 0;width:auto;max-height:none;padding:14px max(12px,calc((100vw - 1180px)/2));overflow-y:auto;overscroll-behavior:contain;background:color-mix(in srgb,var(--sunken) 86%,transparent);box-shadow:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-.vg .vg-fiche>.p{padding:16px 18px 12px}
-.vg .vg-fx{display:block}
-@media(min-width:760px){
-  .vg .vg-fiche>.p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 26px;align-items:start}
-  .vg .vg-fiche .vg-ft,.vg .vg-fiche .vg-fn{grid-column:1/-1}
-  .vg .vg-fiche .vg-f3,.vg .vg-fiche .vg-f6{grid-column:span 1;align-self:start}
-  .vg .vg-fiche .vg-f6{grid-column:span 2}
-  .vg .vg-fiche .vg-fb:has(.vg-fl){grid-row:span 4}
-}
 /* le dé de vie en 3D, et la valeur choisie (Eric, 29/12) */
 .vg-de{display:flex;justify-content:center;margin:14px 0 2px;min-height:76px}
 .vg-vals{flex-wrap:wrap;flex:1 1 auto}.vg-vals .vg-tb[aria-pressed=true]{background:var(--text);color:var(--fond);box-shadow:none}
-/* une section repliée sous son résumé (Eric, 29/12) */
-.vg-st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;margin:0 0 8px;padding:10px 14px 11px;border:0;border-radius:8px;background:var(--fond);box-shadow:0 0 0 1px color-mix(in srgb,var(--a) 50%,transparent),0 2px 8px rgba(0,0,0,.14);color:inherit;font:inherit;text-align:left;cursor:pointer}
-.vg-tout .groupe .vg-st h2{margin:0;font-size:22px;text-shadow:none}
-.vg-st .vg-sr{grid-column:1;font-size:14.5px;line-height:1.35;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* une section repliée sous son résumé (Eric, 29/12) : une ligne de son cadre, comme les autres (30/12, « je veux un titre ») */
+.vg-st{display:grid;grid-template-columns:minmax(0,1fr) 16px;gap:1px 10px;align-items:center;align-content:center;width:100%;min-height:50px;margin:2px 0;padding:5px 6px 5px 10px;border:0;border-radius:var(--c);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vg-st .vg-sr{grid-column:1;font:700 21px/1.14 var(--titre);letter-spacing:.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vg-st small.td{grid-column:1;font-size:13.5px;font-weight:600;color:var(--rouge)}
-.vg-st>i{grid-column:2;grid-row:1/span 3;font:400 26px/1 var(--titre);font-style:normal;color:var(--soft)}
-.vg-sec.ouverte .vg-st{margin-bottom:6px}
+.vg-st>i{grid-column:2;grid-row:1/span 2;font:400 24px/1 var(--titre);font-style:normal;color:var(--soft);text-align:right}
 .vg-st:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 
 /* ── les sorts : par classe et par rang, une case par sort ; la liste de la classe à droite (Eric, 29/12) ── */
@@ -254,7 +216,47 @@ li[data-so]>.vg-x,li[data-ch]>.vg-x{margin:0 10px 10px}
 @media(hover:hover){
 .vg-co:hover i,.vg-i:not([aria-expanded=true]):hover,.vg-se:not([aria-pressed=true]):not([aria-disabled=true]):hover{box-shadow:inset 0 0 0 1.6px var(--soft)}
 }
-@media(max-width:700px){
-.vg-se{min-width:84px;padding:0 8px}
-.vg-so .t b{font-size:18.5px}
-}
+:where(.vg-tel) .vg-se{min-width:84px;padding:0 8px}
+:where(.vg-tel) .vg-so .t b{font-size:18.5px}
+
+/* ── la liste compacte. Eric, 30/12, sur sa capture annotée : « Objectif gain d'espace vertical, voir tout le parcours dans un écran. »
+   Les titres passent dans la marge de gauche, chaque section a son titre et le même cadre, les classes tiennent côte à côte dans
+   un seul cadre, les six caractéristiques sur une ligne. Sous 520 px de colonne, les titres restent au-dessus, en petit. ── */
+.vg{--vg-w:1180px}.vg-gd{--vg-w:1280px}.seuil .accueil.vg{max-width:var(--vg-w)}
+.vg-tout .libre{margin-bottom:10px}
+.vg-tout .groupe.vg-g{margin-bottom:7px}
+.vg-tout .vg-g>h2{margin-bottom:4px;font-size:19px}.vg-tout .vg-g>h2 small{font-size:13px}
+.vg-tout .vg-ll{padding:3px 8px}
+.vg-tout .vg-l,.vg-tout .vg-st{min-height:48px;margin:2px 0;padding-top:5px;padding-bottom:5px}.vg-tout .vg-l.sans{min-height:44px}.vg-tel .vg-st{padding-left:8px}
+:where(.vg-mg) .vg-tout .vg-g{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 12px;align-items:start}
+:where(.vg-mg) .vg-tout .vg-g>h2{display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:center;align-items:stretch;gap:2px;min-height:60px;margin:0;font-size:16.5px;line-height:1.14;letter-spacing:.04em}
+:where(.vg-mg) .vg-tout .vg-g>h2 small{font-size:12.5px;color:var(--soft)}
+.vg-cl{display:flex;flex-wrap:wrap;gap:4px 0;min-width:0}
+.vg-cl>span{min-width:0;padding:0 12px;border-left:1.6px solid var(--case)}.vg-cl>span:first-child{padding-left:0;border-left:0}
+.vg-l .vg-cl>small.td{flex:1 0 100%}
+.vg-c6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 4px;text-align:center}
+.vg-l .vg-c6 small{margin:0;font:400 13px/1.1 var(--titre);letter-spacing:.06em}
+.vg-l .vg-c6 b{font-size:20px;line-height:1.12}
+
+/* ── Sheet peek. Eric, 29/12 au soir, une image à l'appui : « Le sheet Peek devrait ressembler à ça », Manage à gauche dans sa
+   colonne, la VRAIE fiche à droite. C'est la page de la fiche elle-même dans un cadre (#peek, campagne.js) : à côté dès que les
+   deux tiennent, en volet sur tout l'écran sinon (un téléphone). --vg-fw : la largeur de sa colonne (gestion.js, place). ── */
+.vg-cadre{position:fixed;z-index:26;inset:0;display:flex;flex-direction:column;background:var(--sunken)}
+.vg-cadre[hidden]{display:none}
+.vg-cn{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;font-size:15px;line-height:1.4;color:var(--soft)}
+.vg-cf{position:relative;flex:1;min-height:0}
+.vg-cf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}
+.vg-cf iframe.la{visibility:visible}
+.vg-cb{flex:none;display:flex;align-items:center;gap:12px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--noir);border-top:1.6px solid var(--a)}
+.vg-cb .btn{flex:none;height:44px;padding:0 14px;font-size:16px}
+.vg-cb small{flex:1;min-width:0;font-size:13px;line-height:1.3;color:var(--soft)}
+.vg-cadre.cote{left:auto;width:var(--vg-fw);box-shadow:-1px 0 0 color-mix(in srgb,var(--a) 55%,transparent),-10px 0 26px rgba(0,0,0,.26)}
+.vg-cadre.cote .vg-cb{display:none}
+/* dans le cadre, la fiche seule : la mention du SRD est déjà sous Manage */
+.apercu .srd{display:none}
+.seuil .accueil.vg-cote{max-width:min(var(--vg-w),calc(100% - var(--vg-fw)));margin-left:max(0px,calc((100% - var(--vg-fw) - var(--vg-w))/2));margin-right:auto}
+.vg-cote .vg-barre{right:var(--vg-fw)}
+.vg-cote~.vg-mot{left:calc((100% - var(--vg-fw))/2);max-width:min(calc(92vw - var(--vg-fw)),560px)}
+.vg-cote~.srd{margin-right:var(--vg-fw);margin-left:0}
+/* la colonne de Manage, étroite dans une fenêtre large : ce que campagne.css ne fait que sous 700 px de FENÊTRE */
+.seuil .accueil.vg-tel{padding-left:12px;padding-right:12px}.vg-tel h1{font-size:34px}.vg-tel header .droite{gap:8px}.vg-tel header .btn{padding:0 12px;font-size:16px}
