@@ -90,6 +90,10 @@ function retire(f0, e) {
 const sortsHors = (e) => ({ classe: e.spells, hors: true, quoi: "sorts", note: e.note || "", pris: structuredClone(e.pris || {}), points: {} });
 const aChange = (c) => Boolean(c.pris["oubli:tours"]?.length || c.pris["oubli:sorts"]?.length);
 const echange = (f, e, L) => { if (!classeOk(f, e.spells, true)) return f; const c = propre(f, sortsHors(e), L); return !aChange(c) || manque(f, c, L).length ? f : monte(f, c, L).fiche; };
+/* Eric, 29/12 au soir : « les races accessibles ici ». L'espèce qu'un personnage recopié a prise dans Manage se pose sur sa fiche de
+   départ, avant tout le reste (monte.js, `changeDEspece`) ; une fiche née au builder change la sienne dans sa création. Les éveils qu'une
+   fiche recopiée ne sait pas se déduisent de son Score : on les note avant que l'espèce ne le change, pour qu'ils ne bougent pas avec lui. */
+const autreEspece = (f, e, L) => (e?.g && e.nom ? monte(aUnDestin(f) && !Number.isInteger(f.eveils) ? { ...f, eveils: eveilsDe(f) } : f, { classe: classes(f)[0].nom, hors: true, quoi: "espece", espece: { ...e.g, nom: e.nom }, pris: {}, points: {} }, L).fiche : f);
 const arrive = (f, l, L) => l.reduce((x, e) => (e.feat ? prend(x, e, L) : e.spells ? echange(x, e, L) : e.drop ? retire(x, e) : hausse(x, e)), f);
 /** Les dons de la fiche, pour Evolution. */
 export const donsDe = (f) => f.traits.filter(([t]) => DONS.test(t)).flatMap(([, l]) => l.map(([nom, sous]) => ({ nom, sous: sous || "" })));
@@ -108,7 +112,7 @@ const CARTES = Object.entries(ARCANES).map(([clef, A]) => ({ clef, n: A.n, nom: 
 export function rejoue(base, j, livres, suivi = null) {
   joue(base.rules); const L = comble(j, livres), prets = [], hausses = [];
   const passe = (x, l) => l.reduce((y, e) => { const z = arrive(y, [e], L); if (e.feat) z.abil.forEach((s, i) => { if (s !== y.abil[i]) hausses.push({ n: e.at, i, plus: s - y.abil[i], don: e.feat }); }); return z; }, x);
-  let f = passe(destine(base, j.destin), j.evenements.filter((e) => e.at <= base.lvl));
+  let f = passe(destine(autreEspece(base, j.espece, L), j.destin), j.evenements.filter((e) => e.at <= base.lvl));
   while (f.lvl < Math.min(20, j.fait)) {
     const n = j.niveaux[f.lvl + 1]; if (!n || n.ouvert) break;
     const c = propre(f, choixDe(n), L); if (manque(f, c, L).length) break;
@@ -125,7 +129,7 @@ const marqueDe = (doc, livres) => { let h = 5381; for (const c of JSON.stringify
 /** La fiche d'un document et de ses niveaux gagnés. `garde` : les lignes de livre déjà venues (S.livres) ; rien n'est redemandé tant que
     ni le journal ni les livres ouverts ne changent. */
 export async function ficheMontee(doc, base, porte, garde) {
-  const j = lisJournal(doc); if (j.fait <= base.lvl && !j.evenements.length && !destinChange(j)) return { fiche: base, prets: [], livres: garde };
+  const j = lisJournal(doc); if (j.fait <= base.lvl && !j.evenements.length && !destinChange(j) && !j.espece) return { fiche: base, prets: [], livres: garde };
   joue(base.rules); const marque = marqueDe(doc, porte.livres), r = rayon(porte, garde);
   if (garde?.marque !== marque || r.perime()) { await r.ouvre(); await r.lis([...nomsPris(j), ...classes(base).map((c) => c.sous).filter(Boolean)]); const { fiche } = rejoue(base, j, r.L); await r.lis([...nomsDe(fiche), ...duJour(fiche, r.L)]); }
   return { ...rejoue(base, j, r.L), livres: { marque, ...r.lues() } };
@@ -407,5 +411,8 @@ export async function montee(p) {
       return { titre: nom, sous: o?.sous || "", x: b?.description || (b?.features?.length ? b.features.filter((x) => x.level === 3).map((x) => `${x.name}. ${x.text}`).join("\n\n") : b?.lue ? `Its features are not on the shelf yet: read them in ${b.livre}, page ${b.page}.` : "") || o?.x || SRD[nom]?.x || N.dons[nom]?.x || "" };   // un don déjà sur la fiche se lit aussi (la page d'un don, dans Manage)
     },
     /** La création a changé sous les niveaux : on les rejoue. */
-    change(d, b) { doc = d; base = b; refais(); }, choix: () => choixDuJournal(j), doc: () => avecJournal(doc, j), livres: () => r.lues() };
+    change(d, b) { doc = d; base = b; refais(); },
+    /** L'espèce d'un personnage recopié : { nom, id, choix, g } (espece.js), ou rien pour revenir à celle de la copie. */
+    espece(e) { j.espece = e || null; refais(); }, especePrise: () => j.espece, depart: () => base,
+    choix: () => choixDuJournal(j), doc: () => avecJournal(doc, j), livres: () => r.lues() };
 }

@@ -37,6 +37,8 @@ export const incante = (f) => f.mag?.ab ?? INCANTE[f.cls.split(", ").map((c) => 
 const PAR_MAITRISE = /^(Stone’s Endurance|Hidden Step|Blessing of the Raven Queen|Luck Points|Breath Weapon|Adrenaline Rush|Stonecunning)$/;
 /* le builder nomme ces compteurs d’après la lignée (« Cloud Giant ») : leur clef, elle, ne change pas */
 const CLEF_PAR_MAITRISE = /^(giant-ancestry$|gnomish-lineage:)/;
+/** Ce compteur ({ k, n }) grandit-il avec le bonus de maîtrise ? */
+export const suitLaMaitrise = (r) => PAR_MAITRISE.test(r.n) || CLEF_PAR_MAITRISE.test(r.k);
 /** Un tour de magie qui se lance comme une attaque, tel que la page Actions le montre. `e` : sa ligne dans sorts.js.
     @param {{hit:number, mod?:number}} m son bonus d'attaque, et ce que sa caractéristique ajoute aux dégâts quand une capacité le veut */
 export function tourDe(nom, e, lvl, { hit, mod: plus = 0, ab }) {
@@ -62,7 +64,7 @@ export function evolue(f, { abil = f.abil, pb = f.pb, lvl = f.lvl } = {}) {
     sk: Object.fromEntries(Object.entries(f.sk).map(([k, [b, r, a]]) => [k, [b + d[i(a || CARAC[k])] + rang(r, pb) - rang(r, f.pb) + (/^(Arcana|Nature)$/.test(k) ? sage : 0), r, ...(a ? [a] : [])]])),
     tools: f.tools.map((t) => (t.length < 3 ? t : [t[0], t[1], t[2] + d[i(t[1])] + rang(t[3], pb) - rang(t[3], f.pb), t[3]])),
     mag: f.mag && { ...f.mag, dc: f.mag.dc + dm, hit: f.mag.hit + dm, mod: f.mag.mod + d[m] }, att: f.att.map(arme),
-    res: f.res.map((r) => (PAR_MAITRISE.test(r.n) || CLEF_PAR_MAITRISE.test(r.k) ? { ...r, max: r.max + dpb } : r)),
+    res: f.res.map((r) => (suitLaMaitrise(r) ? { ...r, max: r.max + dpb } : r)),
     traits: f.traits.map(([t, l]) => [t, l.map((x) => (x[0] === "Stone’s Endurance" && x[2]?.roll ? [x[0], x[1], { ...x[2], roll: [1, 12, mod(abil[2]), x[2].roll[3]] }] : x))]) };
 }
 /** Force, ou Dextérité : à distance, la meilleure des deux pour une arme de Finesse, ou celle d'un moine (l'attaque ne porte pas `str`). */
