@@ -7,7 +7,8 @@ import { F } from "./etat.js";
 import { construireLesWares, poserLesRoues, PAR_PAGE } from "./wares-ecran.js";
 import { construireX5 } from "./x5-ecran.js";
 import { annoncerLEcart } from "./monnaie.js";
-import { G, rayons, article, encombrement, capacite, lb, direPrix, peut, payer, aUnCommun, ranger, sePorte, porter, deposer } from "./coffre.js";
+import { rendreLePoidsTouchable } from "./poids.js";
+import { G, rayons, article, encombrement, capacite, lb, direPrix, peut, payer, aUnCommun, ranger, sePorte, porter, deposer, lireCommun } from "./coffre.js";
 import { ctx, change, carteObjet, carte, preciser, acheter, livrer, prixNeuf, met, arrive } from "./objet.js";
 import { atelier, ouverture, choisir, valeurDe, nomDeLEnvoi, cuivreDe } from "./atelier.js";
 
@@ -70,6 +71,8 @@ export function tally() {
     acts: [G.tally.length > 0 && btn("Buy it all", "ok", tout, !total || !peut(total)), G.tally.length > 0 && btn("Clear the list", "", () => { G.tally = []; ctx.repeindre(); tally(); })].filter(Boolean) });
 }
 
+/** Ouvrir la boutique relit le sac commun, sans rien demander : sa part compte dans Encumbrance. */
+export const ouvrirWares = async () => { const avant = encombrement(); if (await lireCommun() && encombrement() !== avant) ctx.repeindre(); };
 export function ecranWares(porte, { lune, luneRonde, acheterIci }) {
   if (W.x5) return ecranBlueprint({ lune: luneRonde });
   const R = rayons(), r = R[W.rayon], poids = encombrement(), max = capacite();
@@ -80,5 +83,6 @@ export function ecranWares(porte, { lune, luneRonde, acheterIci }) {
     surJeton: lire, surDepot: (ref) => plan(ref) || preciser(ref, (nom) => { close(); va({ col: nom }); }), surRetenu: () => lire(W.col), surVider: () => va({ col: null }),
     surDepotVoisin: acheterIci && ((ref, cible) => plan(ref) || preciser(ref, (nom) => acheterIci(nom, cible))), surRetenuVoisin: acheterIci && ((cible) => acheterIci(W.col, cible, vide)), accepteVoisin: () => true, surDestination: (v) => { W.dest = v; },
     surPorte: (p) => (p === "send" ? envoyer() : porte(p)), surBouton: (b) => { if (b === "purse") { G.bourse = "wares"; ctx.repeindre(); } else tally(); } });
+  rendreLePoidsTouchable(noeud.querySelector('[data-organe="encombrement"]'));
   return { noeud, poser: poserLesRoues };
 }

@@ -60,6 +60,8 @@ const dehorsEncore = () => document.documentElement.classList.contains("seuil");
 /* ── l'accueil « My characters » ──
    Eric, 27/12 : « au lieu de create character, mets plutôt my characters dans le menu du site », puis « remodifie
    l'accueil derrière ». Qui revient trouve ses personnages d'abord, à un toucher ; qui arrive trouve la campagne d'abord. */
+/* qui porte le sac commun (coffre.js) : la même question aux deux portes */
+table.partage = (methode, corps) => appel(moi, methode, moi.player ? `/campaigns/${encodeURIComponent(table.code)}/bag` : "/bag", corps);
 const lune = () => el("button", { cls: "astre", id: "astre2", "aria-label": "Switch between day and night", on: () => $("astre").click() }, el("span"));
 let brouillon = { code: "", name: "" };
 /* tout en haut : le titre, ce qu'on fait ici, et la sortie dès que cet appareil retient quelque chose */
