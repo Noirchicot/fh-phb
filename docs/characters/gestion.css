@@ -261,3 +261,13 @@ li[data-so]>.vg-x,li[data-ch]>.vg-x{margin:0 10px 10px}
 .vg-cote~.srd{margin-right:var(--vg-fw);margin-left:0}
 /* la colonne de Manage, étroite dans une fenêtre large : ce que campagne.css ne fait que sous 700 px de FENÊTRE */
 .seuil .accueil.vg-tel{padding-left:12px;padding-right:12px}.vg-tel h1{font-size:34px}.vg-tel header .droite{gap:8px}.vg-tel header .btn{padding:0 12px;font-size:16px}
+/* ── Au toucher (Eric, 30/12 : « Sur tactile attention aux écrans instables, désactiver le zoom, ou les doubles scrolls ») ──
+   Comme la fiche (sheet.css) : la page ne défile pas, donc ni rebond de l'écran entier ni barre du navigateur qui va et vient.
+   C'est le corps qui défile, dans une fenêtre fixe ; le doigt n'y fait que monter et descendre (ni pincement, ni double tape).
+   La colonne des choix, sur un écran large, défile à part sans entraîner le reste (overscroll-behavior, déjà là). */
+@media (pointer:coarse){
+  html.gere{height:100%;overflow:hidden;overscroll-behavior:none}
+  html.gere body{height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+  .gere .vg-tout{touch-action:pan-y}
+  @supports (height:100dvh){.gere :where(.vg-gd) .vg-tout{max-height:calc(100dvh - 24px)}.gere :where(.vg-gd).vg-modifie .vg-tout{max-height:calc(100dvh - 106px)}}
+}
