@@ -1,14 +1,5 @@
 # Equipment
 
-## Ce que ce chapitre doit porter
-
-Deux profondeurs dans un seul chapitre :
-
-1. **À la création** — ce que le personnage emporte au départ. C'est ce que l'étape 8 du
-   builder montre, en version courte
-
-2. **En référence** — l'équipement complet, celui qu'on consulte en jeu
-
 ## What this chapter is — and what it is not
 
 Everything is here. You should not have to leave this page to look a rule up, so the

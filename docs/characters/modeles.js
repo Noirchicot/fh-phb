@@ -55,6 +55,12 @@ export function espece(o) {
 /* ── ce qui s'apprend : traits, capacités, invocations, métamagie ── */
 /* une seule façon de l'activer dans son texte, ou rien à dire */
 export const geste = (x) => { const l = new Set((x.match(/\b(Bonus Action|Reaction|Magic action)\b/g) || [])); return l.size === 1 ? [...l][0].replace("Magic action", "Magic Action") : ""; };
+/* un choix du joueur, même sans action, n'est pas « Passive » : « When you fail…, you can… », « You can throw aside… » (30/12, Reckless Attack) */
+const CHOIX = /(?:^|[.\n:] ?)(?:In addition, |Additionally, |Fate’s Hand: )?(?:when(?!ever you (?:gain|finish|reach))|if|once|after|while|at the start|at the end|as part|immediately)[^.\n]*?,? (?:and [^.\n]*?)?you can (?!replace one of|add one|use that score|select|use the mastery|treat|make it as|also use|target)/i;
+const DECIDE = /\byou can (?:throw aside|call on|expend|convert|cast (?:it|one|your)|take two|turn the|regain|perform|forgo|give yourself|increase the power|create pockets|remove one)\b/i;
+export const auChoix = (x, nom = "") => !/^(?:Spellcasting|Pact Magic|Magical Secrets|Use Magic Device|.* Subclass)$/.test(nom) && (CHOIX.test(x) || DECIDE.test(x));
+/* « Once per turn », « Once on each of your turns » : la case Uses ; ce que le texte limite autrement reste dans le texte */
+export const parTour = (x) => (/until you finish|number of times|expend/i.test(x) ? "In the text" : /\bonce (?:per turn|on each of your turns)\b/i.test(x) ? "1 / Turn" : /\bonce per round\b/i.test(x) ? "1 / Round" : "");
 export function invocation(o) {
   const i = cherche(N.invocations, o.nom), pre = i?.pre || "", n = /^Level (\d+)\+/.exec(pre)?.[1], x = o.x || i?.x || "", reste = pre.replace(/^Level \d+\+ Warlock(, )?/, "");
   return base("feature", o, { kind: "Eldritch Invocation", sub: "Warlock", facts: { Level: n ? `${n}+` : "1+", Activation: /^You can cast .* without expending a spell slot/.test(x) ? "Casting" : geste(x), Uses: /^You can cast .* without expending a spell slot\.?$/.test(x.trim()) ? "At will" : "" },

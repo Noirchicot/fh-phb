@@ -6,7 +6,7 @@
 import { ouvrirCarte } from "./carte.js";
 import N from "./niveaux.js";
 import ARCANES from "./arcanes.js";
-import { modeleDe, base, sort, don, espece, geste, cle, case1, grand } from "./modeles.js";
+import { modeleDe, base, sort, don, espece, geste, cle, case1, grand, auChoix, parTour } from "./modeles.js";
 import { regle, magique, vibration, dirPrix, dirPoids } from "./modeles-objets.js";
 import { catalyseur, soulgem, soulcore, rituel, formation } from "./modeles-forge.js";
 import { REVUS, OUTILS } from "./noms.js";
@@ -21,7 +21,7 @@ const AGIT = /can take (?:one |an |the )?(?:additional |extra )?\w* ?action\b/i;
 function capacite(d) {
   const x = seul(d.x), g = geste(x), court = /finish a Short or Long Rest|finish a Short Rest or a? ?Long Rest/.test(x), s = /finish a Short Rest/.test(x), l = /finish a Long Rest/.test(x), limite = EPUISE.test(x);
   const recharge = !limite ? "" : court && !/\bone expended use\b/.test(x) ? "Any rest" : s && l ? "In the text" : s ? "Short Rest" : l ? "Long Rest" : "";
-  return base(d.fam || "feature", { nom: d.nom, src: d.src }, { sub: d.classe || "", facts: { Level: d.niveau ? String(d.niveau) : "", Activation: g || (/\b(Bonus Action|Reaction|Magic action|Utilize action|as an action)\b/i.test(x) ? "In the text" : limite || AGIT.test(x) ? "" : "Passive"), Uses: limite ? "In the text" : g ? "" : /\b(Bonus Action|Reaction|Magic action|as an action)\b/i.test(x) || AGIT.test(x) ? "" : "Always on", Recharge: recharge }, body: d.x });
+  return base(d.fam || "feature", { nom: d.nom, src: d.src }, { sub: d.classe || "", facts: { Level: d.niveau ? String(d.niveau) : "", Activation: g || (/\b(Bonus Action|Reaction|Magic action|Utilize action|as an action)\b/i.test(x) || auChoix(x, d.nom) ? "In the text" : limite || AGIT.test(x) ? "" : "Passive"), Uses: limite ? "In the text" : g ? "" : /\b(Bonus Action|Reaction|Magic action|as an action)\b/i.test(x) || AGIT.test(x) ? "" : auChoix(x, d.nom) ? parTour(x) : "Always on", Recharge: recharge }, body: d.x });
 }
 /** Une sous-classe de Fate's Hand, lue sur sa page : ses capacités, niveau par niveau. */
 function sousClasse(d) {
@@ -51,7 +51,7 @@ async function objet(d) {
   const outil = OUTILS.find((o) => egal(o, d.nom)); if (outil && !d.magique) return modeleDe("tool", { nom: outil, src: "SRD" });
   const m = c.modeleObjet({ nom: d.nom }, { neuf: true }), v = k.article(d.nom)?.v; if (!v) return m;
   /* plusieurs versions sous un même nom (« Arcane Focus ») : chacune a son prix, et son poids */
-  if (m.facts.Cost === "") m.facts.Cost = "Varies"; if (m.facts.Weight === "") m.facts.Weight = "Varies"; m.body = [...m.body.filter((p) => !/^Everyday gear/.test(p)), "**Versions**", ...v.map(([n, prix, lb]) => `• ${[n.replace(/^=/, ""), dirPrix(prix), d.magique || !lb ? "" : dirPoids(lb)].filter(Boolean).join(", ")}`)]; return m;
+  if (m.facts.Cost === "") m.facts.Cost = "Varies"; if (m.facts.Weight === "") m.facts.Weight = "Varies"; m.body = [...m.body.filter((p) => !/^No rules text/.test(p)), "**Versions**", ...v.map(([n, prix, lb]) => `• ${[n.replace(/^=/, ""), dirPrix(prix), d.magique || !lb ? "" : dirPoids(lb)].filter(Boolean).join(", ")}`)]; return m;
 }
 /** Un objet magique de Fate's Hand, lu sur sa page : sa première ligne dit son genre et sa rareté. */
 function merveille(d) {

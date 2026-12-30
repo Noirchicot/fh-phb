@@ -2409,10 +2409,11 @@ def strip_frontmatter(text: str) -> str:
 
 def strip_liens(text: str) -> str:
     """Drop the vault-internal '## Liens' cross-reference sections — most of
-    their wikilinks point at unpublished notes and would render as dead text."""
+    their wikilinks point at unpublished notes and would render as dead text.
+    Même sort pour la note de travail en tête d'Equipment (2026-12-30) : elle reste au coffre."""
     out, skip = [], False
     for ln in text.splitlines():
-        if re.match(r"^#{1,6}\s+Liens\b", ln):
+        if re.match(r"^#{1,6}\s+(?:Liens|Ce que ce chapitre doit porter)\b", ln):
             skip = True
             continue
         if skip and ln.startswith("#"):

@@ -6,13 +6,14 @@
 import { F, uses, left } from "./etat.js";
 import N from "./niveaux.js";
 import ARS from "./arsenal.js";
+import COURANTS from "./materiel-srd.js";
 import TRAITS from "./traits.js";
 import SRD from "./srd.js";
 import { OUTILS, ESPECES } from "./faits.js";
 import { fait, munitionDe } from "./calcul.js";
 import { article, texteDe, valeur, rayons, chargesDe } from "./coffre.js";
 import { sourceDe, mot, phrase, legende } from "./sources.js";
-import { modeleDe, capacite, invocation, metamagie, don, sort, corps, geste, cle, grand } from "./modeles.js";
+import { modeleDe, capacite, invocation, metamagie, don, sort, corps, geste, cle, grand, auChoix, parTour } from "./modeles.js";
 import { arme, armure, magique, materiel, regle, vibration } from "./modeles-objets.js";
 import { FAMILLES } from "./familles.js";
 
@@ -45,8 +46,9 @@ export function modeleTrait([n, sous = "", o = {}], titre = "") {
   const d = { nom: n, src, x, regles: regles(), classe: g.classe }, inv = g.classe === "Warlock" && table(N.invocations, n), met = table(N.metamagies, n), connu = table(N.dons, n);
   const m = inv ? invocation(d) : met && /Metamagic/.test(sous) ? metamagie(d) : g.fam === "feat" || (connu && /Fighting Style/.test(sous)) ? don({ ...d, src: connu ? src : t.own ? "" : src }) : capacite({ ...d, fam: g.fam, niveau: niveau?.[2] || (g.fam === "trait" ? "" : ECHELLE(n)[1]) });
   if (t.own) m.src = "";
-  if (m.fam !== "feat") Object.assign(m.facts, { Level: m.facts.Level || (g.fam === "trait" ? AU_NIVEAU.exec(x)?.[1] || "1" : ""), Activation: action ? action.replace("Magic action", "Magic Action") : m.facts.Activation || o.a || (r || !x ? "" : /\b(Bonus Action|Reaction|Magic action|Utilize action|Magic Action)\b/.test(x) ? "In the text" : "Passive") });
+  if (m.fam !== "feat") Object.assign(m.facts, { Level: m.facts.Level || (g.fam === "trait" ? AU_NIVEAU.exec(x)?.[1] || "1" : ""), Activation: action ? action.replace("Magic action", "Magic Action") : m.facts.Activation || o.a || (r || !x ? "" : /\b(Bonus Action|Reaction|Magic action|Utilize action|Magic Action)\b/.test(x) || auChoix(x, n) ? "In the text" : "Passive") });
   if (m.facts.Activation === "Passive" && m.fam !== "feat") m.facts.Uses ||= "Always on";
+  else if (!r && m.fam !== "feat" && auChoix(x, n)) m.facts.Uses ||= parTour(x);
   if (r && m.fam !== "feat") Object.assign(m.facts, { Uses: m.kind === "Metamagic Option" ? m.facts.Uses : `${left(o.res)} of ${r.max}`, Recharge: REPOS(r) });
   /* une réserve qui porte un autre nom que la capacité (« Channel Divinity », « Sorcery Points ») se nomme, avec ce que l'usage en prend */
   const reserve = r && (cle(r.n) !== cle(n) || m.fam === "feat") ? `${r.n}, ${left(o.res)} of ${r.max}` : "", aussi = o.aussi && uses(o.aussi[0]) ? `${uses(o.aussi[0]).n}, ${left(o.aussi[0])} of ${uses(o.aussi[0]).max}` : "";
@@ -90,6 +92,8 @@ const lesRegles = (a) => [...a.p, a.m].filter((r) => r && TRAITS[r]).map((r) => 
 let rayonDe = null;
 /** Le rayon où la boutique range un objet : « Ropes and Climbing ». */
 const rayon = (nom) => { rayonDe ||= new Map(rayons().flatMap((r) => r.sous.flatMap((s) => s.objets.map((n) => [n, s.nom])))); return rayonDe.get(nom) || rayonDe.get(nom.replace(/^(.+) (\S+)$/, "$2, $1")); };
+/** Le texte du SRD pour un objet courant : « Bullseye Lantern » se lit aussi « Lantern, Bullseye » ; une munition, un parchemin prennent celui de leur sorte. */
+const courant = (nom) => { const nu = nom.replace(/ \([^)]*\)$/, ""), t = COURANTS[nom] || COURANTS[nu] || COURANTS[nu.replace(/^(.+) (\S+)$/, "$2, $1")]; return t ? t.join("\n\n") : /^(Arrows|(Blowgun|Crossbow|Firearm|Sling) (Needles|Bolts|Bullets))$/.test(nu) ? COURANTS.Ammunition[0].split(/(?<=\.) /).slice(0, 2).join(" ") : ""; };
 /** Un objet, sien ou en rayon, avec l'attaque qu'il donne quand il en donne une.
     @param o { nom, qte, attuned, ch } @param p { neuf, attaque, tags } */
 export function modeleObjet(o, { neuf = false, attaque = null, tags = [] } = {}) {
@@ -98,9 +102,9 @@ export function modeleObjet(o, { neuf = false, attaque = null, tags = [] } = {})
   if (w && (x.arme || TYPES.test(attaque?.type || ""))) return arme({ ...commun, base: w.base, a: w.a, munition: munitionDe(nom), regles: lesRegles(w.a) });
   if (x.armure || x.bouclier) return armure({ ...commun, base: x.base, a: x.armure, bouclier: x.bouclier });
   if (magie || a?.boire) return magique({ ...commun, m: a?.m || (nom.startsWith("Potion") ? "Common" : ""), genre: a?.cat || (/^(Potion|Elixir|Oil|Philter)\b/.test(nom) ? "potion" : ""), charges: ch && !neuf ? [ch.max - Math.min(ch.max, o.ch || 0), ch.max] : null });
-  const k = !a && Object.keys(OUTILS).find((z) => cle(z) === cle(nom)), m = materiel({ ...commun, nom: k || nom, rayon: a && rayon(nom), dedans: a?.dedans, sous: a || k ? undefined : "Personal item" });
+  const k = !a && Object.keys(OUTILS).find((z) => cle(z) === cle(nom)), m = materiel({ ...commun, x: t || (a?.dedans ? "" : courant(nom)), nom: k || nom, rayon: a && rayon(nom), dedans: a?.dedans, sous: a || k ? undefined : "Personal item" });
   m.name = o.nom; if (commun.tags.length) m.tags = [...(m.tags || []), ...commun.tags.filter((z) => !m.tags?.includes(z))];
-  if (!m.body.length) m.body = [a ? "Its price and its weight are all these pages hold: the SRD 5.2.1 describes it under Equipment." : "No rules text for this one. Ask the DM if it does something special."];
+  if (!m.body.length) m.body = ["No rules text for this one. Ask the DM if it does something special."];
   return m;
 }
 /** Une attaque qui n'est ni un sort ni un objet : la frappe à mains nues. */
