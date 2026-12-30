@@ -232,6 +232,16 @@ li[data-so]>.vg-x,li[data-ch]>.vg-x{margin:0 10px 10px}
 :where(.vg-mg) .vg-tout .vg-g{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 12px;align-items:start}
 :where(.vg-mg) .vg-tout .vg-g>h2{display:flex;flex-direction:column;flex-wrap:nowrap;justify-content:center;align-items:stretch;gap:2px;min-height:60px;margin:0;font-size:16.5px;line-height:1.14;letter-spacing:.04em}
 :where(.vg-mg) .vg-tout .vg-g>h2 small{font-size:12.5px;color:var(--soft)}
+/* Eric, 30/12 : les noms de catégories « flottent dans le vide […] pas joli ». Le cadre entoure la section entière et son nom est
+   dedans : à gauche derrière un filet quand il est en marge, en tête du cadre sinon. Le cadre de la liste s'efface. */
+.vg-ca>ul.p::before,.vg-ca>ul.p::after{content:none}
+.vg-ca>h3{margin:0;padding:12px 18px 2px;font-size:19px;text-shadow:none}.vg-cg{margin-top:14px}.vg-cg:first-child{margin-top:0}
+.vg-tout .vg-ca>h2{margin:0;padding:9px 18px 0;font-size:15.5px;letter-spacing:.06em;color:var(--soft);text-shadow:none}
+.vg-tout .vg-ca>h2 small{color:var(--soft)}
+.vg-tout .vg-ca>.vg-ll{padding-top:0}
+:where(.vg-mg) .vg-tout .vg-ca{grid-template-columns:118px minmax(0,1fr);gap:0}
+:where(.vg-mg) .vg-tout .vg-ca>h2{min-height:58px;padding:7px 10px 7px 18px;font-size:16.5px;letter-spacing:.04em;color:var(--text)}
+:where(.vg-mg) .vg-tout .vg-ca>.vg-ll{padding-top:3px;background:linear-gradient(var(--case),var(--case)) 0 50%/1.6px calc(100% - 22px) no-repeat}
 .vg-cl{display:flex;flex-wrap:wrap;gap:4px 0;min-width:0}
 .vg-cl>span{min-width:0;padding:0 12px;border-left:1.6px solid var(--case)}.vg-cl>span:first-child{padding-left:0;border-left:0}
 .vg-l .vg-cl>small.td{flex:1 0 100%}
