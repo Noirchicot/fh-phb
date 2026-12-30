@@ -319,7 +319,7 @@ async function mesuresDe(vue, nom) {
 }
 async function mesuresDeLEspece(e) {
   if (!P.creation) return null;
-  if (!mesurees.has(e.id)) { const r = await P.creation.demande(emprunt(), [{ quoi: "espece", id: e.id }], { tous: true }); mesurees.set(e.id, r.doc ? mesures(r.doc) : null); }
+  if (!mesurees.has(e.id)) { const r = await P.creation.demande(emprunt(), [{ quoi: "espece", id: e.id }], { tous: true }); mesurees.set(e.id, r.doc ? mesures(r.doc, r.vue?.lignes) : null); }
   return mesurees.get(e.id);
 }
 async function lisLaCreation() {
