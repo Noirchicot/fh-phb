@@ -151,7 +151,7 @@ async function ouvrirIci(id) {
   const p = ici.find((x) => x.doc.id === id); if (!p) return accueil("This character is no longer in this browser.");
   const doc = avecNiveaux(p.doc); if (!doc.fiche && !ficheDe(doc)) return pasFinie(doc);
   let play = null; try { play = JSON.parse(localStorage.getItem(JEU(id))); } catch { /* il repart à neuf */ }
-  moi = null; vu = null; montrer({ name: doc.name, build: doc, play, local: true });
+  moi = null; vu = null; montrer({ name: doc.name, build: doc, play, local: true, buildRevision: p.revision });
 }
 /* retour à l'accueil : la page se recharge, la fiche suivante part d'un écran neuf */
 async function sortir() { await enregistrer(); if (DEDANS) { close(); return auxParents("mes-persos"); } reprendra(null); ouverte = null; if (demarree) return location.reload(); close(); accueil(); }
@@ -265,14 +265,19 @@ export async function gardePortrait(portrait, leger) {
    cheat. On dégage la version simplifiée ». Les deux se font dans le builder, avec ses étapes ; ici, on ne fait qu'y mener. */
 export function enclume() {
   /* Eric, 28/12 au soir, devant la vue globale : « C'est ce que je veux pour manage character. Ça fait tout ! » Un personnage tenu
-     par le serveur s'y ouvre ; celui que le builder garde dans ce navigateur n'a pas de journal ici : il garde le chemin du builder. */
-  if (ouverte && !ouverte.local) return void gerer();
+     par le serveur s'y ouvre. */
+  /* Eric, 30/12 : « Retire du builder lvl 1 tout ce qui a été rajouté pour monter en lvl […] pour monter plus haut en niveau il faut
+     aller dans l'expert ». Celui que le builder garde dans ce navigateur s'y ouvre donc aussi : son Save retourne dans la mémoire du
+     builder, par sa page cachée (`rangeIci`). Reste à l'ancien menu celui qui porte encore un niveau pris sur la fiche avant le
+     journal (27/12, `fh-monte-…`) : ce niveau se défait d'abord. */
+  if (ouverte && !(ouverte.local && ouverte.doc.fiche)) return void gerer();
   enclumeAncienne();
 }
 async function gerer(section) {
   const o = ouverte, mj = vu?.role === "dm"; await enregistrer(); close();
   const avant = o.doc.fiche?.avant && lisJournal(o.doc).fait <= o.base.lvl, main = mj && S.main && Object.values(S.main).some((v) => (typeof v === "object" ? Object.values(v).some(Boolean) : v));
-  const { gestion } = await import("./gestion.js");
+  const { gestion } = await import("./gestion.js"), pont = pontDeCreation(BUILDER.replace("index.html", "creation-pont.html"), { livres: vu?.books || [], etagere: etagere(o) });
+  const ecris = (doc) => (o.local ? rangeIci(o, doc, pont) : ecrireDoc(o, doc));
   await gestion({ o, mj, section: typeof section === "string" ? section : null, copie: Boolean(o.doc.fiche), args: { base: o.base, livres: vu?.books || [], etagere: etagere(o), garde: S.livres },
     /* tout s'écrit d'un coup : les livres lus dans l'état de jeu, puis le document ; la fiche se recharge dessus */
     /* `prets` : Eric, 29/12, « d'autres doivent choisir leur pool de sorts » : ce qui est préparé pour le jour se choisit aussi là */
@@ -288,11 +293,11 @@ async function gerer(section) {
     /* Eric, 29/12 : « On doit pouvoir changer la species dans modify. » Le builder dit ce qui s'y choisit et recalcule (creation-pont.js) ;
        `dessine` refait la fiche de départ de ce qu'il rend. Un personnage recopié n'a pas de création : le pont ne lui sert qu'à
        choisir son espèce (Eric, 29/12 au soir : « les races accessibles ici » ; espece.js). */
-    creation: pontDeCreation(BUILDER.replace("index.html", "creation-pont.html"), { livres: vu?.books || [], etagere: etagere(o) }), dessine,
+    creation: pont, dessine,
     /* ce qu'un niveau gagné là rend préparé d'office y a déjà été montré (et peut-être décoché) : la fiche, en se rouvrant, n'a plus
        à le rajouter (etat.js, rattrape, ne le fait que si le niveau a monté depuis `vu`) ; les points de vie, eux, suivent toujours */
-    ecrire: async (doc, livres, prets) => { S.livres = livres; if (prets) { S.prep = prets.noms; if (S.vu) S.vu = { ...S.vu, lvl: prets.lvl }; } await enregistrer(); if (o.arret) return AILLEURS; return ecrireDoc(o, doc); },
-    ecrisSeul: (doc) => ecrireDoc(o, doc),
+    ecrire: async (doc, livres, prets) => { S.livres = livres; if (prets) { S.prep = prets.noms; if (S.vu) S.vu = { ...S.vu, lvl: prets.lvl }; } await enregistrer(); if (o.arret) return AILLEURS; return ecris(doc); },
+    ecrisSeul: ecris,
     demande: ({ title, sub, mot, oui, non }) => card({ title, sub, body: [el("p", {}, mot)], acts: [btn(non[0], "", () => { close(); non[1](); }), btn(oui[0], "ko", () => { close(); oui[1](); })] }),
     versLeBuilder: DEMO ? null : modifier,
     autres: [avant && [`Undo level ${F.lvl}`, "It was taken on the sheet, before levels moved to the builder", defaireLAncien], main && ["Clear the hand changes", "Made with the old Cheat: the sheet follows its document again", effacerLaMain], ETROITE && ["Narrow window", "This sheet alone, at the right of your screen", enFenetre]].filter(Boolean) });
@@ -301,7 +306,9 @@ function enclumeAncienne() {
   const o = ouverte; if (!o) return; const mj = vu?.role === "dm", va = (mot, sous, on) => el("button", { cls: "opt va-la", disabled: !on, on }, el("b", {}, mot), el("span", {}, sous));
   const avant = o.doc.fiche?.avant && lisJournal(o.doc).fait <= o.base.lvl, main = mj && S.main && Object.values(S.main).some((v) => (typeof v === "object" ? Object.values(v).some(Boolean) : v));
   open(el("h3", {}, F.nom), el("div", { cls: "st" }, F.cls), el("hr"),
-    va("Level up", F.lvl < 20 ? `To level ${F.lvl + 1}: what changes, then your choices` : "Level 20: there is nothing above", F.lvl < 20 ? monter : null),
+    /* ne passe plus ici que le personnage de ce navigateur qui porte un niveau pris sur la fiche avant le journal : les niveaux se
+       prennent dans Manage, qui s'ouvre dès que ce niveau-là est défait */
+    va("Level up", avant ? `Undo level ${F.lvl} first: levels are now taken in Manage, which opens once it is undone` : "Levels are now taken in Manage", null),
     va(mj ? "Modify this character" : "Modify my character", "Redo it from A to Z: card, awakenings, feats, levels", modifier),
     avant && va(`Undo level ${F.lvl}`, "It was taken on the sheet, before levels moved to the builder", defaireLAncien),
     main && va("Clear the hand changes", "Made with the old Cheat: the sheet follows its document again", effacerLaMain),
@@ -317,14 +324,13 @@ export function gererLesSorts({ preparer } = {}) {
     preparer && va("Prepare for the day", `${S.prep.length} of ${day} chosen, from ${livre ? "your spellbook" : "your whole list"}`, preparer),
     /* Eric, 29/12 : « Le builder n'est utile que pour la découverte au lvl 1 ». Un personnage tenu par le serveur change ses sorts dans
        Manage, section Spells ouverte ; celui que le builder garde dans ce navigateur garde le chemin du builder. */
-    ...(o.local ? [va("Learn new spells", F.lvl < 20 ? `They come with level ${F.lvl + 1}: Level up` : "Level 20: there is nothing above", F.lvl < 20 ? monter : null),
-      va("Change a spell", `A cantrip or a spell ${mj ? "this character knows" : "you know"}, for another`, changerUnSort)]
+    ...(o.local && o.doc.fiche ? [va("Change a spell", `A cantrip or a spell ${mj ? "this character knows" : "you know"}, for another`, changerUnSort)]
       : [va("Change or learn spells", `Every spell ${mj ? "this character has" : "you have"}, level by level, and the list to choose from`, () => gerer("Spells"))]));
 }
 /** Le bouton My characters de la fiche : la liste, ou la table pour le DM. */
 export const mesPersos = () => { if (ouverte) sortir(); };
 /** Les livres ouverts à ce personnage : leurs noms, ou une ligne (serveur, readBook). */
-const etagere = (s) => (chemin) => appel(moi, "GET", (moi.player ? `/sheets/${s.id}` : "") + "/books" + chemin);
+const etagere = (s) => (s.local || !moi ? async () => null : (chemin) => appel(moi, "GET", (moi.player ? `/sheets/${s.id}` : "") + "/books" + chemin));
 const AILLEURS = "This character changed on another screen since you opened it. Close it and open it again; nothing was changed.";
 /** Le document neuf, sur la révision qu'on a ouverte. Rend un mot quand rien n'a été écrit. */
 async function ecrireDoc(o, doc) {
@@ -332,6 +338,14 @@ async function ecrireDoc(o, doc) {
   if (r.status === 409 && r.body.current) return AILLEURS;
   if (!r.ok) return r.body.error;
   o.doc = doc; o.brev = r.body.buildRevision; return null;
+}
+/** Le même, pour le personnage que le builder garde dans ce navigateur : par la page cachée du builder, sur la révision lue en ouvrant. */
+const AILLEURS_ICI = "This character changed in another window since you opened it. Close it and open it again; nothing was changed.";
+async function rangeIci(o, doc, pont) {
+  if (!pont) return "This page cannot reach the builder that keeps this character. Nothing was changed.";
+  const r = await pont.range(doc, o.brev ?? null);
+  if (r.ok) { o.doc = doc; o.brev = r.revision; return null; }
+  return r.conflit ? AILLEURS_ICI : r.raison || "The builder did not store it. Nothing was changed.";
 }
 /** Level up et Modify my character : le builder s'ouvre sur ce personnage. Dans son Sheet, c'est lui qui change d'étape. */
 async function versLeBuilder(geste, ancre, suite = "") {
@@ -341,7 +355,7 @@ async function versLeBuilder(geste, ancre, suite = "") {
   const a = el("a", { href: `${BUILDER}${ancre}${encodeURIComponent(o.doc.id)}${suite}`, "data-fh-widget": "" }); document.body.append(a); a.click(); a.remove();
 }
 /* `&spells` : Modify my character s'ouvre sur sa page Class, là où un sort se change */
-const monter = () => versLeBuilder("monter", "#level="), modifier = () => versLeBuilder("modifier", "#modify="), changerUnSort = () => versLeBuilder("modifier", "#modify=", "&spells");
+const modifier = () => versLeBuilder("modifier", "#modify="), changerUnSort = () => versLeBuilder("modifier", "#modify=", "&spells");
 /** Défaire un niveau gagné avant le journal des niveaux (27/12, le matin) : la fiche entière d'avant était gardée dans la neuve.
     Revenu là où le builder l'avait laissé, il redevient le document du builder, sans bloc `fiche`. */
 async function ancien() {
