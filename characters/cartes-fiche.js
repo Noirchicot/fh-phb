@@ -100,7 +100,7 @@ export function modeleObjet(o, { neuf = false, attaque = null, tags = [] } = {})
   if (magie || a?.boire) return magique({ ...commun, m: a?.m || (nom.startsWith("Potion") ? "Common" : ""), genre: a?.cat || (/^(Potion|Elixir|Oil|Philter)\b/.test(nom) ? "potion" : ""), charges: ch && !neuf ? [ch.max - Math.min(ch.max, o.ch || 0), ch.max] : null });
   const k = !a && Object.keys(OUTILS).find((z) => cle(z) === cle(nom)), m = materiel({ ...commun, nom: k || nom, rayon: a && rayon(nom), dedans: a?.dedans, sous: a || k ? undefined : "Personal item" });
   m.name = o.nom; if (commun.tags.length) m.tags = [...(m.tags || []), ...commun.tags.filter((z) => !m.tags?.includes(z))];
-  if (!m.body.length) m.body = [a ? "Everyday gear: the DM decides what it can do in a scene." : "No rules text for this one. Ask the DM if it does something special."];
+  if (!m.body.length) m.body = [a ? "Its price and its weight are all these pages hold: the SRD 5.2.1 describes it under Equipment." : "No rules text for this one. Ask the DM if it does something special."];
   return m;
 }
 /** Une attaque qui n'est ni un sort ni un objet : la frappe à mains nues. */
