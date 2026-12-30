@@ -1,5 +1,5 @@
 /* Repris de fhpc/ui/builder/sac-ecran.mjs par outils/equipement.mjs, sans ses commentaires. Ne pas retoucher ici. */
-import { DALLE, DALLES, EDITION, MARGE, JETON, ROUE, COLONNES, RANGEES, ORGANES, FOND } from "./sac-disposition.js";
+import { DALLE, DALLES, EDITION, MARGE, JETON, ROUE, COLONNES, RANGEES, ORGANES, FOND, aQuatre } from "./sac-disposition.js";
 import { versionQuery } from "./appuis.js";
 import { corpsDuJeton, motDuJeton } from "./jeton-objet.js";
 import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.js";
@@ -9,7 +9,8 @@ import { portesCarrees } from "./porte-carree.js";
 import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.js";
 import { facteurZoomCourant } from "./appuis.js";
 import { armerEngrenage } from "./engrenage.js";
-export const CHAMPS_DE_SECTION = Object.freeze(["nom", "fige", "renommable", "party", "dehors", "depot"]);
+export const CHAMPS_DE_SECTION = Object.freeze(["nom", "fige", "renommable", "party", "dehors", "depot", "poids"]);
+export const MOT_HORS_DU_PERSONNAGE = "not on character";
 export const CLEF_DE = Object.freeze({
   "ROUE": "roue", "TUNER G": "tuner-g", "TUNER D": "tuner-d",
   "LUNE": "lune",
@@ -23,7 +24,7 @@ export const CLEF_DE = Object.freeze({
   "DONE": "done",
   "COLLECTEUR": "collecteur", "TALLY": "tally", "PARTY TALLY": "party-tally", "PURSE": "purse",
   "SEND VERS": "send-vers", "BACKPACK": "backpack", "WARES": "wares", "GEAR": "gear", "SEND": "send",
-  "RANGEE": "rangee", "?": "guide"
+  "RANGEE": "rangee", "PORTES": "portes", "?": "guide"
 });
 const clefDeCase = (nom) => nom.toLowerCase().replace(/\s/g, "-").replace(".", "-");
 const CASE_RE = /^CASE (\d+)\.(\d+)$/;
@@ -51,12 +52,17 @@ export function feuilleDesCotesSac() {
     if (o.creation === false) continue;
     const id = CLEF_DE[o.nom] || (o.nom.startsWith("CASE ") ? clefDeCase(o.nom) : null);
     if (!id) continue;
-    if (o.sorte === "porte" || o.sorte === "porte-carree" || o.sorte === "rond") continue;
+    if (o.sorte === "porte-carree" || o.sorte === "rond" || o.sorte === "lune") continue;
     if (o.nom === "DONE") {
       regles.push(`.sac[data-mode="edition"] [data-organe="sections"]{${pose(o)}}`);
       continue;
     }
     regles.push(`.sac [data-organe="${id}"]{${pose(o)}}`);
+    if (o.edition) regles.push(`.sac[data-mode="edition"] [data-organe="${id}"]{${pose({ ...o, ...o.edition })}}`);
+    if (o.double) {
+      const q = aQuatre(o).cible || aQuatre(o);
+      regles.push(`.sac[data-lune="oui"] [data-organe="${id}"]{left:${px(q.x)};width:${px(q.l)}}`);
+    }
   }
   regles.push(...reglesDeLaBourse(".sac", ORGANES.find((o) => o.nom === "PURSE"), DALLE));
   const ancreDuMontant = ORGANES.find((o) => o.nom === "PURSE");
@@ -141,7 +147,14 @@ function roue(options, loupeNoeud, pisteNoeud) {
         crans.push(champ);
         continue;
       }
-      const t = el("button", "sac-cran", s.nom);
+      const horsDuPersonnage = s.party === true || s.dehors === true;
+      const t = el("button", "sac-cran", horsDuPersonnage ? undefined : s.nom);
+      if (horsDuPersonnage) {
+        t.dataset.hors = "oui";
+        t.append(el("span", "sac-cran-poids", s.poids || ""), el("span", "sac-cran-nom", s.nom),
+                 el("span", "sac-cran-hors", MOT_HORS_DU_PERSONNAGE));
+        t.setAttribute("aria-label", [s.nom, s.poids, MOT_HORS_DU_PERSONNAGE].filter(Boolean).join(", "));
+      }
       t.type = "button";
       t.dataset.snap = "oui";
       t.dataset.position = String(i);
@@ -278,7 +291,7 @@ function notice(options) {
   for (const [clef, ou, quoi, genre, aide] of [
     ["ajout-sac", "Backpack", "Storage", "sac", "New backpack section"],
     ["ajout-dehors", "Other", "Storage", "dehors", "New section outside the backpack"],
-    ["ajout-depot", "Backpack", "Dropdown", "depot", "New backpack dropdown"]]) {
+    ["ajout-depot", "Pack", "Drop", "depot", "New pack drop"]]) {
     const b = bouton("bouton gear-porte sac-ajout", "", aide,
       () => options.surAjouter && options.surAjouter(genre));
     b.dataset.organe = clef;
@@ -421,6 +434,10 @@ export function construireLeSac(options = {}) {
     const dalle = el("div", "sac-dalle dalle-simple");
     dalle.dataset.snap = "oui";
     dalle.dataset.dalle = String(d);
+    const lieuDeLaDalle = (options.sections || [])[dalles[d].section | 0] || null;
+    if (lieuDeLaDalle && lieuDeLaDalle.dehors === true) dalle.dataset.lieu = "dehors";
+    else if (lieuDeLaDalle && lieuDeLaDalle.party === true) dalle.dataset.lieu = "party";
+    else if (lieuDeLaDalle && lieuDeLaDalle.depot === true) dalle.dataset.lieu = "depot";
     const objets = dalles[d].objets || [];
     const retenu = objets.find((o) => o && o.index === options.retenu) || null;
     for (let r = 0; r < RANGS_GRILLE; r += 1) {
@@ -511,19 +528,18 @@ export function construireLeSac(options = {}) {
   }
   noeud.append(destinationDEnvoi({ destinations: (options.destinations || []).map((d) => ({ ...d, actif: Boolean(d.actif) })),
     destination: options.destination, surDestination: options.surDestination }));
-  if (options.lune) noeud.append(options.lune);
+  if (options.lune) noeud.dataset.lune = "oui";
   const rangee = el("div", "sac-rangee");
   rangee.dataset.organe = "rangee";
   rangee.dataset.rangee = "sac";
   rangee.dataset.pied = "equipement";
-  noeud.append(rangee);
-  const majeurs = el("div", "rangee-majeurs");
-  rangee.append(majeurs);
-  majeurs.append(portesCarrees({ courant: "backpack", surPorte: options.surPorte }));
+  const carres = portesCarrees({ courant: "backpack", surPorte: options.surPorte, avant: options.lune || null });
+  carres.dataset.organe = "portes";
   const send = bouton("gear-porte", "Send", "Send — clears the collector and sends",
     () => options.surPorte && options.surPorte("send"));
   send.dataset.porte = "send";
-  majeurs.append(send);
+  send.dataset.organe = "send";
+  noeud.append(send, carres, rangee);
   noeud.append(montantDeLaBourse(options));
   if (options.bourseOuverte) noeud.append(popupDeLaBourse(options));
   return { noeud };

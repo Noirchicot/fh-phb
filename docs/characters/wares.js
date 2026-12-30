@@ -58,7 +58,7 @@ function lire(ref) {
   carte(carteObjet({ nom: ref, qte: 1 }, { neuf: true }), btn("Buy…", "ok", () => preciser(ref, (nom) => acheter(nom, W.dest === "tally" ? "backpack" : W.dest))), btn("Add to the tally", "", () => preciser(ref, (nom) => { note(nom); close(); ctx.repeindre(); })));
 }
 function envoyer() {
-  if (!W.col) return card({ title: "Nothing to send", sub: "The collector is empty", body: [el("p", {}, "Put an item on the Send collector first, or open its card to buy it.")], acts: [btn("OK", "ok", close)] });
+  if (!W.col) return card({ title: "Nothing to send", sub: "The collector is empty", body: [el("p", {}, "Put an item on “Drop here” first, or open its card to buy it.")], acts: [btn("OK", "ok", close)] });
   if (W.dest === "tally") { note(W.col); return va({ col: null }); }
   acheter(W.col, W.dest, vide);
 }
@@ -70,8 +70,8 @@ export function tally() {
     acts: [G.tally.length > 0 && btn("Buy it all", "ok", tout, !total || !peut(total)), G.tally.length > 0 && btn("Clear the list", "", () => { G.tally = []; ctx.repeindre(); tally(); })].filter(Boolean) });
 }
 
-export function ecranWares(porte, { lune, acheterIci }) {
-  if (W.x5) return ecranBlueprint({ lune });
+export function ecranWares(porte, { lune, luneRonde, acheterIci }) {
+  if (W.x5) return ecranBlueprint({ lune: luneRonde });
   const R = rayons(), r = R[W.rayon], poids = encombrement(), max = capacite();
   const { noeud } = construireLesWares({ categories: R, categorie: W.rayon, sousCategories: r.sous, sousCategorie: W.sous, page: W.page,
     plaques: r.sous.map((s, k) => { const d = k === W.sous ? W.page * PAR_PAGE : 0; return { nom: s.nom, compte: s.objets.length, pages: Math.ceil(s.objets.length / PAR_PAGE), objets: s.objets.slice(d, d + PAR_PAGE).map((n) => ({ ref: n, nom: n, recette: Boolean(ouverture(n) || article(n)?.dedans) })) }; }),
