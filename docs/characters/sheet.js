@@ -8,7 +8,8 @@ import SORTS from "./sorts.js";
 import { F, S, mods, uses, spent, ouvre, malus } from "./etat.js";
 import { D, initDestiny, paintDestiny, restDestiny, restCourt, twiceBorn, parRepos, vibrate } from "./destiny.js";
 import { gearScreen, paintGear } from "./gear.js";
-import { G, initGear, boutique } from "./coffre.js";
+import { initGear, boutique, porteur, chez, duPersonnage, duPorteur } from "./coffre.js";
+import { N, initNotes, pageNotes, sidekicks } from "./notes.js";
 import { modeleObjet, modeleFrappe, modeleAction } from "./cartes-fiche.js";
 import { initHP, fermer } from "./hitpoints.js";
 import { porte, carteCampagne, gardePortrait, enclume, mesPersos, gererLesSorts } from "./campagne.js";
@@ -25,7 +26,7 @@ import { APP, arrete, glisse, place, repliee } from "./volet.js";
 
 const srd = () => F.rules === "srd", GROUPES = () => groupesDe(F.rules), PASSIFS = () => (srd() ? ["Perception", "Insight", "Investigation"] : ["Vigilance", "Delve", "Survival", "Insight", "Investigation"]);
 const COMBAT = ["Attack", "Dash", "Disengage", "Dodge", "Grapple", "Help", "Hide", "Improvise", "Influence", "Magic", "Ready", "Search", "Shove", "Study", "Utilize"];
-const TABS = ["Spells", "Gear", "Skills", "Traits", "Actions"], FILTERS = ["All", "Attack", "Action", "Bonus Action", "Reaction", "Limited Use"];
+const TABS = ["Spells", "Gear", "Skills", "Traits", "Actions", "Notes"], FILTERS = ["All", "Attack", "Action", "Bonus Action", "Reaction", "Limited Use"];
 /** Une compétence telle que le personnage l'a : [nom, caractéristique, bonus, maîtrise]. */
 const skill = ([n, ab]) => { const [m, t, a] = F.sk[n] || []; return [n, a || ab, m ?? mods()[AB.indexOf(ab)], t]; };
 const groupe = (i) => (GROUPES()[i][1] ? GROUPES()[i][1].map(skill) : F.tools);
@@ -49,7 +50,7 @@ function weaponCard(a, o) {
       a.heavy && dit("Great Weapon Master", `On your turn, each hit deals +${a.heavy} damage. Hold a damage box to add it.`), S.rage && a.str && dit("Rage", `+${enrage()} damage, counted in the damage button.`)].filter(Boolean),
     acts: [jet(`Attack ${sg(a.hit)}`, "info", () => d20(a.name, a.hit), () => optAttaque(a)), ...dm.map((d, i) => jet((dm.length > 1 ? (i ? "Two hands " : "One hand ") : "Damage ") + fmt(d) + (office(a).length ? "+" : ""), "ko", () => damage(a.name, d, "damage", a.gwf ? 3 : 0, office(a)), () => optDegats(a.name, d, a))), !dm.length && jet(`Damage ${plat(a)}`, "ko", () => show(a.name, a.type + " damage", plat(a), []))].filter(Boolean) };
 }
-const porte_ = (nom) => Object.values(G.boites).find((o) => o?.nom === nom);
+const porte_ = (nom) => Object.values(duPersonnage().boites).find((o) => o?.nom === nom);
 /* un sort qui attaque garde sa carte de sort ; le prix et le poids d'une arme se lisent dans la boutique, qu'on charge une fois */
 const carteAttaque = (a) => { if (a.spell && F.spells && SORTS[a.name]) return carteSort(a.name); const f = () => card(weaponCard(a)); boutique().then(f, f); };
 function action(n) {
@@ -153,6 +154,7 @@ const PAGES = {
   Spells: () => pageSorts({ glyph, pips, redessiner, gerer: gererLesSorts }),
   Skills: () => { const col = (...g) => el("div", {}, g.map((i) => [el("h2", {}, GROUPES()[i][0]), groupe(i).map(skillRow)])); return [passives(), el("div", { cls: "tout" }, col(0, 1), col(2, 3, 4))]; },
   Traits: pageTraits,
+  Notes: pageNotes,
   Actions: () => {
     const f = FILTERS[S.fil], at = el("div", { cls: "ats" }, F.att.map(attack)), ac = parAction("Action"), co = [el("h2", {}, "Actions in combat"), el("div", { cls: "ch" }, COMBAT.map((n) => avec(el("button", { cls: "ln-b", on: () => action(n) }, n), () => action(n)))), ac.length ? liste(ac) : null];
     const bo = parAction("Bonus Action"), ba = bo.length ? [el("h2", {}, "Bonus actions"), liste(bo)] : [f === "Bonus Action" ? el("p", { cls: "note" }, "No trait gives a bonus action yet.") : null], re = [el("h2", {}, "Reactions"), opportunite(), liste(parAction("Reaction"))];
@@ -161,12 +163,20 @@ const PAGES = {
   }
 };
 const cur = () => (dbl ? S.side : S.tab);
+/* Le Gear d'un sidekick (Eric, 31/12) : celui de la fiche, qu'on lui prête. Ce qu'il possède se garde dans ses notes. */
+const gearDe = (id) => chez(id ? sidekicks().find((s) => s.id === id) || null : null);
+const notesAJour = () => { const p = porteur(), c = p && N.side.find((x) => x.id === p.id); if (c) c.G = duPorteur(); return N; };
+/* Ce que la campagne garde s'ouvre aussi avec la fiche d'avant, si on y revenait : elle ne connaît que cinq onglets. L'onglet Notes
+   se garde donc à part, dans les notes (`ici` : à gauche, à droite), et S garde le dernier onglet qu'elle connaît. */
+const NOTES = TABS.indexOf("Notes"), connu = (i) => Math.min(i, NOTES - 1);
+const etatGarde = () => { const n = notesAJour(), ici = [S.tab === NOTES, S.side === NOTES]; return { S: ici[0] || ici[1] ? { ...S, tab: connu(S.tab), side: connu(S.side) } : S, D, G: duPersonnage(), N: { ...n, ici } }; };
 function page() {
   reserves(); bandeau();
   const p = $("page"), t = TABS[cur()], keep = p.dataset.t === t ? p.querySelector(".rouleau")?.scrollTop : 0;
+  if (t !== "Gear" && porteur()) { gearDe(null); rail(); } // on quitte Gear : il redevient celui du personnage
   p.dataset.t = t; if (!dbl && t === "Skills") return p.replaceChildren();
   if (t === "Gear") {
-    const { droite, gauche } = gearScreen({ attaque: (n) => F.att.find((x) => x.name === n), carte: weaponCard, redessiner, chiffres, grand, surVoisine: (v) => { S.sat = v; arrange(); } });
+    const { droite, gauche } = gearScreen({ attaque: (n) => F.att.find((x) => x.name === n), carte: weaponCard, redessiner, chiffres, grand, surVoisine: (v) => { S.sat = v; arrange(); }, sidekicks, chezQui: (id) => { gearDe(id); arrange(); } });
     p.replaceChildren(droite); $("sat").replaceChildren(gauche); return paintGear();
   }
   /* ce qu'une page marque `data-tete` reste au-dessus de ce qui défile (les raccourcis des niveaux de sorts) */
@@ -181,7 +191,7 @@ function page() {
 let dbl = null, grand = false, prete = false;
 const root = document.documentElement;
 function rail() {
-  $("tabs").replaceChildren(...TABS.map((t, i) => el("button", { role: "tab", "aria-selected": String(i === cur()), "aria-controls": "page", on: () => { S[dbl ? "side" : "tab"] = i; if (D.open && !dbl) { D.open = false; paintDestiny(); } arrange(); } }, t)));
+  $("tabs").replaceChildren(...TABS.map((t, i) => el("button", { role: "tab", "aria-selected": String(i === cur()), "aria-controls": "page", on: () => { S[dbl ? "side" : "tab"] = i; if (D.open && !dbl) { D.open = false; paintDestiny(); } arrange(); } }, t, t === "Gear" && porteur() ? el("small", {}, porteur().nom) : null)));
 }
 const arrange = () => layout(true);
 function pose() {
@@ -301,6 +311,8 @@ $("d20").append(ico ? el("img", { src: ico, alt: "" }) : el("b", {}, "d20"));
 /** Le document de la campagne, puis l'état de jeu que le serveur garde. */
 const start = (doc, garde) => {
   ouvre(doc, garde?.S); initGear(garde?.G);
+  initNotes(garde?.N, { page, porteur, gear: (id) => { gearDe(id); if (id) S[dbl ? "side" : "tab"] = TABS.indexOf("Gear"); arrange(); } });
+  if (garde?.N?.ici?.[0] === true) S.tab = NOTES; if (garde?.N?.ici?.[1] === true) S.side = NOTES;
   if (S.lum) fhLum.set(S.lum); fhTon.set(S.ton || F.ton || "Bronze");
   brancher({ pips, redessiner }); brancherCiel(redessiner);
   initDestiny({ garde: garde?.D, saves: () => AB.map((n, i) => [n, F.save[i]]), exhaust: (n) => { S.exh = Math.max(0, Math.min(6, S.exh + n)); paint(); }, onToggle: arrange });
@@ -308,4 +320,4 @@ const start = (doc, garde) => {
   identite(); caracs(); skills(); paint(); layout();
 };
 /* La porte de la campagne tend l'état gardé par le serveur, puis relit celui-ci pour l'enregistrer. */
-porte({ start, etat: () => ({ S, D, G }) });
+porte({ start, etat: etatGarde });

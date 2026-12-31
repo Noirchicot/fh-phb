@@ -24,7 +24,10 @@ export const malus = () => S.exh * (F.rules === "srd" ? 2 : 1);
 
 let base = null; // le bloc `fiche` du document, tel qu'il a été écrit
 /** Ce qu'il porte maintenant décide de sa classe d'armure, de ses attaques, de ses sauvegardes. */
-export const habille = (boites) => { Object.assign(F, vivant(base, boites)); S.hp = Math.min(S.hp, F.max); };
+export const habille = (boites) => { if (invite) return; Object.assign(F, vivant(base, boites)); S.hp = Math.min(S.hp, F.max); };
+/* Le Gear ouvert est celui d'un sidekick (coffre.js, `chez`) : ce qu'il porte ne change rien aux chiffres du personnage. */
+let invite = false;
+export const inviter = (oui) => { invite = Boolean(oui); };
 
 /** Ce que donnerait un autre équipement, sans rien changer. */
 export const essaie = (boites) => vivant(base, boites);

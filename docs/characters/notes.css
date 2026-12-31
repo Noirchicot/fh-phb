@@ -1,0 +1,59 @@
+/* Les notes de la fiche (notes.js) : son histoire, ses contacts, ses sidekicks et ses familiers en statblocks, ses notes libres.
+   L'habit est celui de la fiche ; rien ici ne touche à Gear, Pack ou Wares. */
+.nt-on button{padding:0 4px}
+.nt-texte{display:flex;flex-direction:column;gap:9px}.nt-texte p{font-size:var(--t2);line-height:1.55;overflow-wrap:anywhere}
+.nt-actes{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.nt-actes .btn{height:42px;padding:0 14px;font-size:16px}
+
+/* chercher par thème : qui, où, quoi */
+.nt-ch .bascule{height:38px;padding:0 12px;color:var(--vert);border-color:color-mix(in srgb,var(--vert) 55%,transparent)}
+.nt-ch select{flex:.7 1 0}
+.nt-index{display:flex;flex-wrap:wrap;gap:6px}.nt-index[hidden]{display:none}
+.nt-liste{display:grid}
+.nt-l{display:flex;flex-direction:column;gap:6px;padding:9px 0;border-top:1px solid var(--fin)}.nt-l:first-child{border-top:0;padding-top:2px}
+.nt-l .nw{min-height:40px;text-align:left;font-weight:500;line-height:1.2;overflow-wrap:anywhere}
+.nt-ps{display:flex;flex-wrap:wrap;gap:5px}
+.nt-p{display:inline-flex;align-items:center;gap:6px;min-height:32px;max-width:100%;padding:0 10px;border-radius:16px;box-shadow:inset 0 0 0 1.2px var(--fin);font-size:13px;line-height:1.1;color:var(--text);text-align:left}
+.nt-p::before{content:attr(data-t);flex:none;font:400 11.5px/1 var(--titre);letter-spacing:.06em;text-transform:uppercase;color:var(--faible)}
+.nt-p small{flex:none;font-size:11.5px;color:var(--faible)}
+.nt-p:active{background:color-mix(in srgb,var(--text) 12%,transparent)}
+@media(hover:hover){.nt-p:hover{box-shadow:inset 0 0 0 1.2px var(--soft)}}
+.nt-co .nw small{overflow-wrap:anywhere}
+
+/* un statblock, lu et lancé sur la fiche */
+.sb-h{display:flex;align-items:center;gap:12px;flex:none}.sb-h h2{font-size:22px;line-height:1.1}.sb-h em{display:block;margin-top:2px;font-size:var(--t1);color:var(--soft)}
+.sb-x{flex:none;height:40px;padding:0 12px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--fin);font:400 16px/1 var(--titre);letter-spacing:.025em;color:var(--soft);white-space:nowrap}
+.sb{display:flex;flex-direction:column;gap:8px}
+.sb-v{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sb-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:70px;padding:6px 4px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--fin);text-align:center}
+.sb-t>span{font:400 12.5px/1 var(--titre);letter-spacing:.05em;text-transform:uppercase;color:var(--soft)}
+.sb-t b{font-size:23px;line-height:1}.sb-t b i{font-style:normal;font-weight:400;font-size:15px;color:var(--soft)}.sb-t small{font-size:11.5px;line-height:1.1;color:var(--faible)}
+.sb-t .sb-vi{font-size:13.5px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.sb-t .sb-r{min-width:54px;min-height:34px;font-size:19px}
+button.sb-pv{box-shadow:inset 0 0 0 1.2px var(--case)}
+.sb-ab{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.sb-ab>div{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 3px 4px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--fin)}
+.sb-ab span{font:400 13px/1 var(--titre);letter-spacing:.06em;color:var(--soft)}.sb-ab b{font-size:19px;line-height:1}
+.sb-r{display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:0 7px;border-radius:4px;box-shadow:inset 0 0 0 1.2px var(--case);font-weight:600;font-size:inherit;line-height:1;white-space:nowrap}
+.sb-ab .sb-r{width:100%;min-height:32px;padding:0 2px;font-size:15px}.sb-ab .sb-r+.sb-r{font-weight:500;font-size:12px;letter-spacing:-.02em;color:var(--soft)}
+.sb-r:active,.sb-pv:active,.sb-x:active{background:color-mix(in srgb,var(--text) 12%,transparent)}
+@media(hover:hover){:is(.sb-r,.sb-pv,.sb-x):hover{background:color-mix(in srgb,var(--text) 6%,transparent);box-shadow:inset 0 0 0 1.2px var(--soft)}}
+.sb p{font-size:var(--t1);line-height:1.9;overflow-wrap:anywhere}.sb p>b:first-child{color:var(--text)}
+.sb h2{margin-top:8px;padding-bottom:5px;border-bottom:1.3px solid var(--a)}
+.sb-li{padding-left:14px}.sb-so{font-style:italic}
+.sb-e{text-decoration:underline dotted;text-underline-offset:3px;font:inherit;color:inherit}
+.sb .nt-actes{margin-top:12px;padding-top:12px;border-top:1px solid var(--fin)}
+
+/* les fenêtres où l'on écrit */
+.nt-f .long{max-height:min(54vh,540px)}
+.nt-f .paire{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
+.nt-sc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:5px}
+.nt-sc label{display:flex;flex-direction:column;align-items:center;gap:4px;font:400 13px/1 var(--titre);letter-spacing:.06em;color:var(--encre2)}
+.pop .nt-sc input{box-sizing:border-box;width:100%;height:44px;padding:0 2px;border:0;border-radius:var(--c);background:color-mix(in srgb,#fff 34%,transparent);box-shadow:inset 0 0 0 1.2px var(--case);color:var(--encre);font:500 17px Inter,-apple-system,sans-serif;text-align:center;-moz-appearance:textfield;appearance:textfield}
+.pop .nt-sc input::-webkit-inner-spin-button{display:none}.pop .nt-sc input:focus{outline:2px solid var(--encre);outline-offset:1px}
+[data-lum=nuit] .pop .nt-sc input{background:color-mix(in srgb,#fff 9%,transparent)}
+.pop .nt-f textarea[readonly]{font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;overflow:auto;resize:none}
+.pop .nt-f .note{margin-top:8px;font-size:13px}
+
+/* le Gear d'un sidekick : son nom sous l'onglet */
+.tabs button small{position:absolute;left:50%;bottom:calc(50% + 11px);max-width:150px;transform:translateX(-50%);font:500 10.5px/1.1 Inter,-apple-system,sans-serif;letter-spacing:0;color:var(--a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gear .gear-porte[data-organe="companions"][data-actif]{--bouton-fond:var(--positive)}

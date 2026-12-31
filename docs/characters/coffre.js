@@ -1,7 +1,7 @@
 /* ══ CE QU'IL POSSÈDE ══════════════════════════════════════════════════════════
    Le corps, le sac, la bourse, le sac commun de la campagne et le catalogue de la boutique. Aucun écran ici : Gear, Pack et
    Wares lisent ces données et demandent ces gestes. */
-import { F, habille } from "./etat.js";
+import { F, habille, inviter } from "./etat.js";
 import { fait, portes } from "./calcul.js";
 import { peutPayer, payerAvecMonnaie, enCuivre } from "./monnaie.js";
 import { reserve, table } from "./transport.js";
@@ -23,7 +23,42 @@ export function initGear(garde) {
   if (G.sacs.party?.length) G.sacs.backpack.push(...G.sacs.party);
   G.sacs = { backpack: G.sacs.backpack }; G.bourse = false; G.poches = pochesSaines(G.poches);
   commun.lu = false; commun.tout = []; commun.groupe = commun.porteur = null;
+  hote = null; inviter(false);
   habille(G.boites);
+}
+
+/* ── à qui est ce qu'on regarde : le personnage, ou un de ses sidekicks (Eric, 31/12 : « Ils peuvent avoir un gear et un pack ») ──
+   Gear, Pack et Wares ne connaissent que G. Pour un sidekick, on met de côté ce que porte le personnage et G reçoit ce que porte
+   le sidekick ; au retour, chacun reprend le sien. Pendant ce temps, rien de ce qu'il porte ne touche aux chiffres du personnage,
+   et le sac commun reste celui du personnage. */
+let hote = null; // { moi : ce que porte le personnage, qui : { id, nom, str, G, depose, soigne } }
+const NU = () => ({ boites: {}, sacs: { backpack: [] }, poches: [], or: { pp: 0, gp: 0, sp: 0, cp: 0 } });
+const lesSiennes = (g) => ({ boites: g.boites, sacs: { backpack: g.sacs.backpack }, poches: g.poches, or: g.or });
+/** Le sidekick dont le Gear est ouvert, ou null : c'est alors celui du personnage. */
+export const porteur = () => hote?.qui ?? null;
+/** Ce que porte le personnage, même pendant qu'on regarde un sidekick : c'est ce que la campagne garde sous G. */
+export const duPersonnage = () => (hote ? hote.moi : G);
+/** Ce que porte le sidekick ouvert, tel qu'il est maintenant ; null chez le personnage. */
+export const duPorteur = () => (hote ? lesSiennes(G) : null);
+/** Ouvre le Gear d'un sidekick, ou revient à celui du personnage (null). Le collecteur se vide d'abord là où il était. */
+export function chez(qui) {
+  if (!qui && !hote) return;
+  rendre(); G.tally = [];
+  if (hote) { hote.qui.depose(lesSiennes(G)); Object.assign(G, hote.moi); hote = null; inviter(false); }
+  if (!qui) return habille(G.boites);
+  const g = qui.G && typeof qui.G === "object" ? qui.G : {}, or = { ...NU().or, ...(g.or && typeof g.or === "object" ? g.or : {}) };
+  hote = { moi: { ...G }, qui };
+  Object.assign(G, { boites: g.boites && typeof g.boites === "object" ? g.boites : {}, sacs: { backpack: Array.isArray(g.sacs?.backpack) ? g.sacs.backpack : [] }, poches: pochesSaines(g.poches), or, col: null, colDe: null, dest: "backpack", bourse: false, tally: [] });
+  inviter(true);
+}
+/** Passe un objet à un autre : du personnage à un sidekick, d'un sidekick au personnage ou à un autre. `vers` : l'id du
+    sidekick, ou null pour le personnage. L'objet a déjà quitté sa place. */
+export function confier(o, vers, sidekicks) {
+  const chezQui = vers == null ? hote?.moi : sidekicks.find((s) => s.id === vers);
+  if (!chezQui) return false;
+  if (vers == null) { ranger({ ...o, sac: undefined }, chezQui.sacs.backpack); return true; }
+  const g = chezQui.G && typeof chezQui.G === "object" ? chezQui.G : NU(), sac = Array.isArray(g.sacs?.backpack) ? g.sacs.backpack : [];
+  ranger({ ...o, sac: undefined }, sac); chezQui.depose({ ...NU(), ...g, sacs: { backpack: sac } }); return true;
 }
 
 /* ── les sacoches : le sac se range en sections, comme dans le builder. G.poches est leur ordre sur la roue. « depot » est
@@ -106,7 +141,7 @@ export const poidsDe = (o) => { const a = article(o.nom); return a?.lb == null ?
 export const pesee = (l) => l.reduce((t, o) => t + (poidsDe(o) || 0), 0);
 export const encombrement = () => pesee([...Object.values(G.boites).filter(Boolean), ...surLui()]) + (partDuCommun()?.part || 0); // un rangement loin de lui ne pèse pas ; du sac commun, sa part
 /** Le poids qu'il peut porter : 15 livres par point de Force, le double pour qui compte une taille de plus. */
-export const capacite = () => F.abil[0] * 15 * (F.traits.some(([, l]) => l.some(([n]) => n === "Powerful Build")) ? 2 : 1);
+export const capacite = () => (hote ? hote.qui.str * 15 : F.abil[0] * 15 * (F.traits.some(([, l]) => l.some(([n]) => n === "Powerful Build")) ? 2 : 1));
 export const lb = (n) => `${Math.round(n * 10) / 10} lb`;
 
 /* ── l'argent ── */
@@ -139,7 +174,7 @@ export const portesDuCorps = () => portes(G.boites);
    C'est l'inventaire de la campagne que le site a déjà (page Party inventory, atelier de Soulforge) : ce que la fiche y
    met s'y voit, et l'inverse. Un personnage sans campagne n'en a pas. */
 export const commun = { tout: [], lu: false, dit: "", groupe: null, porteur: null, get items() { return this.tout.filter(aMoi); } };
-export const aUnCommun = () => Boolean(table.code);
+export const aUnCommun = () => !hote && Boolean(table.code); // un sidekick n'a pas de part au sac commun
 /** Ce que le groupe possède, et ce qui m'y est attribué ; les composants de l'atelier restent à l'atelier. */
 export const aMoi = (i) => !i.owner || F.nom.toLowerCase().startsWith(i.owner.toLowerCase());
 export const atelier = (i) => i.kind !== "other" || Boolean(i.soulforge) || i.subtype === "gem";
@@ -160,7 +195,7 @@ const plat = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().repl
 /** Ce que le sac commun pèse sur lui. `poids` : le sac entier, mis de côté compris ; `moi` : son nom dans le groupe, ou null.
     @returns {{poids:number, part:number, nombre:number, porteur:(string|null), moi:(string|null)}|null} null : on ne le sait pas */
 export function partDuCommun() {
-  if (!commun.lu || !commun.groupe) return null;
+  if (hote || !commun.lu || !commun.groupe) return null;
   const poids = pesee(commun.tout.map((i) => ({ nom: i.name, qte: i.qty || 1 }))), nombre = commun.groupe.length, { porteur } = commun, moi = commun.groupe.find((n) => plat(n) === plat(F.nom)) ?? null;
   return { poids, nombre, porteur, moi, part: !moi ? 0 : porteur ? (porteur === moi ? poids : 0) : poids / nombre };
 }

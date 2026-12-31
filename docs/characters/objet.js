@@ -5,7 +5,7 @@ import { fait, attaqueDe, autreNom } from "./calcul.js";
 import { damage } from "./jets.js";
 import { annoncerLEcart } from "./monnaie.js";
 import { modeleObjet } from "./cartes-fiche.js";
-import { G, article, valeur, direPrix, peut, payer, encaisser, recevoir, retirer, deposer, porter, sePorte, aUnCommun, basesDe, chargesDe } from "./coffre.js";
+import { G, article, valeur, direPrix, peut, payer, encaisser, recevoir, retirer, deposer, porter, sePorte, aUnCommun, basesDe, chargesDe, porteur, confier } from "./coffre.js";
 
 /** Ce que la fiche prête aux trois écrans : trouver une attaque, en faire la carte, se redessiner. */
 export const ctx = { attaque: null, carte: null, redessiner: null, chiffres: null, repeindre: null };
@@ -36,10 +36,11 @@ function ligneDesCharges(o, c) {
 /** La carte d'un objet, sien ou en rayon : ce que `card` attend. Ses charges se comptent au-dessus de son texte.
     @param {object} o l'objet @param {{neuf?:boolean, sous?:string}} p neuf : en rayon ; sous : où il est, quand ce n'est pas sur lui */
 export function carteObjet(o, { neuf = false, sous } = {}) {
-  const nom = o.nom.replace(/, second$/, ""), x = fait(o), arme = ctx.attaque(o.nom) || ctx.attaque(nom) || attaqueDe(F, { ...o, attuned: true }), protege = x.armure || x.bouclier || x.magie?.ac || x.magie?.base, ch = chargesDe(nom);
+  /* l'arme d'un sidekick ne se lit pas avec les chiffres du personnage */
+  const nom = o.nom.replace(/, second$/, ""), x = fait(o), arme = porteur() ? null : ctx.attaque(o.nom) || ctx.attaque(nom) || attaqueDe(F, { ...o, attuned: true }), protege = x.armure || x.bouclier || x.magie?.ac || x.magie?.base, ch = chargesDe(nom);
   const c = arme && !neuf ? ctx.carte(arme, o) : { apres: [], acts: [] }, m = modeleObjet(o, { neuf, attaque: arme, tags: [sous] });
   return { ...c, m, log: true, avant: [], apres: [...c.apres, neuf && ch && el("p", {}, el("b", {}, "Charges."), " The sheet counts them once the item is yours.")].filter(Boolean),
-    pied: !neuf && ch ? [ligneDesCharges(o, ch)] : neuf && protege ? [el("p", { cls: "note" }, "On you: ", el("b", {}, `Armor Class ${avecLui(o, x)}`), `, now ${F.ac}`)] : [] };
+    pied: !neuf && ch ? [ligneDesCharges(o, ch)] : neuf && protege && !porteur() ? [el("p", { cls: "note" }, "On you: ", el("b", {}, `Armor Class ${avecLui(o, x)}`), `, now ${F.ac}`)] : [] };
 }
 /** Montre la carte, avec d'autres boutons que ses jets. */
 export const carte = (c, ...plus) => card({ ...c, acts: [...(c.acts || []), ...plus.flat()] });
@@ -56,8 +57,17 @@ const soin = (o) => SOINS[o.nom] || SOINS[autreNom(o.nom)];
 const estBu = (o) => soin(o) || article(o.nom)?.boire;
 export function boire(o, apres) {
   const s = soin(o); retirer(o, 1); close(); apres?.();
-  if (s) { S.hp = Math.min(F.max, S.hp + damage(o.nom, s, "healing")); ctx.redessiner(); }
+  if (s && porteur()) { porteur().soigne(damage(o.nom, s, "healing")); ctx.repeindre(); } // la potion d'un sidekick le soigne, lui
+  else if (s) { S.hp = Math.min(F.max, S.hp + damage(o.nom, s, "healing")); ctx.redessiner(); }
   else { ctx.repeindre(); avis({ ico: "ico-heal", titre: `${o.nom}, used`, sous: "One less in the pack" }); }
+}
+/* ── passer un objet du sac à un sidekick, ou d'un sidekick au personnage (Gear le fait aussi, par « Send ») ── */
+const autres = () => (ctx.sidekicks?.() || []).filter((s) => s.id !== porteur()?.id);
+export const motPasser = () => (porteur() || autres().length ? "Hand over…" : null);
+export function passer(o) {
+  const moi = F.nom.split(/\s+/)[0] || "Your character", tous = ctx.sidekicks?.() || [];
+  const va = (vers, nom) => { retirer(o, o.qte); confier({ ...o }, vers, tous); close(); ctx.repeindre(); avis({ ico: "ico-manage", titre: `${o.nom}, handed over`, sous: `Now in the pack of ${nom}` }); };
+  card({ title: "Hand over", sub: o.nom + (o.qte > 1 ? ` ×${o.qte}` : ""), body: [el("p", {}, "The whole stack goes to the pack of the one you choose.")], acts: [porteur() && btn(moi, "ok", () => va(null, moi)), ...autres().map((s) => btn(s.nom, "ok", () => va(s.id, s.nom)))] });
 }
 export const motBoire = (o) => { const s = soin(o); return s ? `Drink it, ${s[0]}d${s[1]} + ${s[2]}` : estBu(o) ? "Use it now" : null; };
 /** L'équipement se revend la moitié de son prix ; le DM peut toujours en décider autrement, la bourse s'écrit à la main. */
