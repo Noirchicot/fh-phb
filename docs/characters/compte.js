@@ -11,7 +11,7 @@ import { sure } from "./portrait.js";
 import { compte, connecte, deconnecte } from "./carnet.js";
 import { dit as ditDuLivre, ouvreLeLivre } from "./livre.js";
 import { FATE, codeDuSien, courtDe } from "./sources.js";
-import { A_SA_CAMPAGNE, AVEC_LES_REGLES, LIVRE_FATE, SANS_LES_REGLES, ligneDuLivre, rayon } from "./livres.js";
+import { A_SA_CAMPAGNE, AVEC_LES_REGLES, LIVRE_FATE, SANS_LES_REGLES, ligneDuLivre, monstresDe, rayon } from "./livres.js";
 
 export const champ = (nom, attrs, aide) => { const i = el("input", { autocomplete: "off", spellcheck: "false", ...attrs }); return [i, el("label", { cls: "champ" }, nom, i, aide && el("small", {}, aide))]; };
 const mots = (slug) => slug && slug.split("-").map((m) => m[0].toUpperCase() + m.slice(1)).join(" ");
@@ -192,6 +192,18 @@ function joueurs() {
    campagnes d'un geste ; dessous, chaque campagne à part. La première ligne fait la même chose pour tous les livres. */
 const tient = (c, ids) => ids.every((id) => c.books.some((x) => x.id === id));
 /* l'un après l'autre : deux touchers rapides ne se répondent pas l'un à l'autre */
+/* Les monstres de Fate's Hand (Eric, 31/12 : « Les 19 proposés ») : le DM seul les lit, un par un, et les emporte dans AboveVTT. */
+async function bestiaire() {
+  const pose = (...l) => { o.vue = retiens; $("accueil").replaceChildren(o.tete("Monsters", "Fate’s Hand, for the DM only"), el("div", { cls: "retour" }, btn("Back to the table", "", () => { finie(); scrollTo(0, 0); })), ...l); };
+  pose(el("p", { cls: "libre" }, "Reading them…")); scrollTo(0, 0); const ici = o.vue, repere = $("accueil").lastChild, l = await monstresDe(demande);
+  if (o.vue !== ici || !repere.isConnected) return; // parti entre-temps
+  if (!l) return pose(el("p", { cls: "libre" }, "They could not be read just now. Go back and try again."));
+  const { voirLeMonstre } = await import("./monstres.js");
+  pose(...[...new Set(l.map((m) => m.group))].map((g) => groupe(g, null, el("ul", { cls: "p lignes livres" }, l.filter((m) => m.group === g).map((m) => {
+    const b = btn("View", "", () => voirLeMonstre(m)); b.setAttribute("aria-label", `View ${m.name}`);
+    return el("li", {}, el("span", {}, el("b", {}, m.name), el("small", {}, `CR ${m.cr}, ${m.type}`)), el("div", { cls: "gestes" }, b));
+  })))));
+}
 let enCours = Promise.resolve();
 const donne = (ids, codes) => { enCours = enCours.then(async () => {
   const ouvre = !codes.every((code) => tient(campagne(code), ids));
@@ -208,7 +220,7 @@ function livres() {
   const siens = cs.filter((c) => c.book), aPart = siens.length > 0 && groupe(siens.length > 1 ? "Campaign books" : "Campaign book", "Yours to write, always open to its players", el("ul", { cls: "p lignes livres a-part" }, siens.map((c) => ligneDuLivre({ ...sienDe(c), own: true }, { demande, sous: ditDuLivre(c.book, true), verrou: A_SA_CAMPAGNE, etat: "Always open", actes: btn("Read and write", c.book.asked ? "ok" : "", () => { auLivre(c); scrollTo(0, 0); }) }))));
   /* Fate's Hand suit les règles de chaque campagne : dit, pas touché. Les règles se choisissent dans Campaigns. */
   const avec = cs.filter((c) => c.rules === FH), sans = cs.filter((c) => c.rules !== FH), noms = (l) => l.map((c) => c.title).join(", ");
-  const fate = ligneDuLivre(LIVRE_FATE, { demande, sous: !sans.length ? "Goes with the Fate’s Hand rules" : !avec.length ? "Closed: the SRD rules leave it out" : `Open in ${noms(avec)}. Closed in ${noms(sans)}, which plays the SRD`, verrou: avec.length ? AVEC_LES_REGLES : SANS_LES_REGLES, etat: !sans.length ? "Always open" : !avec.length ? "Closed" : null });
+  const fate = ligneDuLivre({ ...LIVRE_FATE, mj: true }, { actes: btn("Monsters", "", bestiaire), demande, sous: !sans.length ? "Goes with the Fate’s Hand rules" : !avec.length ? "Closed: the SRD rules leave it out" : `Open in ${noms(avec)}. Closed in ${noms(sans)}, which plays the SRD`, verrou: avec.length ? AVEC_LES_REGLES : SANS_LES_REGLES, etat: !sans.length ? "Always open" : !avec.length ? "Closed" : null });
   if (!tous.length) return [aPart, groupe("Books", null, el("ul", { cls: "p lignes livres" }, fate)), el("p", { cls: "libre" }, "The book shelf does not answer for now. Nothing changed for your players.")];
   /* une seule campagne : View et Select. Plusieurs : View, puis à qui on l'ouvre, toute la table ou chacune */
   const porte = (mot, dit, ids, chezQui, cls = "") => { const mis = chezQui.every((c) => tient(c, ids)); return el("button", { cls: "lc-o" + cls, role: "switch", "aria-checked": String(mis), "aria-pressed": String(mis), "aria-label": dit, on: () => donne(ids, chezQui.map((c) => c.code)) }, mot); };
