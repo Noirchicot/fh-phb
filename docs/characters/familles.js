@@ -29,7 +29,8 @@ export const FAMILLES = {
   soulgem: { nom: "Soulgem", liste: "Soulgems", embleme: "soulgem", domaine: 4, grille: ["Power", "Tier", "Gem value", "Creature"] },
   soulcore: { nom: "Soulcore", liste: "Soulcores", embleme: "soulcore", domaine: 4, grille: ["Family", "Fits", "Awakens at", "Edge at"] },
   rule: { nom: "Rule", liste: "Rules", embleme: "rule", domaine: 5, grille: [] },
-  book: { nom: "Book", liste: "Books", embleme: "book", domaine: 5, grille: ["Species", "Classes", "Subclasses", "Feats", "Spells", "Magic items", "Backgrounds"] }
+  book: { nom: "Book", liste: "Books", embleme: "book", domaine: 5, grille: ["Species", "Classes", "Subclasses", "Feats", "Spells", "Magic items", "Backgrounds"] },
+  monster: { nom: "Monster", liste: "Monsters", embleme: "monster", domaine: 5, grille: ["AC", "Initiative", "HP", "Speed"] }
 };
 /** L'emblème de chaque domaine, pour une barre de navigation. */
 export const EMBLEME_DU_DOMAINE = ["species", "spell", "arcana", "weapon", "soulgem", "rule"];
@@ -68,5 +69,6 @@ export const EMBLEMES = {
   soulcore: "M16 11.2A5.6 5.6 0 1 1 15.9 11.2Z M16 14.2Q16 16.8 18.6 16.8Q16 16.8 16 19.4Q16 16.8 13.4 16.8Q16 16.8 16 14.2Z M16 .8L18.8 4L16 7.2L13.2 4Z M4.9 20.1L7.7 23.3L4.9 26.5L2.1 23.3Z M27.1 20.1L29.9 23.3L27.1 26.5L24.3 23.3Z M12 5.2A12.6 12.6 0 0 0 3.8 18.6M20 5.2A12.6 12.6 0 0 1 28.2 18.6M9 27.2A12.6 12.6 0 0 0 23 27.2",
   rule: "M16 2V28.5M10 29.5H22M5.5 8.5Q11 9.5 16 6.5Q21 9.5 26.5 8.5 M5.5 8.5L1.8 18.5Q5.5 22.5 9.2 18.5Z M26.5 8.5L22.8 18.5Q26.5 22.5 30.2 18.5Z",
   book: "M7 3H24Q26 3 26 5V29H9Q6 29 6 26V6Q6 3 9 3 M6 26Q6 23 9 23H26 M11 3V23 M18.5 8Q18.5 13 23 13Q18.5 13 18.5 18Q18.5 13 14 13Q18.5 13 18.5 8Z",
+  monster: "M4 3Q3 11 8 14Q6 24 16 30Q26 24 24 14Q29 11 28 3Q25 8 20 9Q16 7.5 12 9Q7 8 4 3Z M10.5 15L14.5 17.5L11 18.5Z M21.5 15L17.5 17.5L21 18.5Z M12 23H20L18.5 25L17.2 23L16 25L14.8 23L13.5 25Z",
   conc: "M10 3Q-3 16 10 29M22 3Q35 16 22 29M16 3V7M16 25V29M10 16L16 8L22 16L16 24Z M16 14L17.5 16L16 18L14.5 16Z"
 };
