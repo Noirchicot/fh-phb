@@ -9,7 +9,7 @@ import { N, jourDe, offert } from "./regles-jeu.js";
 import SRD from "./listes.js"; // le SRD, et les sorts que Fate's Hand ajoute
 import SORTS from "./sorts.js";
 import TRAITS from "./traits.js";
-import { AB, GROUPS, groupesDe, NOMS, RANGS, evolue, incante, mod, tourDe, INCANTE } from "./calcul.js";
+import { AB, GROUPS, groupesDe, NOMS, RANGS, acSansArmure, evolue, incante, mod, tourDe, INCANTE } from "./calcul.js";
 import { avecSesClasses } from "./classe-livre.js";
 import { FATE, citeFate, deLOrigine } from "./sources.js";
 import { A_CINQ, CHOIX, COPISTES, ECOLES, EFFETS, INVOCATIONS, LIES, LIGNEES, POINTS, SAIT, SORTS_DES_DONS, entraine, optionsDe, saitDuLivre } from "./capacites.js";
@@ -67,9 +67,9 @@ const caracDe = (c) => (copiste(c) ? 3 : INCANTE[c.nom]);
 /** Eric, 29/12 : « Process différent pour le mago, le clerc ou le sorcier. Certains doivent constituer un spellbook, d'autres doivent
     choisir leur pool de sorts. » Ce que tient chaque classe qui lance, et comment : `genre` "connus" (elle sait ses sorts), "jour"
     (elle prépare chaque jour dans toute sa liste), "livre" (un grimoire, où elle prépare) ; `rang` : le plus haut rang qu'elle prépare ;
-    `liste` : celle de ses tours ; `listes` : celles de ses sorts ; `toujours` : ceux que sa sous-classe tient toujours prêts. */
+    `liste` : celle de ses tours ; `listes` : celles de ses sorts ; `toujours` : ceux que sa sous-classe ou une capacité de la classe tient toujours prêts. */
 export const magieDe = (f, livres) => classes(f).filter(lance).map((c) => { const cl = copiste(c) ? ["Wizard"] : [c.nom];
-  return { classe: c.nom, n: c.n, sous: c.sous || "", genre: c.nom === "Wizard" ? "livre" : chaqueJour(c.nom) ? "jour" : "connus", rang: rangMax(c), liste: cl[0], listes: c.nom === "Bard" && c.n >= 10 ? ["Bard", "Cleric", "Druid", "Wizard"] : cl, toujours: sortsPrets(c, livres).flatMap(([, m]) => m) }; });
+  return { classe: c.nom, n: c.n, sous: c.sous || "", genre: c.nom === "Wizard" ? "livre" : chaqueJour(c.nom) ? "jour" : "connus", rang: rangMax(c), liste: cl[0], listes: c.nom === "Bard" && c.n >= 10 ? ["Bard", "Cleric", "Druid", "Wizard"] : cl, toujours: [...sortsPrets(c, livres).flatMap(([, m]) => m), ...[...compteurs([c], f, livres).values()].flatMap((d) => (d.s || []).filter(([, r]) => !r).map(([n]) => n))] }; }); // et ceux d'une capacité, sans compteur (Druidic : Speak with Animals)
 const compte = (c, quoi) => (c.n < 1 ? 0 : copiste(c) ? copiste(c)[quoi](c.n) : lance(c) ? ligneDe(c)[quoi] || 0 : 0);
 
 /* ── les sorts ── */
@@ -340,6 +340,15 @@ export function acquis(f) {
     if (c.nom === "Barbarian") f.rage ||= Number(/\d+/.exec(ligneDe(c).dit["Rage damage"])[0]);
   }
   f.traits = [...devant, ...f.traits.filter((g) => !devant.includes(g))];
+  /* ce qu'une capacité du niveau 1 donne d'autre, et que le builder ne compte pas encore : le sort toujours prêt (Druidic : « you always
+     have the Speak with Animals spell prepared »), la langue (« You know Druidic »), la classe d'armure sans armure (Unarmored Defense) */
+  for (const [nom, d] of tous) for (const [n, r] of d.s || []) {
+    const sp = f.spells, e = SORTS[n]; if (!sp || !e || [...sp.cantrips, ...sp.known, ...(sp.only || [])].some((x) => cle(x) === cle(n))) continue;
+    const k = r === "atwill" ? r : r && (f.res.find((x) => x.k === r) || f.res.find((x) => cle(x.n) === cle(d.r?.[1] || "")))?.k; // le compteur du builder garde sa clef
+    (e.l ? sp.known : sp.cantrips).push(n); if (k && e.l) (sp.free ||= {})[n] ||= k;
+  }
+  if (cl.some((c) => c.nom === "Druid") && !f.train[3].split(", ").includes("Druidic")) f.train = f.train.map((t, i) => (i === 3 ? (t === "None" ? "Druidic" : `${t}, Druidic`) : t));
+  f.ac = acSansArmure(f);
   return f;
 }
 /** Les rangs que ce niveau ajoute, par compétence : les points de Fate's Hand, ou les maîtrises et expertises du SRD. */
@@ -420,7 +429,7 @@ export function monte(f0, choix, livres) {
     for (const n of [...(pris.tours || []), ...(c.n === 3 && copiste(c)?.fixes || [])]) apprend(n, ab);
     if (chaqueJour(c.nom)) {
       const n = compte(c, "sorts"); if (jourDe(sp).includes(c.nom)) sp.day += n - compte({ ...c, n: c.n - 1 }, "sorts");
-      else { sp.jour = [...jourDe(sp), c.nom]; sp.day = (sp.day || 0) + n; if (!neuve) { const siens = new Set(sortsPrets({ ...c, n: 20 }, livres).flatMap(([, m]) => m).map(cle)), jour = sp.known.filter((n) => (SRD[n]?.de_ || []).includes(c.nom) && !siens.has(cle(n)) && !sp.free[n]); sp.known = sp.known.filter((n) => !jour.includes(n)); prets.push(...jour); } }
+      else { sp.jour = [...jourDe(sp), c.nom]; sp.day = (sp.day || 0) + n; if (!neuve) { const siens = new Set(sortsPrets({ ...c, n: 20 }, livres).flatMap(([, m]) => m).map(cle)), donnes = new Set([...neufs.values()].flatMap((d) => (d.s || []).map(([n]) => cle(n)))), jour = sp.known.filter((n) => (SRD[n]?.de_ || []).includes(c.nom) && !siens.has(cle(n)) && !donnes.has(cle(n)) && !sp.free[n]); /* Druidic : Speak with Animals reste toujours prêt, hors du compte du jour */ sp.known = sp.known.filter((n) => !jour.includes(n)); prets.push(...jour); } }
       sp.jour ||= [c.nom];
     } else if (c.nom === "Wizard") {
       if (!sp.livre) { const siens = neuve ? [] : sp.known.filter((n) => (SRD[n]?.de_ || livres.sorts[n]?.class_keys || []).includes("Wizard") && !sp.free[n]); sp.livre = siens; sp.known = sans(sp.known, siens); prets.push(...siens); sp.day = (sp.day || 0) + compte(c, "sorts"); } else sp.day += compte(c, "sorts") - compte({ ...c, n: c.n - 1 }, "sorts");

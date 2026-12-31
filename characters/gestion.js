@@ -48,8 +48,10 @@ const change = () => empreinte() !== depart;
 
 /* ── les lignes : tout ce qui s'est choisi, dans l'ordre où Eric les a listées ── */
 const DANS = (id) => { const q = id.split(":")[0]; return q === "pv" ? "pv" : ["points", "apprend", "skilled", "expert", "langues"].includes(q) ? "skills" : ["tours", "sorts", "ecole", "maitre1", "maitre2", "signature", "apprend"].includes(q) && !id.includes(":") ? "spells" : ["hausse", "style", "lecon", "liste", "un"].includes(q) || (q === "tours" && id.includes(":")) ? "feats" : "class"; };
-const ditPris = (e) => (e.genre === "pv" ? (e.pris[0] === "die" ? `Rolled ${e.jet}` : e.pris[0] ? `Fixed, ${e.fixe}` : "") : e.genre === "points" ? `${e.libre} free${e.lie ? `, ${e.lie} bound` : ""}` : e.pris.join(", "));
-const aFaire = (e, etat) => (etat === "attend" ? "" : e.genre === "points" ? (e.reste < 0 ? `${-e.reste} too many` : e.reste + e.resteLie > 0 && !e.facultatif ? `${e.reste + e.resteLie} to place` : "") : !e.bon ? (e.genre === "pv" ? "Fixed value or a roll" : e.genre === "scores" ? "Choose the ability scores" : e.pris.length ? `${e.n - e.pris.length} more to choose` : "To choose") : "");
+/* les points gardés d'un niveau plus bas ne sont pas de nouveaux points : « 2 free » au niveau 4, « 2 kept from before » aux suivants */
+const ditPoints = (e) => { const gardes = Math.min(e.libre, (e.venus || []).find(([d]) => d === "kept from before")?.[1] || 0), neufs = e.libre - gardes; return [neufs || !gardes ? `${neufs} free` : "", gardes ? `${gardes} kept from before` : "", e.lie ? `${e.lie} bound` : ""].filter(Boolean).join(", "); };
+const ditPris = (e) => (e.genre === "pv" ? (e.pris[0] === "die" ? `Rolled ${e.jet}` : e.pris[0] ? `Fixed, ${e.fixe}` : "") : e.genre === "points" ? ditPoints(e) : e.pris.join(", "));
+const aFaire = (e, etat, libres = e.reste) => (etat === "attend" ? "" : e.genre === "points" ? (e.reste < 0 ? `${-e.reste} too many` : libres + e.resteLie > 0 && !e.facultatif ? `${libres + e.resteLie} to place` : "") : !e.bon ? (e.genre === "pv" ? "Fixed value or a roll" : e.genre === "scores" ? "Choose the ability scores" : e.pris.length ? `${e.n - e.pris.length} more to choose` : "To choose") : "");
 function lignes() {
   const v = M.vue(), h = M.histoire(), hors = M.horsNiveau(), mg = M.magie(), S = { identity: [], species: [], class: [], feats: [], skills: [], spells: [], abilities: [], pv: [], destiny: [], tweaks: [] };
   const l = (sec, r) => { S[sec].push(r); return r; };
@@ -67,12 +69,16 @@ function lignes() {
   if (!P.copie && cree?.vue?.classe) { const c1 = cree.vue.classe; l("class", { id: "class1", lab: "Lvl 1", val: c1.prise ? nomCree(c1.prise) : "First class", sub: "First class: touch to change", todo: c1.prise ? "" : "To choose" }); for (const c of c1.lignes) l("class", { ...ligneDeCreation(c), lab: "Lvl 1" }); }
   else if (!P.copie && !cree && creable()) l("class", { id: "sp|class", lab: "Lvl 1", val: classeDeDepart() || "First class", sub: "First class and its level 1 choices: touch to change" });
   else if (!P.copie && cree?.attend && ui.secs?.has("Classes & Subclasses")) l("class", { id: "sp-lit-classe", lab: "Lvl 1", val: "Reading the builder’s rules…", sub: "The first class and its level 1 choices come here", sans: true });
+  /* Les points libres non dépensés suivent le personnage de niveau en niveau (« kept from before ») : le même lot se lisait « 2 to place »
+     sur chaque niveau ouvert, comme s'il y en avait six. Chaque ligne ne dit plus que SA part de ce qui reste vraiment, le reste du dernier niveau. */
+  const lots = h.filter((n) => n.etat !== "attend").map((n) => n.etapes.find((e) => e.genre === "points")).filter(Boolean), vrai = lots.length ? Math.max(0, lots[lots.length - 1].reste) : 0; let dits = 0;
+  const part = (e) => { const p = Math.max(0, Math.min(e.reste, vrai) - dits); dits += p; return p; };
   for (const n of h) {
     if (n.etat === "attend") { l("class", { id: `l${n.n}`, lab: `Lvl ${n.n}`, val: n.classe, sub: "Waits for the level before it", gris: true, n }); continue; }
     const etapes = n.etapes.filter((e) => e.genre !== "scores"), scores = n.etapes.find((e) => e.genre === "scores");
     for (const e of etapes) {
       const sec = e.id === "sous" || e.id === "groupe" ? "class" : DANS(e.id); if (sec === "spells" && mg && (e.id === "tours" || e.id === "sorts")) continue;   // ceux-là se lisent par rang, plus bas
-      const todo = aFaire(e, n.etat) || (e.id === "hausse" && scores && !scores.bon ? "Choose its ability scores" : "");
+      const todo = aFaire(e, n.etat, e.genre === "points" ? part(e) : undefined) || (e.id === "hausse" && scores && !scores.bon ? "Choose its ability scores" : "");
       l(sec, { id: `l${n.n}-${e.id}`, lab: `Lvl ${n.n}`, val: ditPris(e) || (e.facultatif ? `${e.titre}: none` : e.titre), sub: [e.pris.length || e.genre === "points" || e.genre === "pv" ? e.titre : "", `${n.classe} ${n.k}`, e.id === "hausse" && scores?.pris.length ? scores.pris.reduce((o, k) => ({ ...o, [k]: (o[k] || 0) + 1 }), {}) : null].map((x) => (x && typeof x === "object" ? Object.entries(x).map(([k, q]) => `${k} +${q}`).join(" / ") : x)).filter(Boolean).join(" · "), todo, n, e, scores: e.id === "hausse" ? scores : null });
     }
   }
