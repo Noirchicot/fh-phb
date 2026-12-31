@@ -31,8 +31,10 @@
 .vg-l small.td{color:var(--rouge);font-weight:600}
 .vg-l i{font:400 26px/1 var(--titre);font-style:normal;color:var(--soft);text-align:right}
 .vg-l.chg b::before{content:"";display:inline-block;width:8px;height:8px;margin:0 9px 3px 2px;background:var(--a);transform:rotate(45deg)}
-.vg-l[aria-current=true]{background:var(--text);color:var(--fond)}
-.vg-l[aria-current=true] :is(.e,small,i){color:inherit}.vg-l[aria-current=true] small:not(.td){opacity:.82}
+/* Eric, 31/12 : « Essaye l'aura utilisée dans le Soulforging pour le highlight pour voir. » La ligne allumée, ou l'en-tête de la section
+   qu'on vient de développer, garde ses couleurs et prend l'aura bleue des cartes liées de la Soulforge (soulforge-workshop, .scard.bnd). */
+.vg{--aura:160,220,255;--aura2:143,211,255}:root:not([data-lum=nuit]) .vg{--aura:42,128,196;--aura2:58,146,214}
+.vg-l[aria-current=true],.vg-st.sel{background:rgba(var(--aura2),.1);box-shadow:0 0 0 1.5px rgba(var(--aura),.85),0 0 22px rgba(var(--aura2),.55),0 0 9px rgba(var(--aura2),.5),inset 0 0 8px rgba(var(--aura2),.3)}
 .vg-l.sans{min-height:48px;color:var(--soft)}.vg-l.sans b{font-weight:400;font-size:18px}
 @media(hover:hover){a.vg-l:not([aria-current=true]):hover,.vg-o:not([aria-pressed=true]):not([aria-disabled=true]):hover{background:color-mix(in srgb,var(--text) 7%,transparent)}}
 a.vg-l:active,.vg-o:not([aria-disabled=true]):active{background:color-mix(in srgb,var(--text) 13%,transparent)}
@@ -177,7 +179,7 @@ li>.vg-note{margin:0 10px 12px}
 .vg-ll>li.vg-rt{display:flex;align-items:baseline;gap:8px;padding:13px 10px 5px;border:0;font:400 15px/1.1 var(--titre);letter-spacing:.07em;text-transform:uppercase;color:var(--soft)}
 .vg-rt small{font:600 11px/1 Inter,sans-serif;letter-spacing:.04em;opacity:.8}
 .vg-l.tete{margin-top:6px;box-shadow:inset 0 0 0 1.2px var(--fin)}
-.vg-l.tete[aria-current=true]{box-shadow:none}
+
 .vg-so{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:0 6px;min-height:52px;padding:3px 4px 3px 2px}
 .vg-so .t b{display:block;font:700 19px/1.14 var(--titre);letter-spacing:.02em}
 .vg-so .t small{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:var(--soft)}
@@ -292,3 +294,21 @@ li[data-so]>.vg-x,li[data-ch]>.vg-x{margin:0 10px 10px}
 .vg-fi.td b{color:var(--rouge)}
 .vg-fn{flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-height:44px;padding:4px 14px;text-decoration:none;line-height:1.1}
 .vg-fn small{font:600 11.5px/1.2 Inter,-apple-system,sans-serif;letter-spacing:.02em;text-transform:none;opacity:.8;max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Eric, 31/12 : « Dans les caracs je veux voir les rolls = base, les inheritance bonus, les + associés aux feats, les + associés aux
+   évènements exceptionnels ou objets magiques, et le total final » : le calcul de chaque score, colonne par colonne */
+.vg-cd{width:calc(100% - 36px);margin:0 18px;border-collapse:collapse;table-layout:fixed}.vg-cg:has(>.vg-cd){padding-bottom:10px}
+.vg-cd th,.vg-cd td{padding:10px 4px;text-align:center;border-top:1px solid var(--fin);font:400 18px/1.15 var(--titre);font-variant-numeric:tabular-nums}
+.vg-cd thead th{border-top:0;padding-top:4px;vertical-align:bottom;font-family:inherit;font-size:11px;font-weight:700;line-height:1.2;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.vg-cd tbody th{width:52px;text-align:left;padding-left:0;font:700 19px/1 var(--titre);letter-spacing:.04em}.vg-cd thead th:first-child{width:52px}
+.vg-cd abbr{text-decoration:none}
+.vg-cd td.t{white-space:nowrap}.vg-cd td.t b{font:700 24px/1 var(--titre)}.vg-cd td.t small{font:400 15px/1 var(--titre);color:var(--soft)}
+.vg-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:where(.vg-tel) .vg-cd th,:where(.vg-tel) .vg-cd td{padding:9px 2px;font-size:17px}:where(.vg-tel) .vg-cd thead th{font-size:10px;letter-spacing:.03em}:where(.vg-tel) .vg-cd tbody th,:where(.vg-tel) .vg-cd thead th:first-child{width:42px}
+/* au téléphone, « Inheritance » ne se coupe plus au milieu du mot : sa colonne est plus large, celles des petits nombres plus étroites */
+:where(.vg-tel) .vg-cd thead th{letter-spacing:.01em}:where(.vg-tel) .vg-cd thead th:nth-child(2){width:13%}:where(.vg-tel) .vg-cd thead th:nth-child(3){width:25%}:where(.vg-tel) .vg-cd thead th:nth-child(4){width:13%}
+@media (max-width:365px){.vg-tel .vg-cd thead th{font-size:8.5px;letter-spacing:0}.vg-tel .vg-cd td.t b{font-size:21px}}
+/* Eric, 31/12 : « un validate cancel en bas du menu développé » : Undo et Done au pied de la section développée (ou de la page d'une section d'une seule ligne) */
+.vg-du{display:flex;justify-content:flex-end;gap:8px;margin:0;padding:10px 6px 6px}.vg-du .btn{min-height:44px;min-width:92px}
+.vg-ll>li.vg-dl{border-top:1px solid var(--fin)}.vg-page>.vg-du{padding:14px 2px 4px}
+/* Eric, 31/12 : le trait d'une espèce se lit en entier dans sa case, sans carte */
+.vg-sp.entier>span:first-child>small:not(.pa){display:block;-webkit-line-clamp:none;line-clamp:none;overflow:visible}

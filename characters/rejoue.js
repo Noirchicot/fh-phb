@@ -7,6 +7,7 @@ import { avecJournal, choixDuJournal, destinChange, lisJournal, niveauVide } fro
 import { N, joue, jourDe, sansHeroic } from "./regles-jeu.js";
 import SRD from "./listes.js"; // le SRD, et les sorts que Fate's Hand ajoute
 import { AB, NOMS, evolue, mod, vivant } from "./calcul.js";
+import { detailDesCaracs } from "./caracs-detail.js";
 import { APPRENTIS, classes, classesOuvertes, cible, cle, etapes, lesSorts, magieDe, maitrise, monte, prochainDon, rangsPris, sortDe, MOTS, RANG } from "./monte.js";
 import { avecSesClasses, entre } from "./classe-livre.js";
 import ARCANES from "./arcanes.js";
@@ -114,7 +115,7 @@ const echange = (f, e, L) => { if (!classeOk(f, e.spells, true)) return f; const
    départ, avant tout le reste (monte.js, `changeDEspece`) ; une fiche née au builder change la sienne dans sa création. Les éveils qu'une
    fiche recopiée ne sait pas se déduisent de son Score : on les note avant que l'espèce ne le change, pour qu'ils ne bougent pas avec lui. */
 const autreEspece = (f, e, L) => (e?.g && e.nom ? monte(aUnDestin(f) && !Number.isInteger(f.eveils) ? { ...f, eveils: eveilsDe(f) } : f, { classe: classes(f)[0].nom, hors: true, quoi: "espece", espece: { ...e.g, nom: e.nom }, pris: {}, points: {} }, L).fiche : f);
-const arrive = (f, l, L) => l.reduce((x, e) => (e.feat ? prend(x, e, L) : e.spells ? echange(x, e, L) : e.drop ? retire(x, e) : hausse(x, e)), f);
+const arrive = (f, l, L) => l.reduce((x, e) => (e.awak ? x : e.feat ? prend(x, e, L) : e.spells ? echange(x, e, L) : e.drop ? retire(x, e) : hausse(x, e)), f);
 /** Les dons de la fiche, pour Evolution. */
 export const donsDe = (f) => f.traits.filter(([t]) => DONS.test(t)).flatMap(([, l]) => l.map(([nom, sous]) => ({ nom, sous: sous || "" })));
 /* Eric, 28/12, Modify my character : « Changer mon arcane, changer mon nombre d'awakenings (+1 à mon score) ». Le Score est fait du
@@ -125,6 +126,10 @@ const pese = (k) => ARCANES[k]?.impact || 0, aUnDestin = (f) => Boolean(f.score)
    de ses dons, et n'en est pas. Une fiche recopiée ne le sait pas : on les déduit. */
 export const eveilsDe = (f) => (!aUnDestin(f) ? 0 : Number.isInteger(f.eveils) ? f.eveils : Math.max(0, f.score - f.pb - 2 - pese(f.arc)));
 const destine = (f, d) => { if (!aUnDestin(f) || !destinChange({ destin: d })) return f; const arc = d.arc === undefined ? f.arc : d.arc === "none" ? null : d.arc; return { ...f, arc, score: Math.max(1, f.score + pese(arc) - pese(f.arc) + (d.eveils || 0)), ...(Number.isInteger(f.eveils) ? { eveils: Math.max(0, f.eveils + (d.eveils || 0)) } : {}) }; };
+/* Eric, 31/12 : « Idem pour les éveils. Cheats and tweaks puis validé et va dans évolution, mais aussi dans Destiny. » Un éveil ajouté
+   ici est un événement du journal (`awak`), avec sa cause : il pèse tout de suite 1 dans le Score, comme ceux d'avant (`destin.eveils`). */
+const eveilsAjoutes = (j) => j.evenements.filter((e) => e.awak).length;
+const destinDe = (j) => { const n = eveilsAjoutes(j); return n ? { ...j.destin, eveils: (j.destin.eveils || 0) + n } : j.destin; };
 const CARTES = Object.entries(ARCANES).map(([clef, A]) => ({ clef, n: A.n, nom: A.name, carac: A.ability, impact: A.impact, theme: A.theme, pouvoir: A.power.text }));
 /** @returns {{fiche:object, prets:string[], hausses:{n:number, i:number, plus:number}[]}} la fiche au plus haut niveau validé qui tient encore
     debout, et ce que chaque niveau a ajouté aux caractéristiques. Un événement s'applique au niveau où il est arrivé.
@@ -132,7 +137,7 @@ const CARTES = Object.entries(ARCANES).map(([clef, A]) => ({ clef, n: A.n, nom: 
 export function rejoue(base, j, livres, suivi = null) {
   joue(base.rules); const L = comble(j, livres), prets = [], hausses = [], passes = [];
   const passe = (x, l) => l.reduce((y, e) => { const z = arrive(y, [e], L); if (e.feat) z.abil.forEach((s, i) => { if (s !== y.abil[i]) hausses.push({ n: e.at, i, plus: s - y.abil[i], don: e.feat }); }); return z; }, x);
-  let f = passe(destine(autreEspece(base, j.espece, L), j.destin), j.evenements.filter((e) => e.at <= base.lvl));
+  let f = passe(destine(autreEspece(base, j.espece, L), destinDe(j)), j.evenements.filter((e) => e.at <= base.lvl));
   while (f.lvl < Math.min(20, j.fait)) {
     const n = j.niveaux[f.lvl + 1]; if (!n || n.ouvert) break;
     /* Eric, 31/12 : « Très chiant de devoir remplir ABC lvl2, devoir faire ABC LVL 3 etc. Plus facile de gérer tous les skill puis tous
@@ -268,8 +273,8 @@ export async function montee(p) {
       resume: apporte && !trous.length ? apporte : null, troues: suivi.filter((x) => x.trous).map((x) => x.n), base: base.lvl, avant: Boolean(base.avant) && j.fait <= base.lvl, fait: j.fait,
       niveaux: Object.entries(j.niveaux).filter(([n, x]) => Number(n) <= j.fait && Number(n) <= f.lvl && x.classe).map(([n, x]) => ({ n: Number(n), classe: x.classe, sous: x.pris.sous?.[0] || "", don: ditDon(x.pris) })),
       caracs: NOMS.map((nom, i) => ({ nom, clef: AB[i], score: f.abil[i], mod: mod(f.abil[i]), porte: vivant(f, p.boites).abil[i], depart: base.abil[i], niveaux: hausses.filter((h) => h.i === i).map(({ n, plus, don }) => ({ n, plus, ...(don ? { don } : {}) })),
-        evenements: j.evenements.map((e, k) => ({ k, plus: e.by, n: e.at, note: e.note || "" })).filter((e) => j.evenements[e.k].ab === AB[i]) })), espece: f.esp,
-      destin: destin && { ...destin, cartes: CARTES, depart: { clef: ARCANES[base.arc] ? base.arc : null, nom: ARCANES[base.arc]?.name || "", eveils: eveilsDe(base) } }, prochains: siennes.map((c) => ({ classe: c.nom, n: prochainDon(ok && k.nom === c.nom ? k : c) })).filter((x) => x.n), suite: Object.keys(j.niveaux).some((n) => Number(n) > f.lvl + 1 && Number(n) <= j.fait) };
+        evenements: j.evenements.map((e, k) => ({ k, plus: e.by, n: e.at, note: e.note || "", ...suite(e) })).filter((e) => j.evenements[e.k].ab === AB[i]) })), detail: detailDesCaracs({ doc: avecJournal(doc, j), depart: base, fiche: f, hausses, boites: p.boites }), espece: f.esp,
+      destin: destin && { ...destin, cartes: CARTES, ajoutes: j.evenements.map((e, k) => ({ k, n: e.at, note: e.note || "", ...suite(e) })).filter((x) => j.evenements[x.k].awak), autres: j.destin.eveils || 0, depart: { clef: ARCANES[base.arc] ? base.arc : null, nom: ARCANES[base.arc]?.name || "", eveils: eveilsDe(base) } }, prochains: siennes.map((c) => ({ classe: c.nom, n: prochainDon(ok && k.nom === c.nom ? k : c) })).filter((x) => x.n), suite: Object.keys(j.niveaux).some((n) => Number(n) > f.lvl + 1 && Number(n) <= j.fait) };
   }
   /** Eric, 28/12 au soir : « Je préfère avoir une liste de tous les choix faits depuis la création. En cliquant on arrive dans des sous
       pages, qui proposent tous les choix sous forme de liste. » Chaque niveau du journal, dans l'ordre, avec ses étapes telles qu'elles se
@@ -331,8 +336,9 @@ export async function montee(p) {
       rouvre), `base` un don venu avec la fiche de départ (il se retire). */
   function lesDons() {
     const deBase = new Set(donsDe(base).map((d) => cle(d.nom))), duNiveau = (nom) => Object.entries(j.niveaux).find(([q, x]) => Number(q) <= f.lvl && [x.pris.hausse?.[0], x.pris.lecon?.[0], x.pris.style?.[0]].some((y) => y && cle(y) === cle(nom)))?.[0];
-    return donsDe(f).map((d) => { const k = j.evenements.findIndex((e) => e.feat && cle(e.feat) === cle(d.nom)), n = k < 0 && duNiveau(d.nom); return { ...d, ...(k >= 0 ? { k } : n ? { n: Number(n) } : deBase.has(cle(d.nom)) ? { base: true } : {}) }; });
+    return donsDe(f).map((d) => { const k = j.evenements.findIndex((e) => e.feat && cle(e.feat) === cle(d.nom)), n = k < 0 && duNiveau(d.nom); return { ...d, ...(k >= 0 ? { k, cause: j.evenements[k].note || "", ...suite(j.evenements[k]) } : n ? { n: Number(n) } : deBase.has(cle(d.nom)) ? { base: true } : {}) }; });
   }
+  const suite = (e) => ({ ...(e.dm ? { dm: e.dm } : {}), ...(e.on ? { on: e.on } : {}) }), ceJour = () => new Date().toISOString().slice(0, 10);
   const occupe = () => (brouillon()?.classe ? "Finish or drop what you started first." : "");
   const echangeables = () => classes(f).map((k) => ({ classe: k.nom, quoi: etapes(f, sortsHors({ spells: k.nom }), L).map((e) => e.oubli.titre) })).filter((x) => x.quoi.length);
   const GESTES = {
@@ -381,7 +387,7 @@ export async function montee(p) {
       const n = brouillon(), c = propre(f, choixDe(n), L), manquent = manque(f, c, L);
       if (manquent.length && !(trous && j.libre && !don && !manquent.includes("classe"))) return manquent.includes("classe") ? "This class is closed to this character." : "Something is still to choose.";
       if (don?.quoi === "sorts" && !aChange(c)) return "Nothing leaves yet: drag one you know to Leaves.";
-      if (don) { await r.lis([...nomsDe(monte(f, c, L).fiche)]); j.evenements.push(don.quoi === "sorts" ? { spells: c.classe, at: f.lvl, note: don.note, pris: c.pris } : { feat: c.pris.hausse[0], at: f.lvl, note: don.note, pris: c.pris, points: c.points }); don = null; return void refais(); }
+      if (don) { await r.lis([...nomsDe(monte(f, c, L).fiche)]); j.evenements.push(don.quoi === "sorts" ? { spells: c.classe, at: f.lvl, note: don.note, pris: c.pris } : { feat: c.pris.hausse[0], at: f.lvl, note: don.note, on: ceJour(), pris: c.pris, points: c.points }); don = null; return void refais(); }
       await r.lis([...nomsDe(monte(f, c, L).fiche)]); mets({ pris: c.pris, points: c.points, ouvert: false, vus: [] }); j.fait = Math.max(j.fait, f.lvl + 1); avantDeRouvrir = null; refais();
     },
     /** rouvrir un niveau gagné pour en changer les choix ; ceux d'après restent écrits, et reviennent quand il est validé */
@@ -397,7 +403,7 @@ export async function montee(p) {
     /** une caractéristique montée hors des niveaux, et ce qui l'a donnée */
     evenement({ ab, plus, note }) {
       const i = AB.indexOf(ab), mot = String(note || "").trim().slice(0, 200); if (i < 0) return "Which score?"; if (!mot) return "Say what changed it: a magic item, a boon, a curse."; if (!Math.round(plus)) return "By how much?"; if (f.abil[i] + plus > MAX_SCORE) return `${NOMS[i]} cannot go above ${MAX_SCORE}.`; if (f.abil[i] + plus < 1) return `${NOMS[i]} cannot go below 1.`;
-      j.evenements.push({ ab, by: Math.round(plus), at: f.lvl, note: mot }); refais();
+      j.evenements.push({ ab, by: Math.round(plus), at: f.lvl, note: mot, on: ceJour() }); refais();
     },
     efface({ k }) { j.evenements.splice(k, 1); refais(); },
     /** Eric, 28/12 : « Changer mon arcane ». La carte de départ, reprise, n'écrit rien. */
@@ -408,7 +414,19 @@ export async function montee(p) {
     /** « changer mon nombre d'awakenings (+1 à mon score) » : n, le nombre voulu */
     eveils({ n }) {
       if (!aUnDestin(base)) return "This character has no Destiny."; if (!Number.isInteger(n) || n < 0 || n > 20) return "Between 0 and 20 Arcane Awakenings.";
-      const plus = n - eveilsDe(base); if (plus) j.destin.eveils = plus; else delete j.destin.eveils; refais();
+      const plus = n - eveilsDe(base) - eveilsAjoutes(j); if (plus) j.destin.eveils = plus; else delete j.destin.eveils; refais();
+    },
+    /** Eric, 31/12 : un éveil de plus, et ce qui l'a donné. Il compte tout de suite ; il se relit dans Tweaks & Cheats tant que le DM
+        ne l'a pas validé. */
+    eveil({ note }) {
+      if (!aUnDestin(base)) return "This character has no Destiny."; if (eveilsDe(f) >= 20) return "Between 0 and 20 Arcane Awakenings.";
+      j.evenements.push({ awak: 1, at: f.lvl, note: String(note || "").trim().slice(0, 200), on: ceJour() }); refais();
+    },
+    /** Eric, 31/12 : « S'ils sont justifiés et validés par le DM, ils iront dans inheritance & evolutions ». Le DM valide (ou reprend sa
+        validation) un don ajouté, un score changé, un éveil ajouté : rien ne change sur la fiche, seule la ligne change de section. */
+    valide({ k, oui }) {
+      const e = j.evenements[k]; if (!e || !(e.ab || e.feat || e.awak)) return "Nothing to validate here.";
+      if (oui) e.dm = ceJour(); else delete e.dm; refais();
     },
     /** Eric, 29/12 : « On devrait pouvoir rajouter 3 lvl de guerrier d'un coup et résoudre à la fin. » Un niveau de plus au-dessus de
         celui qu'on choisit : il attend, avec sa classe, que ceux d'avant tiennent. `depile` retire le plus haut de ceux qui attendent. */
@@ -464,5 +482,15 @@ export async function montee(p) {
     espece(e) { j.espece = e || null; refais(); }, especePrise: () => j.espece, depart: () => base,
     /** Une trace de plus dans « Tweaks & cheats » (les scores de la création refaits, la première classe changée) ; rien ne se rejoue. */
     retouche(t) { (j.retouches ||= []).push({ ...t, on: new Date().toISOString() }); }, retouches: () => (j.retouches || []).slice(),
+    /** Eric, 31/12 : « Undo » au pied de la section développée ne reprend que ce qui vient d'y être changé. `photo` : l'état d'avant ;
+        `reviens` y retourne. Un dé de vie lancé depuis reste lancé, avec sa trace (il est déjà écrit). */
+    photo: () => ({ etat: structuredClone({ j, don, avantDeRouvrir }), doc, base }),
+    reviens(ph) {
+      const des = Object.entries(j.niveaux).map(([n, x]) => [n, { ...(x?.des || {}) }]).filter(([, d]) => Object.keys(d).length), jets = (j.retouches || []).filter((t) => t.k === "hp");
+      const e = structuredClone(ph.etat); for (const k of Object.keys(j)) delete j[k]; Object.assign(j, e.j); don = e.don; avantDeRouvrir = e.avantDeRouvrir; doc = ph.doc; base = ph.base;
+      for (const [n, d] of des) { j.niveaux[n] ||= niveauVide(); j.niveaux[n].des = { ...j.niveaux[n].des, ...d }; }
+      for (const t of jets) if (!(j.retouches ||= []).some((x) => x.k === "hp" && x.on === t.on)) j.retouches.push(t);
+      refais();
+    },
     choix: () => choixDuJournal(j), doc: () => avecJournal(doc, j), livres: () => r.lues() };
 }

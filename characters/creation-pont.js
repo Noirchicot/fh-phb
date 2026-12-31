@@ -5,7 +5,8 @@
    ui/builder/creation-pont.html) et lui parle par messages, comme le builder le fait avec elle pour les niveaux (niveaux-pont.js) :
    aucun des deux n'importe l'autre.
 
-   d'ici      : { fh: "creation", n, doc, gestes?, livres?, lignes?, avec? }
+   d'ici      : { fh: "creation", n, doc, gestes?, livres?, lignes?, avec?, ouverts? }   (ouverts : les livres de campagne ouverts à ce
+                personnage, qu'il les déclare ou non ; plus bas, `lesOuverts`)
                 doc : le document entier, à chaque fois ; gestes : { quoi: "espece", id }, { quoi: "fond", id },
                 { quoi: "pose", path, id }, { quoi: "ote", path } ; livres : les noms d'un livre ouvert ; lignes : une ligne prise
                 avec : ["classe", "caracs"] (Eric, 31/12) : la vue dit en plus la première classe et les caractéristiques ; gestes
@@ -88,6 +89,14 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
     for (const id of ids) { const b = livres.find((x) => x.id === id), r = b && await lis(`/${enc(id)}`); if (!Array.isArray(r?.lines)) return null; noms.push({ id, name: r.name || b.name, version: b.version || null, lines: r.lines }); }
     return noms;
   };
+  /* Eric, 31/12 : « Le livre de campagne est attaché à une campagne. Donc il est verrouillé ouvert dans ma campagne », « L'artificier
+     est dans FH2 ». Le livre de la campagne s'offre donc à TOUS ses personnages, même à celui qui a été créé avant lui et ne le déclare
+     pas : son identifiant part dans `ouverts` avec chaque question (jamais avec les dés), et ses noms dans `livres`. Le builder
+     (lot 431) l'ouvre le temps de répondre, et ne l'inscrit au personnage que si la création y prend quelque chose. Un builder plus
+     ancien ignore `ouverts` et monte ces noms éteints : rien ne change. */
+  const DE_CAMPAGNE = "campaign-", idsOuverts = livres.filter((b) => String(b.id).startsWith(DE_CAMPAGNE)).map((b) => b.id);
+  let deCampagne = null;
+  const lesOuverts = () => (deCampagne ||= Promise.all(idsOuverts.map(async (id) => (await lesNoms([id]))?.[0] || null)).then((l) => l.filter(Boolean), () => []));
   const lesLignes = async (manque) => {
     const lues = [];
     for (const m of manque) { const r = livres.some((x) => x.id === m.livre) ? await lis(`/${enc(m.livre)}/${enc(m.id)}`) : null; if (!r?.data) return null; lues.push({ id: m.id, data: r.data }); }
@@ -98,7 +107,8 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
        qu'une espèce donne avec un personnage d'emprunt, qui ne déclare aucun livre (le builder lui donne sa pile montée). Les livres
        ouverts à ce personnage partent donc avec la première question, pour que leurs espèces soient dans la liste. */
     async demande(doc, gestes = [], { tous = false, avec = null } = {}) {
-      let plus = { ...(tous ? { livres: await (apportes ||= tousLesNoms()) } : {}), ...(avec ? { avec } : {}) }, r = null;
+      const miens = idsOuverts.length ? await lesOuverts() : [];
+      let plus = { ...(tous ? { livres: await (apportes ||= tousLesNoms()) } : miens.length ? { livres: miens } : {}), ...(miens.length ? { ouverts: miens.map((l) => l.id) } : {}), ...(avec ? { avec } : {}) }, r = null;
       if (tous) doc = { ...doc, build: { ...doc.build, layers: await (pile ||= laPile(doc, plus.livres)) } };
       for (let tour = 0; tour < 4; tour++) {
         r = await pose({ doc, gestes, ...plus });
@@ -108,7 +118,8 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
           /* un geste qui prend une ligne illisible ne se fait pas, et rien d'autre ne bouge ; à la lecture, c'est le personnage qui est refusé */
           return gestes.length ? { mot: "This comes from a book whose line could not be read just now. Nothing was changed." } : { refus: r.refus };
         }
-        if (r.refus && r.livres?.length && !plus.livres) { const noms = await lesNoms(r.livres); if (noms) { plus = { ...plus, livres: noms }; continue; } }
+        /* le builder nomme les livres qui lui manquent : ceux qui ne sont pas déjà partis s'ajoutent, une fois */
+        if (r.refus && r.livres?.length) { const partis = new Set((plus.livres || []).map((l) => l.id)), faut = r.livres.filter((id) => !partis.has(id)), noms = faut.length ? await lesNoms(faut) : null; if (noms) { plus = { ...plus, livres: [...(plus.livres || []), ...noms] }; continue; } }
         break;
       }
       if (r?.vue) dernier = { ...(plus.livres ? { livres: plus.livres } : {}), ...(plus.lignes ? { lignes: plus.lignes } : {}) };
@@ -149,6 +160,7 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
         question n'attende plus que son calcul. Avec `doc` (le personnage d'emprunt d'une fiche recopiée), la pile des livres qu'il
         déclare se prépare aussi. Rien ne s'affiche. */
     chauffe(doc = null) {
+      if (idsOuverts.length) lesOuverts();
       ouvre().then(async () => { if (!doc) return; const noms = await (apportes ||= tousLesNoms()); await (pile ||= laPile(doc, noms)); }).catch(() => {});
     },
     ferme

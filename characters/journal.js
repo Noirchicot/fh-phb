@@ -18,6 +18,8 @@
      levels[7].open           rouvert pour être changé : la fiche s'arrête au niveau d'avant tant qu'il n'est pas validé
      levels.events[1].feat    un don pris hors des niveaux (Eric, 28/12 : « Ajouter enlever des feats ») : .at, .note, et ce qu'il a fait
                               choisir, comme un niveau : .pick[0] « étape|nom », .points[0] « compétence|rangs »
+     levels.events[4].awak    un Arcane Awakening ajouté hors des règles (Eric, 31/12) : .at, .note ce qui l'a donné, .on le jour
+     levels.events[k].dm      le jour où le DM a validé ce don, ce score ou cet éveil : sa ligne quitte Tweaks & Cheats pour l'Inheritance
      levels.events[2].drop    un don que la fiche de départ portait, retiré : .at, .note
      levels.events[3].spells  un tour ou un sort changé hors des niveaux (Eric, 28/12 : « je ne vois pas de "manage spells" ») : la classe
                               dont la liste sert ; .at, .note, et .pick[0] « oubli:sorts|nom » celui qui part, « sorts|nom » celui qui
@@ -33,7 +35,7 @@
      levels.species.data      ce qu'elle pose sur la fiche à la place de celle qui y était recopiée, en un texte JSON (espece.js) :
                               { id, choix, g } l'espèce dans les règles du builder, ce qui a été choisi sous elle, et ce qu'elle donne */
 const DIT = /^levels\[(\d+)\]\.([a-z]+)(\d+)?(?:\[\d+\])?$/;
-const EVENEMENT = /^levels\.events\[(\d+)\]\.(ab|by|at|note|feat|drop|spells)$/, DE_L_EVENEMENT = /^levels\.events\[(\d+)\]\.(pick|points)\[\d+\]$/;
+const EVENEMENT = /^levels\.events\[(\d+)\]\.(ab|by|at|note|feat|drop|spells|awak|dm|on)$/, DE_L_EVENEMENT = /^levels\.events\[(\d+)\]\.(pick|points)\[\d+\]$/;
 const DESTIN = /^levels\.destiny\.(arcana|awakenings)$/, ESPECE = /^levels\.species\.(name|data)$/, RETOUCHE = /^levels\.tweaks\[\d+\]$/;
 const mien = (c) => /^levels[.[]/.test(c.path);
 export const sansNiveaux = (choices) => choices.filter((c) => !mien(c));
@@ -59,7 +61,7 @@ export function lisJournal(doc) {
   }
   /* une espèce dont le texte ne se relit pas n'a rien à poser : la fiche garde celle qu'elle portait */
   if (typeof esp.name === "string" && esp.name && typeof esp.data === "string") try { const d = JSON.parse(esp.data); if (d?.g && Array.isArray(d.g.traits)) j.espece = { nom: esp.name, id: d.id || null, choix: Array.isArray(d.choix) ? d.choix : [], g: d.g }; } catch { /* illisible */ }
-  j.evenements = j.evenements.filter((e) => (e?.ab && Math.round(e.by)) || e?.feat || e?.drop || e?.spells).map((e) => (e.feat ? { ...e, pris: e.pris || { hausse: [e.feat] }, points: e.points || {} } : e.spells ? { ...e, pris: e.pris || {}, points: {} } : e));
+  j.evenements = j.evenements.filter((e) => (e?.ab && Math.round(e.by)) || e?.feat || e?.drop || e?.spells || e?.awak).map((e) => (e.feat ? { ...e, pris: e.pris || { hausse: [e.feat] }, points: e.points || {} } : e.spells ? { ...e, pris: e.pris || {}, points: {} } : e));
   return j;
 }
 /** Ce document a-t-il quelque chose à rejouer sur sa création ? */
@@ -81,7 +83,7 @@ export function choixDuJournal(j) {
     n.vus.forEach((v, i) => met(`seen[${i}]`, v)); if (n.ouvert) met("open", true);
   }
   j.evenements.forEach((e, i) => {
-    for (const q of ["ab", "by", "feat", "drop", "spells", "at", "note"]) if (e[q] !== undefined) l.push({ path: `levels.events[${i}].${q}`, value: e[q] });
+    for (const q of ["ab", "by", "feat", "drop", "spells", "awak", "at", "note", "on", "dm"]) if (e[q] !== undefined) l.push({ path: `levels.events[${i}].${q}`, value: e[q] });
     Object.entries(e.pris || {}).flatMap(([id, noms]) => noms.map((nom) => `${id}|${nom}`)).forEach((v, k) => l.push({ path: `levels.events[${i}].pick[${k}]`, value: v }));
     Object.entries(e.points || {}).filter(([, r]) => r).forEach(([nom, r], k) => l.push({ path: `levels.events[${i}].points[${k}]`, value: `${nom}|${r}` }));
   });

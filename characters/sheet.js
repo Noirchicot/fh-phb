@@ -12,7 +12,7 @@ import { initGear, boutique, porteur, chez, duPersonnage, duPorteur } from "./co
 import { N, initNotes, pageNotes, sidekicks } from "./notes.js";
 import { modeleObjet, modeleFrappe, modeleAction } from "./cartes-fiche.js";
 import { initHP, fermer } from "./hitpoints.js";
-import { porte, carteCampagne, gardePortrait, enclume, mesPersos, gererLesSorts } from "./campagne.js";
+import { porte, carteCampagne, gardePortrait, enclume, mesPersos, gererLesSorts, detailDuScore } from "./campagne.js";
 import { initDice, fermer as fermerDes } from "./dice.js";
 import { initInspiration, jet } from "./inspiration.js";
 import { d20, damage, fmt, num, dit, token, optTest, optAttaque, optDegats, office, enMots } from "./jets.js";
@@ -102,10 +102,18 @@ const RULES = "https://noirchicot.github.io/fh-phb/";
 const link = (t, h, c = "info") => el("a", { cls: "btn " + c, href: h, target: "_blank", rel: "noopener" }, t);
 
 /* ══ L'ÉCRAN PRINCIPAL ═════════════════════════════════════════════════════ */
+/* Eric, 31/12 : « les rolls = base, les inheritance bonus, les + associés aux feats, les + associés aux évènements exceptionnels ou objets
+   magiques, et bien sûr le total final, cela doit être consultable dans la fiche ». Toucher un score montre comment il est fait. */
+function leScore(i) {
+  const d = detailDuScore(i, duPersonnage().boites), s = F.abil[i], plus = (n) => (n ? sg(n) : "–"), tot = (l) => l.reduce((t, x) => t + x.n, 0);
+  if (!d || d.total !== s) return card({ title: `${NOMS[i]} ${s}`, sub: `Modifier ${sg(mods()[i])}`, body: [el("p", {}, "This sheet does not keep how this score was made.")] });
+  card({ title: `${d.nom} ${d.total}`, sub: `Modifier ${sg(d.mod)}`, facts: [[d.base.mot, String(d.base.n)], ["Inheritance", plus(d.heritage)], ["Feats", plus(tot(d.dons))], ["Events & items", plus(tot(d.autres))], ["Total", String(d.total)]],
+    body: d.dons.length || d.autres.length ? [...d.dons, ...d.autres].map((x) => el("p", {}, el("b", {}, `${sg(x.n)} ${x.mot}`), x.sous ? ` · ${x.sous}` : "")) : [el("p", {}, d.base.mot === "Rolls" ? "Nothing but its rolls and its Inheritance." : "Nothing changed it since the sheet was copied.")] });
+}
 function caracs() {
   $("abil").replaceChildren(...NOMS.map((n, i) => {
     const s = F.abil[i], sv = F.save[i], p = F.prof.includes(i), a = F.adv?.[i], m = mods()[i], force = () => (S.rage && !i ? ", Advantage while raging" : ""), note = () => (a ? `, Advantage ${a}` : force());
-    return el("div", { cls: "p ab" }, el("span", { cls: "lb" }, n), el("div", { cls: "duel" }, token(n + " check", m, { note: force }), el("b", { cls: "sc", title: n + " score", "aria-label": `Score ${s}` }, String(s))),
+    return el("div", { cls: "p ab" }, el("span", { cls: "lb" }, n), el("div", { cls: "duel" }, token(n + " check", m, { note: force }), el("button", { type: "button", cls: "sc", title: n + " score: how it is made", "aria-label": `Score ${s}: how it is made`, on: () => leScore(i) }, String(s))),
       avec(el("button", { cls: "sv" + (p ? " on" : ""), "aria-label": `Roll ${n} save, ${dit(sv)}${p ? ", proficient" : ""}${a ? `, Advantage ${a}` : ""}`, on: () => d20(n + " save", sv, note()) },
         a ? el("span", { cls: "adv", title: `Advantage ${a}` }, "A") : dot(p && "1"), el("span", {}, "Save"), el("b", {}, sg(sv))), () => optTest(n + " save", sv)));
   }));
