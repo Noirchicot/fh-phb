@@ -13,6 +13,9 @@ compétence, outils, arcanes) restent dans le moteur, posé par-dessus le SRD.
 Chaque ligne a la forme d'un livre de l'étagère (`fh-layer/1`). En plus : `de` dit la couche du builder d'où elle vient, `avec` ce que d'autres
 couches disent d'elle, `subclass_only` la sous-classe qu'un sort demande.
 
+`verse` écrit aussi `src/tools/livre-fhd.json` dans fhpc : les générateurs des espèces, des langues et des gemmes du builder posent les lignes
+du livre par-dessus les leurs, et le livre gagne. Les catalystes viennent encore de l'atelier du site (`soulforge-data.js`).
+
 Pas encore ici : les monstres (à valider, et jamais dans un dépôt public) et le lore (pas décidé). Les essences et les soulgems n'ont pas de
 liste : elles se font en jeu, le livre tient les gemmes et les catalysts dont elles sortent.
 
