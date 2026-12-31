@@ -284,3 +284,11 @@ li[data-so]>.vg-x,li[data-ch]>.vg-x{margin:0 10px 10px}
 /* Eric, 31/12 : un choix répond au toucher, une carte s'ouvre avant que son texte soit lu */
 #gestion button[aria-busy=true]{opacity:.55;cursor:progress}
 .fc-texte .vg-lit{color:var(--fc-muted,var(--soft));font-style:italic}
+
+/* le compteur flottant d'une page (Eric, 31/12) : ce qui reste ici, ce qui reste ailleurs, le choix suivant */
+.vg-fl{position:sticky;bottom:12px;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:8px 14px;margin:18px 0 0;padding:9px 10px 9px 16px;border-radius:14px;background:var(--noir);border:1.4px solid var(--a);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.vg-modifie .vg-fl{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+.vg-fi{min-width:0}.vg-fi b{display:block;font:700 19px/1.15 var(--titre);letter-spacing:.02em}.vg-fi small{display:block;margin-top:1px;font-size:13px;color:var(--soft)}
+.vg-fi.td b{color:var(--rouge)}
+.vg-fn{flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-height:44px;padding:4px 14px;text-decoration:none;line-height:1.1}
+.vg-fn small{font:600 11.5px/1.2 Inter,-apple-system,sans-serif;letter-spacing:.02em;text-transform:none;opacity:.8;max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

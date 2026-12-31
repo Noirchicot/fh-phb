@@ -5,9 +5,12 @@
    ui/builder/creation-pont.html) et lui parle par messages, comme le builder le fait avec elle pour les niveaux (niveaux-pont.js) :
    aucun des deux n'importe l'autre.
 
-   d'ici      : { fh: "creation", n, doc, gestes?, livres?, lignes? }
+   d'ici      : { fh: "creation", n, doc, gestes?, livres?, lignes?, avec? }
                 doc : le document entier, à chaque fois ; gestes : { quoi: "espece", id }, { quoi: "fond", id },
                 { quoi: "pose", path, id }, { quoi: "ote", path } ; livres : les noms d'un livre ouvert ; lignes : une ligne prise
+                avec : ["classe", "caracs"] (Eric, 31/12) : la vue dit en plus la première classe et les caractéristiques ; gestes
+                { quoi: "classe", id } et { quoi: "caracs", methode, valeurs, tardif }
+                { fh: "creation", n, des: { doc, livres?, lignes? } } : l'écran des dés du builder, montré dans son cadre (plus bas, `des`)
                 { fh: "creation", n, range: { doc, revision } } : le Save d'un personnage que ce navigateur garde seul (plus bas, `range`)
    du builder : { fh: "creation", n, doc?, vue?, mot?, refus?, livres?, manque?, range? }
                 n: 0, pret : la page est prête ; refus : ce personnage ne se change pas là
@@ -64,7 +67,12 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
   /* les noms d'un livre : seulement s'il est ouvert à ce personnage */
   /* tous les livres ouverts à ce personnage, ceux qui se lisent : pour qui n'en déclare aucun (plus bas, `tous`) */
   const tousLesNoms = async () => (await Promise.all(livres.map(async (b) => { const r = await lis(`/${enc(b.id)}`); return Array.isArray(r?.lines) ? { id: b.id, name: r.name || b.name, version: b.version || null, lines: r.lines } : null; }))).filter(Boolean);
-  let apportes = null, pile = null;
+  let apportes = null, pile = null, dernier = {}, auxDes = 0;
+  /* Eric, 31/12 : « Serait bien de pouvoir retirer les dés si besoin : interface builder parfaite pour le refaire ». L'écran des dés
+     n'est pas redessiné ici : le cadre du builder se montre sur place, par-dessus tout (jamais déplacé dans la page : il se
+     rechargerait), le temps que le joueur y fasse ses scores. */
+  const montre = (oui) => { if (!cadre) return; cadre.hidden = !oui; cadre.tabIndex = oui ? 0 : -1; cadre.title = oui ? "Ability scores" : "Builder rules";
+    if (oui) { cadre.removeAttribute("aria-hidden"); cadre.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#14181d"; cadre.focus(); } else { cadre.setAttribute("aria-hidden", "true"); cadre.style.cssText = ""; } };
   /* Le builder monte ÉTEINTS les livres de la table : c'est le personnage qui les allume, en les déclarant. Le personnage d'emprunt
      déclare donc la pile que le builder donne à qui n'en déclare aucune, plus chaque livre ouvert qui porte une espèce (lui seul a
      quelque chose à offrir ici, et il a forcément sa couche). `table.` est le nom que le builder donne à la couche d'un livre de la
@@ -89,8 +97,8 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
     /* `tous` : Eric, 29/12 au soir, « les races accessibles ici ». Un personnage recopié n'a pas de création : la fiche demande alors ce
        qu'une espèce donne avec un personnage d'emprunt, qui ne déclare aucun livre (le builder lui donne sa pile montée). Les livres
        ouverts à ce personnage partent donc avec la première question, pour que leurs espèces soient dans la liste. */
-    async demande(doc, gestes = [], { tous = false } = {}) {
-      let plus = tous ? { livres: await (apportes ||= tousLesNoms()) } : {}, r = null;
+    async demande(doc, gestes = [], { tous = false, avec = null } = {}) {
+      let plus = { ...(tous ? { livres: await (apportes ||= tousLesNoms()) } : {}), ...(avec ? { avec } : {}) }, r = null;
       if (tous) doc = { ...doc, build: { ...doc.build, layers: await (pile ||= laPile(doc, plus.livres)) } };
       for (let tour = 0; tour < 4; tour++) {
         r = await pose({ doc, gestes, ...plus });
@@ -103,8 +111,22 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
         if (r.refus && r.livres?.length && !plus.livres) { const noms = await lesNoms(r.livres); if (noms) { plus = { ...plus, livres: noms }; continue; } }
         break;
       }
+      if (r?.vue) dernier = { ...(plus.livres ? { livres: plus.livres } : {}), ...(plus.lignes ? { lignes: plus.lignes } : {}) };
       return r;
     },
+    /** L'écran des dés du builder, pour refaire les six caractéristiques : son cadre se montre, le joueur y lance ou y pose ses scores,
+        et le geste revient ({ geste: { quoi: "caracs", … } }, à tendre à `demande`), ou { annule: true }, ou { raison }. Sans limite de
+        temps : c'est le joueur qui finit. Les livres et les lignes que la dernière question a dû apporter repartent avec. */
+    async des(doc) {
+      if (auxDes) return { annule: true };
+      try { await ouvre(); } catch (e) { return { raison: e?.message || "The builder did not open." }; }
+      const k = ++n; auxDes = k; montre(true);
+      const r = await new Promise((oui) => { attente.set(k, oui); cadre.contentWindow.postMessage({ fh: "creation", jeton, n: k, des: { doc, ...dernier } }, location.origin); });
+      auxDes = 0; montre(false);
+      return r?.des || { raison: r?.mot || r?.refus || "The builder on this site has no dice screen yet." };
+    },
+    /** Referme l'écran des dés depuis la fiche (on quitte Manage) : la demande en cours reçoit { annule }. */
+    fermeLesDes() { if (auxDes && cadre) cadre.contentWindow.postMessage({ fh: "creation", jeton, n: ++n, des: { ferme: true } }, location.origin); },
     /** Le texte d'une option d'un livre ouvert, avant de la prendre (le bouton « i ») : sa ligne, lue au serveur. Rien n'est gardé, rien ne bouge. */
     async texte({ id, livre }) {
       return texteDeLigne((livres.some((x) => x.id === livre) ? await lis(`/${enc(livre)}/${enc(id)}`) : null)?.data);
