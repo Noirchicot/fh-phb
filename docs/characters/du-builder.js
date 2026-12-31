@@ -63,7 +63,10 @@ export function ficheDe(doc) {
 
   /* les compteurs : les dés de vie ont leur place à part */
   /* Heroic Inspiration a sa case sur la fiche : ici on ne retient que « il la regagne à chaque Long Rest » (Resourceful) */
-  const INSP = "heroic-inspiration", dv = (r.resources || []).filter((x) => x.die && /hit-point-di|hit-di/.test(x.id)), res = (r.resources || []).filter((x) => !dv.includes(x) && x.id !== INSP).map((x) => ({ k: x.id, n: x.name, max: x.max, sr: x.recharge === "short" ? x.max : x.shortRegain || 0, ...(x.max < 5 ? { strip: x.name } : {}) }));
+  /* Un compteur lu dans une colonne de la table de classe porte le nom de la colonne (« Rages », « Favored Enemy ») ; la fiche le cherche
+     sous le nom de ce qu'il compte. Sans cela la montée de niveau en posait un second : « Rages 2 » à côté de « Rage 3 ». */
+  const NOM_FICHE = { rages: "Rage", favored_enemy: "Hunter’s Mark, no slot", "lay-on-hands": "Lay On Hands, points" };
+  const INSP = "heroic-inspiration", dv = (r.resources || []).filter((x) => x.die && /hit-point-di|hit-di/.test(x.id)), res = (r.resources || []).filter((x) => !dv.includes(x) && x.id !== INSP).map((x) => ({ k: x.id, n: NOM_FICHE[x.id] || x.name, max: x.max, sr: x.recharge === "short" ? x.max : x.shortRegain || 0, ...(x.max < 5 ? { strip: x.name } : {}) }));
 
   /* les traits, rangés par origine ; le texte du document fait foi */
   const actions = (r.actions || []).filter((a) => a.category !== "attack"), groupes = new Map(), vus = new Set();
@@ -82,13 +85,18 @@ export function ficheDe(doc) {
     if (place) boites[place] = o; else pack.push({ ...o, equipped: false, ...(arme || armure || g.equipped ? { porte: true } : {}) });
   }
 
+  /* Tough : « Your Hit Point maximum increases by an amount equal to twice your character level. » Le builder ne compte pas encore les
+     points de vie d'un don ; quand il le fera, il le dira dans ses effets appliqués (`effects.applied`), et on ne comptera plus rien ici. */
+  const compte = (cible, nom) => (r.effects?.applied || []).some((e) => e.target === cible && e.object === nom);
+  const dur = (r.traits || []).some((t) => t.name === "Tough") && !compte("hp.max", "Tough") ? 2 * lvl : 0;
+
   /* l'Arcane et le Score de Destiny : Fate's Hand seulement */
   const arcane = choix("fh.destiny.arcana"), nomArc = arcane && (arcane.label || arcane.ref?.id.split(":").pop().replace(/-/g, " ")), cle = (t) => String(t || "").toLowerCase().replace(/^the /, "");
   const textes = (l, mots) => uniques((l || []).map((x) => x.text).filter((t) => t && t !== "None").flatMap(mots)), outils = r.tools || [];
   const armures = textes(r.training?.armor, motsDArmure), toutesArmes = textes(r.training?.weapons, motsDArme), armes = toutesArmes.filter((t) => !(t.startsWith("Martial Weapons (") && toutesArmes.includes("Martial Weapons")));
   const tours = tousSorts.filter((s) => s.level === 0 && SORTS[s.name].atk && SORTS[s.name].dm).map((s) => tourDe(s.name, SORTS[s.name], lvl, { hit: mags.attackBonus }));
   return {
-    ...(srd ? { rules: "srd" } : {}), esp: id.species || "", cls: id.classes.map((c) => `${c.name} ${c.level}`).join(", "), sub: uniques(id.classes.map((c) => c.subclass)).join(", "), lvl, pb: r.proficiency, init: r.initiative?.bonus ?? r.abilities.dex.mod, ac: r.ac, speed: r.speeds?.walk ?? 30, max: r.vitals.hpMax,
+    ...(srd ? { rules: "srd" } : {}), esp: id.species || "", cls: id.classes.map((c) => `${c.name} ${c.level}`).join(", "), sub: uniques(id.classes.map((c) => c.subclass)).join(", "), lvl, pb: r.proficiency, init: r.initiative?.bonus ?? r.abilities.dex.mod, ac: r.ac, speed: r.speeds?.walk ?? 30, max: r.vitals.hpMax + dur,
     hd: dv.length ? dv.map((x) => [+x.die.replace(/^\d*d/, ""), x.max]) : [[8, lvl]], abil, save: ORDRE.map((k) => r.saves[k].bonus), prof: ORDRE.flatMap((k, i) => (r.saves[k].proficient ? [i] : [])),
     sk: Object.fromEntries((r.skills || []).map((s) => [s.name, [s.bonus, MAITRISE[s.proficiency], s.ability.toUpperCase()]])),
     tools: [...outils.map((t) => [t.name, t.ability?.toUpperCase() || "INT", t.bonus, MAITRISE[t.proficiency]]), ...[...armures, ...armes].map((t) => [t])],

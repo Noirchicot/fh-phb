@@ -36,7 +36,7 @@ export const incante = (f) => f.mag?.ab ?? INCANTE[f.cls.split(", ").map((c) => 
 /* ce qui se compte en bonus de maîtrise */
 const PAR_MAITRISE = /^(Stone’s Endurance|Hidden Step|Blessing of the Raven Queen|Luck Points|Breath Weapon|Adrenaline Rush|Stonecunning)$/;
 /* le builder nomme ces compteurs d’après la lignée (« Cloud Giant ») : leur clef, elle, ne change pas */
-const CLEF_PAR_MAITRISE = /^(giant-ancestry$|gnomish-lineage:)/;
+const CLEF_PAR_MAITRISE = /^(giant-ancestry$|gnomish-lineage:)|(^|:)lucky-points$/; // « Lucky » du builder : ses Luck Points valent le bonus de maîtrise
 /** Ce compteur ({ k, n }) grandit-il avec le bonus de maîtrise ? */
 export const suitLaMaitrise = (r) => PAR_MAITRISE.test(r.n) || CLEF_PAR_MAITRISE.test(r.k);
 /** Un tour de magie qui se lance comme une attaque, tel que la page Actions le montre. `e` : sa ligne dans sorts.js.
@@ -52,7 +52,10 @@ export function tourDe(nom, e, lvl, { hit, mod: plus = 0, ab }) {
 export function evolue(f, { abil = f.abil, pb = f.pb, lvl = f.lvl } = {}) {
   const d = abil.map((s, i) => mod(s) - mod(f.abil[i])), dpb = pb - f.pb;
   if (!dpb && lvl === f.lvl && !d.some(Boolean)) return { ...f, abil };
-  const i = (a) => AB.indexOf(a), sage = /Magician/.test(trait(f, "Primal Order")?.[1] || "") ? Math.max(1, mod(abil[4])) - Math.max(1, mod(f.abil[4])) : 0;
+  /* « The bonus equals your Wisdom modifier (minimum of +1) » : Magician (Arcana, Nature) et Thaumaturge (Arcana, Religion) suivent la
+     Sagesse. Le builder nomme le trait « Primal Order: Magician », la montée et une fiche recopiée « Primal Order », avec l'option en dessous. */
+  const i = (a) => AB.indexOf(a), ordre = (nom, option) => trait(f, `${nom}: ${option}`) || new RegExp(option).test(trait(f, nom)?.[1] || ""), dsag = Math.max(1, mod(abil[4])) - Math.max(1, mod(f.abil[4]));
+  const savant = dsag && [ordre("Primal Order", "Magician") && /^(Arcana|Nature)$/, ordre("Divine Order", "Thaumaturge") && /^(Arcana|Religion)$/].filter(Boolean), sage = (k) => (savant ? savant.filter((r) => r.test(k)).length * dsag : 0);
   const m = f.mag && incante(f), dm = f.mag ? d[m] + dpb : 0, n = force(lvl) / force(f.lvl), aura = trait(f, "Aura of Protection") ? Math.max(1, mod(abil[5])) - Math.max(1, mod(f.abil[5])) : 0;
   const arme = (a) => {
     if (a.spell) { const m = a.ab ?? incante(f), dm = d[m] + dpb; return { ...a, hit: a.hit + dm, dmg: a.dmg.map(([k, v, plus]) => (a.name === "Shillelagh" ? [...[[1, 8], [1, 10], [1, 12], [2, 6]][force(lvl) - 1], plus + d[m]] : [a.name === "Eldritch Blast" ? k : k * n, v, plus ? plus + d[m] : 0])), ...(a.name === "Eldritch Blast" && force(lvl) > 1 ? { notes: `${["Two", "Three", "Four"][force(lvl) - 2]} beams, one roll each` } : {}) }; }
@@ -61,7 +64,7 @@ export function evolue(f, { abil = f.abil, pb = f.pb, lvl = f.lvl } = {}) {
   };
   const corps = f.gear?.boites || {}, dac = armure({ ...f, abil }, corps, null).ac - armure(f, corps, null).ac;
   return { ...f, abil, pb, lvl, ac: f.ac + dac, init: f.init + d[1] + (trait(f, "Alert") ? dpb : 0), max: f.max + d[2] * f.lvl, save: f.save.map((s, k) => s + d[k] + (f.prof.includes(k) ? dpb : 0) + aura),
-    sk: Object.fromEntries(Object.entries(f.sk).map(([k, [b, r, a]]) => [k, [b + d[i(a || CARAC[k])] + rang(r, pb) - rang(r, f.pb) + (/^(Arcana|Nature)$/.test(k) ? sage : 0), r, ...(a ? [a] : [])]])),
+    sk: Object.fromEntries(Object.entries(f.sk).map(([k, [b, r, a]]) => [k, [b + d[i(a || CARAC[k])] + rang(r, pb) - rang(r, f.pb) + sage(k), r, ...(a ? [a] : [])]])),
     tools: f.tools.map((t) => (t.length < 3 ? t : [t[0], t[1], t[2] + d[i(t[1])] + rang(t[3], pb) - rang(t[3], f.pb), t[3]])),
     mag: f.mag && { ...f.mag, dc: f.mag.dc + dm, hit: f.mag.hit + dm, mod: f.mag.mod + d[m] }, att: f.att.map(arme),
     res: f.res.map((r) => (suitLaMaitrise(r) ? { ...r, max: r.max + dpb } : r)),
@@ -155,6 +158,13 @@ function armure(f, boites, ecart) {
   return { ac: somme(detail), detail, sv, alertes };
 }
 const somme = (d) => d.reduce((t, [, n]) => t + n, 0);
+/** Le builder ne compte pas encore Unarmored Defense : sans armure, il rend 10 + Dextérité. Quand la classe d'armure du document est
+    celle des règles SANS ce trait, on rend celle des règles AVEC ; le jour où il la compte, les deux diffèrent et rien ne bouge. */
+export function acSansArmure(f) {
+  const t = trait(f, "Unarmored Defense"), corps = f.gear?.boites || {}; if (!t) return f.ac;
+  const sans = armure({ ...f, traits: f.traits.map(([g, l]) => [g, l.filter((x) => x !== t)]) }, corps, null).ac;
+  return f.ac === sans ? armure(f, corps, null).ac : f.ac;
+}
 /** Ce que le document compte et que ses objets n'expliquent pas : une armure inconnue sur le torse, ou un bonus d'ailleurs. */
 function ecartDe(f, boites) {
   const d = f.ac - armure(f, boites, null).ac; if (!d) return null;
