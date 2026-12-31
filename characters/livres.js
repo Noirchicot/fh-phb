@@ -33,7 +33,7 @@ const compte = (lignes) => { const n = {}; for (const l of lignes) n[l.kind] = (
 async function contenu(b, demande) {
   if (b.fate) return CONTENU_FATE;
   const cle = `${b.id} ${b.version || ""}`; if (!b.own && lus.has(cle)) return lus.get(cle);
-  const r = await demande("GET", `/books/${encodeURIComponent(b.id)}`); if (!r.ok || !Array.isArray(r.body.lines)) return null;
+  const r = await demande("GET", `/books/${encodeURIComponent(b.id)}`); if (b.own && r.status === 404) return {}; /* celui d'une campagne qui n'a encore aucune ligne */ if (!r.ok || !Array.isArray(r.body.lines)) return null;
   const n = compte(r.body.lines); if (!b.own) lus.set(cle, n); return n;
 }
 const enListe = (l) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} and ${l.at(-1)}`);
