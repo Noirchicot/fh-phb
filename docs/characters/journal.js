@@ -26,11 +26,15 @@
      levels.destiny.awakenings  les Arcane Awakenings de plus (ou de moins) que la fiche de départ : « +1 à mon score » chacun
      levels.species.name      l'espèce d'un personnage RECOPIÉ, changée depuis Manage (Eric, 29/12 au soir, devant l'espèce de son druide :
                               « POURQUOI TU DOIS ALLER FOUILLER DANS LE BUILDER ? », « les races accessibles ici ») : son nom
+     levels.tweaks[0]         une retouche ou une triche, gardée pour être relue (Eric, 31/12 : « Autorise le retirage de dés. Mais
+                              enregistre qu'il y a eu un cheat dans une section tweaks & cheats ») : un texte JSON { k, was, now, on, … }.
+                              k "hp" : le dé de vie d'un niveau (n, d) relancé ou repris ; "abil" : les six scores de la création refaits
+                              (how : la méthode) ; "class" : la première classe changée. Rien ne s'y rejoue : c'est une trace.
      levels.species.data      ce qu'elle pose sur la fiche à la place de celle qui y était recopiée, en un texte JSON (espece.js) :
                               { id, choix, g } l'espèce dans les règles du builder, ce qui a été choisi sous elle, et ce qu'elle donne */
 const DIT = /^levels\[(\d+)\]\.([a-z]+)(\d+)?(?:\[\d+\])?$/;
 const EVENEMENT = /^levels\.events\[(\d+)\]\.(ab|by|at|note|feat|drop|spells)$/, DE_L_EVENEMENT = /^levels\.events\[(\d+)\]\.(pick|points)\[\d+\]$/;
-const DESTIN = /^levels\.destiny\.(arcana|awakenings)$/, ESPECE = /^levels\.species\.(name|data)$/;
+const DESTIN = /^levels\.destiny\.(arcana|awakenings)$/, ESPECE = /^levels\.species\.(name|data)$/, RETOUCHE = /^levels\.tweaks\[\d+\]$/;
 const mien = (c) => /^levels[.[]/.test(c.path);
 export const sansNiveaux = (choices) => choices.filter((c) => !mien(c));
 
@@ -40,8 +44,9 @@ export const niveauVide = (des = {}) => ({ classe: null, pris: {}, points: {}, p
     { spells, at, note, pris } un tour ou un sort changé.
     @returns {{fait:number, niveaux:Object<number, object>, evenements:object[], destin:{arc?:string, eveils?:number}}} fait : 0 quand aucun niveau n'a été gagné ici */
 export function lisJournal(doc) {
-  const j = { fait: 0, niveaux: {}, evenements: [], destin: {}, espece: null }, esp = {};
+  const j = { fait: 0, niveaux: {}, evenements: [], destin: {}, espece: null, retouches: [] }, esp = {};
   for (const { path, value } of doc.build.choices) {
+    if (RETOUCHE.test(path)) { try { const t = JSON.parse(value); if (t && typeof t.k === "string") j.retouches.push(t); } catch { /* illisible : pas de trace */ } continue; }
     const s = ESPECE.exec(path); if (s) { esp[s[1]] = value; continue; }
     if (path === "levels.done") { j.fait = Number(value) || 0; continue; }
     const e = EVENEMENT.exec(path); if (e) { (j.evenements[e[1]] ||= {})[e[2]] = value; continue; }
@@ -81,6 +86,7 @@ export function choixDuJournal(j) {
     Object.entries(e.points || {}).filter(([, r]) => r).forEach(([nom, r], k) => l.push({ path: `levels.events[${i}].points[${k}]`, value: `${nom}|${r}` }));
   });
   if (j.destin.arc !== undefined) l.push({ path: "levels.destiny.arcana", value: j.destin.arc }); if (j.destin.eveils) l.push({ path: "levels.destiny.awakenings", value: j.destin.eveils });
+  (j.retouches || []).forEach((t, i) => l.push({ path: `levels.tweaks[${i}]`, value: JSON.stringify(t) }));
   if (j.espece) l.push({ path: "levels.species.name", value: j.espece.nom }, { path: "levels.species.data", value: JSON.stringify({ id: j.espece.id, choix: j.espece.choix, g: j.espece.g }) });
   return l;
 }

@@ -194,9 +194,11 @@ export function etapes(f, choix, livres) {
     return l;
   }
 
-  if (c.n === 3 || (c.n > 3 && !avant.find((x) => x.nom === c.nom)?.sous)) liste("sous", `${c.nom} subclass`, "It shapes every level to come.", 1, [...k.sous.map(([nom, de, sc]) => ({ nom, sous: citeFate(de), x: sc.filter(([n]) => n === 3).map(([, n, x]) => `${n}. ${x}`).join("\n\n") })), ...Object.entries(livres.sous).filter(([, b]) => b.class_keys?.includes(c.nom)).map(([nom, b]) => ({ nom, sous: b.livre, livre: b.livre, x: b.features?.length ? b.features.filter((x) => x.level === 3).map((x) => `${x.name}. ${x.text}`).join("\n\n") : null }))]);
+  /* `choix.dessous` (rejoue.js, Manage) : un niveau plus bas attend encore ce choix, il ne se redemande pas ici */
+  const plusBas = (id) => Boolean(choix.dessous?.includes(`${id}:${c.nom}`));
+  if (c.n === 3 || (c.n > 3 && !avant.find((x) => x.nom === c.nom)?.sous && !plusBas("sous"))) liste("sous", `${c.nom} subclass`, "It shapes every level to come.", 1, [...k.sous.map(([nom, de, sc]) => ({ nom, sous: citeFate(de), x: sc.filter(([n]) => n === 3).map(([, n, x]) => `${n}. ${x}`).join("\n\n") })), ...Object.entries(livres.sous).filter(([, b]) => b.class_keys?.includes(c.nom)).map(([nom, b]) => ({ nom, sous: b.livre, livre: b.livre, x: b.features?.length ? b.features.filter((x) => x.level === 3).map((x) => `${x.name}. ${x.text}`).join("\n\n") : null }))]);
   const groupes = Object.keys(s?.sorts || {}).filter(Boolean);
-  if (groupes.length && !avant.find((x) => x.nom === c.nom)?.groupe) liste("groupe", s.nom === "Moonkeeper" ? "Your moon" : "Your land", s.nom === "Moonkeeper" ? "Its spells are always ready." : "Its spells are always ready. The rules let you change land after a Long Rest; the sheet keeps this one.", 1, groupes.map((nom) => ({ nom, sous: Object.values(s.sorts[nom])[0].join(", "), x: Object.entries(s.sorts[nom]).map(([n, m]) => `Level ${n}. ${m.join(", ")}`).join("\n\n") })));
+  if (groupes.length && !avant.find((x) => x.nom === c.nom)?.groupe && !plusBas("groupe")) liste("groupe", s.nom === "Moonkeeper" ? "Your moon" : "Your land", s.nom === "Moonkeeper" ? "Its spells are always ready." : "Its spells are always ready. The rules let you change land after a Long Rest; the sheet keeps this one.", 1, groupes.map((nom) => ({ nom, sous: Object.values(s.sorts[nom])[0].join(", "), x: Object.entries(s.sorts[nom]).map(([n, m]) => `Level ${n}. ${m.join(", ")}`).join("\n\n") })));
 
   /* caractéristiques ou don */
   const boon = a(c, "Epic Boon"), hausse = boon || a(c, ASI);

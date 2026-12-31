@@ -67,7 +67,11 @@ function comble(j, L) {
 }
 
 /* ── un niveau ── */
-const choixDe = (n) => { const jet = n.des[N.classes[n.classe]?.de]; return { classe: n.classe, pris: structuredClone(n.pris), points: { ...n.points }, pv: n.pv === "fixed" ? null : n.pv === "die" && jet ? jet : undefined, ...(n.hors ? { hors: true, note: n.note || "", ...(n.quoi ? { quoi: n.quoi } : {}) } : {}) }; };
+const choixBrut = (n) => { const jet = n.des[N.classes[n.classe]?.de]; return { classe: n.classe, pris: structuredClone(n.pris), points: { ...n.points }, pv: n.pv === "fixed" ? null : n.pv === "die" && jet ? jet : undefined, ...(n.hors ? { hors: true, note: n.note || "", ...(n.quoi ? { quoi: n.quoi } : {}) } : {}) }; };
+/* Manage, `libre` : la sous-classe (sa terre, sa lune) qu'un niveau plus bas attend encore ne se redemande pas aux niveaux d'après
+   (monte.js, `choix.dessous`) : elle se choisit une fois, à son niveau. */
+const RATTRAPE = ["sous", "groupe"], dessousDe = (l) => l.flatMap((x) => (x.trous || []).filter((id) => RATTRAPE.includes(id)).map((id) => `${id}:${x.c.classe}`));
+const choixSous = (n, l) => { const c = choixBrut(n), bas = n?.hors ? [] : dessousDe(l); return bas.length ? { ...c, dessous: bas } : c; };
 /** Ce qu'un choix d'avant rend caduc s'efface : une étape qui n'existe plus, un nom qui n'y est plus offert. */
 function propre(f, c, L) {
   if (!classeOk(f, c.classe, c.hors)) return c;
@@ -126,13 +130,16 @@ const CARTES = Object.entries(ARCANES).map(([clef, A]) => ({ clef, n: A.n, nom: 
     debout, et ce que chaque niveau a ajouté aux caractéristiques. Un événement s'applique au niveau où il est arrivé.
     `suivi`, quand on le tend, reçoit chaque niveau rejoué : { n, avant: la fiche juste avant lui, c: ses choix } (la vue globale, `histoire`). */
 export function rejoue(base, j, livres, suivi = null) {
-  joue(base.rules); const L = comble(j, livres), prets = [], hausses = [];
+  joue(base.rules); const L = comble(j, livres), prets = [], hausses = [], passes = [];
   const passe = (x, l) => l.reduce((y, e) => { const z = arrive(y, [e], L); if (e.feat) z.abil.forEach((s, i) => { if (s !== y.abil[i]) hausses.push({ n: e.at, i, plus: s - y.abil[i], don: e.feat }); }); return z; }, x);
   let f = passe(destine(autreEspece(base, j.espece, L), j.destin), j.evenements.filter((e) => e.at <= base.lvl));
   while (f.lvl < Math.min(20, j.fait)) {
     const n = j.niveaux[f.lvl + 1]; if (!n || n.ouvert) break;
-    const c = propre(f, choixDe(n), L); if (manque(f, c, L).length) break;
-    suivi?.push({ n: f.lvl + 1, avant: f, c });
+    /* Eric, 31/12 : « Très chiant de devoir remplir ABC lvl2, devoir faire ABC LVL 3 etc. Plus facile de gérer tous les skill puis tous
+       les pv puis tous les sorts. » Dans Manage (`j.libre`, jamais écrit), un niveau où il reste à choisir ne retient plus ceux d'après :
+       ils se rejouent sur ce qui est déjà choisi, et leurs choix se font dans l'ordre qu'on veut. Rien ne s'enregistre tant qu'il en manque. */
+    const c = propre(f, choixSous(n, passes), L), trous = manque(f, c, L); if (trous.length && !(j.libre && !trous.includes("classe"))) break;
+    passes.push({ n: f.lvl + 1, avant: f, c, ...(trous.length ? { trous } : {}) }); suivi?.push(passes[passes.length - 1]);
     const r = monte(f, c, L); prets.push(...r.prets); r.fiche.abil.forEach((s, i) => { if (s !== f.abil[i]) hausses.push({ n: r.fiche.lvl, i, plus: s - f.abil[i] }); });
     f = passe(r.fiche, j.evenements.filter((e) => e.at === r.fiche.lvl));
   }
@@ -212,6 +219,7 @@ export async function montee(p) {
   let don = null;
   let venus = [];   // ce que les niveaux ont fait passer de « su » à « préparé » (le grimoire du magicien, la liste du clerc)
   const refais = () => { L = comble(j, r.L); suivi = []; ({ fiche: f, hausses, prets: venus } = rejoue(base, j, L, suivi)); };
+  const choixDe = (n) => choixSous(n, suivi);
   const brouillon = () => don || (f.lvl < 20 ? j.niveaux[f.lvl + 1] || null : null), mets = (plus) => { if (don) { don = { ...don, ...plus }; return; } const n = f.lvl + 1; j.niveaux[n] = { ...(j.niveaux[n] || niveauVide()), ...plus }; };
   refais();
   /* Eric, 27/12 : « Souviens-toi du done qui remplit le point vert ». Une étape n'est réglée qu'une fois signée ; en changer le choix la
@@ -257,7 +265,7 @@ export async function montee(p) {
       echanges: j.evenements.map((e, k) => ({ k, classe: e.spells, n: e.at, part: [...(e.pris?.["oubli:tours"] || []), ...(e.pris?.["oubli:sorts"] || [])], vient: [...(e.pris?.tours || []), ...(e.pris?.sorts || [])] })).filter((x) => x.classe), retires: j.evenements.map((e, k) => ({ k, nom: e.drop })).filter((x) => x.nom),
       classes: { siennes: siennes.map((c) => ({ ...c, plein: c.n >= 20, moins: dernierDe(c.nom) })), autres: autres.map((c) => ({ ...c, donne: N.classes[c.nom].multi || "", ...(N.classes[c.nom].livre ? { livre: N.classes[c.nom].livre } : {}) })) },
       etapes: l, attend: ok ? [...new Set(l.filter((e) => e.attend).map((e) => e.ou))] : n?.classe ? ["class"] : [], pret: Boolean(ok) && !trous.length && !(don?.quoi === "sorts" && !aChange(c)),
-      resume: apporte && !trous.length ? apporte : null, base: base.lvl, avant: Boolean(base.avant) && j.fait <= base.lvl, fait: j.fait,
+      resume: apporte && !trous.length ? apporte : null, troues: suivi.filter((x) => x.trous).map((x) => x.n), base: base.lvl, avant: Boolean(base.avant) && j.fait <= base.lvl, fait: j.fait,
       niveaux: Object.entries(j.niveaux).filter(([n, x]) => Number(n) <= j.fait && Number(n) <= f.lvl && x.classe).map(([n, x]) => ({ n: Number(n), classe: x.classe, sous: x.pris.sous?.[0] || "", don: ditDon(x.pris) })),
       caracs: NOMS.map((nom, i) => ({ nom, clef: AB[i], score: f.abil[i], mod: mod(f.abil[i]), porte: vivant(f, p.boites).abil[i], depart: base.abil[i], niveaux: hausses.filter((h) => h.i === i).map(({ n, plus, don }) => ({ n, plus, ...(don ? { don } : {}) })),
         evenements: j.evenements.map((e, k) => ({ k, plus: e.by, n: e.at, note: e.note || "" })).filter((e) => j.evenements[e.k].ab === AB[i]) })), espece: f.esp,
@@ -308,7 +316,10 @@ export async function montee(p) {
     const etapesDuNiveau = c ? etapes(f, c, L) : [];
     const lesClasses = M.map((m) => {
       const miens = tous.filter(([x, tour]) => aQui(x, tour) === m.classe && !vus.has(cle(x))); for (const [x] of miens) vus.add(cle(x));
-      const ouvert = c?.classe === m.classe ? etapesDuNiveau.filter((e) => e.id === "tours" || e.id === "sorts").map((e) => ({ id: e.id, n: f.lvl + 1, titre: e.titre, combien: e.n, pris: e.pris, libres: Math.max(0, e.n - e.pris.length), offre: e.liste.filter((o) => !o.non).map((o) => o.nom) })) : [];
+      const place = (e, n) => ({ id: e.id, n, titre: e.titre, combien: e.n, pris: e.pris, libres: Math.max(0, e.n - e.pris.length), offre: e.liste.filter((o) => !o.non).map((o) => o.nom) });
+      /* les niveaux déjà tenus où des tours ou des sorts restent à prendre (`libre`) : leurs places, du plus bas au plus haut */
+      const troues = suivi.filter((x) => x.trous && x.c.classe === m.classe).flatMap((x) => etapes(x.avant, x.c, L).filter((e) => (e.id === "tours" || e.id === "sorts") && e.pris.length < e.n).map((e) => place(e, x.n)));
+      const ouvert = [...troues, ...(c?.classe === m.classe ? etapesDuNiveau.filter((e) => e.id === "tours" || e.id === "sorts").map((e) => place(e, f.lvl + 1)) : [])];
       return { ...m, genre: (m.genre === "livre" && !sp.livre) || (m.genre === "jour" && !jourDe(sp).includes(m.classe)) ? "connus" : m.genre, /* née au builder, au niveau 1 : ce qu'elle a préparé là est ce qu'elle sait, jusqu'au premier niveau gagné */ tours: rangs(miens.filter(([, tour]) => tour).map(([x, , ou]) => un(m, x, true, ou))), sorts: rangs(miens.filter(([, tour]) => !tour).map(([x, , ou]) => un(m, x, false, ou))), libres: ouvert,
         offre: [...lesSorts([m.liste], L, { min: 0, max: 0 }), ...lesSorts(m.listes, L, { max: m.rang })].map(champ) };
     });
@@ -353,15 +364,22 @@ export async function montee(p) {
     signe({ id }) { touche(); const n = brouillon(); mets({ vus: [...new Set([...n.vus, id])] }); },
     /** `valeur` : Eric, 29/12, « Je veux les dés 3D quand jets à faire ou choisir la valeur ». Le dé lancé à la table se dit ici ; il
         compte comme le dé de ce niveau, et se redit tant qu'on veut. */
-    pv({ pv, valeur, rends }) {
-      touche("pv"); const n = brouillon(), de = N.classes[n.classe].de;
-      if (valeur !== undefined) { if (!Number.isInteger(valeur) || valeur < 1 || valeur > de) return `Between 1 and ${de}.`; return void mets({ pv: "die", des: { ...n.des, [de]: valeur } }); }
+    pv({ pv, valeur, rends, encore, trace }) {
+      touche("pv"); const n = brouillon(), de = N.classes[n.classe].de, tenu = n.des[de];
+      /* Eric, 31/12 : « Autorise le retirage de dés. Mais enregistre qu'il y a eu un cheat ». Un dé lancé ici qu'on relance, qu'on
+         remplace par une valeur ou par la valeur fixe laisse sa trace (`trace` : Manage sait que ce dé a été lancé ici, et non dit). */
+      const note = (now, by) => { if (tenu && (encore || trace) && (by === "roll" || now !== tenu)) (j.retouches ||= []).push({ k: "hp", n: f.lvl + 1, d: de, was: tenu, now, by, on: new Date().toISOString() }); };
+      if (valeur !== undefined) { if (!Number.isInteger(valeur) || valeur < 1 || valeur > de) return `Between 1 and ${de}.`; note(valeur, "hand"); return void mets({ pv: "die", des: { ...n.des, [de]: valeur } }); }
       if (pv === "fixed" && rends) { const { [de]: _, ...des } = n.des; return void mets({ pv, des }); }   // une valeur dite à l'instant se reprend
-      if (n.des[de]) return void mets({ pv: "die" }); if (pv === "fixed") return void mets({ pv });
-      const jet = rnd(de); mets({ pv: "die", des: { ...n.des, [de]: jet } }); p.jet?.({ label: `Hit Points, level ${f.lvl + 1}`, formula: `d${de}`, total: jet });
+      /* Eric, 31/12 : « Serait bien de pouvoir retirer les dés si besoin ». Le dé se relance (`encore`), et la valeur fixe se reprend
+         après un jet ; chaque jet va au journal de la partie. */
+      if (pv === "fixed") { if (n.pv === "die") note("fixed", "fixed"); return void mets({ pv }); } if (n.des[de] && !encore) return void mets({ pv: "die" });
+      const jet = rnd(de); note(jet, "roll"); mets({ pv: "die", des: { ...n.des, [de]: jet } }); p.jet?.({ label: `Hit Points, level ${f.lvl + 1}`, formula: `d${de}`, total: jet });
     },
-    async confirme() {
-      const n = brouillon(), c = propre(f, choixDe(n), L); if (manque(f, c, L).length) return "Something is still to choose.";
+    /** `trous` (Manage, `libre`) : le niveau tient même s'il y reste à choisir ; ceux d'après s'ouvrent, et rien ne s'enregistre d'ici là. */
+    async confirme({ trous = false } = {}) {
+      const n = brouillon(), c = propre(f, choixDe(n), L), manquent = manque(f, c, L);
+      if (manquent.length && !(trous && j.libre && !don && !manquent.includes("classe"))) return manquent.includes("classe") ? "This class is closed to this character." : "Something is still to choose.";
       if (don?.quoi === "sorts" && !aChange(c)) return "Nothing leaves yet: drag one you know to Leaves.";
       if (don) { await r.lis([...nomsDe(monte(f, c, L).fiche)]); j.evenements.push(don.quoi === "sorts" ? { spells: c.classe, at: f.lvl, note: don.note, pris: c.pris } : { feat: c.pris.hausse[0], at: f.lvl, note: don.note, pris: c.pris, points: c.points }); don = null; return void refais(); }
       await r.lis([...nomsDe(monte(f, c, L).fiche)]); mets({ pris: c.pris, points: c.points, ouvert: false, vus: [] }); j.fait = Math.max(j.fait, f.lvl + 1); avantDeRouvrir = null; refais();
@@ -415,6 +433,8 @@ export async function montee(p) {
     },
   };
   return { vue, resume, apercu, histoire, horsNiveau,
+    /** Manage : les niveaux se choisissent dans l'ordre qu'on veut (voir `rejoue`). Jamais écrit dans le document. */
+    libre(oui = true) { j.libre = Boolean(oui); refais(); },
     /** La fiche telle que le journal la rejoue en ce moment : à lire, jamais à changer. */
     fiche: () => f, magie,
     /** La même, avec le niveau en cours tel qu'il est choisi pour l'instant, même incomplet : ce que la fiche deviendra. */
@@ -433,8 +453,16 @@ export async function montee(p) {
         (sans `noms`), pour qu'une carte s'ouvre et qu'un choix se valide sans attendre. Lues « pour voir » : rien n'est gardé de plus. */
     lis: (noms) => r.lis(noms || [...nomsDe(f)], "voir").then(() => {}, () => {}),
     /** La création a changé sous les niveaux : on les rejoue. */
-    change(d, b) { doc = d; base = b; refais(); },
+    change(d, b) {
+      /* Eric, 31/12 : « Pouvoir changer la classe du lvl 1 serait bien aussi. » Les niveaux gagnés dans l'ancienne première classe la
+         suivent dans la nouvelle ; ce qui ne s'y choisit plus retombe au rejeu (`propre`), et ce qui s'y choisit se demande. */
+      const avant = classes(base)[0]?.nom, apres = classes(b)[0]?.nom;
+      if (avant && apres && avant !== apres) for (const n of Object.values(j.niveaux)) if (n?.classe === avant) n.classe = apres;
+      doc = d; base = b; refais();
+    },
     /** L'espèce d'un personnage recopié : { nom, id, choix, g } (espece.js), ou rien pour revenir à celle de la copie. */
     espece(e) { j.espece = e || null; refais(); }, especePrise: () => j.espece, depart: () => base,
+    /** Une trace de plus dans « Tweaks & cheats » (les scores de la création refaits, la première classe changée) ; rien ne se rejoue. */
+    retouche(t) { (j.retouches ||= []).push({ ...t, on: new Date().toISOString() }); }, retouches: () => (j.retouches || []).slice(),
     choix: () => choixDuJournal(j), doc: () => avecJournal(doc, j), livres: () => r.lues() };
 }
