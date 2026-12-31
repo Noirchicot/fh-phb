@@ -1,0 +1,107 @@
+{
+ "fh:spell:en:appease-the-chaos": {
+  "name": "Appease the Chaos",
+  "slug": "appease-the-chaos",
+  "data": {
+   "cantrip": false,
+   "casting_time": "Action",
+   "classes": [
+    "Cleric",
+    "Druid"
+   ],
+   "components": "V, S",
+   "concentration": false,
+   "description": "You spend a Destiny Point to appease the wrath of the forces of chaos on the targeted creature, within 1 round following a Chaos Effect. You reduce the potency of the effect by a number equal to your proficiency bonus.",
+   "duration": "Instantaneous",
+   "level": 3,
+   "name": "Appease the Chaos",
+   "range": "30 feet",
+   "ritual": false,
+   "school": "abjuration"
+  },
+  "de": [
+   "fh-spells-en",
+   "spell"
+  ]
+ },
+ "fh:spell:en:devil-vision": {
+  "name": "Devil-Vision",
+  "slug": "devil-vision",
+  "data": {
+   "cantrip": false,
+   "casting_time": "Action",
+   "classes": [
+    "Wizard",
+    "Warlock"
+   ],
+   "components": "V, S",
+   "concentration": true,
+   "description": "The target can see through magical and normal darkness out to 60 feet. No upcasting.",
+   "duration": "Concentration, up to 10 minutes",
+   "level": 2,
+   "name": "Devil-Vision",
+   "range": "Touch",
+   "ritual": false,
+   "school": "divination"
+  },
+  "de": [
+   "fh-spells-en",
+   "spell"
+  ]
+ },
+ "fh:spell:en:consecration": {
+  "name": "Consecration",
+  "slug": "consecration",
+  "data": {
+   "cantrip": false,
+   "casting_time": "1 hour",
+   "classes": [
+    "Cleric",
+    "Paladin"
+   ],
+   "components": "V, S, M (an agate worth 100 GP)",
+   "concentration": false,
+   "description": "You consecrate the place. Within the radius: one creature regains 1 Destiny Point at the end of its next Long Rest; Dispel Magic is applied against any spell in the area cast by a Fiend or an Undead; Lesser Restoration is applied to one creature.\n\nSpending Destiny Points. For each additional Destiny Point spent, choose one, and it applies within the same radius: extend one of the effects above to several creatures; a further Lesser Restoration; a further Dispel Magic against a spell cast by a Fiend or an Undead.\n\nThe agate is not consumed unless a Destiny Point is spent.",
+   "duration": "1 hour",
+   "level": 1,
+   "name": "Consecration",
+   "range": "Self (30-foot radius)",
+   "ritual": true,
+   "school": "abjuration"
+  },
+  "de": [
+   "fh-spells-en",
+   "spell"
+  ],
+  "subclass_only": {
+   "Cleric": "Life Domain"
+  }
+ },
+ "fh:spell:en:transfer-essence": {
+  "name": "Transfer Essence",
+  "slug": "transfer-essence",
+  "data": {
+   "cantrip": false,
+   "casting_time": "Action",
+   "classes": [
+    "Wizard",
+    "Cleric",
+    "Druid",
+    "Warlock"
+   ],
+   "components": "V, S, M (a gemstone, which the spell fills)",
+   "concentration": false,
+   "description": "You draw the Essence of a freshly slain creature into a gemstone you hold. The gem's value must meet the essence's PP — from 50 GP (1 PP) to 50,000 GP (11 PP); see the gem table in Soulforge Crafting. The transfer automatically succeeds.\n\nIn the Demon Forest this spell is needless — those beasts already carry their essence in the gems crusting their bodies; simply take the gem.",
+   "duration": "Instantaneous",
+   "level": 1,
+   "name": "Transfer Essence",
+   "range": "Touch — a creature slain within the hour (Gentle Repose: 10 hours)",
+   "ritual": false,
+   "school": "transmutation"
+  },
+  "de": [
+   "fh-soulforging-en",
+   "spell"
+  ]
+ }
+}

@@ -60,7 +60,7 @@ A vessel of silver and gold that banks the souls of the dying. The small ones ar
 **Somatic Ascension.** Drink 100,000 souls — a feat only a handful of Eluzi have reached — and you shed the flesh's limits entirely, becoming pure energy held in a corporeal shell (Karagall's own path). By the drinking rule, the road there is ~274 years of cumulative torpor (see L'Éveil & Ascension des Eluzi).
 
 ## Scepter of Bozetius
-*(Sceptre de Bozetius)* — wondrous item · very rare (requires attunement)
+*(Sceptre de Bozetius)* — wondrous item · artifact (requires attunement)
 
 The white scepter of Bozetius, who tried to destroy every rite that demanded a harvest. A powerful object, bound to the Dark Rituals alone.
 

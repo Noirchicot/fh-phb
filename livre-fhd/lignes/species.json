@@ -1,0 +1,511 @@
+{
+ "fh:species:en:araag": {
+  "name": "Araag",
+  "slug": "araag",
+  "data": {
+   "creature_type": "Humanoid",
+   "name": "Araag",
+   "senses": [
+    {
+     "id": "darkvision",
+     "name": "Darkvision",
+     "range_ft": 60
+    }
+   ],
+   "size": "Medium",
+   "size_key": "medium",
+   "speed": "30 feet",
+   "speed_ft": 30,
+   "traits": [
+    {
+     "id": "darkvision",
+     "name": "Darkvision",
+     "slug": "darkvision",
+     "text": "You have Darkvision with a range of 60 feet."
+    },
+    {
+     "id": "fast-learner",
+     "name": "Fast Learner",
+     "text": "You gain 2 skill points at levels 1, 3 and 6."
+    },
+    {
+     "id": "necrotic-resistance",
+     "name": "Necrotic Resistance",
+     "text": "You have Resistance to Necrotic damage."
+    },
+    {
+     "id": "soulforged-affinity",
+     "name": "Soulforged Affinity",
+     "text": "You can Body Forge a Soulgem into your own flesh at no cost in Hit Points."
+    }
+   ],
+   "skill_points": {
+    "trait": "fast-learner",
+    "by_level": {
+     "1": 2,
+     "3": 2,
+     "6": 2
+    }
+   },
+   "destiny": {
+    "base": 2
+   }
+  },
+  "de": [
+   "fh-species-en",
+   "species"
+  ],
+  "avec": {
+   "fh-fiche-en/species": {
+    "op": "patch",
+    "note": "fh-species-en (wholly FH-original record, not an SRD patch): creature_type Humanoid, size Medium, speed 30ft. No lineage-choice trait -> Lineages row omitted. Blurb consistent with fh-lore-en araag lore (Harvest, cost-free soulgem bond, necrotic resistance, darkvision, fast learner).",
+    "changes": {
+     "data.blurb": {
+      "text": "Araags wear the Harvest that ended the last free humans as a mark, not a memory—a soulgem binds into their flesh at no cost, necrotic wounds barely register, and their eyes still read the dark their ancestors fled. Common in the Empire sharing their name, eyed with suspicion beyond it, an Araag learns fast from survival, not ambition.",
+      "provenance": "fh-original"
+     },
+     "data[fiche_stats]": [
+      {
+       "label": "Type",
+       "value": "Humanoid"
+      },
+      {
+       "label": "Size",
+       "value": "Medium"
+      },
+      {
+       "label": "Speed",
+       "value": "30 ft"
+      },
+      {
+       "label": "Darkvision",
+       "value": "60 ft"
+      }
+     ],
+     "data[fiche_traits]": [
+      {
+       "name": "Soulforged Affinity",
+       "effect": "Bodyforge once more"
+      },
+      {
+       "name": "Necrotic Resistance",
+       "effect": "resist necrotic damage"
+      },
+      {
+       "name": "Fast Learner",
+       "effect": "+2 skill points at 1, 3, 6"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "fh:species:en:elestu": {
+  "name": "Elestu",
+  "slug": "elestu",
+  "data": {
+   "creature_type": "Humanoid",
+   "granted_skill_budget": {
+    "points": 2,
+    "from": [
+     "srd:skill:en:survival",
+     "fh:skill:en:delve",
+     "srd:skill:en:perception"
+    ]
+   },
+   "name": "Elestu",
+   "senses": [
+    {
+     "id": "darkvision",
+     "name": "Darkvision",
+     "range_ft": 60
+    }
+   ],
+   "size": "Medium",
+   "size_key": "medium",
+   "speed": "30 feet",
+   "speed_ft": 30,
+   "traits": [
+    {
+     "id": "darkvision",
+     "name": "Darkvision",
+     "slug": "darkvision",
+     "text": "You have Darkvision with a range of 60 feet."
+    },
+    {
+     "id": "fast-learner",
+     "name": "Fast Learner",
+     "text": "You gain 2 skill points at levels 1, 3 and 6."
+    },
+    {
+     "id": "fey-ancestry",
+     "name": "Fey Ancestry",
+     "slug": "fey-ancestry",
+     "text": "You have Advantage on saving throws you make to avoid or end the Charmed condition."
+    },
+    {
+     "id": "keen-senses",
+     "name": "Keen Senses",
+     "slug": "keen-senses",
+     "text": "You have proficiency in the Survival, Delve, or Vigilance skill."
+    },
+    {
+     "id": "trance",
+     "name": "Trance",
+     "slug": "trance",
+     "text": "You don’t need to sleep, and magic can’t put you to sleep. You can finish a Long Rest in 4 hours if you spend those hours in a trancelike meditation, during which you retain consciousness."
+    }
+   ],
+   "skill_points": {
+    "trait": "fast-learner",
+    "by_level": {
+     "1": 2,
+     "3": 2,
+     "6": 2
+    }
+   },
+   "destiny": {
+    "base": 2
+   }
+  },
+  "de": [
+   "fh-species-en",
+   "species"
+  ],
+  "avec": {
+   "fh-fiche-en/species": {
+    "op": "patch",
+    "note": "fh-species-en (wholly FH-original record): Humanoid, Medium, 30ft. No lineage-choice trait -> Lineages omitted. Blurb consistent with fh-lore-en elestu lore (never-elf, elf+human/Araag parentage, university/Moonkeeper circles, fast learner, charm resistance, trance). · 02/09 (lot 127) : fiche_trait_text posé — le FORMAT RACCOURCI d'un trait accordé, condensé de la règle que la pile accorde déjà, jamais une règle neuve. Le registre est celui des quatre espèces FH qu'Eric a écrites (39–77 car.) et des condensés de lignée (33–102 car.) ; les sorts en [[lien]]. Un trait sans condensé sert sa prose : c'est le repli, pas un blanc.",
+    "changes": {
+     "data.blurb": {
+      "text": "An elf paired with a human, or with an Araag, never produces another elf—a fact Elestu spend energy correcting. Too mortal for elves, too strange for everyone else, they cluster around lecture halls and moonlit circles instead: fast learners, charm-resistant, needing no real sleep. Two worlds beats belonging fully to either.",
+      "provenance": "fh-original"
+     },
+     "data[fiche_stats]": [
+      {
+       "label": "Type",
+       "value": "Humanoid"
+      },
+      {
+       "label": "Size",
+       "value": "Medium"
+      },
+      {
+       "label": "Speed",
+       "value": "30 ft"
+      },
+      {
+       "label": "Darkvision",
+       "value": "60 ft"
+      }
+     ],
+     "data[fiche_traits]": [
+      {
+       "name": "Fey Ancestry",
+       "effect": "ADV vs Charmed"
+      },
+      {
+       "name": "Keen Senses",
+       "effect": "2 pts: Delve, Survival, Vigilance"
+      },
+      {
+       "name": "Fast Learner",
+       "effect": "+2 skill points at 1, 3, 6"
+      }
+     ],
+     "data[fiche_trait_text]": {
+      "trance": "You never sleep and magic cannot make you — a Long Rest takes 4 hours of trance."
+     }
+    }
+   }
+  }
+ },
+ "srd:species:en:gnome": {
+  "op": "patch",
+  "changes": {
+   "data.description": "As a Hoddon, you have these special traits.\n\nDarkvision. You have Darkvision with a range of 60 feet.\n\nHoddon Cunning. You have Advantage on Intelligence, Wisdom, and Charisma saving throws.\n\nHoddon Lineage. You are part of a lineage that grants you supernatural abilities. Choose one of the following options; whichever one you choose, Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the lineage):\n\nForest Folk. You know the Minor Illusion cantrip. You also always have the Speak with Animals spell prepared. You can cast it without a spell slot twice — plus one more use at character levels 5, 9, 13, and 17 — and you regain all expended uses when you finish a Long Rest. You can also use any spell slots you have to cast the spell. Rock Folk. You know the Mending and Prestidigitation cantrips. In addition, you can spend 10 minutes casting Prestidigitation to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box. When you create the device, you determine its function by choosing one effect from Prestidigitation; the device produces that\n\neffect whenever you or another creature takes a Bonus Action to activate it with a touch. If the chosen effect has options within it, you choose one of those options for the device when you create it. For example, if you choose the spell’s ignite-extinguish effect, you determine whether the device ignites or extinguishes fire; the device doesn’t do both. You can have three such devices in existence at a time, and each falls apart 8 hours after its creation or when you dismantle it with a touch as a Utilize action.",
+   "data.destiny": {
+    "base": 2
+   },
+   "data.name": "Hoddon",
+   "data.traits[gnomish-cunning].name": "Hoddon Cunning",
+   "data.traits[gnomish-lineage].name": "Hoddon Lineage",
+   "data.traits[gnomish-lineage].text": "You are part of a lineage that grants you supernatural abilities. Choose one of the following options; whichever one you choose, Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the lineage):\n\nForest Folk. You know the Minor Illusion cantrip. You also always have the Speak with Animals spell prepared. You can cast it without a spell slot twice — plus one more use at character levels 5, 9, 13, and 17 — and you regain all expended uses when you finish a Long Rest. You can also use any spell slots you have to cast the spell. Rock Folk. You know the Mending and Prestidigitation cantrips. In addition, you can spend 10 minutes casting Prestidigitation to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box. When you create the device, you determine its function by choosing one effect from Prestidigitation; the device produces that\n\neffect whenever you or another creature takes a Bonus Action to activate it with a touch. If the chosen effect has options within it, you choose one of those options for the device when you create it. For example, if you choose the spell’s ignite-extinguish effect, you determine whether the device ignites or extinguishes fire; the device doesn’t do both. You can have three such devices in existence at a time, and each falls apart 8 hours after its creation or when you dismantle it with a touch as a Utilize action.",
+   "data[choix_du_texte:fh-species-en]": {
+    "appareil-hoddon": {
+     "extrait": "one Prestidigitation effect of your choice",
+     "nature": "en-jeu",
+     "quand": "quand le Hoddon (Rock Folk) fabrique un appareil mécanique"
+    }
+   },
+   "data[lineage_effects]": {
+    "forest-folk": {
+     "cantrips": [
+      {
+       "id": "srd:spell:en:minor-illusion",
+       "extrait": "You know the Minor Illusion cantrip."
+      }
+     ],
+     "spells": [
+      {
+       "id": "srd:spell:en:speak-with-animals",
+       "extrait": "You also always have the Speak with Animals spell prepared"
+      }
+     ],
+     "uses": {
+      "extrait": "you can cast it without expending a spell slot twice — plus one more use at character levels 5, 9, 13, and 17 —, and you regain all expended uses when you finish a Long Rest.",
+      "max": {
+       "base": 2,
+       "plus_one_at_levels": [
+        5,
+        9,
+        13,
+        17
+       ]
+      },
+      "recharge": "long",
+      "action": {
+       "spell": "srd:spell:en:speak-with-animals",
+       "economy": "action",
+       "economy_extrait": "Action or Ritual",
+       "category": "utility",
+       "extrait": "You also always have the Speak with Animals spell prepared"
+      }
+     }
+    },
+    "rock-folk": {
+     "cantrips": [
+      {
+       "id": "srd:spell:en:mending",
+       "extrait": "You know the Mending and Prestidigitation cantrips."
+      },
+      {
+       "id": "srd:spell:en:prestidigitation",
+       "extrait": "You know the Mending and Prestidigitation cantrips."
+      }
+     ]
+    },
+    "mole-people": {
+     "darkvision": {
+      "range_ft": 120,
+      "extrait": "The range of your Darkvision increases to 120 feet."
+     },
+     "granted_skill_budget": {
+      "points": 1,
+      "from": [
+       "srd:tool:en:tinker-s-tools"
+      ],
+      "extrait": "1 skill point (Novice) in tinker's tools"
+     }
+    }
+   },
+   "data[lineages]": [
+    {
+     "id": "forest-folk",
+     "name": "Forest Folk",
+     "levels": {
+      "1": "You know the Minor Illusion cantrip. You also always have the Speak with Animals spell prepared, and you can cast it without expending a spell slot twice — plus one more use at character levels 5, 9, 13, and 17 —, and you regain all expended uses when you finish a Long Rest."
+     }
+    },
+    {
+     "id": "rock-folk",
+     "name": "Rock Folk",
+     "levels": {
+      "1": "You know the Mending and Prestidigitation cantrips. In addition, you can spend 10 minutes creating a Tiny clockwork device (AC 5, 1 HP) that carries one Prestidigitation effect of your choice; you can have up to three such devices at a time."
+     }
+    },
+    {
+     "id": "mole-people",
+     "name": "The Mole People",
+     "fh": true,
+     "levels": {
+      "1": "The range of your Darkvision increases to 120 feet. You also gain Meticulous — you have Advantage on Investigation checks — and 1 skill point (Novice) in tinker's tools."
+     }
+    }
+   ],
+   "name": "Hoddon",
+   "slug": "hoddon"
+  },
+  "note": "Fate's Hand — Hoddon",
+  "de": [
+   "fh-species-en",
+   "species"
+  ],
+  "name": "Hoddon",
+  "avec": {
+   "fh-fiche-en/species": {
+    "op": "patch",
+    "note": "SRD key is srd:species:en:gnome; FH renames the species 'Hoddon' (fh-species-en patch changes data.name/slug). Stats: Humanoid, Small, 30ft, Hoddon Lineage (2 named options: Forest/Rock) -> Lineages compressed to '2 types' for width/consistency with other lineage rows. · 02/09 : fiche_lineage_lvl1 posé — le FORMAT RACCOURCI du niveau 1, condensé de la règle que la pile accorde déjà (SRD ou FH), jamais une règle neuve. Eric, 2026-09-02 : « la décision c'est d'écrire les versions minimalistes et synthétiques qui n'existent pas, avec le moteur ». Le registre est celui de l'Elfe, posé le 27/08 : ce que la lignée accorde, en une phrase, les sorts en [[lien]]. · 02/09 (lot 127) : fiche_trait_text posé — le FORMAT RACCOURCI d'un trait accordé, condensé de la règle que la pile accorde déjà, jamais une règle neuve. Le registre est celui des quatre espèces FH qu'Eric a écrites (39–77 car.) et des condensés de lignée (33–102 car.) ; les sorts en [[lien]]. Un trait sans condensé sert sa prose : c'est le repli, pas un blanc. · 02/09 (lot 129) : fiche_lineage_text posé — un TROISIÈME niveau de texte, ni le condensé d'une ligne (fiche_lineage_lvl1) ni la prose SRD : l'information COMPLÈTE, restructurée, une ligne par fait, les sorts en [[lien]]. Eric, 2026-09-02, devant la fenêtre du SB du Hoddon : « Quelle forme ? Les mêmes infos, plus court, mieux structuré avec les liens, comme l'Elfe. » Il vit ICI et jamais dans levels[\"1\"] : cette prose-là vient du convertisseur et le chapitre publié du site en dépend. Une lignée sans ce texte sert sa prose comme avant — le repli est gardé.",
+    "changes": {
+     "data.blurb": {
+      "text": "Meeting a Hoddon is rare, by design—the little folk keep their holds hidden and their business private. Charm, threats, and clever lies mostly bounce off a Hoddon's mind mid-sentence. Some lean toward the deep woods and what lives there, others toward small ingenious contraptions. Either way, trust is earned slowly.",
+      "provenance": "fh-original"
+     },
+     "data[fiche_stats]": [
+      {
+       "label": "Type",
+       "value": "Humanoid"
+      },
+      {
+       "label": "Size",
+       "value": "Small"
+      },
+      {
+       "label": "Speed",
+       "value": "30 ft"
+      },
+      {
+       "label": "Darkvision",
+       "value": "60 ft"
+      }
+     ],
+     "data[fiche_traits]": [
+      {
+       "name": "Hoddon Cunning",
+       "effect": "ADV on INT, WIS, CHA SV"
+      }
+     ],
+     "data[fiche_infos]": [
+      {
+       "title": "Hoddon Lineages"
+      },
+      {
+       "label": "Forest Folk",
+       "value": "illusion & beasts"
+      },
+      {
+       "label": "Rock Folk",
+       "value": "clockwork & repairs"
+      },
+      {
+       "label": "Mole People",
+       "value": "Darkvision 120 ft"
+      }
+     ],
+     "data[fiche_lineage_lvl1]": {
+      "forest-folk": "[[Minor Illusion]] known — [[Speak with Animals]] prepared, free twice per Long Rest.",
+      "rock-folk": "[[Mending]] and [[Prestidigitation]] known — plus up to three Tiny clockwork devices, one effect each.",
+      "mole-people": "Darkvision 120 ft — Meticulous (Advantage on Investigation), Novice in tinker's tools."
+     },
+     "data[fiche_trait_text]": {
+      "gnomish-lineage": "Choose a lineage — the cantrips and gifts it grants (INT, WIS or CHA casts them)."
+     },
+     "data[fiche_lineage_text]": {
+      "forest-folk": "[[Minor Illusion]] cantrip known.\n[[Speak with Animals]] always prepared — cast it free twice per Long Rest, plus one more use at levels 5, 9, 13 and 17.",
+      "rock-folk": "[[Mending]] and [[Prestidigitation]] cantrips known.\nTen minutes of work builds a Tiny clockwork device (AC 5, 1 HP) carrying one [[Prestidigitation]] effect — up to three at a time.",
+      "mole-people": "Darkvision 120 ft.\nMeticulous — ADV on Investigation checks.\nNovice in tinker's tools."
+     },
+     "data[choix_du_texte:fh-fiche-en]": {
+      "fiche-lignee": {
+       "extrait": "Choose a lineage — the cantrips and gifts it grants",
+       "nature": "creation",
+       "etape": "species",
+       "chemin": "species.lineage"
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:species:en:loroka": {
+  "name": "Loroka",
+  "slug": "loroka",
+  "data": {
+   "creature_type": "Humanoid",
+   "name": "Loroka",
+   "senses": [
+    {
+     "id": "darkvision",
+     "name": "Darkvision",
+     "range_ft": 120
+    }
+   ],
+   "size": "Medium",
+   "size_key": "medium",
+   "speed": "30 feet",
+   "speed_ft": 30,
+   "traits": [
+    {
+     "id": "darkvision",
+     "name": "Darkvision",
+     "slug": "darkvision",
+     "text": "You have Darkvision with a range of 120 feet."
+    },
+    {
+     "id": "relentless-endurance",
+     "name": "Relentless Endurance",
+     "slug": "relentless-endurance",
+     "text": "When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead. Once you use this trait, you can’t do so again until you finish a Long Rest."
+    },
+    {
+     "id": "versatile",
+     "name": "Versatile",
+     "slug": "versatile",
+     "text": "You gain an Origin feat of your choice (see “Feats”). Skilled is recommended."
+    }
+   ],
+   "feat_choice": {
+    "from": "origin",
+    "trait": "versatile"
+   },
+   "choix_du_texte:fh-species-en": {
+    "versatile": {
+     "extrait": "You gain an Origin feat of your choice",
+     "nature": "creation",
+     "etape": "species",
+     "chemin": "species.originFeat[0]"
+    }
+   },
+   "destiny": {
+    "base": 2
+   }
+  },
+  "de": [
+   "fh-species-en",
+   "species"
+  ],
+  "avec": {
+   "fh-fiche-en/species": {
+    "op": "patch",
+    "note": "fh-species-en (wholly FH-original record): Humanoid, Medium, 30ft. No lineage-choice trait -> Lineages omitted. Blurb consistent with fh-lore-en loroka lore (Theymoron highlands, largest population in the capital, Relentless Endurance, soldiering when asked). · 02/09 (lot 127) : fiche_trait_text posé — le FORMAT RACCOURCI d'un trait accordé, condensé de la règle que la pile accorde déjà, jamais une règle neuve. Le registre est celui des quatre espèces FH qu'Eric a écrites (39–77 car.) et des condensés de lignée (33–102 car.) ; les sorts en [[lien]]. Un trait sans condensé sert sa prose : c'est le repli, pas un blanc.",
+    "changes": {
+     "data.blurb": {
+      "text": "Loroka worked these terraced hills long before the country had a name, and stayed—today they outnumber every other people in its capital. Knocked to the edge of death, a Loroka's body finds one more breath out of pure stubbornness. Called to the Front, a Loroka picks up a spear, then goes home and picks the hoe back up.",
+      "provenance": "fh-original"
+     },
+     "data[fiche_stats]": [
+      {
+       "label": "Type",
+       "value": "Humanoid"
+      },
+      {
+       "label": "Size",
+       "value": "Medium"
+      },
+      {
+       "label": "Speed",
+       "value": "30 ft"
+      },
+      {
+       "label": "Darkvision",
+       "value": "120 ft"
+      }
+     ],
+     "data[fiche_traits]": [
+      {
+       "name": "Relentless Endurance",
+       "effect": "drop to 1 HP, not 0"
+      },
+      {
+       "name": "Versatile",
+       "effect": "one Origin feat"
+      }
+     ],
+     "data[fiche_trait_text]": {
+      "relentless-endurance": "Dropped to 0 HP without dying, you fall to 1 instead — once a Long Rest."
+     }
+    }
+   }
+  }
+ }
+}

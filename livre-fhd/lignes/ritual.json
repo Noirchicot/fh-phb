@@ -1,0 +1,386 @@
+{
+ "fh:ritual:en:conjure-major-crimson-shroud": {
+  "name": "Conjure Major Crimson Shroud",
+  "slug": "conjure-major-crimson-shroud",
+  "data": {
+   "name": "Conjure Major Crimson Shroud",
+   "blurb": "Calls up a wide bank of Crimson Shroud that the lead steers.",
+   "facts": {
+    "Level": "10 for a 50-ft radius, +1 per 25 ft more, up to 200 ft",
+    "Grimoire": "Very Rare",
+    "Readers": "Necromancer wizard, Cleric of Karagall",
+    "Lead check": "Religion, steps of 10 minutes",
+    "Components": "Red sand: one sack (10 cups, 250 gp) per 25 ft of radius",
+    "Sacrifices": "Soul harvesting: 1 soul, taken in the rite or from a Harvest Chalice",
+    "Steering": "The lead moves the bank up to 20 ft per round and takes 1d6 necrotic per move"
+   },
+   "description": "Effect. As the Minor Shroud, but a whole bank of mist, and it goes where the lead sends it instead of drifting. What the mist does: Effect of the Crimson Shroud.\n\nThe Imperial legions never needed banners. Their enemies saw the red mist rise over the hills and knew who was coming, and how many of them would not see the dawn.",
+   "tables": [
+    {
+     "head": [
+      "Radius",
+      "50 ft",
+      "75 ft",
+      "100 ft",
+      "125 ft",
+      "150 ft",
+      "175 ft",
+      "200 ft"
+     ],
+     "rows": [
+      [
+       "Sacks of red sand",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ],
+      [
+       "Level",
+       "10",
+       "11",
+       "12",
+       "13",
+       "14",
+       "15",
+       "16"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "fh:ritual:en:conjure-minor-crimson-shroud": {
+  "name": "Conjure Minor Crimson Shroud",
+  "slug": "conjure-minor-crimson-shroud",
+  "data": {
+   "name": "Conjure Minor Crimson Shroud",
+   "blurb": "Calls up a small pocket of Crimson Shroud that drifts toward the living.",
+   "facts": {
+    "Level": "5 for a 5-ft radius, +1 per 5 ft more, up to 30 ft",
+    "Grimoire": "Rare",
+    "Readers": "Necromancer wizard, Cleric of Karagall",
+    "Lead check": "Religion, steps of 1 minute",
+    "Components": "Red sand: one cup (25 gp) per 5 ft of radius",
+    "Sacrifices": "None"
+   },
+   "description": "Effect. The red sand becomes a single pocket of Crimson Shroud. It drifts on its own toward the nearest living creatures, 20 ft per round, and no one can steer it. It fades at dawn, or when the rite's hold breaks. What the mist does: Effect of the Crimson Shroud.\n\nA cup of red sand, a name whispered over it, and the mist goes looking for the living. It does not care whose side they are on.",
+   "tables": [
+    {
+     "head": [
+      "Radius",
+      "5 ft",
+      "10 ft",
+      "15 ft",
+      "20 ft",
+      "25 ft",
+      "30 ft"
+     ],
+     "rows": [
+      [
+       "Cups of red sand",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6"
+      ],
+      [
+       "Level",
+       "5",
+       "6",
+       "7",
+       "8",
+       "9",
+       "10"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "fh:ritual:en:create-harvest-chalice": {
+  "name": "Create Harvest Chalice",
+  "slug": "create-harvest-chalice",
+  "data": {
+   "name": "Create Harvest Chalice",
+   "blurb": "Forges a Harvest Chalice that holds 10 souls.",
+   "facts": {
+    "Level": "10",
+    "Grimoire": "Very Rare",
+    "Readers": "Necromancer wizard, Cleric of Karagall",
+    "Lead check": "Religion, steps of 1 hour",
+    "Components": "A silver-and-gold vessel worth 1,000 gp",
+    "Sacrifices": "Death: 1 sentient creature"
+   },
+   "description": "Effect. The sacrifice's death consecrates the vessel. What the chalice does is on the item: Harvest Chalice.\n\nSilver for the vessel, gold for the rim, and one life to make it thirsty. After that, it is never quite full."
+  }
+ },
+ "fh:ritual:en:create-major-harvest-chalice": {
+  "name": "Create Major Harvest Chalice",
+  "slug": "create-major-harvest-chalice",
+  "data": {
+   "name": "Create Major Harvest Chalice",
+   "blurb": "Forges a great Harvest Chalice: 25 souls per sacrifice, up to 10,000.",
+   "facts": {
+    "Level": "20 for up to 100 souls, +2 each time the capacity doubles",
+    "Grimoire": "Legendary",
+    "Readers": "High Priest of Karagall",
+    "Lead check": "Religion, steps of 1 day",
+    "Components": "A silver-and-gold vessel, 1 ft across per 1,000 souls (1 inch up to 100 souls)",
+    "Sacrifices": "Death: sentient creatures, 25 souls of capacity each"
+   },
+   "description": "Effect. Forges a Major Harvest Chalice. A full one, holding 10,000 souls, is a silver-and-gold sphere 10 ft across, like the reservoirs of the old Ziggurats.\n\nThe reservoirs of the old Ziggurats were spheres of silver and gold taller than a man. The priests who tended them spoke softly, so as not to wake what was inside.",
+   "tables": [
+    {
+     "head": [
+      "Soul capacity",
+      "up to 100",
+      "200",
+      "400",
+      "800",
+      "1,600",
+      "3,200",
+      "6,400",
+      "10,000"
+     ],
+     "rows": [
+      [
+       "Sacrifices",
+       "4",
+       "8",
+       "16",
+       "32",
+       "64",
+       "128",
+       "256",
+       "400"
+      ],
+      [
+       "Diameter",
+       "1 in",
+       "2½ in",
+       "5 in",
+       "10 in",
+       "1 ft 7 in",
+       "3 ft 2 in",
+       "6 ft 5 in",
+       "10 ft"
+      ],
+      [
+       "Level",
+       "20",
+       "22",
+       "24",
+       "26",
+       "28",
+       "30",
+       "32",
+       "34"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "fh:ritual:en:create-major-vault": {
+  "name": "Create Major Vault",
+  "slug": "create-major-vault",
+  "data": {
+   "name": "Create Major Vault",
+   "blurb": "Shuts a sphere of the world away for good, behind a gate kept by ghosts.",
+   "facts": {
+    "Level": "20 for 1 seal (a 30-ft radius), +2 per seal beyond the first, up to 8 seals",
+    "Grimoire": "Legendary, lost in the Empire",
+    "Readers": "Moonkeeper sorcerer, Circle of the Land druid",
+    "Lead check": "Arcana, steps of 1 day",
+    "Components": "10,000 gp, and one silver-and-ruby seal per sacrifice, 1,000 gp each",
+    "Sacrifices": "Soul harvesting: 1 willing sentient creature per seal",
+    "Gate": "A disk of force where the rite ended, sized to the vault. The only way in.",
+    "Password": "Set when the rite ends. Spoken at the gate, even in a whisper, it lets a creature in or out.",
+    "Seals": "One per sacrifice: a silver disk 1 ft across, set with a ruby, fixed to the gate.",
+    "Guardians": "Each sacrificed creature rises as a ghost and guards its seal, within 50 ft.",
+    "Duration": "All but eternal while its seals hold. Each broken seal starts its decay, and the more seals broken, the faster. Repair Seal mends them one at a time.",
+    "Collapse": "If every seal or every ghost is destroyed, the demiplane collapses and its contents return to the world."
+   },
+   "description": "Effect. The rite cuts away a sphere of the world, 30 ft of radius per seal, and folds it into a demiplane vault. As long as its seals hold, nothing comes out.\n\nThe willing give themselves first, singing. Their names are carved nowhere, but their ghosts keep the gate for as long as the seals hold.",
+   "tables": [
+    {
+     "head": [
+      "Seals",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ],
+     "rows": [
+      [
+       "Radius",
+       "30 ft",
+       "60 ft",
+       "90 ft",
+       "120 ft",
+       "150 ft",
+       "180 ft",
+       "210 ft",
+       "240 ft"
+      ],
+      [
+       "Willing souls",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ],
+      [
+       "Level",
+       "20",
+       "22",
+       "24",
+       "26",
+       "28",
+       "30",
+       "32",
+       "34"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "fh:ritual:en:create-vault": {
+  "name": "Create Vault",
+  "slug": "create-vault",
+  "data": {
+   "name": "Create Vault",
+   "blurb": "Shuts a piece of the world away in a demiplane, behind a sealed gate. It lasts about a year.",
+   "facts": {
+    "Level": "10 for 1 seal (a 30-ft radius), +1 per seal beyond the first",
+    "Grimoire": "Very Rare, lost in the Empire",
+    "Readers": "Moonkeeper sorcerer, Circle of the Land druid",
+    "Lead check": "Arcana, steps of 1 hour",
+    "Components": "One silver-and-ruby seal per sacrifice, 1,000 gp each",
+    "Sacrifices": "Death: 1 non-sentient creature per seal",
+    "Gate": "A disk of force where the rite ended, sized to the vault. The only way in.",
+    "Password": "Set when the rite ends. Spoken at the gate, even in a whisper, it lets a creature in or out.",
+    "Seals": "One per sacrifice: a silver disk 1 ft across, set with a ruby, fixed to the gate.",
+    "Guardians": "Each sacrificed creature turns into a gargoyle and watches its seal, within 50 ft.",
+    "Duration": "It decays within a year, even with its seals whole, and faster if seals break. Renew it with Repair Seal, or it collapses. Performed 10 times in a row, the rite makes the vault permanent.",
+    "Collapse": "If every seal or every gargoyle is destroyed, the demiplane collapses and its contents return to the world."
+   },
+   "description": "Effect. The rite cuts away a sphere of the world, 30 ft of radius per seal, and folds it into a demiplane vault. Whatever was inside stays there, cut off, until someone opens the gate or the vault collapses.\n\nWhat cannot be killed can still be put away. The gargoyles do not sleep, and they never ask what lies behind the gate."
+  }
+ },
+ "fh:ritual:en:forest-walking-major": {
+  "name": "Forest Walking, Major",
+  "slug": "forest-walking-major",
+  "data": {
+   "name": "Forest Walking, Major",
+   "blurb": "Opens a moving road through the forest for about 100 walkers.",
+   "facts": {
+    "Level": "15",
+    "Grimoire": "Very Rare",
+    "Readers": "None: the lead must have studied it",
+    "Lead check": "Religion, steps of 10 minutes",
+    "Components": "None",
+    "Sacrifices": "Raising: 4 zombies, already raised. At the end of the day, they share the rite's base necrotic damage (15d10). Death: 1 sentient creature",
+    "Passage": "20 ft wide, 150 ft long, moving with the zombies",
+    "Column": "About 100 walkers, 6 abreast, 17 ranks. The first 30 ft are for the zombies, the last 30 ft stay clear.",
+    "Duration": "8 hours of march, with a 1-hour halt in the middle",
+    "March": "30 km a day through forest, instead of 20"
+   },
+   "description": "Effect. As Forest Walking, Minor, but the road is wide enough for a whole century: an Imperial column marches through the wood instead of around it.\n\nWhere a patrol slips through the wood, a century passes like a blade. The trees remember both, and forgive neither."
+  }
+ },
+ "fh:ritual:en:forest-walking-minor": {
+  "name": "Forest Walking, Minor",
+  "slug": "forest-walking-minor",
+  "data": {
+   "name": "Forest Walking, Minor",
+   "blurb": "Opens a moving road through the forest for up to 10 walkers.",
+   "facts": {
+    "Level": "5",
+    "Grimoire": "Rare",
+    "Readers": "None: the lead must have studied it",
+    "Lead check": "Religion, steps of 10 minutes",
+    "Components": "None",
+    "Sacrifices": "Raising: 2 undead, already raised. At the end of the day, they share the rite's base necrotic damage (5d10).",
+    "Passage": "10 ft wide, 90 ft long, moving with the undead",
+    "Column": "10 walkers, 2 abreast, 5 ranks. The first 30 ft are for the undead, the last 30 ft stay clear.",
+    "Duration": "8 hours of march, with a 1-hour halt in the middle",
+    "March": "30 km a day through forest, instead of 20"
+   },
+   "description": "Effect. The forest shrinks away from the undead and opens around the column as it moves. Behind it, the wood closes again. When the rite ends or the undead are destroyed, the passage closes.\n\nWhere druids once walked the living wood by its consent, Imperial magic takes the road by terror.\n\nThe Order of the March · Imperial field manual · Book III, Of the Wood\n\nThe wood is not cut; it is frightened. Let the priests set the risen at the head of the column, in the first thirty feet, where no living man may walk, for the trees give way before the dead and not before us. Behind that space the column forms, and it forms by the book.\n\nA patrol marches two abreast and five ranks deep: ten men, no more, in a lane ten feet wide and ninety feet long. A century marches six abreast, each man a yard of front and a full pace between ranks, seventeen ranks deep: a hundred men, no more, in a road twenty feet wide and a hundred and fifty feet long. The risen are not counted in either number.\n\nThirty feet of clear ground are kept at the rear as at the head, for the wood closes behind the column as water closes behind a keel, and the man who falls back past the rearguard belongs to the wood. The lane does not wait for him. It is a box that moves, and the column moves inside it, closed up, at the pace of the dead.\n\nSo drawn, a column goes thirty kilometers through the forest between dawn and dusk, where a column that must cut its own road goes twenty. It neither hews, nor climbs, nor seeks its way."
+  }
+ },
+ "fh:ritual:en:repair-seal": {
+  "name": "Repair Seal",
+  "slug": "repair-seal",
+  "data": {
+   "name": "Repair Seal",
+   "blurb": "Reforges one broken or damaged seal of a vault and halts its decay.",
+   "facts": {
+    "Level": "Half the level of the rite that made the vault, rounded down",
+    "Grimoire": "Very Rare, lost in the Empire",
+    "Readers": "The readers of the vault it repairs",
+    "Lead check": "Arcana, steps of 1 hour",
+    "Components": "1,000 gp per seal",
+    "Sacrifices": "Seal destroyed: the same kind as the seal's first sacrifice. For a Vault, Death of a non-sentient creature. For a Major one, Soul harvesting of a willing sentient creature whose soul was never harvested. It becomes the seal's new guardian: a gargoyle for a Vault, a ghost for a Major Vault. Seal damaged: Death of a creature of the same kind. The guardian stays.",
+    "Requires": "At least one seal still in place"
+   },
+   "description": "Examples: a Vault of 1 seal (level 10) → level 5; a Major Vault of 1 seal (level 20) → level 10.\n\nEffect. Each rite repairs one seal: a new silver disk bound to the gate. A vault never has more seals than it had sacrifices.\n\nA cracked seal hums before it breaks. The wardens who know that sound do not sleep until it stops."
+  }
+ },
+ "fh:ritual:en:soulforge-an-item": {
+  "name": "Soulforge an Item",
+  "slug": "soulforge-an-item",
+  "data": {
+   "name": "Soulforge an Item",
+   "blurb": "Binds Soulgems and the catalysts they carry into a crafted item. It has its own rules: one roll for everything it binds, and the forge's own DC.",
+   "facts": {
+    "Lead": "the Soulforger: anyone at least Novice with Soulforging Tools, working from the grimoire every Soulforge keeps. They roll Soulforging Tools (CHA) against the Soulforge DC: 12 + the Soulcore Power (SP) the item will have after the rite.",
+    "Attunee": "in the circle for the whole rite, as the Soulforger, the Assistant or a Ritualist. The object must already be made (production cost under the core rules, Soulforge Crafting 3.3), and the Soulgems already bought and infused.",
+    "Circle": "the Ritualists perform while the Soulforger works. Each rolls Performance (CHA) once against DC 8 + SP, and each success lowers the Soulforge DC by 2 (one success at most per Ritualist). Anyone can be a Ritualist. One Assistant, at least Novice with Soulforging Tools, takes the Help action: the Soulforger rolls with Advantage. Together they are at most that SP. The Soulsmith who owns the forge may take a post or stay out, as agreed.",
+    "Cost": "the Soulforge cost of the item's new total PP (the sum of its catalysts' PP), minus what its earlier powers already paid; a quarter of the DMG 2024 price of that tier. The Soulgem is paid beforehand.",
+    "Life cost": "1d10 necrotic damage and 1 level of Exhaustion per PP of the item's new total, when the rite succeeds or fails by less than 5. The Soulforger shares it among the circle, themselves included; the attunee takes at least 1 of each. A Charisma save, DC 12 + that total, halves a share. The Scepter of Bozetius halves the necrotic damage.",
+    "Time": "one day of work at the forge. The item then matures for the time of its strongest new catalyst, from a few hours to three months by tier, watched over by whoever keeps the Soulforge.",
+    "Failure": "by less than 5, the life cost is paid, and the Soulforger can go on at once, at +25% cost for each new try. By 5 or more, the mishaps table.",
+    "Interrupting": "nothing comes into the circle, and everyone in it uses their action each turn to hold their post. Whoever leaves cannot come back, and the rite is interrupted if it is the Soulforger or the attunee. An interrupted rite ends: nothing is bound, the gold is lost, the Soulgems and catalysts are kept, and the try cut short has no life cost."
+   },
+   "description": "The rite that binds power into a crafted object: the ritual face of Soulforge Crafting. It is a Dark Ritual, but it does not follow How a rite resolves.\n\nEffect. Gives a soulforged item new powers, never replaces it: the Soulgems and their catalysts go into the object, within the three laws: three powers and 11 PP at most. Beat the DC by 5, or roll a natural 20, and also roll a boon.\n\nEvery soulforged blade remembers the creature it was made from. The best ones remember it fondly."
+  }
+ },
+ "fh:ritual:en:wyrm-vessel": {
+  "name": "Wyrm Vessel",
+  "slug": "wyrm-vessel",
+  "data": {
+   "name": "Wyrm Vessel",
+   "blurb": "A dying priest calls a dragon down from the black moon of Cerkato and pours his soul into it before the harvest takes it.",
+   "facts": {
+    "Level": "10",
+    "Grimoire": "Very Rare. Composed by the priests of Cerkato and never written outside their temple; [a single copy, in the Thleili library of Cerkato]",
+    "Readers": "High Priest of Karagall, Cleric of Cerkato",
+    "Lead check": "Religion, steps of 1 minute",
+    "Components": "2,000 gp in demon gems, crushed and burnt",
+    "Sacrifices": "Soul harvesting of the lead, who must be willing. The harvest is delayed: see Effect.",
+    "Requires": "The black moon of Cerkato [in the sky]",
+    "The vessel": "The dragon keeps its body, its Hit Points and its physical abilities. It takes the lead's Intelligence, Wisdom and Charisma, his languages, his skills and his spellcasting, and his loyalties. Its Challenge Rating rises by 3.",
+    "Duration": "1 hour. Then the dragon flies back up to the black moon, and the priest's soul goes with it: Cerkato takes his due. If the dragon drops to 0 Hit Points first, or the soul is driven out (Dispel Evil and Good, or Wish), the soul is harvested at once, and a dragon that still lives flies back to the moon without it.",
+    "Interrupting": "As for any rite, a step that is interrupted makes the rite fail. With steps of 1 minute, a circle has about ten rounds to stop each step."
+   },
+   "description": "Effect. When the rite succeeds, a young black dragon comes down from the sky, as if it fell straight from the black moon of Cerkato, and lands within 60 ft of the lead. The lead dies. Before the harvest takes his soul, it is poured into the dragon, and the dragon's own mind is pushed down into the dark.\n\nCerkato burned and did not die. His priests have learned the same lesson: the body is a vessel, and there is always another."
+  }
+ }
+}

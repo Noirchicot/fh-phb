@@ -1,0 +1,170 @@
+{
+ "fh:training:en:language-araag": {
+  "name": "Araag",
+  "slug": "language-araag",
+  "data": {
+   "category": "language",
+   "cost": 1,
+   "description": "The tongue of the Araag people. Two languages are granted by your Inheritance, at creation and at no cost; a further one is bought like any other training.",
+   "name": "Araag"
+  },
+  "de": [
+   "fh-trainings-en",
+   "training"
+  ]
+ },
+ "fh:training:en:language-dragonborn": {
+  "name": "Dragonborn",
+  "slug": "language-dragonborn",
+  "data": {
+   "category": "language",
+   "cost": 1,
+   "description": "The tongue of the Dragonborn people. Two languages are granted by your Inheritance, at creation and at no cost; a further one is bought like any other training.",
+   "name": "Dragonborn"
+  },
+  "de": [
+   "fh-trainings-en",
+   "training"
+  ]
+ },
+ "fh:training:en:language-dwarf": {
+  "name": "Dwarf",
+  "slug": "language-dwarf",
+  "data": {
+   "category": "language",
+   "cost": 1,
+   "description": "The tongue of the Dwarf people. Two languages are granted by your Inheritance, at creation and at no cost; a further one is bought like any other training.",
+   "name": "Dwarf"
+  },
+  "de": [
+   "fh-trainings-en",
+   "training"
+  ]
+ },
+ "fh:training:en:language-elestu": {
+  "name": "Elestu",
+  "slug": "language-elestu",
+  "data": {
+   "category": "language",
+   "cost": 1,
+   "description": "The tongue of the Elestu people. Two languages are granted by your Inheritance, at creation and at no cost; a further one is bought like any other training.",
+   "name": "Elestu"
+  },
+  "de": [
+   "fh-trainings-en",
+   "training"
+  ]
+ },
+ "fh:training:en:language-elf": {
+  "name": "Elf",
+  "slug": "language-elf",
+  "data": {
+   "category": "language",
+   "cost": 1,
+   "description": "The tongue of the Elf people. Two languages are granted by your Inheritance, at creation and at no cost; a further one is bought like any other training.",
+   "name": "Elf"
+  },
+  "de": [
+   "fh-trainings-en",
+   "training"
+  ]
+ },
+ "fh:training:en:language-goliath": {
+  "name": "Goliath",
+  "slug": "language-goliath",
+  "data": {
+   "category": "language",
+   "cost": 1,
+   "description": "The tongue of the Goliath people. Two languages are granted by your Inheritance, at creation and at no cost; a further one is bought like any other training.",
+   "name": "Goliath"
+  },
+  "de": [
+   "fh-trainings-en",
+   "training"
+  ]
+ },
+ "fh:training:en:language-halfling": {
+  "name": "Halfling",
+  "slug": "language-halfling",
+  "data": {
+   "category": "language",
+   "cost": 1,
+   "description": "The tongue of the Halfling people. Two languages are granted by your Inheritance, at creation and at no cost; a further one is bought like any other training.",
+   "name": "Halfling"
+  },
+  "de": [
+   "fh-trainings-en",
+   "training"
+  ]
+ },
+ "fh:training:en:language-hoddon": {
+  "name": "Hoddon",
+  "slug": "language-hoddon",
+  "data": {
+   "category": "language",
+   "cost": 1,
+   "description": "The tongue of the Hoddon people. Two languages are granted by your Inheritance, at creation and at no cost; a further one is bought like any other training.",
+   "name": "Hoddon"
+  },
+  "de": [
+   "fh-trainings-en",
+   "training"
+  ]
+ },
+ "fh:training:en:language-human": {
+  "name": "Human",
+  "slug": "language-human",
+  "data": {
+   "category": "language",
+   "cost": 1,
+   "description": "The tongue of the Human people. Two languages are granted by your Inheritance, at creation and at no cost; a further one is bought like any other training.",
+   "name": "Human"
+  },
+  "de": [
+   "fh-trainings-en",
+   "training"
+  ]
+ },
+ "fh:training:en:language-loroka": {
+  "name": "Loroka",
+  "slug": "language-loroka",
+  "data": {
+   "category": "language",
+   "cost": 1,
+   "description": "The tongue of the Loroka people. Two languages are granted by your Inheritance, at creation and at no cost; a further one is bought like any other training.",
+   "name": "Loroka"
+  },
+  "de": [
+   "fh-trainings-en",
+   "training"
+  ]
+ },
+ "fh:training:en:language-orc": {
+  "name": "Orc",
+  "slug": "language-orc",
+  "data": {
+   "category": "language",
+   "cost": 1,
+   "description": "The tongue of the Orc people. Two languages are granted by your Inheritance, at creation and at no cost; a further one is bought like any other training.",
+   "name": "Orc"
+  },
+  "de": [
+   "fh-trainings-en",
+   "training"
+  ]
+ },
+ "fh:training:en:language-tiefling": {
+  "name": "Tiefling",
+  "slug": "language-tiefling",
+  "data": {
+   "category": "language",
+   "cost": 1,
+   "description": "The tongue of the Tiefling people. Two languages are granted by your Inheritance, at creation and at no cost; a further one is bought like any other training.",
+   "name": "Tiefling"
+  },
+  "de": [
+   "fh-trainings-en",
+   "training"
+  ]
+ }
+}

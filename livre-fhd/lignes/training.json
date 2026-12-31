@@ -1,0 +1,16 @@
+{
+ "fh:training:en:garrot": {
+  "name": "Garrot",
+  "slug": "garrot",
+  "data": {
+   "category": "weapon",
+   "cost": 1,
+   "description": "A finesse cord used to strangle a surprised target. It deals no damage — only exhaustion — and it is a training, not a tool: no tier, no ability behind it.",
+   "name": "Garrot"
+  },
+  "de": [
+   "fh-trainings-en",
+   "training"
+  ]
+ }
+}

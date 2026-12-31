@@ -1,0 +1,1379 @@
+{
+ "fh:gem:en:rhodonite": {
+  "name": "Rhodonite",
+  "slug": "rhodonite",
+  "data": {
+   "cost": "10 GP",
+   "die": "d3",
+   "display": {
+    "imperial": "—",
+    "metric": "10 g"
+   },
+   "name": "Rhodonite",
+   "roll": 1,
+   "tier": "Common Gems",
+   "value_gp": 10,
+   "weight": "—",
+   "weight_g": 10,
+   "weight_kg": 0.01,
+   "weight_lb": 0.022,
+   "weight_oz": 0.35,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:rhodonite": {
+     "name": "Rhodonite",
+     "slug": "rhodonite",
+     "data": {
+      "extends": "fh:gem:en:rhodonite",
+      "name": "Rhodonite",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "srfh:gem:en:azurite": {
+  "name": "Azurite",
+  "slug": "azurite",
+  "data": {
+   "cost": "10 GP",
+   "die": "d3",
+   "display": {
+    "imperial": "—",
+    "metric": "10 g"
+   },
+   "name": "Azurite",
+   "roll": 2,
+   "tier": "Common Gems",
+   "value_gp": 10,
+   "weight": "—",
+   "weight_g": 10,
+   "weight_kg": 0.01,
+   "weight_lb": 0.022,
+   "weight_oz": 0.35,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "srfh:shelving:en:azurite": {
+     "name": "Azurite",
+     "slug": "azurite",
+     "data": {
+      "extends": "srfh:gem:en:azurite",
+      "name": "Azurite",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "srfh:gem:en:hematite": {
+  "name": "Hematite",
+  "slug": "hematite",
+  "data": {
+   "cost": "10 GP",
+   "die": "d3",
+   "display": {
+    "imperial": "—",
+    "metric": "10 g"
+   },
+   "name": "Hematite",
+   "roll": 3,
+   "tier": "Common Gems",
+   "value_gp": 10,
+   "weight": "—",
+   "weight_g": 10,
+   "weight_kg": 0.01,
+   "weight_lb": 0.022,
+   "weight_oz": 0.35,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "srfh:shelving:en:hematite": {
+     "name": "Hematite",
+     "slug": "hematite",
+     "data": {
+      "extends": "srfh:gem:en:hematite",
+      "name": "Hematite",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "srfh:gem:en:onyx": {
+  "name": "Onyx",
+  "slug": "onyx",
+  "data": {
+   "cost": "50 GP",
+   "die": "d3",
+   "display": {
+    "imperial": "—",
+    "metric": "5 g"
+   },
+   "name": "Onyx",
+   "roll": 1,
+   "tier": "Ornamental Gems",
+   "value_gp": 50,
+   "weight": "—",
+   "weight_g": 5,
+   "weight_kg": 0.005,
+   "weight_lb": 0.011,
+   "weight_oz": 0.18,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "srfh:shelving:en:onyx": {
+     "name": "Onyx",
+     "slug": "onyx",
+     "data": {
+      "extends": "srfh:gem:en:onyx",
+      "name": "Onyx",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "srfh:gem:en:zircon": {
+  "name": "Zircon",
+  "slug": "zircon",
+  "data": {
+   "cost": "50 GP",
+   "die": "d3",
+   "display": {
+    "imperial": "—",
+    "metric": "5 g"
+   },
+   "name": "Zircon",
+   "roll": 2,
+   "tier": "Ornamental Gems",
+   "value_gp": 50,
+   "weight": "—",
+   "weight_g": 5,
+   "weight_kg": 0.005,
+   "weight_lb": 0.011,
+   "weight_oz": 0.18,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "srfh:shelving:en:zircon": {
+     "name": "Zircon",
+     "slug": "zircon",
+     "data": {
+      "extends": "srfh:gem:en:zircon",
+      "name": "Zircon",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "srfh:gem:en:citrine": {
+  "name": "Citrine",
+  "slug": "citrine",
+  "data": {
+   "cost": "50 GP",
+   "die": "d3",
+   "display": {
+    "imperial": "—",
+    "metric": "5 g"
+   },
+   "name": "Citrine",
+   "roll": 3,
+   "tier": "Ornamental Gems",
+   "value_gp": 50,
+   "weight": "—",
+   "weight_g": 5,
+   "weight_kg": 0.005,
+   "weight_lb": 0.011,
+   "weight_oz": 0.18,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "srfh:shelving:en:citrine": {
+     "name": "Citrine",
+     "slug": "citrine",
+     "data": {
+      "extends": "srfh:gem:en:citrine",
+      "name": "Citrine",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "srfh:gem:en:jet": {
+  "name": "Jet",
+  "slug": "jet",
+  "data": {
+   "cost": "100 GP",
+   "die": "d3",
+   "display": {
+    "imperial": "—",
+    "metric": "3 g"
+   },
+   "name": "Jet",
+   "roll": 1,
+   "tier": "Fine Gems",
+   "value_gp": 100,
+   "weight": "—",
+   "weight_g": 3,
+   "weight_kg": 0.003,
+   "weight_lb": 0.0066,
+   "weight_oz": 0.11,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "srfh:shelving:en:jet": {
+     "name": "Jet",
+     "slug": "jet",
+     "data": {
+      "extends": "srfh:gem:en:jet",
+      "name": "Jet",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "srfh:gem:en:jade": {
+  "name": "Jade",
+  "slug": "jade",
+  "data": {
+   "cost": "100 GP",
+   "die": "d3",
+   "display": {
+    "imperial": "—",
+    "metric": "3 g"
+   },
+   "name": "Jade",
+   "roll": 2,
+   "tier": "Fine Gems",
+   "value_gp": 100,
+   "weight": "—",
+   "weight_g": 3,
+   "weight_kg": 0.003,
+   "weight_lb": 0.0066,
+   "weight_oz": 0.11,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "srfh:shelving:en:jade": {
+     "name": "Jade",
+     "slug": "jade",
+     "data": {
+      "extends": "srfh:gem:en:jade",
+      "name": "Jade",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "srfh:gem:en:amber": {
+  "name": "Amber",
+  "slug": "amber",
+  "data": {
+   "cost": "100 GP",
+   "die": "d3",
+   "display": {
+    "imperial": "—",
+    "metric": "3 g"
+   },
+   "name": "Amber",
+   "roll": 3,
+   "tier": "Fine Gems",
+   "value_gp": 100,
+   "weight": "—",
+   "weight_g": 3,
+   "weight_kg": 0.003,
+   "weight_lb": 0.0066,
+   "weight_oz": 0.11,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "srfh:shelving:en:amber": {
+     "name": "Amber",
+     "slug": "amber",
+     "data": {
+      "extends": "srfh:gem:en:amber",
+      "name": "Amber",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:ametrine": {
+  "name": "Ametrine",
+  "slug": "ametrine",
+  "data": {
+   "cost": "250 GP",
+   "die": "d3",
+   "display": {
+    "imperial": "—",
+    "metric": "2 g"
+   },
+   "name": "Ametrine",
+   "roll": 1,
+   "tier": "Rare Gems",
+   "value_gp": 250,
+   "weight": "—",
+   "weight_g": 2,
+   "weight_kg": 0.002,
+   "weight_lb": 0.0044,
+   "weight_oz": 0.071,
+   "weight_provenance": "Eric, 2026-09-08 (repris du palier 500 gp — arrondi voulu par Eric)"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:ametrine": {
+     "name": "Ametrine",
+     "slug": "ametrine",
+     "data": {
+      "extends": "fh:gem:en:ametrine",
+      "name": "Ametrine",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:fire-agate": {
+  "name": "Fire Agate",
+  "slug": "fire-agate",
+  "data": {
+   "cost": "250 GP",
+   "die": "d3",
+   "display": {
+    "imperial": "—",
+    "metric": "2 g"
+   },
+   "name": "Fire Agate",
+   "roll": 2,
+   "tier": "Rare Gems",
+   "value_gp": 250,
+   "weight": "—",
+   "weight_g": 2,
+   "weight_kg": 0.002,
+   "weight_lb": 0.0044,
+   "weight_oz": 0.071,
+   "weight_provenance": "Eric, 2026-09-08 (repris du palier 500 gp — arrondi voulu par Eric)"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:fire-agate": {
+     "name": "Fire Agate",
+     "slug": "fire-agate",
+     "data": {
+      "extends": "fh:gem:en:fire-agate",
+      "name": "Fire Agate",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:golden-beryl": {
+  "name": "Golden Beryl",
+  "slug": "golden-beryl",
+  "data": {
+   "cost": "250 GP",
+   "die": "d3",
+   "display": {
+    "imperial": "—",
+    "metric": "2 g"
+   },
+   "name": "Golden Beryl",
+   "roll": 3,
+   "tier": "Rare Gems",
+   "value_gp": 250,
+   "weight": "—",
+   "weight_g": 2,
+   "weight_kg": 0.002,
+   "weight_lb": 0.0044,
+   "weight_oz": 0.071,
+   "weight_provenance": "Eric, 2026-09-08 (repris du palier 500 gp — arrondi voulu par Eric)"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:golden-beryl": {
+     "name": "Golden Beryl",
+     "slug": "golden-beryl",
+     "data": {
+      "extends": "fh:gem:en:golden-beryl",
+      "name": "Golden Beryl",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:red-beryl": {
+  "name": "Red Beryl",
+  "slug": "red-beryl",
+  "data": {
+   "cost": "500 GP",
+   "die": "d2",
+   "display": {
+    "imperial": "—",
+    "metric": "2 g"
+   },
+   "name": "Red Beryl",
+   "roll": 1,
+   "tier": "Precious Gems",
+   "value_gp": 500,
+   "weight": "—",
+   "weight_g": 2,
+   "weight_kg": 0.002,
+   "weight_lb": 0.0044,
+   "weight_oz": 0.071,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:red-beryl": {
+     "name": "Red Beryl",
+     "slug": "red-beryl",
+     "data": {
+      "extends": "fh:gem:en:red-beryl",
+      "name": "Red Beryl",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:tanzanite": {
+  "name": "Tanzanite",
+  "slug": "tanzanite",
+  "data": {
+   "cost": "500 GP",
+   "die": "d2",
+   "display": {
+    "imperial": "—",
+    "metric": "2 g"
+   },
+   "name": "Tanzanite",
+   "roll": 2,
+   "tier": "Precious Gems",
+   "value_gp": 500,
+   "weight": "—",
+   "weight_g": 2,
+   "weight_kg": 0.002,
+   "weight_lb": 0.0044,
+   "weight_oz": 0.071,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:tanzanite": {
+     "name": "Tanzanite",
+     "slug": "tanzanite",
+     "data": {
+      "extends": "fh:gem:en:tanzanite",
+      "name": "Tanzanite",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:blue-zircon": {
+  "name": "Blue Zircon",
+  "slug": "blue-zircon",
+  "data": {
+   "cost": "750 GP",
+   "die": "d2",
+   "display": {
+    "imperial": "—",
+    "metric": "1 g"
+   },
+   "name": "Blue Zircon",
+   "roll": 1,
+   "tier": "Superb Gems",
+   "value_gp": 750,
+   "weight": "—",
+   "weight_g": 1,
+   "weight_kg": 0.001,
+   "weight_lb": 0.0022,
+   "weight_oz": 0.035,
+   "weight_provenance": "Eric, 2026-09-08 (repris du palier 1 000 gp — arrondi voulu par Eric)"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:blue-zircon": {
+     "name": "Blue Zircon",
+     "slug": "blue-zircon",
+     "data": {
+      "extends": "fh:gem:en:blue-zircon",
+      "name": "Blue Zircon",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:black-spinel": {
+  "name": "Black Spinel",
+  "slug": "black-spinel",
+  "data": {
+   "cost": "750 GP",
+   "die": "d2",
+   "display": {
+    "imperial": "—",
+    "metric": "1 g"
+   },
+   "name": "Black Spinel",
+   "roll": 2,
+   "tier": "Superb Gems",
+   "value_gp": 750,
+   "weight": "—",
+   "weight_g": 1,
+   "weight_kg": 0.001,
+   "weight_lb": 0.0022,
+   "weight_oz": 0.035,
+   "weight_provenance": "Eric, 2026-09-08 (repris du palier 1 000 gp — arrondi voulu par Eric)"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:black-spinel": {
+     "name": "Black Spinel",
+     "slug": "black-spinel",
+     "data": {
+      "extends": "fh:gem:en:black-spinel",
+      "name": "Black Spinel",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:white-opal": {
+  "name": "White Opal",
+  "slug": "white-opal",
+  "data": {
+   "cost": "1,000 GP",
+   "die": "d2",
+   "display": {
+    "imperial": "—",
+    "metric": "1 g"
+   },
+   "name": "White Opal",
+   "roll": 1,
+   "tier": "Exceptional Gems",
+   "value_gp": 1000,
+   "weight": "—",
+   "weight_g": 1,
+   "weight_kg": 0.001,
+   "weight_lb": 0.0022,
+   "weight_oz": 0.035,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:white-opal": {
+     "name": "White Opal",
+     "slug": "white-opal",
+     "data": {
+      "extends": "fh:gem:en:white-opal",
+      "name": "White Opal",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "srfh:gem:en:emerald": {
+  "name": "Emerald",
+  "slug": "emerald",
+  "data": {
+   "cost": "1,000 GP",
+   "die": "d2",
+   "display": {
+    "imperial": "—",
+    "metric": "1 g"
+   },
+   "name": "Emerald",
+   "roll": 2,
+   "tier": "Exceptional Gems",
+   "value_gp": 1000,
+   "weight": "—",
+   "weight_g": 1,
+   "weight_kg": 0.001,
+   "weight_lb": 0.0022,
+   "weight_oz": 0.035,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "srfh:shelving:en:emerald": {
+     "name": "Emerald",
+     "slug": "emerald",
+     "data": {
+      "extends": "srfh:gem:en:emerald",
+      "name": "Emerald",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:canary-diamond": {
+  "name": "Canary Diamond",
+  "slug": "canary-diamond",
+  "data": {
+   "cost": "2,500 GP",
+   "die": "d2",
+   "display": {
+    "imperial": "—",
+    "metric": "0.5 g"
+   },
+   "name": "Canary Diamond",
+   "roll": 1,
+   "tier": "Sublime Gems",
+   "value_gp": 2500,
+   "weight": "—",
+   "weight_g": 0.5,
+   "weight_kg": 0.0005,
+   "weight_lb": 0.0011,
+   "weight_oz": 0.018,
+   "weight_provenance": "Eric, 2026-09-08 (repris du palier 5 000 gp — arrondi voulu par Eric)"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:canary-diamond": {
+     "name": "Canary Diamond",
+     "slug": "canary-diamond",
+     "data": {
+      "extends": "fh:gem:en:canary-diamond",
+      "name": "Canary Diamond",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:harlequin-opal": {
+  "name": "Harlequin Opal",
+  "slug": "harlequin-opal",
+  "data": {
+   "cost": "2,500 GP",
+   "die": "d2",
+   "display": {
+    "imperial": "—",
+    "metric": "0.5 g"
+   },
+   "name": "Harlequin Opal",
+   "roll": 2,
+   "tier": "Sublime Gems",
+   "value_gp": 2500,
+   "weight": "—",
+   "weight_g": 0.5,
+   "weight_kg": 0.0005,
+   "weight_lb": 0.0011,
+   "weight_oz": 0.018,
+   "weight_provenance": "Eric, 2026-09-08 (repris du palier 5 000 gp — arrondi voulu par Eric)"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:harlequin-opal": {
+     "name": "Harlequin Opal",
+     "slug": "harlequin-opal",
+     "data": {
+      "extends": "fh:gem:en:harlequin-opal",
+      "name": "Harlequin Opal",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:red-diamond": {
+  "name": "Red Diamond",
+  "slug": "red-diamond",
+  "data": {
+   "cost": "5,000 GP",
+   "die": "d2",
+   "display": {
+    "imperial": "—",
+    "metric": "0.5 g"
+   },
+   "name": "Red Diamond",
+   "roll": 1,
+   "tier": "Legendary Gems",
+   "value_gp": 5000,
+   "weight": "—",
+   "weight_g": 0.5,
+   "weight_kg": 0.0005,
+   "weight_lb": 0.0011,
+   "weight_oz": 0.018,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:red-diamond": {
+     "name": "Red Diamond",
+     "slug": "red-diamond",
+     "data": {
+      "extends": "fh:gem:en:red-diamond",
+      "name": "Red Diamond",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:blue-diamond": {
+  "name": "Blue Diamond",
+  "slug": "blue-diamond",
+  "data": {
+   "cost": "5,000 GP",
+   "die": "d2",
+   "display": {
+    "imperial": "—",
+    "metric": "0.5 g"
+   },
+   "name": "Blue Diamond",
+   "roll": 2,
+   "tier": "Legendary Gems",
+   "value_gp": 5000,
+   "weight": "—",
+   "weight_g": 0.5,
+   "weight_kg": 0.0005,
+   "weight_lb": 0.0011,
+   "weight_oz": 0.018,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:blue-diamond": {
+     "name": "Blue Diamond",
+     "slug": "blue-diamond",
+     "data": {
+      "extends": "fh:gem:en:blue-diamond",
+      "name": "Blue Diamond",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:flawless-diamond": {
+  "name": "Flawless Diamond",
+  "slug": "flawless-diamond",
+  "data": {
+   "cost": "10,000 GP",
+   "die": "d2",
+   "display": {
+    "imperial": "—",
+    "metric": "1 g"
+   },
+   "name": "Flawless Diamond",
+   "roll": 1,
+   "tier": "Masterwork Gems",
+   "value_gp": 10000,
+   "weight": "—",
+   "weight_g": 1,
+   "weight_kg": 0.001,
+   "weight_lb": 0.0022,
+   "weight_oz": 0.035,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:flawless-diamond": {
+     "name": "Flawless Diamond",
+     "slug": "flawless-diamond",
+     "data": {
+      "extends": "fh:gem:en:flawless-diamond",
+      "name": "Flawless Diamond",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:imperial-emerald": {
+  "name": "Imperial Emerald",
+  "slug": "imperial-emerald",
+  "data": {
+   "cost": "10,000 GP",
+   "die": "d2",
+   "display": {
+    "imperial": "—",
+    "metric": "1 g"
+   },
+   "name": "Imperial Emerald",
+   "roll": 2,
+   "tier": "Masterwork Gems",
+   "value_gp": 10000,
+   "weight": "—",
+   "weight_g": 1,
+   "weight_kg": 0.001,
+   "weight_lb": 0.0022,
+   "weight_oz": 0.035,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:imperial-emerald": {
+     "name": "Imperial Emerald",
+     "slug": "imperial-emerald",
+     "data": {
+      "extends": "fh:gem:en:imperial-emerald",
+      "name": "Imperial Emerald",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:royal-black-opal": {
+  "name": "Royal Black Opal",
+  "slug": "royal-black-opal",
+  "data": {
+   "cost": "25,000 GP",
+   "die": "d2",
+   "display": {
+    "imperial": "—",
+    "metric": "2 g"
+   },
+   "name": "Royal Black Opal",
+   "roll": 1,
+   "tier": "Royal Gems",
+   "value_gp": 25000,
+   "weight": "—",
+   "weight_g": 2,
+   "weight_kg": 0.002,
+   "weight_lb": 0.0044,
+   "weight_oz": 0.071,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:royal-black-opal": {
+     "name": "Royal Black Opal",
+     "slug": "royal-black-opal",
+     "data": {
+      "extends": "fh:gem:en:royal-black-opal",
+      "name": "Royal Black Opal",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:flawless-star-ruby": {
+  "name": "Flawless Star Ruby",
+  "slug": "flawless-star-ruby",
+  "data": {
+   "cost": "25,000 GP",
+   "die": "d2",
+   "display": {
+    "imperial": "—",
+    "metric": "2 g"
+   },
+   "name": "Flawless Star Ruby",
+   "roll": 2,
+   "tier": "Royal Gems",
+   "value_gp": 25000,
+   "weight": "—",
+   "weight_g": 2,
+   "weight_kg": 0.002,
+   "weight_lb": 0.0044,
+   "weight_oz": 0.071,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:flawless-star-ruby": {
+     "name": "Flawless Star Ruby",
+     "slug": "flawless-star-ruby",
+     "data": {
+      "extends": "fh:gem:en:flawless-star-ruby",
+      "name": "Flawless Star Ruby",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gem:en:emperor-s-ruby": {
+  "name": "Emperor’s Ruby",
+  "slug": "emperor-s-ruby",
+  "data": {
+   "cost": "50,000 GP",
+   "die": null,
+   "display": {
+    "imperial": "—",
+    "metric": "5 g"
+   },
+   "name": "Emperor’s Ruby",
+   "roll": null,
+   "tier": "Sovereign Gems",
+   "value_gp": 50000,
+   "weight": "—",
+   "weight_g": 5,
+   "weight_kg": 0.005,
+   "weight_lb": 0.011,
+   "weight_oz": 0.18,
+   "weight_provenance": "Eric, 2026-09-08"
+  },
+  "de": [
+   "fh-gems-en",
+   "gem"
+  ],
+  "avec": {
+   "fh-gems-en/shelving": {
+    "fh:shelving:en:emperor-s-ruby": {
+     "name": "Emperor’s Ruby",
+     "slug": "emperor-s-ruby",
+     "data": {
+      "extends": "fh:gem:en:emperor-s-ruby",
+      "name": "Emperor’s Ruby",
+      "of_kind": "gem",
+      "shelf": {
+       "aisle": "trade-goods",
+       "provenance": "eric:2026-09-09 — « remplace mes valuables par trade goods, même étagère partout ». 🔧 CORRIGÉ LE 2026-09-23 — CETTE NOTE AFFIRMAIT UNE CHOSE FAUSSE, ET ELLE INVOQUAIT §0.12 DESSUS. Elle disait : « le SRD 5.2 porte 23 marchandises typées TG (Canvas, Cinnamon, Saffron, Silk…), donc le mot est celui du livre et `valuables` était une invention de l'architecte ». ⛔ MESURÉ SUR LE PDF ÉPINGLÉ : aucune table Trade Goods dans 5.2.1. Canvas 0, Cinnamon 0, Saffron 0, Ginger 0, Wheat 0 ; « silk » n'y est qu'en composant de sort et en vêtement noir. Les 23 viennent de la table de 2014, qui vit dans le vault d'Eric — PAS du SRD. ⭐ ET LA SEULE PHRASE DU SRD QUI PORTE CES MOTS LES PORTE TOUS LES DEUX : « In contrast, trade goods and valuables—like gems and art objects—retain their full value in the marketplace. » ⛔ §0.12 NE TRANCHAIT DONC RIEN : les deux mots sont du livre. ⚠️ Et cette phrase range même les gemmes du côté des VALUABLES, pas des trade goods. Le choix de `trade-goods` reste ENTIEREMENT une décision d'Eric du 09/09, et c'est une raison suffisante — mais c'est la SIENNE, pas une conséquence de la loi. ✅ ET LES DEUX SE SÉPARENT DEPUIS LE 2026-09-23 — « sous trade goods tu auras gems, et ce sera une plus grosse catégorie ». Le rayon `trade-goods` porte désormais DEUX étagères : les pierres chez `gems`, les 23 marchandises du livre chez `trade-goods`. ⏳ Le 09/09 disait l'inverse (« même étagère partout ») — c'est la parole la plus récente qui vaut, et elle règle aussi le débord : 77 objets sur une seule étagère devenaient neuf pages d'un écran visé à 35. Remplace `crafting › gems` (déclarée à zéro les 21-22/08) et `valuables › gems` (09/09, retirée).",
+       "shelf": "gems"
+      },
+      "tags": {
+       "provenance": "eric:2026-09-09 — « cet item participe au Soulforging, et peut porter un état associé », puis « un tag associé en SRFH », puis « remplace mes valuables par trade goods ». `trade-goods` dit ce que l'objet EST — une valeur marchande, le mot du livre. C'est du RANGEMENT, donc SRFH : vrai dans les DEUX piles. `soulforging` dit ce à quoi il PARTICIPE, donc l'état qu'il PEUT porter : c'est une règle de Fate's Hand, donc SRFH+. ⛔ Le tag est une APTITUDE du catalogue ; l'ÉTAT vit sur la ligne possédée.",
+       "value": [
+        "trade-goods",
+        "soulforging"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

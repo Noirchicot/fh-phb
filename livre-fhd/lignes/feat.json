@@ -1,0 +1,72 @@
+{
+ "fh:feat:en:auspicious": {
+  "name": "Auspicious",
+  "slug": "auspicious",
+  "data": {
+   "name": "Auspicious",
+   "category": "origin",
+   "description": "+2 to your Destiny Score."
+  },
+  "avec": {
+   "fh-feats-en/feat": {
+    "name": "Auspicious (fh)",
+    "slug": "auspicious",
+    "data": {
+     "name": "Auspicious (fh)",
+     "category": "origin",
+     "destiny": {
+      "bonus": 2
+     },
+     "description": "+2 Destiny · fate leans toward you (replaces Lucky)"
+    }
+   }
+  }
+ },
+ "fh:feat:en:battlefield-tactician": {
+  "name": "Battlefield Tactician",
+  "slug": "battlefield-tactician",
+  "data": {
+   "name": "Battlefield Tactician",
+   "category": "general",
+   "prerequisite": "Level 4+, Charisma 13+",
+   "ability_increase": {
+    "from": [
+     "int",
+     "wis",
+     "cha"
+    ],
+    "amount": 1,
+    "max": 20
+   },
+   "description": "+1 to INT, WIS or CHA. Help, Study, tactical, and Leadership actions take a bonus action instead of an action. Issue Orders: a CHA Leadership order — DC 12, affecting all willing targets within 30 ft. - You affect +1 person per 2 points over the DC (12 = 1, 14 = 2, 16 = 3…). - Affecting more than 1 person costs 1 Destiny Point. Both leader and target must be at least Novice in the directed skill, attack or spell."
+  }
+ },
+ "fh:feat:en:battlefield-master": {
+  "name": "Battlefield Master",
+  "slug": "battlefield-master",
+  "data": {
+   "name": "Battlefield Master",
+   "category": "general",
+   "prerequisite": "Level 4+, Charisma 13+, Battlefield Tactician",
+   "description": "Enables mass Leadership: you lead other leaders rather than rank-and-file allies. Valid sub-leaders are only those who are themselves Battlefield Tacticians or have Expertise in the directed course of action, and you must be able to see each other. The order is a DC 12 Leadership check, affecting one additional group per increment of 2 (12 = 1 group, 14 = 2, 16 = 3…). On a success, each sub-leader gains an edge on the Leadership rolls they apply to their own group, for one minute. Full Leadership mechanics: see the Leadership rules."
+  }
+ },
+ "fh:feat:en:body-forge-adept": {
+  "name": "Body Forge Adept",
+  "slug": "body-forge-adept",
+  "data": {
+   "name": "Body Forge Adept",
+   "category": "general",
+   "prerequisite": "Level 4+",
+   "ability_increase": {
+    "from": [
+     "con",
+     "wis"
+    ],
+    "amount": 1,
+    "max": 20
+   },
+   "description": "+1 Constitution or Wisdom (will) (max 20). You gain a 4th attunement slot that can hold only your Body Forging: your three normal slots stay free. No feat is needed for Body Forging — anyone may bear up to three gems in their flesh, for one normal attunement slot in all.\n\nAttunement at a glance\n\nWithout the feat: slots 1–3 — each may hold a normal magic item, a Soulforged item, or your Body Forging. With the feat: slots 1–3 as above · slot 4 — Body Forging only."
+  }
+ }
+}

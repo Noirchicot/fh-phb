@@ -1,0 +1,142 @@
+{
+ "fh:gear:en:blowgun-needles": {
+  "name": "Blowgun Needles",
+  "slug": "blowgun-needles",
+  "data": {
+   "cost": "5 SP",
+   "name": "Blowgun Needles",
+   "pack": 10,
+   "weight": "0.1 lb.",
+   "cost_provenance": "eric:2026-09-23 — « prends la base pathfinder, met en paquet de 10 », puis « tu achètes un item avec un ×10 marqué dessus ». ⛔ LE NOMBRE EST D'ERIC, PAS UNE TABLE RECOPIÉE : le Pathfinder Reference Document est publié sous OGL 1.0a, et la loi §0.8 refuse « tiers non-CC » exactement comme elle refuse le PHB. La référence a servi à CHOISIR le chiffre, jamais à le FOURNIR — même geste que pour les poids des 54 gemmes et des outils.",
+   "weight_provenance": "eric:2026-09-23 — « prends la base pathfinder, met en paquet de 10 », puis « tu achètes un item avec un ×10 marqué dessus ». ⛔ LE NOMBRE EST D'ERIC, PAS UNE TABLE RECOPIÉE : le Pathfinder Reference Document est publié sous OGL 1.0a, et la loi §0.8 refuse « tiers non-CC » exactement comme elle refuse le PHB. La référence a servi à CHOISIR le chiffre, jamais à le FOURNIR — même geste que pour les poids des 54 gemmes et des outils.",
+   "description": "A bundle of ten. For the blowgun."
+  },
+  "de": [
+   "fh-munitions-en",
+   "gear"
+  ],
+  "avec": {
+   "fh-munitions-en/shelving": {
+    "fh:shelving:en:blowgun-needles": {
+     "name": "Blowgun Needles",
+     "slug": "blowgun-needles",
+     "data": {
+      "extends": "fh:gear:en:blowgun-needles",
+      "name": "Blowgun Needles",
+      "of_kind": "gear",
+      "shelf": {
+       "aisle": "armory",
+       "provenance": "eric:2026-09-23 — « les munitions vont dans Armory / Ranged Weapons », puis « idem pour FH et SRD ». ⭐ LA FUSION EST EN AMONT, PAS ICI : `fh-srd/src/shelving.py` a retiré l'étagère `projectiles` et envoyé sa seule ligne — `Ammunition` — chez `ranged-weapons`, où les cinq munitions de Fate's Hand la rejoignent. ⛔ CETTE COUCHE NE DÉMÉNAGE PLUS RIEN : elle ne fait qu'AJOUTER quatre munitions déjà rangées au bon endroit. Le déménagement par la couche marchait, mais il ne servait QUE la pile Fate's Hand — or Eric avait tranché les deux piles. ⭐ ET LE SLUG A MIGRÉ DEUX FOIS LE 23/09 : `thrown-weapons` → `ranged-weapons`, et le rayon `battlefield` → `armory`. Le tambour n'a aucune table de libellés — il affiche la clef — donc le libellé tranché le 20/09 et la clef disent enfin la même chose.",
+       "shelf": "ranged-weapons"
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gear:en:crossbow-bolts": {
+  "name": "Crossbow Bolts",
+  "slug": "crossbow-bolts",
+  "data": {
+   "cost": "1 GP",
+   "name": "Crossbow Bolts",
+   "pack": 10,
+   "weight": "1 lb.",
+   "cost_provenance": "eric:2026-09-23 — « prends la base pathfinder, met en paquet de 10 », puis « tu achètes un item avec un ×10 marqué dessus ». ⛔ LE NOMBRE EST D'ERIC, PAS UNE TABLE RECOPIÉE : le Pathfinder Reference Document est publié sous OGL 1.0a, et la loi §0.8 refuse « tiers non-CC » exactement comme elle refuse le PHB. La référence a servi à CHOISIR le chiffre, jamais à le FOURNIR — même geste que pour les poids des 54 gemmes et des outils.",
+   "weight_provenance": "eric:2026-09-23 — « prends la base pathfinder, met en paquet de 10 », puis « tu achètes un item avec un ×10 marqué dessus ». ⛔ LE NOMBRE EST D'ERIC, PAS UNE TABLE RECOPIÉE : le Pathfinder Reference Document est publié sous OGL 1.0a, et la loi §0.8 refuse « tiers non-CC » exactement comme elle refuse le PHB. La référence a servi à CHOISIR le chiffre, jamais à le FOURNIR — même geste que pour les poids des 54 gemmes et des outils.",
+   "description": "A bundle of ten. For the three crossbows."
+  },
+  "de": [
+   "fh-munitions-en",
+   "gear"
+  ],
+  "avec": {
+   "fh-munitions-en/shelving": {
+    "fh:shelving:en:crossbow-bolts": {
+     "name": "Crossbow Bolts",
+     "slug": "crossbow-bolts",
+     "data": {
+      "extends": "fh:gear:en:crossbow-bolts",
+      "name": "Crossbow Bolts",
+      "of_kind": "gear",
+      "shelf": {
+       "aisle": "armory",
+       "provenance": "eric:2026-09-23 — « les munitions vont dans Armory / Ranged Weapons », puis « idem pour FH et SRD ». ⭐ LA FUSION EST EN AMONT, PAS ICI : `fh-srd/src/shelving.py` a retiré l'étagère `projectiles` et envoyé sa seule ligne — `Ammunition` — chez `ranged-weapons`, où les cinq munitions de Fate's Hand la rejoignent. ⛔ CETTE COUCHE NE DÉMÉNAGE PLUS RIEN : elle ne fait qu'AJOUTER quatre munitions déjà rangées au bon endroit. Le déménagement par la couche marchait, mais il ne servait QUE la pile Fate's Hand — or Eric avait tranché les deux piles. ⭐ ET LE SLUG A MIGRÉ DEUX FOIS LE 23/09 : `thrown-weapons` → `ranged-weapons`, et le rayon `battlefield` → `armory`. Le tambour n'a aucune table de libellés — il affiche la clef — donc le libellé tranché le 20/09 et la clef disent enfin la même chose.",
+       "shelf": "ranged-weapons"
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gear:en:firearm-bullets": {
+  "name": "Firearm Bullets",
+  "slug": "firearm-bullets",
+  "data": {
+   "cost": "10 GP",
+   "name": "Firearm Bullets",
+   "pack": 10,
+   "weight": "0.2 lb.",
+   "cost_provenance": "eric:2026-09-23 — « prends la base pathfinder, met en paquet de 10 », puis « tu achètes un item avec un ×10 marqué dessus ». ⛔ LE NOMBRE EST D'ERIC, PAS UNE TABLE RECOPIÉE : le Pathfinder Reference Document est publié sous OGL 1.0a, et la loi §0.8 refuse « tiers non-CC » exactement comme elle refuse le PHB. La référence a servi à CHOISIR le chiffre, jamais à le FOURNIR — même geste que pour les poids des 54 gemmes et des outils.",
+   "weight_provenance": "eric:2026-09-23 — « prends la base pathfinder, met en paquet de 10 », puis « tu achètes un item avec un ×10 marqué dessus ». ⛔ LE NOMBRE EST D'ERIC, PAS UNE TABLE RECOPIÉE : le Pathfinder Reference Document est publié sous OGL 1.0a, et la loi §0.8 refuse « tiers non-CC » exactement comme elle refuse le PHB. La référence a servi à CHOISIR le chiffre, jamais à le FOURNIR — même geste que pour les poids des 54 gemmes et des outils.",
+   "description": "A bundle of ten. For the musket and the pistol."
+  },
+  "de": [
+   "fh-munitions-en",
+   "gear"
+  ],
+  "avec": {
+   "fh-munitions-en/shelving": {
+    "fh:shelving:en:firearm-bullets": {
+     "name": "Firearm Bullets",
+     "slug": "firearm-bullets",
+     "data": {
+      "extends": "fh:gear:en:firearm-bullets",
+      "name": "Firearm Bullets",
+      "of_kind": "gear",
+      "shelf": {
+       "aisle": "armory",
+       "provenance": "eric:2026-09-23 — « les munitions vont dans Armory / Ranged Weapons », puis « idem pour FH et SRD ». ⭐ LA FUSION EST EN AMONT, PAS ICI : `fh-srd/src/shelving.py` a retiré l'étagère `projectiles` et envoyé sa seule ligne — `Ammunition` — chez `ranged-weapons`, où les cinq munitions de Fate's Hand la rejoignent. ⛔ CETTE COUCHE NE DÉMÉNAGE PLUS RIEN : elle ne fait qu'AJOUTER quatre munitions déjà rangées au bon endroit. Le déménagement par la couche marchait, mais il ne servait QUE la pile Fate's Hand — or Eric avait tranché les deux piles. ⭐ ET LE SLUG A MIGRÉ DEUX FOIS LE 23/09 : `thrown-weapons` → `ranged-weapons`, et le rayon `battlefield` → `armory`. Le tambour n'a aucune table de libellés — il affiche la clef — donc le libellé tranché le 20/09 et la clef disent enfin la même chose.",
+       "shelf": "ranged-weapons"
+      }
+     }
+    }
+   }
+  }
+ },
+ "fh:gear:en:sling-bullets": {
+  "name": "Sling Bullets",
+  "slug": "sling-bullets",
+  "data": {
+   "cost": "1 SP",
+   "name": "Sling Bullets",
+   "pack": 10,
+   "weight": "5 lb.",
+   "cost_provenance": "eric:2026-09-23 — « prends la base pathfinder, met en paquet de 10 », puis « tu achètes un item avec un ×10 marqué dessus ». ⛔ LE NOMBRE EST D'ERIC, PAS UNE TABLE RECOPIÉE : le Pathfinder Reference Document est publié sous OGL 1.0a, et la loi §0.8 refuse « tiers non-CC » exactement comme elle refuse le PHB. La référence a servi à CHOISIR le chiffre, jamais à le FOURNIR — même geste que pour les poids des 54 gemmes et des outils.",
+   "weight_provenance": "eric:2026-09-23 — « prends la base pathfinder, met en paquet de 10 », puis « tu achètes un item avec un ×10 marqué dessus ». ⛔ LE NOMBRE EST D'ERIC, PAS UNE TABLE RECOPIÉE : le Pathfinder Reference Document est publié sous OGL 1.0a, et la loi §0.8 refuse « tiers non-CC » exactement comme elle refuse le PHB. La référence a servi à CHOISIR le chiffre, jamais à le FOURNIR — même geste que pour les poids des 54 gemmes et des outils.",
+   "description": "A bundle of ten. For the sling."
+  },
+  "de": [
+   "fh-munitions-en",
+   "gear"
+  ],
+  "avec": {
+   "fh-munitions-en/shelving": {
+    "fh:shelving:en:sling-bullets": {
+     "name": "Sling Bullets",
+     "slug": "sling-bullets",
+     "data": {
+      "extends": "fh:gear:en:sling-bullets",
+      "name": "Sling Bullets",
+      "of_kind": "gear",
+      "shelf": {
+       "aisle": "armory",
+       "provenance": "eric:2026-09-23 — « les munitions vont dans Armory / Ranged Weapons », puis « idem pour FH et SRD ». ⭐ LA FUSION EST EN AMONT, PAS ICI : `fh-srd/src/shelving.py` a retiré l'étagère `projectiles` et envoyé sa seule ligne — `Ammunition` — chez `ranged-weapons`, où les cinq munitions de Fate's Hand la rejoignent. ⛔ CETTE COUCHE NE DÉMÉNAGE PLUS RIEN : elle ne fait qu'AJOUTER quatre munitions déjà rangées au bon endroit. Le déménagement par la couche marchait, mais il ne servait QUE la pile Fate's Hand — or Eric avait tranché les deux piles. ⭐ ET LE SLUG A MIGRÉ DEUX FOIS LE 23/09 : `thrown-weapons` → `ranged-weapons`, et le rayon `battlefield` → `armory`. Le tambour n'a aucune table de libellés — il affiche la clef — donc le libellé tranché le 20/09 et la clef disent enfin la même chose.",
+       "shelf": "ranged-weapons"
+      }
+     }
+    }
+   }
+  }
+ }
+}

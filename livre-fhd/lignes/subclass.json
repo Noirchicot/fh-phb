@@ -1,0 +1,315 @@
+{
+ "fh:subclass:en:moonkeeper": {
+  "name": "Moonkeeper",
+  "slug": "moonkeeper",
+  "data": {
+   "name": "Moonkeeper",
+   "level": 3,
+   "class_id": "srd:class:en:sorcerer",
+   "class_keys": [
+    "Sorcerer"
+   ],
+   "features": [
+    {
+     "level": 3,
+     "name": "Lunar Embodiment",
+     "text": "At 3rd level, choose one of the lunar embodiments:\n\nAulmyria (visible side of Telva). Gold. Abjuration. Lunar-connection spells drawn from the Cleric/Wizard lists\n\nUr-Nozgul (far side of Telva). Grey. Illusion / Enchantment. Larger spell pool (2 schools)\n\nForgon. Red. Evocation. +1 per damage die on evocation spells\n\nTrien. Green. Transmutation / Conjuration. Larger spell pool (2 schools)\n\nOno. Blue. Divination. PB ×2 when calculating your Destiny Score\n\nCerkato. Black. Necromancy. Undead ×2 when casting Create Undead, Raise Undead"
+    },
+    {
+     "level": 3,
+     "name": "Lunar spells",
+     "text": "As you gain levels, the spells associated with your chosen moon are considered known in addition to your regular sorcerer spells. They are always prepared and count as Sorcerer spells. Once per long rest you may cast a lunar spell without expending a spell slot.\n\nAulmyria. Abjuration. Shield. Aid. Dispel Magic. Banishment. Dispel Evil and Good\n\nUr-Nozgul. Enchantment. Bane. Crown of Madness. Enemies Abound. Charm Monster. Dominate Person\n\nUr-Nozgul. Illusion. Disguise Self. Mirror Image. Major Image. Greater Invisibility. Dream\n\nForgon. Evocation. Faerie Fire. Scorching Ray. Fireball. Wall of Fire. Cone of Cold\n\nTrien. Transmutation. Feather Fall. Levitate. Slow. Polymorph. Passwall\n\nTrien. Conjuration. Fog Cloud. Web. Stinking Cloud. Dimension Door. Far Step\n\nOno. Divination. Identify. See Invisibility. Clairvoyance. Arcane Eye. Rary's Telepathic Bond\n\nCerkato. Necromancy. False Life. Ray of Enfeeblement. Speak with Dead. Blight. Enervation"
+    },
+    {
+     "level": 3,
+     "name": "The sky is the limit",
+     "text": "Every day, roll 1d10 for each moon (Telva, Trien, Forgon, Ono, Cerkato) to populate the sky:\n\n1–2. absent. You lose direct access to its schools. Casting may still be attempted: Arcana DC 10 + spell level; a failed casting does not expend the spell slot.\n\n3–9. present. You have access to all the moon's spell schools.\n\n10. dominant. Sorcery Point costs tied to that moon are reduced by 1."
+    },
+    {
+     "level": 6,
+     "name": "Lunar Shift",
+     "text": "Provided the moon is present in the sky, as a Bonus Action, spend 1 Sorcery Point to change your lunar embodiment for 1 minute. You gain the new moon's bonus spells and schools, but not its boon. Once per long rest."
+    },
+    {
+     "level": 6,
+     "name": "Lunar Connection I",
+     "text": "With X = your proficiency bonus, you may exchange up to X spells, choosing from your lunar school within the Wizard's spell list. These are not lunar spells (they cannot be cast without a spell slot). You can make this exchange once per long rest."
+    },
+    {
+     "level": 14,
+     "name": "Lunar Ascendance",
+     "text": "Bonus Action. Each moon's effect has its own frequency (listed below). Once expended, you may use it again early by spending 5 Sorcery Points:\n\nAulmyria. 30-ft bright light. Enemies save or are blinded; one ally regains 3d8 HP. Once per long rest.\n\nUr-Nozgul. When casting an enchantment, target a second creature for free. Once per long rest.\n\nForgon. Use Sculpt Spell on all Evocation spells. Once per long rest.\n\nTrien. Gain 40 ft land speed and 60 ft flying speed (hover) for 1 minute. Once per short rest.\n\nOno. Cast True Seeing without a spell slot. Once per long rest.\n\nCerkato. Turn and sear Undead as a cleric of your level. Once per long rest."
+    },
+    {
+     "level": 14,
+     "name": "Lunar Connection II",
+     "text": "With X = your proficiency bonus, you may exchange up to X additional spells, choosing from your lunar school within the Wizard's spell list. Once per long rest, as for Lunar Connection I."
+    },
+    {
+     "level": 14,
+     "name": "Lunar Shift improvement",
+     "text": "You can now use Lunar Shift once per short rest."
+    },
+    {
+     "level": 18,
+     "name": "Lunar Harmony",
+     "text": "Once per long rest, as a Bonus Action, enter Lunar Harmony for 1 minute:\n\nGain all five moons' embodiments, excluding boons and ascendancies. You may cast one spell from each moon without using a spell slot. Metamagic costs −1."
+    }
+   ],
+   "spells_always_prepared": {
+    "Aulmyria": {
+     "3": [
+      "Shield",
+      "Aid"
+     ],
+     "5": [
+      "Dispel Magic"
+     ],
+     "7": [
+      "Banishment"
+     ],
+     "9": [
+      "Dispel Evil and Good"
+     ]
+    },
+    "Ur-Nozgul": {
+     "3": [
+      "Bane",
+      "Crown of Madness",
+      "Disguise Self",
+      "Mirror Image"
+     ],
+     "5": [
+      "Enemies Abound",
+      "Major Image"
+     ],
+     "7": [
+      "Charm Monster",
+      "Greater Invisibility"
+     ],
+     "9": [
+      "Dominate Person",
+      "Dream"
+     ]
+    },
+    "Forgon": {
+     "3": [
+      "Faerie Fire",
+      "Scorching Ray"
+     ],
+     "5": [
+      "Fireball"
+     ],
+     "7": [
+      "Wall of Fire"
+     ],
+     "9": [
+      "Cone of Cold"
+     ]
+    },
+    "Trien": {
+     "3": [
+      "Feather Fall",
+      "Levitate",
+      "Fog Cloud",
+      "Web"
+     ],
+     "5": [
+      "Slow",
+      "Stinking Cloud"
+     ],
+     "7": [
+      "Polymorph",
+      "Dimension Door"
+     ],
+     "9": [
+      "Passwall",
+      "Far Step"
+     ]
+    },
+    "Ono": {
+     "3": [
+      "Identify",
+      "See Invisibility"
+     ],
+     "5": [
+      "Clairvoyance"
+     ],
+     "7": [
+      "Arcane Eye"
+     ],
+     "9": [
+      "Telepathic Bond"
+     ]
+    },
+    "Cerkato": {
+     "3": [
+      "False Life",
+      "Ray of Enfeeblement"
+     ],
+     "5": [
+      "Speak with Dead"
+     ],
+     "7": [
+      "Blight"
+     ],
+     "9": [
+      "Enervation"
+     ]
+    }
+   }
+  }
+ },
+ "fh:subclass:en:college-of-banners": {
+  "name": "College of Banners",
+  "slug": "college-of-banners",
+  "data": {
+   "name": "College of Banners",
+   "level": 3,
+   "class_id": "srd:class:en:bard",
+   "class_keys": [
+    "Bard"
+   ],
+   "features": [
+    {
+     "level": 3,
+     "name": "Tactical Precision",
+     "text": "When you issue an order through Leadership on your turn — a Utilize action, or a Bonus Action if you have the Battlefield Tactician feat or Expertise in the directed course of action — you may grant a Bardic Inspiration die to a number of allies up to your proficiency bonus: one die each, to different allies, and each of them must be a target of that order.\n\nEach die granted spends one use of Bardic Inspiration — your ordinary reserve, a number of uses equal to your Charisma modifier (minimum of once), all regained when you finish a Long Rest.\n\nTwo different limits, and they never compete: your proficiency bonus says how many people one order can reach; your Charisma modifier says how many dice you own to hand out.\n\nThe order itself follows the ordinary Leadership rules: DC 12, all targets within a 30-ft radius, one further target per 2 points over the DC. The Destiny is always paid: one Point from two targets upward, and it stays one — the cost never grows with the number of allies you reach."
+    },
+    {
+     "level": 3,
+     "name": "Eagle's Eye",
+     "text": "Reaction, once per round. When a creature you can see makes an attack against an ally, you may spend one use of Bardic Inspiration and hand its die to a second ally within melee reach of that creature. That ally may immediately make one melee attack against the attacker — and if they have already spent their reaction this round, you give it back to them so they can.\n\n[!warning] One reaction given back, per ally, per round A bard of the Banners returns a spent reaction; they never hand out a second one. Whichever feature does it — Eagle's Eye or Steady Voice — an ally gets their reaction back once per round, and so acts at most twice on other people's turns. Nobody ever holds three reactions in a round."
+    },
+    {
+     "level": 3,
+     "name": "Brothers in Arms",
+     "text": "You gain proficiency with medium armour, shields and martial weapons, and Weapon Mastery with one kind of weapon. As with every mastery, you may change which kind when you finish a Long Rest."
+    },
+    {
+     "level": 6,
+     "name": "Extra Attack",
+     "text": "You can attack twice, instead of once, whenever you take the Attack action on your turn."
+    },
+    {
+     "level": 6,
+     "name": "Drilled in Steel",
+     "text": "You gain proficiency with heavy armour, and Weapon Mastery with a second kind of weapon."
+    },
+    {
+     "level": 6,
+     "name": "Opening Word",
+     "text": "On the first round of every combat, each ally within 30 ft who can see or hear you gains an edge on their first attack roll of that round. It costs you nothing — no action, no die, no Destiny Point.\n\nRemember the ladder (edges): one edge is +2, two are Advantage, and an edge on a roll that already has Advantage adds +2. Advantage + 2 is the ceiling."
+    },
+    {
+     "level": 14,
+     "name": "Master of Three",
+     "text": "You gain Weapon Mastery with a third kind of weapon."
+    },
+    {
+     "level": 14,
+     "name": "Steady Voice",
+     "text": "When you issue a Leadership order on your turn, each affected ally who has already spent their reaction gets it back, to carry out that order and nothing else. As above: once per round, per ally, and only a reaction already spent."
+    }
+   ]
+  }
+ },
+ "fh:subclass:en:silent-blade": {
+  "name": "Silent Blade",
+  "slug": "silent-blade",
+  "data": {
+   "name": "Silent Blade",
+   "level": 3,
+   "class_id": "srd:class:en:rogue",
+   "class_keys": [
+    "Rogue"
+   ],
+   "features": [
+    {
+     "level": 3,
+     "name": "The Garrot",
+     "text": "You gain the Garrot training for free. Everyone else buys it for 1 free point and waits for level 4; you have it at 3, because a class feature does not answer to the level-4 gate. What the garrot does — no damage, only exhaustion, and a hold that is harder to break — is in Battlefield Rules."
+    },
+    {
+     "level": 3,
+     "name": "Dexterous Hold",
+     "text": "You grapple with Dexterity instead of Strength, and the DC to escape your grapple is 8 + your Dexterity modifier + your proficiency bonus. Your hands are quick before they are strong, and nothing about holding a person still says otherwise."
+    },
+    {
+     "level": 3,
+     "name": "First Blood",
+     "text": "During the first round of combat, against a creature that is surprised and that you act before in the initiative order, your first hit is a critical hit.\n\nOne hit, not the round. The base rule already gave you Advantage there (Surprise); this makes the first blow that lands count for double — and, from level 9, for triple."
+    },
+    {
+     "level": 3,
+     "name": "Precision Cut",
+     "text": "While you grapple a creature with one hand and hold a dagger in the other, you may attack that creature with the dagger as a Bonus Action, and that attack has Advantage. The Advantage lasts as long as the grapple does — let go, and it is an ordinary attack again."
+    },
+    {
+     "level": 9,
+     "name": "Deep Cut",
+     "text": "When a Sneak Attack of yours is a critical hit, roll its damage dice three times instead of twice."
+    },
+    {
+     "level": 9,
+     "name": "Shadow of Death",
+     "text": "When you kill a creature and get out of sight in the same round, you gain an edge on the check to hide."
+    },
+    {
+     "level": 13,
+     "name": "Wider Opening",
+     "text": "Your critical range on Sneak Attacks improves by 1 again. With Sneak Critical at rogue level 2 you were already critting on a 19; from here a Sneak Attack crits on 18–20."
+    },
+    {
+     "level": 13,
+     "name": "Tie and Cut",
+     "text": "You may use the garrot while performing Precision Cut — the hand that holds the wire counts as the hand that holds them. Strangle and cut in the same round."
+    },
+    {
+     "level": 17,
+     "name": "One Shot",
+     "text": "When you land a critical hit on a creature that is below its hit point maximum and currently has fewer than 100 hit points, the creature dies.\n\nNo damage is rolled for it, and no saving throw is offered. The two conditions are the whole rule: somebody else had to open the wound, and the thing has to be small enough to end. A creature at full health is not a target — it is a fight — and a creature still holding a hundred points is not one either."
+    }
+   ]
+  }
+ },
+ "fh:subclass:en:spell-rigger": {
+  "name": "Spell Rigger",
+  "slug": "spell-rigger",
+  "data": {
+   "name": "Spell Rigger",
+   "level": 3,
+   "class_id": "srd:class:en:rogue",
+   "class_keys": [
+    "Rogue"
+   ],
+   "features": [
+    {
+     "level": 3,
+     "name": "Spellcasting",
+     "text": "You have scribed a spellbook, and you cast from it.\n\nSpellcasting ability. Intelligence is your spellcasting ability for these spells.\n\nSpellcasting focus. You can use an Arcane Focus as a spellcasting focus for them.\n\nYour spellbook. You learn new spells from the Wizard spell list as you gain levels, as the table below shows. Any spell beyond those has to be found and scribed — a Spell Rigger does not research spells, they acquire them.\n\nCantrips. You know three cantrips when you take this subclass. Whenever you gain a Rogue level, you can replace one of them with another Wizard cantrip.\n\nPreparing. You prepare a number of spells per day from your spellbook, in any combination of the levels you have access to, and you can only cast what you have prepared.\n\nSlots. You have a number of spell slots per day equal to your proficiency bonus — two when you take this subclass — and you regain them on a Long Rest.\n\nCasting past your slots. When your slots are spent, you may cast anyway. Make an Arcana check against DC 12 + the spell's level. On a success, spend 1 Destiny Point and the spell resolves. On a failure, the spell is lost along with the action that cast it, and no Point is spent.\n\n3–4. 1. 3. 3. 3\n\n5–6. 1–2. 4. 4. 4\n\n7–8. 1–3. 5. 4. 5\n\n9–10. 1–4. 6. 5. 6\n\n11–12. 1–5. 7. 5. 7\n\n13–14. 1–5. 8. 5. 8\n\n15–16. 1–5. 9. 5. 9\n\n17–18. 1–5. 10. 5. 10\n\n19–20. 1–5. 11. 5. 11\n\nFifth level is the ceiling: what a Spell Rigger steals, they steal from the shelves a working wizard leaves unlocked."
+    },
+    {
+     "level": 3,
+     "name": "Arcane Sneak Attack",
+     "text": "A spell that requires an attack roll counts as an attack for your Sneak Attack — the finesse or ranged weapon it normally asks for is not required. Everything else about Sneak Attack is unchanged: once per turn, and you need Advantage or an ally beside the target.\n\nAnd your Sneak Critical applies to it, since it widens the critical range of the Sneak Attack itself and not of the weapon."
+    },
+    {
+     "level": 9,
+     "name": "Quiet Casting",
+     "text": "As a Bonus Action, make a Stealth check to conceal either the sound or the movement of your spellcasting — the verbal component or the somatic one, your choice, not both."
+    },
+    {
+     "level": 9,
+     "name": "Deep Resonance",
+     "text": "Your Vibration pool{ .fh-lien title=\"Your room for Vibrations. It equals your Destiny Score: the VP of all the Vibrations you store together cannot go above it.\" } grows by 1: the VP of the Vibrations you store may add up to your Destiny Score plus 1.\n\nSee The Destiny System §7 for storing and casting Vibrations."
+    },
+    {
+     "level": 17,
+     "name": "Catch the Spell",
+     "text": "When a spell targets you and you succeed on the saving throw, you may use your Reaction to store that spell as an Arcane Vibration instead of letting it pass.\n\nIt is stored under the ordinary rules, and they are the whole limit — no other applies:\n\nIts VP is the spell's level, one step up the ladder — a 1st-level spell is VP 2, a 3rd-level spell VP 4, a 5th-level spell VP 6, exactly as the Vibration tables read (The Destiny System §7).\n\nYour Arcane Potency has to reach that VP, or the spell passes through you as it would through anyone else.\n\nYour Vibration pool still applies: if the VP will not fit, there is nowhere to put it. (With Deep Resonance your pool is 1 larger.)\n\nSo catching costs no action beyond the Reaction and no Point — but a Spell Rigger who has caught nothing is a Spell Rigger with room, and one who is full has to spend before they can catch again."
+    }
+   ]
+  }
+ }
+}
