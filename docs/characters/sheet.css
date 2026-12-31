@@ -441,3 +441,7 @@ h1{font:700 27px/1 var(--titre);letter-spacing:.015em;white-space:nowrap}
 
 /* le titre d'un groupe de capacités ouvre sa carte : la classe, la sous-classe, l'espèce */
 .h-carte{position:relative;font:inherit;color:inherit;letter-spacing:inherit}.h-carte::before{content:"";position:absolute;inset:-13px -18px -11px -8px}
+/* Eric, 31/12 : toucher un score montre comment il est fait ; la pastille reste la même, sa zone de toucher s'étend sous elle */
+button.sc{pointer-events:auto;border:0;margin:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button.sc::after{content:"";position:absolute;inset:0 -10px -12px}
+button.sc:focus-visible{outline:2px solid var(--or,currentColor);outline-offset:2px}

@@ -178,6 +178,14 @@ export function attaqueDe(f, o) {
     notes, rules: [...a.p, ...(loin ? ["Range"] : []), a.m].filter((r, i, l) => TRAITS[r] && l.indexOf(r) === i), ...(sait ? {} : { sans: 1 }) };
 }
 
+/** Ce que les objets portés changent aux caractéristiques, objet par objet et dans l'ordre où `vivant` les compte (Eric, 31/12 : le
+    détail d'un score). @returns {{i:number, nom:string, plus:number, fixe?:number}[]} */
+export function caracsPortees(base, boites) {
+  const abil = base.abil.slice(), l = [];
+  for (const o of portes(boites)) { const x = fait(o), m = x.magie?.abil; if (m && agit(o, x) && abil[m[0]] < m[1]) { l.push({ i: m[0], nom: o.nom, plus: m[1] - abil[m[0]], fixe: m[1] }); abil[m[0]] = m[1]; } }
+  for (const o of portes(boites)) { const e = ailleurs(o); if (e?.car && abil[e.car[0]] < e.car[2]) { const a = Math.min(e.car[2], abil[e.car[0]] + e.car[1]); l.push({ i: e.car[0], nom: o.nom, plus: a - abil[e.car[0]] }); abil[e.car[0]] = a; } }
+  return l;
+}
 /** Le personnage tel qu'il est équipé maintenant.
     @param {object} base le bloc `fiche` du document @param {object} boites ce qu'il porte, emplacement par emplacement */
 export function vivant(base, boites) {

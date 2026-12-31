@@ -16,6 +16,7 @@ import { pontDeCreation } from "./creation-pont.js";
 import { N, joue, jourDe } from "./regles-jeu.js";
 import { voyant } from "./voyant.js";
 import { aRejouer, classesDites, especeDite, lisJournal } from "./journal.js";
+import { detailDesCaracs } from "./caracs-detail.js";
 import SORTS from "./sorts.js";
 import SORTS_FH from "./sorts-fh.js";
 import { APP } from "./volet.js";
@@ -203,12 +204,15 @@ async function montrer(s) {
   const m = aRejouer(s.build) ? await (await import("./rejoue.js")).ficheMontee(s.build, base, porte, gardees || s.play?.S?.livres) : { fiche: base, prets: [] };
   const vraie = vu?.lines?.length ? (await import("./monte.js")).avecLeLivre(m.fiche, vu.lines) : m.fiche;
   await bibliotheque(vraie); fiche.start({ ...s.build, fiche: vraie, depart: base, prets: m.prets }, s.play); demarree = true;
-  ouverte = { id: s.id, name: s.name, doc: s.build, brev: s.buildRevision, rev: s.playRevision, texte: null, local: s.local, base, fiche: m.fiche };
+  ouverte = { id: s.id, name: s.name, doc: s.build, brev: s.buildRevision, rev: s.playRevision, texte: null, local: s.local, base, fiche: m.fiche, hausses: m.hausses || [] };
   ouverte.texte = JSON.stringify(fiche.etat()); if (m.livres || gardees) S.livres = m.livres || gardees;
   $("persos-mot").textContent = vu?.role === "dm" ? "The table" : "Characters"; $("persos").setAttribute("aria-label", vu?.role === "dm" ? "The table: every character, campaign and player" : "My characters");
   document.documentElement.classList.remove("seuil"); close(); scrollTo(0, 0); garde("Saved"); dispatchEvent(new Event("fh-ouverte"));
 }
 let demarree = false;
+/** Eric, 31/12 : le détail d'un score, « consultable dans la fiche » : ses jets, son Inheritance, ses dons, ce qui l'a changé, son total.
+    `boites` : ce qu'il porte maintenant. Sans personnage ouvert par ici (un exemple), rien. */
+export const detailDuScore = (i, boites) => (ouverte ? detailDesCaracs({ doc: ouverte.doc, depart: ouverte.base, fiche: ouverte.fiche, hausses: ouverte.hausses, boites })[i] : null);
 /* sans classe ni scores, il n'y a pas de fiche à montrer : on ramène là où il s'est arrêté */
 function pasFinie(doc) {
   if (dehorsEncore()) accueil(); const mj = vu?.role === "dm";

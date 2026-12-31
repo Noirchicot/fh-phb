@@ -82,21 +82,29 @@ function lignes() {
   if (cree?.vue?.fonds.length) l("feats", { id: "background", lab: "Origin", val: cree.vue.fond?.nom || "Background", sub: cree.vue.fond ? "Background: touch to change" : "Background: left open at creation", todo: cree.vue.fond || cree.dus.has("background") ? "" : "To choose" });
   const heritage = (cree?.vue?.lignes || []).filter((c) => c.racine === "background"), dOrigine = new Set((cree?.vue?.lignes || []).filter((c) => /originFeat\[\d+\]$/.test(c.path)).flatMap((c) => c.pris.map(nomCree)));
   for (const c of heritage) l("feats", { ...ligneDeCreation(c), lab: "Origin" });
-  for (const d of v.dons) if ((d.base && !dOrigine.has(d.nom)) || d.k !== undefined) l("feats", { id: `don-${d.nom}`, lab: d.base ? "Sheet" : "Added", val: d.nom, sub: d.sous || "", don: d });
+  /* Eric, 31/12 : « Add a feat (en plus de ceux autorisés) -> cheat and tweaks. Idem pour le bonus carac. S'ils sont justifiés et validés
+     par le DM, ils iront dans inheritance & evolutions » ; « Idem pour les éveils […] mais aussi dans Destiny » ; « je veux juste une
+     trace ». Ce qui est ajouté hors des règles compte tout de suite ; sa ligne est dans Tweaks & Cheats tant que le DM ne l'a pas validée. */
+  for (const d of v.dons) if ((d.base && !dOrigine.has(d.nom)) || d.k !== undefined) l(d.k !== undefined && !d.dm ? "tweaks" : "feats", { id: `don-${d.nom}`, lab: d.base ? "Sheet" : d.dm ? "Added" : "Feat", val: d.nom, sub: d.k !== undefined ? [d.sous || d.cause, d.dm ? ditValide(d) : d.on || "Added outside the levels"].filter(Boolean).join(" · ") : d.sous || "", don: d });
   for (const d of v.retires) l("feats", { id: `retire-${d.k}`, lab: "Removed", val: d.nom, sub: "Taken off the sheet here", retire: d });
   if (hors?.quoi === "don") l("feats", { id: "add-feat", lab: "New", val: hors.etapes[0]?.pris[0] || "A feat to choose", sub: hors.note, todo: hors.pret ? "" : "Still to choose", hors });
   else l("feats", { id: "add-feat", val: "Add a feat", sub: "Outside the levels: a gift, a boon, a reward", plus: true });
   if (!S.skills.length) l("skills", { id: "skills", val: "On the sheet", sub: v.vers ? "Skill points come with a level" : "", sans: true });
   const alias = {}, resume = mg ? lignesDeSorts(mg, h, (r) => l("spells", r), alias) : "";
-  l("abilities", { id: "abilities", six: v.caracs.map((c) => [c.clef, c.score]), val: v.caracs.map((c) => `${c.clef} ${c.score}`).join(" · "), sub: "" });
+  l("abilities", { id: "abilities", six: v.detail.map((d) => [d.clef, d.total]), val: v.detail.map((d) => `${d.clef} ${d.total}`).join(" · "), sub: "" });   // le total final, avec ce qu'il porte
   if (v.destin) l("destiny", { id: "destiny", val: v.destin.nom || "No card", sub: `${pluriel(v.destin.eveils, "Arcane Awakening")} · Destiny Score ${v.destin.ici.score}`, todo: "" });
   /* Eric, 31/12 : « Autorise le retirage de dés. Mais enregistre qu'il y a eu un cheat dans une section tweaks & cheats ». Ce qui a été
      refait hors des règles se relit ici : un dé repris, les scores de la création refaits, la première classe changée, un score changé. */
   const jour = (t) => String(t.on || "").slice(0, 10), six = (l) => (l || []).map((x, i) => `${Object.values(ABR)[i]} ${x ?? "–"}`).join(" ");
   M.retouches().forEach((t, i) => l("tweaks", { id: `tw-${i}`, sans: true, ...(t.k === "hp" ? { val: `Level ${t.n} Hit Points: ${t.by === "fixed" ? "the die left for the fixed value" : t.by === "hand" ? "the die replaced by a given value" : "the die rolled again"}`, sub: `d${t.d}: ${t.was}, then ${t.by === "fixed" ? "the fixed value" : t.now} · ${jour(t)}` }
     : t.k === "abil" ? { val: "Ability scores of creation set again", sub: [METHODES_CREE[t.how] || "", `${six(t.was)}, then ${six(t.now)}`, jour(t)].filter(Boolean).join(" · ") }
-    : t.k === "class" ? { val: "First class changed", sub: `${t.was || "None"}, then ${t.now} · ${jour(t)}` } : { val: "Something was changed", sub: jour(t) }) }));
-  for (const c of v.caracs) for (const x of c.evenements) l("tweaks", { id: `tw-ev-${x.k}`, sans: true, val: `${c.nom} ${sg(x.plus)}`, sub: [x.note, x.n ? `At level ${x.n}` : ""].filter(Boolean).join(" · ") });
+    : t.k === "class" ? { val: "First class changed", sub: `${t.was || "None"}, then ${t.now} · ${jour(t)}` }
+    : t.k === "awak" ? { val: "Arcane Awakenings count changed", sub: `${t.was}, then ${t.now} · ${jour(t)}` } : { val: "Something was changed", sub: jour(t) }) }));
+  for (const c of v.caracs) for (const x of c.evenements) l(x.dm ? "feats" : "tweaks", { id: `ev-${x.k}`, lab: x.dm ? "Bonus" : "Score", val: `${c.nom} ${sg(x.plus)}`, sub: [x.note, x.dm ? ditValide(x) : x.on || (x.n ? `At level ${x.n}` : "")].filter(Boolean).join(" · "), ev: { ...x, titre: `${c.nom} ${sg(x.plus)}` } });
+  for (const a of v.destin?.ajoutes || []) { const ev = { ...a, titre: "Arcane Awakening" };
+    l(a.dm ? "feats" : "tweaks", { id: `ev-${a.k}`, lab: "Destiny", val: "Arcane Awakening", sub: [a.note, a.dm ? ditValide(a) : a.on].filter(Boolean).join(" · "), ev });
+    if (a.dm) l("destiny", { id: `evd-${a.k}`, lab: "Awakening", val: a.note || "Arcane Awakening", sub: ditValide(a), ev }); }
+  if (v.destin?.autres) l("tweaks", { id: "tw-awak", sans: true, val: `Arcane Awakenings: ${sg(v.destin.autres)} on the count of the start`, sub: "Changed here before causes were kept" });
   const T = [["Identity", "identity"], ["Species", "species"], ["Classes & Subclasses", "class", `Level ${v.lvl}`], ["Feats & Inheritance", "feats"], ["Skills", "skills"], ["Spells", "spells"], ["Abilities", "abilities"], ["Hit Points", "pv"], ["Destiny", "destiny"], ["Tweaks & Cheats", "tweaks"]];
   if (resume) S.spells = [...S.spells.filter((r) => r.m || r.rt), ...S.spells.filter((r) => !r.m && !r.rt)];   // les choix d'un niveau qui ne sont ni tours ni sorts (une école, un arcane) viennent après
   const par = Object.fromEntries(Object.values(S).flat().map((r) => [r.id, r])); for (const [a, id] of Object.entries(alias)) par[a] ||= par[id];
@@ -132,6 +140,10 @@ function option({ k, nom, src, lignes: ls = [], non, pris, ferme, dire: mot, on,
 const pas = (k, texte, moins, plus, nom) => el("span", { cls: "pas-a-pas", role: "group", "aria-label": nom },
   bouton("tch", `${k}|-1`, moins, { disabled: !moins, "aria-label": "Less" }, "−"), el("b", {}, texte), bouton("tch", `${k}|1`, plus, { disabled: !plus, "aria-label": "More" }, "+"));
 const note = (...t) => el("p", { cls: "vg-note" }, ...t);
+/* Eric, 31/12 : ajouté hors des règles, cela compte tout de suite et se relit dans Tweaks & Cheats ; validé par le DM, cela passe dans l'Inheritance */
+const ditValide = (x) => `Validated by the DM${x.dm ? ` · ${x.dm}` : ""}`;
+const attendLeDm = (x) => (x.dm ? `${ditValide(x)}: it is part of the character.` : P.mj ? "Added outside the rules: it counts already. Validate it once it is justified, and it moves to Feats & Inheritance." : "Added outside the rules: it counts already, and it stays noted under Tweaks & Cheats until the DM validates it.");
+const optionDm = (x) => (P.mj ? el("li", {}, option({ k: "dm|va", nom: x.dm ? "Take the validation back" : "Validate as the DM", lignes: [x.dm ? "It goes back under Tweaks & Cheats" : "It moves to Feats & Inheritance"], on: () => geste({ quoi: "valide", k: x.k, oui: !x.dm }) })) : null);
 const titre = (t, sous) => el("h3", { cls: "vg-h" }, t, sous && el("small", {}, sous));
 /* un groupe titré porte lui-même le cadre (`p vg-ca`) : son titre est dedans, en tête, plus posé sur l'image de fond (Eric, 30/12) */
 const groupe = (t, sous, lis) => el("div", { cls: t ? "vg-g p vg-ca vg-cg" : "vg-g" }, t && titre(t, sous), el("ul", { cls: "p vg-ol" }, lis));
@@ -153,11 +165,11 @@ const vaAvec = (o, t) => (!t.genre || o.genre === t.genre) && (!t.source || o.sr
 const resume = (o) => { const x = sansSource(o); return o.livre && x.startsWith(o.livre) ? x.slice(o.livre.length).replace(/^(, | · |\. )/, "") : x; };
 /** Une option, dessinée comme un sort de la liste d'une classe.
     `x` son texte, ou `lis` de quoi aller le chercher ; `non` pourquoi elle est fermée ; `hors` : elle ne s'inscrit pas à l'outil. */
-function choix({ k, cle = k, nom, src = "", sous = "", note = "", non = "", x = "", lis = null, sort = "", pris = false, ferme = Boolean(non), dire: mot, on, mots: [prends, tenu] = ["Select", "Selected"], genre = "", conc = false, rit = false, hors = false, fam = "", ligne = null, faits = null, plus = null }) {
+function choix({ k, cle = k, nom, src = "", sous = "", note = "", non = "", x = "", lis = null, sort = "", pris = false, ferme = Boolean(non), dire: mot, on, mots: [prends, tenu] = ["Select", "Selected"], genre = "", conc = false, rit = false, hors = false, fam = "", ligne = null, faits = null, plus = null, entier = false }) {
   if (!hors) ui.choix.set(cle, { cle, nom, src, genre, conc, rit, pris: Boolean(pris), ferme: Boolean(non), i: ui.choix.size, mots: [sous, src, genre].join(" ").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean) });
   const presse = () => (ferme ? dire(mot || non) : on());
   return el("li", { "data-ch": hors ? null : cle, "data-lis": fam && !lis && !x ? sort || nom : null },
-    el("div", { cls: `vg-r vg-sp${non && !pris ? " clos" : ""}` }, el("span", {}, el("b", {}, nom), (sous || src) && el("small", {}, [src, sous].filter(Boolean).join(" · ")), (non || note) && el("small", { cls: `pa${non ? " non" : ""}` }, non || note)),
+    el("div", { cls: `vg-r vg-sp${non && !pris ? " clos" : ""}${entier ? " entier" : ""}` }, el("span", {}, el("b", {}, nom), (sous || src) && el("small", {}, [src, sous].filter(Boolean).join(" · ")), (non || note) && el("small", { cls: `pa${non ? " non" : ""}` }, non || note)),
       fam && boutonVoir(cle, nom, () => voir({ cle, fam, nom, src, sous, x, lis, ligne, faits, sort, plus, select: { pris: Boolean(pris), non: ferme ? mot || non || "" : "", mots: [prends, tenu], on: presse } })),
       bouton("vg-se", k, presse, { "aria-pressed": String(Boolean(pris)), "aria-disabled": ferme ? "true" : null }, pris ? tenu : prends)));
 }
@@ -261,9 +273,15 @@ function pageDon(r) {
   const d = r.don, cle = `don|${d.nom}`;
   /* son texte, sous son nom : la page d'un don dit ce qu'il fait avant qu'on le retire */
   if (ui.textes[cle] === undefined) { ui.textes[cle] = null; const moi = M; M.texte({ id: "", nom: d.nom }).then((t) => { if (M !== moi) return; ui.textes[cle] = t?.x || ""; if (ui.textes[cle]) rendre(); }).catch(() => { ui.textes[cle] = ""; }); }
-  return { titre: d.nom, dit: d.sous || "", intro: d.base ? "This feat came with the sheet. Removing it takes its benefits off; you can put it back from this list." : "This feat was added here, outside the levels.",
+  return { titre: d.nom, dit: d.sous || "", intro: d.base ? "This feat came with the sheet. Removing it takes its benefits off; you can put it back from this list." : d.k !== undefined ? `This feat was added here, outside the levels${d.cause ? ` (${d.cause})` : ""}. ${attendLeDm(d)}` : "This feat was added here, outside the levels.",
     corps: [ui.textes[cle] && el("div", { cls: "vg-x vg-xd" }, ui.textes[cle].split(/\n\n+/).map((q) => el("p", {}, q))),
-      groupe("", "", [el("li", {}, option({ k: "don|ote", nom: d.base ? "Remove this feat" : "Take it back", lignes: [d.base ? "It leaves the sheet" : "As if it had never been added"], on: () => { aller(null); geste(d.base ? { quoi: "lache", nom: d.nom } : { quoi: "efface", k: d.k }); } }))])] };
+      groupe("", "", [el("li", {}, option({ k: "don|ote", nom: d.base ? "Remove this feat" : "Take it back", lignes: [d.base ? "It leaves the sheet" : "As if it had never been added"], on: () => { aller(null); geste(d.base ? { quoi: "lache", nom: d.nom } : { quoi: "efface", k: d.k }); } })), d.k !== undefined && optionDm(d)].filter(Boolean))] };
+}
+/** Un score changé ou un éveil ajouté hors des règles : sa cause, son jour, le reprendre ; le DM le valide ici. */
+function pageEvenement(r) {
+  const x = r.ev;
+  return { titre: x.titre, dit: [x.note, x.on].filter(Boolean).join(" · "), intro: attendLeDm(x),
+    corps: [groupe("", "", [el("li", {}, option({ k: "ev|ote", nom: "Take it back", lignes: ["As if it had never been added"], on: () => { aller(null); geste({ quoi: "efface", k: x.k }); } })), optionDm(x)].filter(Boolean))] };
 }
 const pageRetire = (r) => ({ titre: r.retire.nom, dit: "Removed", intro: "This feat was on the sheet and was taken off here.", corps: [groupe("", "", [el("li", {}, option({ k: "don|rend", nom: "Put it back", lignes: ["The sheet gets it again, as it was"], on: () => { aller(null); geste({ quoi: "efface", k: r.retire.k }); } }))])] });
 function pageHors(r, L, quoi) {
@@ -285,16 +303,30 @@ function pageCaracs(L) {
   const depart = cr ? groupe("At creation", [METHODE[cr.methode] || "", cr.tardif ? "Late Bloomer" : ""].filter(Boolean).join(" · "), [el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, cr.scores.map((x) => `${ABR[x.id] || x.nom} ${x.base ?? "–"}`).join(" · ")), el("small", {}, "Before the boosts of the species and the origin")),
     bouton("btn", "caracs|des", refaisLesScores, { disabled: occupe }, "Roll or set them again")))])
     : !P.copie && cree?.attend ? note("Reading the builder’s rules…") : null;
-  return { titre: "Abilities", dit: v.caracs.map((c) => `${c.clef} ${c.score}`).join(" · "), intro: "Scores come from creation and from the feats of your levels. Something else can change one: say what it is.",
-    corps: [depart, groupe("", "", v.caracs.map((c) => el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, c.nom), el("small", {}, [`${c.depart} at the start`, ...c.niveaux.map((x) => `${sg(x.plus)} at level ${x.n}${x.don ? ` (${x.don})` : ""}`), ...c.evenements.map((x) => `${sg(x.plus)} ${x.note}`), c.porte !== c.score ? `${c.porte} with what is worn` : ""].filter(Boolean).join(" · "))), el("span", { cls: "vg-fin" }, el("b", {}, String(c.score)), el("small", {}, sg(c.mod))))))),
-      v.caracs.some((c) => c.evenements.length) && groupe("What changed a score", "", v.caracs.flatMap((c) => c.evenements.map((x) => el("li", {}, option({ k: `ev|${x.k}`, nom: `${c.nom} ${sg(x.plus)}`, lignes: [x.note, "Touch to take it back"], on: () => geste({ quoi: "efface", k: x.k }) }))))),
+  /* Eric, 31/12 : « Dans les caracs je veux voir : les rolls = base, les inheritance bonus, les + associés aux feats, les + associés aux
+     évènements exceptionnels ou objets magiques, et bien sûr le total final ». Le calcul de chaque score, colonne par colonne, puis d'où vient chaque bonus. */
+  const D = v.detail, plus = (n) => (n ? sg(n) : "–"), tot = (l) => l.reduce((t, x) => t + x.n, 0), copie = D.every((d) => d.base.mot !== "Rolls");
+  const tableau = el("div", { cls: "vg-g p vg-ca vg-cg" }, titre("How each score is made", copie ? "This sheet was copied: its creation is one number" : ""), el("table", { cls: "vg-cd", "data-k": "detail" },
+    el("thead", {}, el("tr", {}, el("th", { scope: "col" }, el("span", { cls: "vg-sr-only" }, "Ability")), [copie ? "Start" : "Rolls", "Inheritance", "Feats", "Events & items", "Total"].map((t) => el("th", { scope: "col" }, t)))),
+    el("tbody", {}, D.map((d) => el("tr", { "data-ab": d.clef }, el("th", { scope: "row" }, el("abbr", { title: d.nom }, d.clef)), el("td", {}, String(d.base.n)), el("td", {}, plus(d.heritage)), el("td", {}, plus(tot(d.dons))), el("td", {}, plus(tot(d.autres))),
+      el("td", { cls: "t" }, el("b", {}, String(d.total)), " ", el("small", {}, sg(d.mod))))))));
+  const causes = D.flatMap((d) => [...d.dons.map((x) => el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, `${d.nom} ${sg(x.n)}`), el("small", {}, [x.mot, x.sous].filter(Boolean).join(" · ")))))),
+    ...d.autres.map((x) => { const e = !x.objet && v.caracs.find((c) => c.clef === d.clef).evenements.find((y) => y.note === x.mot && y.plus === x.n);
+      return el("li", {}, e ? option({ k: `ev|${e.k}`, nom: `${d.nom} ${sg(x.n)}`, lignes: [x.mot, e.dm ? ditValide(e) : "Noted under Tweaks & Cheats"], plus: true, on: () => aller(`ev-${e.k}`) }) : el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, `${d.nom} ${sg(x.n)}`), el("small", {}, [x.mot, x.sous].filter(Boolean).join(" · "))))); })]);
+  return { titre: "Abilities", dit: D.map((d) => `${d.clef} ${d.total}`).join(" · "), intro: "Each score is its rolls, its Inheritance, its feats, and what else changed it: an event, a magic item. To change one, say what changes it.",
+    corps: [depart, tableau,
+      causes.length > 0 && groupe("Where each bonus comes from", "", causes),
       el("div", { cls: "vg-g p vg-ca vg-cg" }, titre("Change a score", "A magic item, a boon, a curse"), el("ul", { cls: "p vg-ol" }, el("li", {}, el("div", { cls: "vg-ch vg-ev" }, el("label", {}, el("span", {}, "Score"), qui), el("label", {}, el("span", {}, "By"), combien), el("label", { cls: "long" }, el("span", {}, "What changed it"), dou))))),
       el("p", { cls: "vg-act" }, bouton("btn ok", "ev|va", () => geste({ quoi: "evenement", ab: qui.value, plus: Number(combien.value), note: dou.value }), {}, "Add this change"))] };
 }
 function pageDestin(L) {
-  const d = L.v.destin;
+  const d = L.v.destin, cause = el("input", { type: "text", "data-k": "awak-note", maxlength: 200, placeholder: "A vision, a trial, a gift of fate…", autocomplete: "off" });
+  /* le « − » reprend d'abord le dernier éveil ajouté ici (celui que le DM n'a pas validé, s'il y en a un) ; en dessous, c'est le compte du départ qui change, et cela se note */
+  const dernier = [...d.ajoutes].reverse().find((a) => !a.dm) || d.ajoutes[d.ajoutes.length - 1], duDepart = (n) => { M.retouche({ k: "awak", was: d.eveils, now: n }); return geste({ quoi: "eveils", n }); };
   return { titre: "Destiny", dit: d.nom || "No card", intro: `Destiny Score ${d.ici.score}, Potency ${d.ici.puissance}. Changing the card changes its ability and its Vibrations.`,
-    corps: [groupe("Arcane Awakenings", "", [el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, "Awakenings"), el("small", {}, `Each one adds 1 to the Destiny Score · ${d.depart.eveils} at the start`)), pas("eveil", String(d.eveils), d.eveils > 0 ? () => geste({ quoi: "eveils", n: d.eveils - 1 }) : null, d.eveils < 20 ? () => geste({ quoi: "eveils", n: d.eveils + 1 }) : null, "Arcane Awakenings")))]),
+    corps: [groupe("Arcane Awakenings", "", [el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, "Awakenings"), el("small", {}, `Each one adds 1 to the Destiny Score · ${d.depart.eveils} at the start`)), pas("eveil", String(d.eveils), d.eveils > 0 ? () => (dernier ? geste({ quoi: "efface", k: dernier.k }) : duDepart(d.eveils - 1)) : null, d.eveils < 20 ? () => (d.autres < 0 ? duDepart(d.eveils + 1) : geste({ quoi: "eveil", note: cause.value })) : null, "Arcane Awakenings"))),
+        el("li", {}, el("label", { cls: "vg-ch" }, el("span", {}, "What awakens the next one"), cause)),
+        ...d.ajoutes.map((a) => el("li", {}, option({ k: `awak|${a.k}`, nom: "Arcane Awakening", lignes: [a.note || "No cause given", a.dm ? ditValide(a) : "Noted under Tweaks & Cheats"], plus: true, on: () => aller(`ev-${a.k}`) })))]),
       groupe("Arcana", "", d.cartes.map((c) => { const on = c.clef === d.clef;
         return choix({ k: `arc|${c.clef}`, nom: c.nom, src: FATE[0], sous: [c.clef, c.carac].filter(Boolean).join(" · "), x: [c.theme, c.pouvoir].filter(Boolean).join("\n\n"), genre: c.carac || "", fam: "arcana", plus: { o: c }, pris: on, on: () => (on ? dire("It is the card you have: select another to change it.") : geste({ quoi: "arcane", arc: c.clef })) }); }))],
     genre: "Any ability", compte: [[d.nom ? `Chosen: ${d.nom}` : "No card"]] };
@@ -461,6 +493,9 @@ function pageClasse1() {
   return { titre: "First class", dit: v.prise ? nomCree(v.prise) : "", intro: "Changing the first class gives back its level 1 choices and asks for the new ones: those lines turn red on the left. The levels gained in the old class follow into the new one, and what they no longer offer is asked again. Nothing is written before Save.",
     corps: [groupe("", "", v.classes.map(une))], compte: v.prise ? [[`Chosen: ${nomCree(v.prise)}`]] : [["1 to choose", true]] };
 }
+/* Eric, 31/12, sur la lignée du Dragonborn : « Refaire une fiche de species juste pour un trait d'une species illogique ! Juste affiche
+   dans la case c'est suffisamment court non ? » Le trait d'une espèce (une lignée, sa caractéristique) n'a ni View ni carte : ce que le
+   builder en dit se lit en entier dans sa ligne. Celui d'un livre, dont le texte se lit au serveur, garde sa carte. */
 function pageCreation(c, L) {
   const dit = c.racine === "background" ? cree.vue.fond?.nom || "Inheritance" : c.racine === "class" ? (cree.vue.classe?.prise ? `${nomCree(cree.vue.classe.prise)}, level 1` : "First class") : L.v.espece;
   if (c.genre === "hausses") {
@@ -481,7 +516,8 @@ function pageCreation(c, L) {
   const tenu = new Set(c.pris.map((o) => o.id)), perdu = c.pris.filter((o) => !c.options.some((x) => x.id === o.id));
   return { titre: c.titre, dit, intro: c.mot || (c.etat === "answered" ? "" : "One to choose."),
     corps: [groupe("", "", [...perdu.map((o) => choix({ k: `cr|${o.id}`, nom: nomCree(o), note: "No longer offered", pris: true, mots: ["Remove", "Remove"], hors: true, on: () => creer([{ quoi: "ote", path: c.path }]) })),
-        ...c.options.map((o) => choix({ k: `cr|${o.id}`, nom: nomCree(o), src: srcCree(o), sous: o.sous || "", x: texteCree(o), lis: lisCree(o), fam: familleCree(c.path), ligne: ligneCree(o), plus: { o, chemin: c.path }, pris: tenu.has(o.id), on: () => (tenu.has(o.id) ? dire("It is the one you have: select another to change it.") : creer([{ quoi: "pose", path: c.path, id: o.id }])) }))])],
+        ...c.options.map((o) => { const fam = familleCree(c.path), court = fam === "trait" && !lisCree(o);
+          return choix({ k: `cr|${o.id}`, nom: nomCree(o), src: srcCree(o), sous: court ? (o.x || o.sous || "").replace(/\s*\n+\s*/g, " ") : o.sous || "", x: texteCree(o), lis: lisCree(o), fam: court ? "" : fam, entier: court, ligne: ligneCree(o), plus: { o, chemin: c.path }, pris: tenu.has(o.id), on: () => (tenu.has(o.id) ? dire("It is the one you have: select another to change it.") : creer([{ quoi: "pose", path: c.path, id: o.id }])) }); })])],
     compte: [c.pris.length ? [`Chosen: ${c.pris.map(nomCree).join(", ")}`] : ["1 to choose", !cree.dus?.has(c.path)]] };
 }
 /* Eric, 31/12 : « Pas toujours clair dans les menus de droite de savoir ce qu'on doit encore choisir, un compteur flottant serait bien. »
@@ -518,6 +554,7 @@ function pageDe(L, id) {
   if (id === "destiny") return pageDestin(L);
   if (id === "add-feat") return pageHors(r, L, "don");
   if (id.startsWith("sp-")) return pageSorts(L, id);
+  if (r.ev) return pageEvenement(r);
   if (r.don) return pageDon(r);
   if (r.retire) return pageRetire(r);
   if (r.gris) return { titre: `Level ${r.n.n}`, dit: r.n.classe, intro: "This level waits: the one before it has a choice left to make. Its own choices are kept and come back as soon as that one is complete.", corps: [] };
@@ -790,20 +827,43 @@ function section(g, id) {
   const todos = bas.filter((r) => r.todo).length, ouverte = Boolean(ui.secs?.has(g.titre)) || todos > 0 || g.rows.some((r) => r.id === id) || Boolean(g.resume && String(id).startsWith("sp-")), dits = bas.filter((r) => !r.plus && !r.gris).map((r) => r.val).filter(Boolean);
   return el("div", { cls: `groupe vg-g p vg-ca vg-sec${ouverte ? " ouverte" : ""}`, "data-sec": g.titre }, titre,
     el("ul", { cls: "p vg-ll" }, haut.map(li),
-      el("li", {}, bouton("vg-st", `sec|${g.titre}`, () => { ui.secs ||= new Set(); if (!ui.secs.delete(g.titre)) ui.secs.add(g.titre); rendre(); }, { "aria-expanded": String(ouverte), title: ouverte ? "Fold" : "Unfold" },
+      el("li", {}, bouton(`vg-st${ui.sel === g.titre && !id ? " sel" : ""}`, `sec|${g.titre}`, () => { const tenue = ouverte && (ui.sel === g.titre || g.rows.some((r) => r.id === ui.id)); ui.sel = tenue ? null : g.titre; ui.secs = new Set(tenue ? [] : [g.titre]); if (ui.id) aller(null); else rendre(); }, { "aria-expanded": String(ouverte), title: ouverte ? "Fold" : "Unfold" },
         el("span", { cls: "vg-sr" }, g.resume || [...new Set(dits)].join(", ") || "Nothing yet"), todos > 0 && el("small", { cls: "td" }, `${pluriel(todos, "choice")} to make`), el("i", { "aria-hidden": "true" }, ouverte ? "–" : "+"))),
-      ouverte && bas.map(li)));
+      ouverte && bas.map(li), ouverte && ui.sel === g.titre && el("li", { cls: "vg-dl" }, pied())));
+}
+/* Eric, 31/12 : « Identity en blanc quand sélectionné. Quand je tape sur species, identity reste en blanc, et ça ouvre quand même species
+   qui ne s'affiche pas en blanc. […] taper ailleurs, voire même sur species, devrait deselect identity. » Une seule chose est allumée : la
+   ligne de la page ouverte, sinon l'en-tête de la section qu'on vient de développer ; en développer une replie les autres et referme la
+   page. « Peut-être un validate cancel en bas du menu développé ? » : « Done » replie et éteint, « Undo » ne reprend que ce qui a été changé
+   depuis qu'on y est entré (`ui.cours`, la photo prise à l'entrée). Save reste le seul à écrire. */
+const pliable = (g) => g.rows.filter((r) => !r.haut).length >= 2;
+const sectionDe = (L, id) => L.secs.find((g) => g.rows.includes(L.par[id])) || (String(id).startsWith("sp-") ? L.secs.find((g) => g.resume) : null) || null;
+function entame(titre) {
+  if ((ui.cours?.titre || null) === (titre || null)) return;
+  ui.cours = titre ? { titre, m: M.photo(), ident: { ...ident }, prets: prets.slice(), part: new Map(ui.part), vus: new Set(ui.vus), venus: new Set(ui.venus), cree, e: empreinte() } : null;
+}
+const pied = () => (ui.cours ? el("p", { cls: "vg-du" }, bouton("btn", "du|undo", reprends, { disabled: occupe || empreinte() === ui.cours.e }, "Undo"), bouton("btn ok", "du|done", fini, {}, "Done")) : null);
+function fini() { ui.sel = null; ui.secs = new Set(); ui.cours = null; if (ui.id) aller(null); else rendre(); }
+async function reprends() {
+  const c = ui.cours; if (!c || occupe) return; occupe = true;
+  try { M.reviens(c.m); ident = { ...c.ident }; prets = c.prets.slice(); ui.part = new Map(c.part); ui.vus = new Set(c.vus); ui.venus = new Set(c.venus); cree = c.cree; await tiens(); dire(`${c.titre}: back to what it was when you opened it.`); }
+  finally { occupe = false; rendre(); }
 }
 function rendre() {
   const h = hote(); if (!h || !M) return;
   if (creable() && !cree && regardeLaCreation()) {
     /* la ligne d'attente de l'origine n'a pas de page : la toucher développe sa section, où ses vraies lignes arrivent */
-    if (ui.id === "sp|background") { (ui.secs ||= new Set()).add("Feats & Inheritance"); ui.id = null; }
-    if (ui.id === "sp|class") { (ui.secs ||= new Set()).add("Classes & Subclasses"); ui.id = null; ui.apres = "class1"; }
+    if (ui.id === "sp|background") { ui.secs = new Set(["Feats & Inheritance"]); ui.sel = "Feats & Inheritance"; ui.id = null; }
+    if (ui.id === "sp|class") { ui.secs = new Set(["Classes & Subclasses"]); ui.sel = "Classes & Subclasses"; ui.id = null; ui.apres = "class1"; }
     lisLaCreation();   // pose `cree.attend` tout de suite, puis redessine à la réponse
   }
   const L = lignes(); if (ui.id && !L.par[ui.id] && !(cree?.attend && /^(background$|sp\|)/.test(String(ui.id)))) ui.id = null;
   const id = ui.id && L.par[ui.id] ? ui.id : null, nouvelle = id !== ui.vu, avant = ui.vu, foyer = document.activeElement?.getAttribute?.("data-k"), y = hautVu(), yt = h.querySelector(".vg-tout")?.scrollTop || 0;
+  /* la section en cours : celle de la page ouverte, sinon celle qu'on a développée ; y entrer en prend la photo, pour son « Undo » */
+  const enCours = id ? sectionDe(L, id) : L.secs.find((g) => g.titre === ui.sel) || null;
+  if (id && enCours && ui.sel !== enCours.titre) { ui.sel = enCours.titre; ui.secs = new Set([enCours.titre]); }
+  if (!id && !(enCours && pliable(enCours))) ui.sel = null;
+  entame(ui.sel); const seule = Boolean(id && enCours && !pliable(enCours));
   const todos = Object.values(L.par).filter((r) => r.todo).length, ch = change(), p = id && page(L, id);
   h.className = `accueil vg${id ? " vg-ouvert" : ""}${ch ? " vg-modifie" : ""}`; range();
   h.replaceChildren(...[
@@ -813,7 +873,7 @@ function rendre() {
       el("section", { cls: "vg-tout", "aria-label": "Every choice made since creation" }, el("p", { cls: `libre${todos ? " td" : ""}` }, todos ? `${pluriel(todos, "choice")} left to make: ${todos === 1 ? "it is" : "they are"} written in red.` : `Every choice made since creation. Touch a line to change it.${ch ? "" : " Everything is saved."}`),
         L.secs.map((g) => section(g, id)),
         P.autres?.length > 0 && el("div", { cls: "groupe vg-g p vg-ca vg-autres" }, el("h2", {}, el("span", {}, "More")), el("ul", { cls: "p vg-ll" }, P.autres.map(([mot, sous, on], i) => el("li", {}, bouton("vg-l", `autre|${i}`, () => quitter(on), {}, el("span", {}, el("b", {}, mot), el("small", {}, sous)), el("i", { "aria-hidden": "true" }, "›"))))))),
-      p ? el("section", { cls: "vg-page", "aria-labelledby": "vg-titre" }, el("div", { cls: "vg-tete" }, el("a", { cls: "btn vg-ret", href: "#manage", "data-k": "ret" }, "‹ All choices"), el("div", {}, el("h2", { id: "vg-titre", tabindex: "-1" }, p.titre), p.dit && el("p", {}, p.dit)), p.tete && el("div", { cls: "vg-th" }, p.tete)), p.intro && el("p", { cls: "libre" }, p.intro), p.corps, flotte(L, id, todos, ch))
+      p ? el("section", { cls: "vg-page", "aria-labelledby": "vg-titre" }, el("div", { cls: "vg-tete" }, el("a", { cls: "btn vg-ret", href: "#manage", "data-k": "ret" }, "‹ All choices"), el("div", {}, el("h2", { id: "vg-titre", tabindex: "-1" }, p.titre), p.dit && el("p", {}, p.dit)), p.tete && el("div", { cls: "vg-th" }, p.tete)), p.intro && el("p", { cls: "libre" }, p.intro), p.corps, seule && pied(), flotte(L, id, todos, ch))
         : el("section", { cls: "vg-page vg-vide" }, el("div", { cls: "p" }, el("h2", {}, ident.name.trim() || L.v.nom), el("p", {}, `Level ${L.v.lvl} · ${L.v.espece} · ${L.v.cls}`), el("p", { cls: "so" }, "Every choice made since creation is listed on the left. Touch a line: its page opens here, with all its options as a list.")))),
     ch && el("div", { cls: "vg-barre ink" }, el("div", {}, el("span", {}, el("b", {}, "Changes"), el("small", { cls: todos ? "td" : null }, todos ? `${pluriel(todos, "choice")} left before saving` : "Not saved yet")),
       el("span", { cls: "vg-bb" }, bouton("btn", "undo", defaire, {}, "Undo all"), bouton("btn ok", "save", sauver, { disabled: Boolean(todos) || occupe }, "Save"))))].filter(Boolean));   // replaceChildren écrirait « false »
@@ -861,7 +921,7 @@ async function gardeLesDes() {
   for (const t of neuf.retouches) if (t.k === "hp" && t.by === "roll" && !j.retouches.some((x) => x.on === t.on && x.k === t.k)) { j.retouches.push(t); vu = true; }
   return vu ? P.ecrisSeul(avecJournal(P.o.doc, j)) : null;
 }
-async function ouvrir() { M = await montee({ ...P.args, doc: structuredClone(P.o.doc), boites: G.boites, jet: (x) => S.auto && journal.jet?.(x) }); M.libre(true); await tiens(); ident = Object.fromEntries(IDENT.map((q) => [q, P.o.doc[q] || ""])); prets = (P.prets?.() || []).slice(); Object.assign(ui, { davance: new Set(), part: new Map(), vus: new Set(), venus: new Set(), prets0: prets.slice(), lvl0: M.fiche().lvl }); depart = empreinte(); cree = null; mesurees = new Map(); if (P.creation && !pontLa) { const moi = P; P.creation.existe().then((oui) => { if (P === moi && M && oui) { pontLa = true; rendre(); chauffe(); } }); } else chauffe(); }
+async function ouvrir() { M = await montee({ ...P.args, doc: structuredClone(P.o.doc), boites: G.boites, jet: (x) => S.auto && journal.jet?.(x) }); M.libre(true); await tiens(); ident = Object.fromEntries(IDENT.map((q) => [q, P.o.doc[q] || ""])); prets = (P.prets?.() || []).slice(); Object.assign(ui, { davance: new Set(), part: new Map(), vus: new Set(), venus: new Set(), prets0: prets.slice(), lvl0: M.fiche().lvl, cours: null }); depart = empreinte(); cree = null; mesurees = new Map(); if (P.creation && !pontLa) { const moi = P; P.creation.existe().then((oui) => { if (P === moi && M && oui) { pontLa = true; rendre(); chauffe(); } }); } else chauffe(); }
 async function defaire() { if (occupe) return; occupe = true; try { await ouvrir(); dire("Back to what was saved."); } finally { occupe = false; rendre(); } }
 async function sauver() {
   if (occupe) return; if (M.vue().troues?.length) return void dire("Something is still to choose: it is written in red.");
@@ -885,7 +945,7 @@ const avantDePartir = (ev) => { if (M && change()) { ev.preventDefault(); ev.ret
 /** Ouvre la gestion sur le personnage de la fiche.
     @param {{ o: object, args: object, ecrire: Function, deLancer: Function, demande: Function, versLeBuilder?: Function, copie: boolean, mj: boolean, ferme?: Function }} porte */
 export async function gestion(porte) {
-  P = porte; ui = { id: null, vu: undefined, yTout: 0, tri: TRI0(), tr: TR0(), trDe: null, choix: new Map(), faits: new Map(), lus: new Set(), textes: {}, offre: new Map(), secs: new Set(porte.section ? [porte.section] : []) }; await ouvrir();
+  P = porte; ui = { id: null, vu: undefined, yTout: 0, tri: TRI0(), tr: TR0(), trDe: null, choix: new Map(), faits: new Map(), lus: new Set(), textes: {}, offre: new Map(), secs: new Set(porte.section ? [porte.section] : []), sel: porte.section || null, cours: null }; await ouvrir();
   R.classList.add("seuil", "gere"); avec = voulue && place(true).cote; ui.id = lire() || null; if (lire() === undefined) history.pushState(null, "", "#manage");
   addEventListener("hashchange", surAdresse); addEventListener("beforeunload", avantDePartir); vaEn(0); rendre();
 }
@@ -915,5 +975,5 @@ addEventListener("pointerdown", (ev) => {
   if (!ui.id && ui.secs?.size && !dans(".vg-sec")) aReplier = true;   // au clic qui suit : redessiner maintenant perdrait ce toucher
 });
 let aReplier = false;
-addEventListener("click", () => { if (!aReplier) return; aReplier = false; if (M && ui.secs?.size) { ui.secs.clear(); rendre(); } });
+addEventListener("click", () => { if (!aReplier) return; aReplier = false; if (M && ui.secs?.size) { ui.secs.clear(); ui.sel = null; rendre(); } });
 addEventListener("keydown", (ev) => { if (!M || ev.key !== "Escape" || !document.getElementById("veil")?.hidden || carteOuverte()) return; if (avec && !lieu.cote) bascule(); else if (ui.id && !lieu.gd) aller(null); });
