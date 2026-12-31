@@ -215,3 +215,11 @@
 .at.so .nm small.sous-le-ciel{display:block}.at.so:has(.sous-le-ciel){padding-block:5px}
 /* un livre qui va avec les règles d'un personnage déjà fait : dit, pas touché */
 .lc-o.acquis{display:inline-flex;flex-direction:column;justify-content:center;background:var(--encre);color:var(--papier);box-shadow:none}.lc-o.acquis small{color:var(--papier)}
+/* ══ Les livres : View, puis Select ou le cadenas (livres.js) ══ */
+.livres li{flex-wrap:wrap}.livres .gestes{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.livres .gestes .btn{min-width:76px}.livres .prend{min-width:102px}
+.livres .prend[aria-pressed=true]{background:color-mix(in srgb,var(--vert) 20%,transparent);--li:var(--vert)}
+.cadenas{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:102px;min-height:44px;font:400 17px/1 var(--titre);letter-spacing:.02em}
+.cadenas::before{content:"";width:13px;height:16px;background:currentColor;-webkit-mask:var(--cad) center/contain no-repeat;mask:var(--cad) center/contain no-repeat;--cad:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 16'%3E%3Cpath d='M3 7V4.5a3.5 3.5 0 0 1 7 0V7' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Crect x='1' y='7' width='11' height='8.4' rx='1.4'/%3E%3C/svg%3E")}
+.livres.a-part{box-shadow:inset 0 0 0 1.4px var(--a)}.regles .tous{grid-column:1/-1}.regles .livres,.pop .livres{margin-top:8px;padding:0 14px;border-radius:8px;background:var(--voile)}.pop .livres{padding:0 12px;background:none;box-shadow:inset 0 0 0 1.2px var(--case)}
+.pop .livres small,.pop .livres b i,.pop .cadenas{color:var(--encre2)}.pop .livres.a-part{box-shadow:inset 0 0 0 1.6px var(--encre2)}
+@media(max-width:700px){.livres li{align-items:stretch}.livres .gestes .btn,.livres .gestes .cadenas{flex:1}.livres b i{display:inline-block}}
