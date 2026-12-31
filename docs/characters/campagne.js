@@ -278,9 +278,12 @@ export function enclume() {
 async function gerer(section) {
   const o = ouverte, mj = vu?.role === "dm"; await enregistrer(); close();
   const avant = o.doc.fiche?.avant && lisJournal(o.doc).fait <= o.base.lvl, main = mj && S.main && Object.values(S.main).some((v) => (typeof v === "object" ? Object.values(v).some(Boolean) : v));
-  const { gestion } = await import("./gestion.js"), pont = pontDeCreation(BUILDER.replace("index.html", "creation-pont.html"), { livres: vu?.books || [], etagere: etagere(o) });
+  /* Eric, 31/12 : « toujours très lente ». Tant que Manage est ouvert, ce qui a été lu sur l'étagère du serveur (la table d'un livre, une
+     ligne) ne se redemande pas : le journal rejoué et la page du builder lisaient chacun les mêmes. Un échec ne se garde pas. */
+  const lus = new Map(), lit = etagere(o), etag = (chemin) => lus.get(chemin) || (lus.set(chemin, lit(chemin).then((r) => { if (!r?.ok) lus.delete(chemin); return r; }, (e) => { lus.delete(chemin); throw e; })), lus.get(chemin));
+  const { gestion } = await import("./gestion.js"), pont = pontDeCreation(BUILDER.replace("index.html", "creation-pont.html"), { livres: vu?.books || [], etagere: etag });
   const ecris = (doc) => (o.local ? rangeIci(o, doc, pont) : ecrireDoc(o, doc));
-  await gestion({ o, mj, section: typeof section === "string" ? section : null, copie: Boolean(o.doc.fiche), args: { base: o.base, livres: vu?.books || [], etagere: etagere(o), garde: S.livres },
+  await gestion({ o, mj, section: typeof section === "string" ? section : null, copie: Boolean(o.doc.fiche), args: { base: o.base, livres: vu?.books || [], etagere: etag, garde: S.livres },
     /* tout s'écrit d'un coup : les livres lus dans l'état de jeu, puis le document ; la fiche se recharge dessus */
     /* `prets` : Eric, 29/12, « d'autres doivent choisir leur pool de sorts » : ce qui est préparé pour le jour se choisit aussi là */
     prets: () => S.prep.slice(),

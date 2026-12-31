@@ -63,7 +63,7 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
   const lis = (chemin) => (etagere ? etagere(chemin).then((r) => (r?.ok ? r.body : null), () => null) : Promise.resolve(null)), enc = encodeURIComponent;
   /* les noms d'un livre : seulement s'il est ouvert à ce personnage */
   /* tous les livres ouverts à ce personnage, ceux qui se lisent : pour qui n'en déclare aucun (plus bas, `tous`) */
-  const tousLesNoms = async () => { const noms = []; for (const b of livres) { const r = await lis(`/${enc(b.id)}`); if (Array.isArray(r?.lines)) noms.push({ id: b.id, name: r.name || b.name, version: b.version || null, lines: r.lines }); } return noms; };
+  const tousLesNoms = async () => (await Promise.all(livres.map(async (b) => { const r = await lis(`/${enc(b.id)}`); return Array.isArray(r?.lines) ? { id: b.id, name: r.name || b.name, version: b.version || null, lines: r.lines } : null; }))).filter(Boolean);
   let apportes = null, pile = null;
   /* Le builder monte ÉTEINTS les livres de la table : c'est le personnage qui les allume, en les déclarant. Le personnage d'emprunt
      déclare donc la pile que le builder donne à qui n'en déclare aucune, plus chaque livre ouvert qui porte une espèce (lui seul a
@@ -123,6 +123,12 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
     },
     /** La page du builder est-elle en ligne ? Une demande d'en-tête, rien d'autre : ses règles ne se chargent qu'à la première question. */
     existe: () => la().then(() => true, () => false),
+    /** Eric, 31/12 : « toujours très lente ». La page du builder et ses règles se chargent d'avance, en coulisse, pour que la première
+        question n'attende plus que son calcul. Avec `doc` (le personnage d'emprunt d'une fiche recopiée), la pile des livres qu'il
+        déclare se prépare aussi. Rien ne s'affiche. */
+    chauffe(doc = null) {
+      ouvre().then(async () => { if (!doc) return; const noms = await (apportes ||= tousLesNoms()); await (pile ||= laPile(doc, noms)); }).catch(() => {});
+    },
     ferme
   };
 }

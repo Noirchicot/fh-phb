@@ -28,7 +28,8 @@ export function rayon({ livres, etagere }, garde) {
   const versionDe = (id) => livres.find((b) => b.id === id)?.version || null, vieille = (x) => x.lue && x.ligne && livres.some((b) => b.id === x.idLivre) && versionDe(x.idLivre) !== (x.version || null);
   /* prise dans un livre refermé depuis : si un livre ouvert porte le même nom (son adaptation), c'est lui qui parle */
   const refermee = (x) => x.idLivre && !livres.some((b) => b.id === x.idLivre);
-  const demande = (chemin) => etagere(chemin).then((r) => (r?.ok ? r.body : null), () => null), offertes = new Set(); let ouvert = null;
+  /* une ligne déjà demandée ne se redemande pas tant que sa réponse est en route (Manage lit d'avance ce qui est à l'écran) */
+  const enVol = new Map(), demande = (chemin) => enVol.get(chemin) || (enVol.set(chemin, etagere(chemin).then((r) => (r?.ok ? r.body : null), () => null).finally(() => enVol.delete(chemin))), enVol.get(chemin)), offertes = new Set(); let ouvert = null;
   const ligne = (n) => [L.dons, L.sorts, L.sous, L.classes].map((o) => o[n] || Object.entries(o).find(([x]) => cle(x) === cle(n))?.[1]).find(Boolean);
   return { L, offertes, perime: () => Object.values(L).some((o) => Object.values(o).some(vieille)),
     ouvre: () => (ouvert ||= Promise.all(livres.map(async (b) => { for (const x of (await demande(`/${encodeURIComponent(b.id)}`))?.lines || []) if (COTE[x.kind]) { if (x.kind === "class") offertes.add(x.name); const o = L[COTE[x.kind]]; if (!o[x.name] || refermee(o[x.name])) o[x.name] = { ...x, ligne: x.id, idLivre: b.id, ...deQuelLivre(x, b) }; } }))),
@@ -427,6 +428,10 @@ export async function montee(p) {
     },
     /** La ligne entière d'une option venue d'un livre ouvert, telle que le livre la donne (pour sa carte), ou rien. */
     async ligne({ nom }) { await r.lis([nom], "voir"); return r.L.sorts[nom] || r.L.dons[nom] || r.L.sous[nom] || r.L.classes[nom] || null; },
+    /** Eric, 31/12 : « On attend trop avant de voir une carte, ou le temps de validation d'un choix. » Ce qui vient d'un livre se lit au
+        serveur, ligne par ligne : Manage demande d'avance celles qui sont à l'écran (`noms`), et celles que le personnage porte déjà
+        (sans `noms`), pour qu'une carte s'ouvre et qu'un choix se valide sans attendre. Lues « pour voir » : rien n'est gardé de plus. */
+    lis: (noms) => r.lis(noms || [...nomsDe(f)], "voir").then(() => {}, () => {}),
     /** La création a changé sous les niveaux : on les rejoue. */
     change(d, b) { doc = d; base = b; refais(); },
     /** L'espèce d'un personnage recopié : { nom, id, choix, g } (espece.js), ou rien pour revenir à celle de la copie. */
