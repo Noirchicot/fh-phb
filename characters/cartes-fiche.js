@@ -11,10 +11,13 @@ import TRAITS from "./traits.js";
 import SRD from "./srd.js";
 import { OUTILS, ESPECES } from "./faits.js";
 import { fait, munitionDe } from "./calcul.js";
-import { article, texteDe, valeur, rayons, chargesDe } from "./coffre.js";
-import { sourceDe, mot, phrase, legende } from "./sources.js";
+import { article, texteDe, valeur, tousRayons, chargesDe } from "./coffre.js";
+import { sourceDe, sourceDuLivre, mot, phrase, legende } from "./sources.js";
 import { modeleDe, capacite, invocation, metamagie, don, sort, corps, geste, cle, grand, auChoix, parTour } from "./modeles.js";
 import { arme, armure, magique, materiel, regle, vibration } from "./modeles-objets.js";
+import { catalyseur, soulgem } from "./modeles-forge.js";
+import { pieceDe } from "./atelier.js";
+import { ppDeLaGemme } from "./soulforge.js";
 import { FAMILLES } from "./familles.js";
 
 const table = (t, nom) => t[nom] ?? Object.entries(t).find(([k]) => cle(k) === cle(nom))?.[1];
@@ -89,20 +92,29 @@ function armeDe(a, x) {
   return { a: { d: de(a.dmg?.[0]), v: a.dmg?.[1] && de(a.dmg[1]), t: a.type, m: MAITRISES.find((k) => dits.includes(k)), cat: dits.find((k) => /^(Simple|Martial)$/.test(k)), p, loin: loin ? 1 : 0, rg: loin ? `${Number.parseInt(a.rg, 10)}/${loin[1]}` : jet?.[1] } };
 }
 const lesRegles = (a) => [...a.p, a.m].filter((r) => r && TRAITS[r]).map((r) => [r, TRAITS[r].x]);
-let rayonDe = null;
+let rayonDe = null, rayonsLus = null;
 /** Le rayon où la boutique range un objet : « Ropes and Climbing ». */
-const rayon = (nom) => { rayonDe ||= new Map(rayons().flatMap((r) => r.sous.flatMap((s) => s.objets.map((n) => [n, s.nom])))); return rayonDe.get(nom) || rayonDe.get(nom.replace(/^(.+) (\S+)$/, "$2, $1")); };
+const rayon = (nom) => { const R = tousRayons(); if (R !== rayonsLus) rayonDe = new Map((rayonsLus = R).flatMap((r) => r.sous.flatMap((s) => s.objets.map((n) => [n, s.nom])))); return rayonDe.get(nom) || rayonDe.get(nom.replace(/^(.+) (\S+)$/, "$2, $1")); };
 /** Le texte du SRD pour un objet courant : « Bullseye Lantern » se lit aussi « Lantern, Bullseye » ; une munition, un parchemin prennent celui de leur sorte. */
 const courant = (nom) => { const nu = nom.replace(/ \([^)]*\)$/, ""), t = COURANTS[nom] || COURANTS[nu] || COURANTS[nu.replace(/^(.+) (\S+)$/, "$2, $1")]; return t ? t.join("\n\n") : /^(Arrows|(Blowgun|Crossbow|Firearm|Sling) (Needles|Bolts|Bullets))$/.test(nu) ? COURANTS.Ammunition[0].split(/(?<=\.) /).slice(0, 2).join(" ") : ""; };
+/** Ce qu'une gemme vaut à la revente, et ce qu'elle peut porter à la forge (Fate's Hand). */
+const texteDeGemme = (a) => { const pp = ppDeLaGemme({ value_gp: a.gemme }); return ["The market buys a gem back at its full price.", F.rules !== "srd" && (pp ? `**Soulforging.** It can hold the Essence of a creature of up to ${pp} PP, and become a Soulgem.` : "**Soulforging.** Too small to hold an Essence: that takes a gem worth at least 50 GP.")].filter(Boolean).join("\n\n"); };
+/** Une Essence, un catalyseur, une soulgem : la carte de sa famille, sous le nom qu'il a dans le sac. */
+function modelePiece(o, { piece, creature: c, part: d }, tags) {
+  const m = piece === "catalyst" ? catalyseur({ x: { catalyst_name: d.name, creature: d.creature, type: d.creature_type, cr: d.cr, items: d.fits, power: { name: d.power, pp: d.pp, effect: d.effect.replace(/ · (?=\d+\/(?:long|short) rest\.)/, "· "), desc: d.description } } })
+    : soulgem({ pp: c.pp, creature: c.nom, cr: c.cr, type: c.type, essence: piece === "essence" });
+  m.name = o.nom; m.tags = [...tags, ...(m.tags || []), o.qte > 1 && `×${o.qte}`, o.note].filter(Boolean); return m;
+}
 /** Un objet, sien ou en rayon, avec l'attaque qu'il donne quand il en donne une.
     @param o { nom, qte, attuned, ch } @param p { neuf, attaque, tags } */
 export function modeleObjet(o, { neuf = false, attaque = null, tags = [] } = {}) {
-  const nom = o.nom.replace(/, second$/, ""), x = fait(o), a = article(nom), n = a?.lot || 1, v = valeur(nom), w = armeDe(attaque || {}, x), ch = chargesDe(nom), t = texteDe(nom), magie = Boolean(a?.m || x.rare || attaque?.magic);
-  const commun = { nom: o.nom, src: a ? "SRD" : "", m: a?.m || "", magie, at: a?.at || x.at, tenu: o.attuned, plus: x.plus, x: t || "", prix: v == null ? null : v * (neuf ? n : 1), lb: a?.lb == null ? null : neuf ? a.lb : a.lb / n, tags: [...tags, neuf && n > 1 && `Sold by ${n}`, o.qte > 1 && `×${o.qte}`, o.note].filter(Boolean) };
+  const p = pieceDe(o.nom); if (p) return modelePiece(o, p, tags);
+  const nom = o.nom.replace(/, second$/, ""), x = fait(o), a = article(nom), n = a?.lot || 1, v = valeur(nom, o.note), w = armeDe(attaque || {}, x), ch = chargesDe(nom), t = texteDe(nom), magie = Boolean(a?.m || x.rare || attaque?.magic);
+  const commun = { nom: o.nom, ...(a?.livre ? citee(sourceDuLivre(a.livre.id, a.livre.name)) : { src: a?.fh ? "FHD" : a ? "SRD" : "" }), m: a?.m || "", magie, at: a?.at || x.at, tenu: o.attuned, plus: x.plus, x: t || "", prix: v == null ? null : v * (neuf ? n : 1), lb: a?.lb == null ? null : neuf ? a.lb : a.lb / n, tags: [...tags, neuf && n > 1 && `Sold by ${n}`, o.qte > 1 && `×${o.qte}`, o.note].filter(Boolean) };
   if (w && (x.arme || TYPES.test(attaque?.type || ""))) return arme({ ...commun, base: w.base, a: w.a, munition: munitionDe(nom), regles: lesRegles(w.a) });
   if (x.armure || x.bouclier) return armure({ ...commun, base: x.base, a: x.armure, bouclier: x.bouclier });
   if (magie || a?.boire) return magique({ ...commun, m: a?.m || (nom.startsWith("Potion") ? "Common" : ""), genre: a?.cat || (/^(Potion|Elixir|Oil|Philter)\b/.test(nom) ? "potion" : ""), charges: ch && !neuf ? [ch.max - Math.min(ch.max, o.ch || 0), ch.max] : null });
-  const k = !a && Object.keys(OUTILS).find((z) => cle(z) === cle(nom)), m = materiel({ ...commun, x: t || (a?.dedans ? "" : courant(nom)), nom: k || nom, rayon: a && rayon(nom), dedans: a?.dedans, sous: a || k ? undefined : "Personal item" });
+  const k = !a && Object.keys(OUTILS).find((z) => cle(z) === cle(nom)), m = materiel({ ...commun, x: a?.gemme ? texteDeGemme(a) : a?.plein ? [a.x && `${a.x}.`, "The market buys it back at its full price."].filter(Boolean).join(" ") : t || (a?.dedans ? "" : courant(nom)), nom: k || nom, rayon: a && rayon(nom), dedans: a?.dedans, sous: a?.gemme ? "Gemstone" : a?.plan ? "Soulforging blueprint" : a || k ? undefined : "Personal item" });
   m.name = o.nom; if (commun.tags.length) m.tags = [...(m.tags || []), ...commun.tags.filter((z) => !m.tags?.includes(z))];
   if (!m.body.length) m.body = ["No rules text for this one. Ask the DM if it does something special."];
   return m;

@@ -8,7 +8,7 @@ import { armerJeton, armerImmobile, fantome, montantDeLaBourse, MAINTIEN_EQUIPEM
 import { el, open, card, close, btn, avis } from "./ui.js";
 import { F, S, habille } from "./etat.js";
 import { fait, ailleurs } from "./calcul.js";
-import { G, total, ranger, rendre, article, boutique, aUnCommun, porteur, confier } from "./coffre.js";
+import { G, total, ranger, rendre, article, boutique, lireLesLivres, avecTexte, aUnCommun, porteur, confier } from "./coffre.js";
 import { ctx, carteObjet, carte, boire, motBoire, donner, acheter, livrer } from "./objet.js";
 import { popupBourse } from "./bourse.js";
 import { ecranWares, ouvrirWares, tally } from "./wares.js";
@@ -39,8 +39,9 @@ const harmonises = () => Object.values(G.boites).filter((o) => o?.attuned).lengt
 /* trois objets harmonisés, et un de plus pour un Artificer aux niveaux 10, 14 et 18 */
 const permis = () => { const n = porteur() ? 0 : Number(/Artificer (\d+)/.exec(F.cls)?.[1] || 0); return 3 + (n >= 10) + (n >= 14) + (n >= 18); }, EN_LETTRES = { 3: "three", 4: "four", 5: "five", 6: "six" };
 
-function fiche(k) {
-  const o = at(k), c = carteObjet(o), change = (m) => { o[m] = !o[m]; bouge(); fiche(k); };
+const fiche = (k) => avecTexte(at(k).nom, () => laFiche(k));
+function laFiche(k) {
+  const o = at(k); if (!o) return; const c = carteObjet(o), change = (m) => { o[m] = !o[m]; bouge(); fiche(k); };
   const flip = (m) => el("button", { cls: "tg", "aria-pressed": String(Boolean(o[m])), on: () => (m === "attuned" && !o.attuned && harmonises() >= permis() ? card({ title: `${EN_LETTRES[permis()][0].toUpperCase() + EN_LETTRES[permis()].slice(1)} at most`, sub: "Attunement", body: [el("p", {}, `You are already attuned to ${EN_LETTRES[permis()]} magic items. End one of them first; a new bond takes a Short Rest.`)], acts: [btn("OK", "ok", () => fiche(k))] }) : change(m)) }, { equipped: "Equipped", attuned: "Attuned", locked: "Locked" }[m]);
   const b = motBoire(o), dort = !o.attuned && (fait(o).at || ailleurs({ ...o, attuned: true })?.at);
   carte({ ...c, avant: [dort && el("p", {}, el("b", {}, "Asleep."), " This item gives nothing until you attune to it, over a Short Rest."), ...c.avant].filter(Boolean), pied: [...c.pied, el("div", { cls: "tgs" }, ["equipped", "attuned", "locked"].map(flip))] },
@@ -166,6 +167,6 @@ function corps(root, cote) {
 export function gearScreen(o) {
   ({ grand, surVoisine } = o); Object.assign(ctx, o, { repeindre: paintGear, chiffres: () => { habille(G.boites); o.chiffres(); } });
   for (const cote of ["droite", "gauche"]) { demis[cote] = el("section", { cls: "gear dalle-intermediaire" }); demis[cote].dataset.cesure = "true"; }
-  if (!pret) boutique().then(() => { pret = true; paintGear(); }, () => { for (const r of Object.values(demis)) if (r.dataset.vue && r.dataset.vue !== "gear") r.replaceChildren(el("p", { cls: "attend", role: "status" }, "The shop did not load. Check the connection, then open this screen again.")); });
+  if (!pret) boutique().then(() => { pret = true; paintGear(); lireLesLivres().then((neuf) => neuf && ctx.repeindre()); }, () => { for (const r of Object.values(demis)) if (r.dataset.vue && r.dataset.vue !== "gear") r.replaceChildren(el("p", { cls: "attend", role: "status" }, "The shop did not load. Check the connection, then open this screen again.")); });
   return demis;
 }

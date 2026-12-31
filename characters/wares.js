@@ -8,9 +8,10 @@ import { construireLesWares, poserLesRoues, PAR_PAGE } from "./wares-ecran.js";
 import { construireX5 } from "./x5-ecran.js";
 import { annoncerLEcart } from "./monnaie.js";
 import { rendreLePoidsTouchable } from "./poids.js";
-import { G, rayons, article, encombrement, capacite, lb, direPrix, peut, payer, aUnCommun, ranger, sePorte, porter, deposer, lireCommun } from "./coffre.js";
-import { ctx, change, carteObjet, carte, preciser, acheter, livrer, prixNeuf, met, arrive } from "./objet.js";
-import { atelier, ouverture, choisir, valeurDe, nomDeLEnvoi, cuivreDe } from "./atelier.js";
+import { G, rayons, lireLesLivres, article, encombrement, capacite, lb, direPrix, peut, payer, aUnCommun, ranger, sePorte, porter, deposer, lireCommun, surLui, retirer } from "./coffre.js";
+import { pieceDuPlan } from "./soulforge.js";
+import { ctx, change, carteObjet, lireObjet, carte, preciser, acheter, livrer, prixNeuf, met, arrive } from "./objet.js";
+import { atelier, ouverture, choisir, valeurDe, nomDeLEnvoi, cuivreDe, vivier, pieceDe, noteDeGemme } from "./atelier.js";
 
 /** x5 : le plan ouvert dans l'écran Blueprint, avec ses choix ; null quand la boutique est à l'écran */
 const W = { rayon: 0, sous: 0, page: 0, col: null, dest: "backpack", x5: null };
@@ -26,37 +27,44 @@ function plan(ref) {
   const o = ouverture(ref); if (!o) return false;
   va({ x5: { ...o, choix: { ...o.choix, destination: W.dest === "tally" ? "backpack" : W.dest }, alerte: "" } }); return true;
 }
-const FAIT = { Crafting: "crafted", Buying: "bought", Found: "found" };
+/** Soulforged Item aussi est un plan, mais son rite se joue à l'atelier : sa carte se lit, il ne s'achète pas. @returns s'il ne faut pas aller plus loin */
+const seLit = (ref) => { if (plan(ref)) return true; if (!article(ref)?.plan) return false; lireObjet({ nom: ref, qte: 1 }, { neuf: true }, carte); return true; };
+const FAIT = { Crafting: "crafted", Buying: "bought", Found: "found", essence: "harvested", catalyst: "harvested", soulgem: "infused" };
+/** Une soulgem prend d'abord les gemmes et l'Essence qu'il a sur lui ; la bourse n'a payé que le reste. */
+function prendre(n, dit) { for (const o of surLui().filter((o) => !o.locked && dit(o)).reverse()) { if (n < 1) return; const k = Math.min(n, o.qte); retirer(o, k); n -= k; } }
+const mainsLibres = () => surLui().filter((o) => !o.locked);
 /** Send : la bourse paie d'abord, puis l'objet part où on l'envoie. Crafté par lui, il le dit sur sa carte.
     L'écran se referme AVANT d'attendre le sac commun : le serveur peut mettre une seconde à répondre, et un second toucher
     sur Send paierait deux fois. */
 let enRoute = false;
 async function envoyerDuBlueprint(e) {
-  if (enRoute) return;
+  if (enRoute || !W.x5) return;
   const nom = nomDeLEnvoi(e), c = cuivreDe(e.cout), n = e.cote.qte;
   if (c && !peut(c)) return va({ x5: { ...W.x5, alerte: "Not enough coin in the purse." } });
-  enRoute = true; if (c) payer(c); W.x5 = null; change();
-  const o = { nom, qte: n, equipped: false, attuned: false, locked: false, ...(e.status === "Crafting" ? { note: `Crafted by ${F.nom}` } : {}) };
+  enRoute = true; if (c) payer(c);
+  if (e.piece === "soulgem") { prendre(e.cote.prises, (o) => o.nom === e.gemme.name); prendre(e.cote.essences, (o) => { const p = pieceDe(o.nom); return p?.piece === "essence" && p.creature.nom === e.creature.name; }); }
+  W.x5 = null; change();
+  const o = { nom, qte: n, equipped: false, attuned: false, locked: false, ...(e.piece ? (e.gemme ? { note: noteDeGemme(e.gemme.name) } : {}) : e.status === "Crafting" ? { note: `Crafted by ${F.nom}` } : {}) };
   let ou = "backpack", range = null;
   try {
     if (e.destination === "party" && aUnCommun() && (await deposer(o))) ou = "party";
     else { range = ranger(o); if (e.destination === "gear" && sePorte(range) && porter(range)) ou = "gear"; }
   } finally { enRoute = false; }
   change(); if (c) annoncerLEcart(-c);
-  avis({ ico: "ico-heal", titre: `${nom}${n > 1 ? ` ×${n}` : ""}, ${FAIT[e.status] || "made"}`, sous: `Now ${arrive[ou]}${c ? `, ${direPrix(c)} paid` : ""}`, acts: ou === "backpack" && range && sePorte(range) ? [["Wear it", () => met(range)]] : [] });
+  avis({ ico: "ico-heal", titre: `${nom}${n > 1 ? ` ×${n}` : ""}, ${FAIT[e.piece || e.status] || "made"}`, sous: `Now ${arrive[ou]}${c ? `, ${direPrix(c)} paid` : ""}`, acts: ou === "backpack" && range && sePorte(range) ? [["Wear it", () => met(range)]] : [] });
 }
 function ecranBlueprint({ lune }) {
   const T = atelier(), f = W.x5;
-  const { noeud } = construireX5({ lune, plan: f.plan, bases: T.bases, itemsMagiques: T.items.filter((r) => r.data.subtype), plansFreres: T.plans, valeurDe, choix: f.choix, alerte: f.alerte || "",
+  const { noeud } = construireX5({ lune, plan: f.plan, bases: T.bases, itemsMagiques: T.items.filter((r) => r.data.subtype), plansFreres: T.plans, valeurDe, soulforge: pieceDuPlan(f.plan.data) ? vivier(mainsLibres()) : undefined, choix: f.choix, alerte: f.alerte || "",
     surChoix: (organe, valeur) => va({ x5: choisir(W.x5, organe, valeur) }), surAnnuler: () => va({ x5: null }),
     bourse: G.or, bourseOuverte: G.bourse === "wares", surBourse: () => { G.bourse = G.bourse === "wares" ? false : "wares"; ctx.repeindre(); },
-    surJeton: (a) => carte(carteObjet({ nom: a.nom, qte: 1 }, { neuf: true })), surEnvoyer: envoyerDuBlueprint });
+    surJeton: (a) => lireObjet({ nom: a.nom, qte: 1 }, { neuf: true }, (c) => carte(c)), surInfo: ({ plan, creature, catalyseur }) => carte(carteObjet({ nom: `${plan.name} (${(creature || catalyseur).name})`, qte: 1 }, { neuf: true })), surEnvoyer: envoyerDuBlueprint });
   return { noeud, poser: () => {} };
 }
 
 function lire(ref) {
-  if (plan(ref)) return;
-  carte(carteObjet({ nom: ref, qte: 1 }, { neuf: true }), btn("Buy…", "ok", () => preciser(ref, (nom) => acheter(nom, W.dest === "tally" ? "backpack" : W.dest))), btn("Add to the tally", "", () => preciser(ref, (nom) => { note(nom); close(); ctx.repeindre(); })));
+  if (seLit(ref)) return;
+  lireObjet({ nom: ref, qte: 1 }, { neuf: true }, (c) => carte(c, btn("Buy…", "ok", () => preciser(ref, (nom) => acheter(nom, W.dest === "tally" ? "backpack" : W.dest))), btn("Add to the tally", "", () => preciser(ref, (nom) => { note(nom); close(); ctx.repeindre(); }))));
 }
 function envoyer() {
   if (!W.col) return card({ title: "Nothing to send", sub: "The collector is empty", body: [el("p", {}, "Put an item on “Drop here” first, or open its card to buy it.")], acts: [btn("OK", "ok", close)] });
@@ -72,16 +80,20 @@ export function tally() {
 }
 
 /** Ouvrir la boutique relit le sac commun, sans rien demander : sa part compte dans Encumbrance. */
-export const ouvrirWares = async () => { const avant = encombrement(); if (await lireCommun() && encombrement() !== avant) ctx.repeindre(); };
+export const ouvrirWares = async () => { const avant = encombrement(), [lu, neuf] = await Promise.all([lireCommun(), lireLesLivres()]); if (neuf || (lu && encombrement() !== avant)) ctx.repeindre(); };
 export function ecranWares(porte, { lune, luneRonde, acheterIci }) {
   if (W.x5) return ecranBlueprint({ lune: luneRonde });
-  const R = rayons(), r = R[W.rayon], poids = encombrement(), max = capacite();
+  const R = rayons(), ici = () => `${R[W.rayon]?.nom}|${R[W.rayon]?.sous[W.sous]?.nom}`;
+  /* un livre qui arrive, d'autres règles : on reste sur le même rayon par son nom, sinon on revient au premier */
+  if (W.la && W.la !== ici()) { const [r, s] = W.la.split("|"), i = R.findIndex((x) => x.nom === r), j = R[i]?.sous.findIndex((x) => x.nom === s) ?? -1; Object.assign(W, j < 0 ? { rayon: 0, sous: 0, page: 0 } : { rayon: i, sous: j }); }
+  W.la = ici(); if (W.page * PAR_PAGE >= R[W.rayon].sous[W.sous].objets.length) W.page = 0;
+  const r = R[W.rayon], poids = encombrement(), max = capacite();
   const { noeud } = construireLesWares({ categories: R, categorie: W.rayon, sousCategories: r.sous, sousCategorie: W.sous, page: W.page,
     plaques: r.sous.map((s, k) => { const d = k === W.sous ? W.page * PAR_PAGE : 0; return { nom: s.nom, compte: s.objets.length, pages: Math.ceil(s.objets.length / PAR_PAGE), objets: s.objets.slice(d, d + PAR_PAGE).map((n) => ({ ref: n, nom: n, recette: Boolean(ouverture(n) || article(n)?.dedans) })) }; }),
     compteTally: G.tally.reduce((t, l) => t + l.qte, 0), sections: DEST(), destination: W.dest, retenu: W.col && { nom: W.col }, bourseOuverte: G.bourse === "wares", lune, encombrement: `Encumbrance : ${lb(poids)}${poids > max ? ", too heavy" : ` of ${max}`}`,
-    surCategorie: (i) => va({ rayon: i, sous: 0, page: 0 }), surSousCategorie: (i) => va({ sous: i, page: 0 }), surPage: (s) => { const n = Math.ceil(r.sous[W.sous].objets.length / PAR_PAGE); va({ page: (W.page + s + n) % n }); },
-    surJeton: lire, surDepot: (ref) => plan(ref) || preciser(ref, (nom) => { close(); va({ col: nom }); }), surRetenu: () => lire(W.col), surVider: () => va({ col: null }),
-    surDepotVoisin: acheterIci && ((ref, cible) => plan(ref) || preciser(ref, (nom) => acheterIci(nom, cible))), surRetenuVoisin: acheterIci && ((cible) => acheterIci(W.col, cible, vide)), accepteVoisin: () => true, surDestination: (v) => { W.dest = v; },
+    surCategorie: (i) => va({ rayon: i, sous: 0, page: 0, la: null }), surSousCategorie: (i) => va({ sous: i, page: 0, la: null }), surPage: (s) => { const n = Math.ceil(r.sous[W.sous].objets.length / PAR_PAGE); va({ page: (W.page + s + n) % n }); },
+    surJeton: lire, surDepot: (ref) => seLit(ref) || preciser(ref, (nom) => { close(); va({ col: nom }); }), surRetenu: () => lire(W.col), surVider: () => va({ col: null }),
+    surDepotVoisin: acheterIci && ((ref, cible) => seLit(ref) || preciser(ref, (nom) => acheterIci(nom, cible))), surRetenuVoisin: acheterIci && ((cible) => acheterIci(W.col, cible, vide)), accepteVoisin: () => true, surDestination: (v) => { W.dest = v; },
     surPorte: (p) => (p === "send" ? envoyer() : porte(p)), surBouton: (b) => { if (b === "purse") { G.bourse = "wares"; ctx.repeindre(); } else tally(); } });
   rendreLePoidsTouchable(noeud.querySelector('[data-organe="encombrement"]'));
   return { noeud, poser: poserLesRoues };

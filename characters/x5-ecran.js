@@ -7,7 +7,7 @@ import { corpsDuJeton } from "./jeton-objet.js";
 import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./appuis.js";
 import { nomCrafte, variantesDe } from "./objet-crafte.js";
 const estFicheParchemin = () => false, construireX5Parchemin = null;
-const estFicheSoulforge = () => false, construireX5Soulforge = null;
+import { construireX5Soulforge, estFicheSoulforge } from "./x5-soulforge.js";
 const px = (v) => `${Math.round(v * 100) / 100}px`;
 function elx(balise, classe, texte) {
   const n = document.createElement(balise);

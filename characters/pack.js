@@ -5,7 +5,7 @@ import { el, card, close, btn } from "./ui.js";
 import { construireLeSac, poserLesDalles, CASES_DU_SAC, COLS_GRILLE } from "./sac-ecran.js";
 import { fait } from "./calcul.js";
 import { G, article, commun, lireCommun, reprendre, aUnCommun, atelier, encombrement, capacite, pesee, lb, sePorte, ranger, poserSur, portesDuCorps, DEPOT, PARTY, pocheDe, surLui, laisses, partDuCommun } from "./coffre.js";
-import { ctx, change, carteObjet, carte, met, boire, motBoire, vendre, donner, livrer, motPasser, passer } from "./objet.js";
+import { ctx, change, lireObjet, carte, met, boire, motBoire, vendre, donner, livrer, motPasser, passer } from "./objet.js";
 import { tally } from "./wares.js";
 import { ouEstLeCommun, rendreLePoidsTouchable } from "./poids.js";
 
@@ -75,10 +75,10 @@ async function auGroupe(o) { if (!(await donner(o))) return; P.col = null; close
 
 function lire(c) {
   const o = objet(c); if (!o) return;
-  if (duGroupe(c)) return carte(carteObjet({ nom: o.name, qte: o.qty || 1 }, { sous: `Party bag${o.owner ? `, set aside for ${o.owner}` : ""}${o.note ? `, ${o.note}` : ""}` }), !atelier(o) && btn("Take it", "ok", () => { close(); prend(o); }));
+  if (duGroupe(c)) return lireObjet({ nom: o.name, qte: o.qty || 1 }, { sous: `Party bag${o.owner ? `, set aside for ${o.owner}` : ""}${o.note ? `, ${o.note}` : ""}` }, (c) => carte(c, !atelier(o) && btn("Take it", "ok", () => { close(); prend(o); })));
   const b = motBoire(o);
-  carte(carteObjet(o, { sous: o.locked ? "Locked in the pack" : undefined }), b ? btn(b, "ok", () => boire(o)) : sePorte(o) ? btn("Wear it", "ok", () => met(o)) : btn(o.qte > 1 ? "Use one" : "Use it", "ok", () => boire(o)),
-    !o.locked && aUnCommun() && btn("Give to the party", "", () => auGroupe(o)), !o.locked && motPasser() && btn(motPasser(), "", () => passer(o)), !o.locked && btn("Sell…", "", () => vendre(o)));
+  lireObjet(o, { sous: o.locked ? "Locked in the pack" : undefined }, (x) => carte(x, b ? btn(b, "ok", () => boire(o)) : sePorte(o) ? btn("Wear it", "ok", () => met(o)) : btn(o.qte > 1 ? "Use one" : "Use it", "ok", () => boire(o)),
+    !o.locked && aUnCommun() && btn("Give to the party", "", () => auGroupe(o)), !o.locked && motPasser() && btn(motPasser(), "", () => passer(o)), !o.locked && btn("Sell…", "", () => vendre(o))));
 }
 function envoyer() {
   const o = P.col && objet(tenue()); if (!o) return card({ title: "Nothing to send", sub: "The collector is empty", body: [el("p", {}, "Put an item on “Drop here” first, then choose where it goes.")], acts: [btn("OK", "ok", close)] });

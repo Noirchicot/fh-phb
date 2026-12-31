@@ -68,6 +68,10 @@ export function armerImmobile(n, { onVoir } = {}) { auClavier(n, onVoir); geste.
 export const DESTINATIONS = [{ valeur: "backpack", mot: "Backpack", actif: true }, { valeur: "gear", mot: "Wear it now", actif: true },
   { valeur: "party", mot: "Party bag", get actif() { return aUnCommun(); } }];
 
+/* ── un prix, lu et écrit : « 1,000 GP » et les pièces qu'il demande ── */
+export function parseCout(t) { const m = /^([\d,]+) (CP|SP|GP|PP)$/.exec(t || ""); return m && { pp: 0, gp: 0, sp: 0, cp: 0, [m[2].toLowerCase()]: Number(m[1].replace(/,/g, "")) }; }
+export const formatCout = (c) => ["pp", "gp", "sp", "cp"].filter((k) => c?.[k]).map((k) => `${c[k].toLocaleString("en-US")} ${k.toUpperCase()}`).join(" ") || "0 GP";
+
 /* ── la bourse ── */
 export function montantDeLaBourse() {
   const m = document.createElement("div"), t = total(), nombre = document.createElement("span"), unite = document.createElement("span");
