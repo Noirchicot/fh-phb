@@ -31,6 +31,7 @@ BUILDER = {
     "ammunition": [("fh-munitions-en", "gear", lambda i, r: i.startswith("fh:"))],
     "catalyst": [("fh-soulforging-en", "catalyst", lambda i, r: True)],
 }
+REFAITES, GENERATEURS = ("fh-species-en", "fh-trainings-en", "fh-gems-en"), "src/tools/livre-fhd.json"
 FEAT = ("fh-feats-en", "feat", "fh:feat:en:auspicious")
 SOUS = {"Moonkeeper": ("Sorcerer", "moonkeeper.md"), "College of Banners": ("Bard", "college-of-banners.md"), "Silent Blade": ("Rogue", "silent-blade.md"), "Spell Rigger": ("Rogue", "spell-rigger.md")}
 # ce que la fiche compte d'un don et que son chapitre ne dit qu'en mots : les caractéristiques qu'il monte
@@ -155,8 +156,16 @@ def places(livre):
                 else: yield nom, la, i, x
 
 
+def pour_les_generateurs(livre):
+    """Ce que le livre dit des couches que fhpc sait refaire : ses générateurs le lisent, pour ne jamais effacer le livre."""
+    dit = {}
+    for nom, la, i, r in places(livre):
+        if nom in REFAITES: dit.setdefault(nom, {}).setdefault(la, {})[i] = r
+    return json.dumps(dit, ensure_ascii=False, indent=1) + "\n"
+
+
 def verse(livre):
-    touchees = set()
+    touchees = set(); (fhpc / GENERATEURS).write_text(pour_les_generateurs(livre))
     for nom, la, i, r in places(livre):
         la_bas = couche(nom)["records"][la]
         if i not in la_bas or sans_exemple(la_bas[i]) != r: la_bas[i] = r; touchees.add(nom)
@@ -166,6 +175,7 @@ def verse(livre):
 
 def verifie(livre):
     fautes = [f"builder, {nom} : {i} ne dit pas ce que dit le livre" for nom, la, i, r in places(livre) if sans_exemple(couche(nom)["records"][la].get(i, {})) != r]
+    if (fhpc / GENERATEURS).read_text() != pour_les_generateurs(livre): fautes.append(f"builder, {GENERATEURS} : pas à jour, relancer verse")
     la_bas = recueille()
     for g in ORDRE:
         for i in {**livre[g], **la_bas[g]}:
