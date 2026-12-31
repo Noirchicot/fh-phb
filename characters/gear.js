@@ -5,10 +5,10 @@ import { corpsDuJeton, motDuJeton } from "./jeton-objet.js";
 import { portesCarrees, carreAMenu } from "./porte-carree.js";
 import { destinationDEnvoi } from "./collecteur-envoi.js";
 import { armerJeton, armerImmobile, fantome, montantDeLaBourse, MAINTIEN_EQUIPEMENT_MS } from "./appuis.js";
-import { el, open, card, close, btn } from "./ui.js";
+import { el, open, card, close, btn, avis } from "./ui.js";
 import { F, S, habille } from "./etat.js";
 import { fait, ailleurs } from "./calcul.js";
-import { G, total, ranger, rendre, article, boutique, aUnCommun } from "./coffre.js";
+import { G, total, ranger, rendre, article, boutique, aUnCommun, porteur, confier } from "./coffre.js";
 import { ctx, carteObjet, carte, boire, motBoire, donner, acheter, livrer } from "./objet.js";
 import { popupBourse } from "./bourse.js";
 import { ecranWares, ouvrirWares, tally } from "./wares.js";
@@ -17,7 +17,10 @@ import { ecranPack, ouvrirPack, dansLeSac, livrerIci } from "./pack.js";
 const CLEF = { "BODY FORGING": "forge1", "BODY FORGING opt": "forge2", "HEAD/NECK 1": "tete1", "HEAD/NECK 2": "tete2", "TORSO/BACK 1": "torse1", "TORSO/BACK 2": "torse2", "TORSO/BACK 3": "torse3",
   "ARM/HAND 1": "fourreau1", "ARM/HAND 2": "fourreau2", BELT: "ceinture", "POCKET/WEAPON 1": "fourreau3", "POCKET/WEAPON 2": "fourreau4", "FOOT/LEG 1": "pied1", "FOOT/LEG 2": "pied2",
   "EXTRA STORAGE 1": "poche1", "EXTRA STORAGE 3": "poche2", "EXTRA STORAGE 2": "poche3", "EXTRA STORAGE 4": "poche4", "GROUND 1": "sol1", "GROUND 2": "sol2" };
-const DEST = () => [{ valeur: "backpack", mot: "Backpack", actif: true }, { valeur: "party", mot: "Party bag", actif: aUnCommun() }];
+/* les sidekicks du personnage (notes.js), que la fiche prête : chacun a son Gear et son Pack, et on se passe les objets par « Send » */
+const sidekicks = () => ctx.sidekicks?.() || [], prenom = () => F.nom.split(/\s+/)[0] || "your character", VERS = "to:";
+const DEST = () => { const p = porteur(); return [{ valeur: "backpack", mot: "Backpack", actif: true }, { valeur: "party", mot: "Party bag", actif: aUnCommun() },
+  ...(p ? [{ valeur: VERS, mot: prenom(), actif: true }] : []), ...sidekicks().filter((s) => s.id !== p?.id).map((s) => ({ valeur: VERS + s.id, mot: s.nom, actif: true }))]; };
 const mot = (n) => n.replace(/\s+opt$/, "").replace(/\s+\d+$/, ""), num = (n) => (/\s+(\d+)$/.exec(n) || [])[1];
 
 let pret = false;
@@ -34,7 +37,7 @@ function move(from, to) {
 }
 const harmonises = () => Object.values(G.boites).filter((o) => o?.attuned).length;
 /* trois objets harmonisés, et un de plus pour un Artificer aux niveaux 10, 14 et 18 */
-const permis = () => { const n = Number(/Artificer (\d+)/.exec(F.cls)?.[1] || 0); return 3 + (n >= 10) + (n >= 14) + (n >= 18); }, EN_LETTRES = { 3: "three", 4: "four", 5: "five", 6: "six" };
+const permis = () => { const n = porteur() ? 0 : Number(/Artificer (\d+)/.exec(F.cls)?.[1] || 0); return 3 + (n >= 10) + (n >= 14) + (n >= 18); }, EN_LETTRES = { 3: "three", 4: "four", 5: "five", 6: "six" };
 
 function fiche(k) {
   const o = at(k), c = carteObjet(o), change = (m) => { o[m] = !o[m]; bouge(); fiche(k); };
@@ -45,7 +48,7 @@ function fiche(k) {
 }
 function recap() {
   const l = ORGANES.filter((o) => o.sorte === "jeton" && G.boites[CLEF[o.nom]]);
-  open(el("h3", {}, "Gear"), el("div", { cls: "st" }, `Armor Class ${F.ac}, ${total()} gp in the purse`), el("hr"), el("div", { cls: "long" }, l.map((o) => el("div", { cls: "ln" }, el("span", {}, o.nom), el("b", {}, G.boites[CLEF[o.nom]].nom))), el("div", { cls: "ln" }, el("span", {}, "BACKPACK"), el("b", {}, G.sacs.backpack.map((o) => o.nom + (o.qte > 1 ? ` ×${o.qte}` : "")).join(", ") || "Empty")), F.gear?.note && el("p", {}, F.gear.note)),
+  open(el("h3", {}, "Gear"), el("div", { cls: "st" }, `${porteur() ? porteur().nom : `Armor Class ${F.ac}`}, ${total()} gp in the purse`), el("hr"), el("div", { cls: "long" }, l.map((o) => el("div", { cls: "ln" }, el("span", {}, o.nom), el("b", {}, G.boites[CLEF[o.nom]].nom))), el("div", { cls: "ln" }, el("span", {}, "BACKPACK"), el("b", {}, G.sacs.backpack.map((o) => o.nom + (o.qte > 1 ? ` ×${o.qte}` : "")).join(", ") || "Empty")), !porteur() && F.gear?.note && el("p", {}, F.gear.note)),
     el("div", { cls: "row" }, btn("OK", "ok", close)));
 }
 const boutonAide = (page) => el("button", { cls: "aide", "aria-label": "Guide", on: () => aide(page) }, "?");
@@ -90,8 +93,18 @@ function collecteur() {
 }
 async function envoyer() {
   if (!G.col) return card({ title: "Nothing to send", sub: "The collector is empty", body: [el("p", {}, "Put an item on “Drop here” first.")], acts: [btn("OK", "ok", close)] });
-  const o = G.col; G.col = G.colDe = null; if (G.dest === "party") { G.sacs.backpack.push(o); await donner(o); } else ranger(o);
+  const o = G.col, vers = String(G.dest).startsWith(VERS) ? G.dest.slice(VERS.length) || null : undefined; G.col = G.colDe = null;
+  if (G.dest === "party") { G.sacs.backpack.push(o); await donner(o); }
+  else if (vers !== undefined && confier(o, vers, sidekicks())) avis({ ico: "ico-manage", titre: `${o.nom}, handed over`, sous: `Now in the pack of ${vers ? sidekicks().find((s) => s.id === vers).nom : prenom()}` });
+  else ranger(o);
   bouge();
+}
+/** La porte « Companions » : à qui est le Gear qu'on regarde, et les autres. */
+function compagnons() {
+  const p = porteur(), l = sidekicks().filter((s) => s.id !== p?.id);
+  card({ title: "Companions", sub: p ? `This is the gear of ${p.nom}` : "This is your own gear",
+    body: [el("p", {}, p || l.length ? "Each sidekick has a Gear and a Pack of its own; what it wears changes nothing on your sheet. To hand over an item, put it on “Drop here”, choose who gets it under “destination”, then Send." : "No sidekick yet. Add one in Notes, under Sidekicks: it gets a Gear and a Pack of its own.")],
+    acts: [p && btn(`Back to ${prenom()}`, "ok", () => { close(); ctx.chezQui(null); }), ...l.map((s) => btn(s.nom, p ? "" : "ok", () => { close(); ctx.chezQui(s.id); }))] });
 }
 
 /* ── deux pages côte à côte ──
@@ -139,7 +152,7 @@ function corps(root, cote) {
   const b = (cls, organe, label, on, ...k) => { const x = el("button", { cls, "aria-label": label, on }, ...k); x.dataset.organe = organe; return x; };
   const dalle = (n) => { const d = el("div", { cls: "gear-dalle", "aria-hidden": "true" }); d.dataset.dalle = n; return d; };
   const done = b("gear-porte", "done", "Done, read the summary", recap, "Done"); done.dataset.porte = "done";
-  const comp = b("gear-porte", "companions", "Companions, not here yet", null, "Companions"); comp.dataset.porte = "companions"; comp.disabled = true;
+  const chezQui = porteur(), comp = b("gear-porte", "companions", chezQui ? `Companions: this is the gear of ${chezQui.nom}` : "Companions: the gear of your sidekicks", compagnons, "Companions"); comp.dataset.porte = "companions"; if (chezQui) comp.dataset.actif = "true";
   const liste = b("gear-bouton", "tally", "Tally", tally), party = b("gear-bouton", "party-tally", "Party Tally, not here yet"); party.disabled = true; party.dataset.compte = 0; liste.dataset.compte = G.tally.length; // vides, ils ne se montrent pas (la feuille)
   const send = b("gear-porte", "send", "Send, clears the collector", envoyer, "Send"); send.dataset.porte = "send";
   /* le carré du double écran, quand il y en a un : la feuille centre alors les quatre */
