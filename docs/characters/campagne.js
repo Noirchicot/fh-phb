@@ -196,6 +196,7 @@ async function montrer(s) {
   /* Recopié de Beyond, le document porte son dessin ; né au builder, la fiche se dessine de ce qu'il a calculé. */
   /* une classe du livre de la campagne se lit d'abord : la fiche ne sait compter que celles qu'elle connaît */
   const porte = { livres: vu?.books || [], etagere: etagere(s) }, brute = s.build.fiche || ficheDe(s.build), gardees = brute && classesDites(brute.cls, s.build).split(", ").some((c) => !N.classes[c.replace(/ \d+$/, "")]) ? await (await import("./rejoue.js")).classesDuPersonnage(brute, s.build, porte, s.play?.S?.livres) : null;
+  Object.assign(table, porte); // ce que ses livres ouverts ajoutent à la boutique (coffre.js)
   const base = s.build.fiche || await dessine(s.build); souvenir(s, base);
   if (!base) return pasFinie(s.build);
   reprendra(s.local ? { local: s.build.id } : moi.player ? { id: s.id } : moi);

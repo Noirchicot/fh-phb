@@ -12,7 +12,7 @@ import { FATE, codeDuSien, courtDe, sourceDuLivre } from "./sources.js";
 
 const DITS = {
   "phb-2024": "The rules every player starts from: classes, species, feats and spells for the 2024 edition. The SRD gives a part of it to everyone; this book adds more.",
-  "dmg-2024": "The Dungeon Master’s side of the 2024 rules. Here it brings its treasure: magic items the SRD leaves out.",
+  "dmg-2024": "The Dungeon Master’s side of the 2024 rules. Here it brings its treasure to Wares: magic items the SRD leaves out, gems, art objects and trade goods.",
   xgte: "An older collection of character options, written for the 2014 rules.",
   frhof: "Heroes of the Forgotten Realms: subclasses, feats and spells tied to the lands and factions of Faerûn.",
   efota: "Eberron, where magic runs trains and airships: dragonmarks, their feats and subclasses. The Artificer class is not counted here: it is in the campaign book.",

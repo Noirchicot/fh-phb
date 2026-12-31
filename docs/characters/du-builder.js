@@ -79,8 +79,11 @@ export function ficheDe(doc) {
 
   /* le corps et le sac */
   const libres = ["fourreau1", "fourreau2", "fourreau3", "fourreau4"], boites = {}, pack = [];
-  for (const g of r.gear || []) {
-    const arme = (r.actions || []).some((a) => a.gearId === g.id), armure = /armor|leather|mail|plate|breastplate|hide\b/i.test(g.name) && !/kit|tool/i.test(g.name), o = { nom: g.name, qte: g.quantity || 1, equipped: Boolean(g.equipped), attuned: Boolean(g.attuned), locked: false, ...(g.note ? { note: g.note } : {}) }; // la note du builder : « Crafted by … »
+  /* la pierre d'une soulgem est un choix du document, pas une ligne de `resolved` : la fiche la garde en note */
+  const rangs = [...new Set(doc.build.choices.map((c) => /^gear\[(\d+)\]$/.exec(c.path)?.[1]).filter(Boolean).map(Number))].sort((a, b) => a - b);
+  const pierre = (i) => { const c = rangs.length === (r.gear || []).length && choix(`gear[${rangs[i]}].gem`); return c?.ref ? `Gem: ${c.ref.id.split(":").pop().replace(/-s(?=-|$)/g, "’s").split("-").map((m) => m[0].toUpperCase() + m.slice(1)).join(" ")}` : null; };
+  for (const [i, g] of (r.gear || []).entries()) {
+    const arme = (r.actions || []).some((a) => a.gearId === g.id), armure = /armor|leather|mail|plate|breastplate|hide\b/i.test(g.name) && !/kit|tool/i.test(g.name), o = { nom: g.name, qte: g.quantity || 1, equipped: Boolean(g.equipped), attuned: Boolean(g.attuned), locked: false, ...(g.note || pierre(i) ? { note: g.note || pierre(i) } : {}) }; // la note du builder : « Crafted by … »
     const place = g.equipped && (armure && !boites.torse1 ? "torse1" : (arme || /^shield\b/i.test(g.name)) && libres.length ? libres.shift() : null);
     if (place) boites[place] = o; else pack.push({ ...o, equipped: false, ...(arme || armure || g.equipped ? { porte: true } : {}) });
   }

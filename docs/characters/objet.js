@@ -5,7 +5,7 @@ import { fait, attaqueDe, autreNom } from "./calcul.js";
 import { damage } from "./jets.js";
 import { annoncerLEcart } from "./monnaie.js";
 import { modeleObjet } from "./cartes-fiche.js";
-import { G, article, valeur, direPrix, peut, payer, encaisser, recevoir, retirer, deposer, porter, sePorte, aUnCommun, basesDe, chargesDe, porteur, confier } from "./coffre.js";
+import { G, article, avecTexte, valeur, direPrix, peut, payer, encaisser, recevoir, retirer, deposer, porter, sePorte, aUnCommun, basesDe, chargesDe, porteur, confier } from "./coffre.js";
 
 /** Ce que la fiche prête aux trois écrans : trouver une attaque, en faire la carte, se redessiner. */
 export const ctx = { attaque: null, carte: null, redessiner: null, chiffres: null, repeindre: null };
@@ -42,6 +42,8 @@ export function carteObjet(o, { neuf = false, sous } = {}) {
   return { ...c, m, log: true, avant: [], apres: [...c.apres, neuf && ch && el("p", {}, el("b", {}, "Charges."), " The sheet counts them once the item is yours.")].filter(Boolean),
     pied: !neuf && ch ? [ligneDesCharges(o, ch)] : neuf && protege && !porteur() ? [el("p", { cls: "note" }, "On you: ", el("b", {}, `Armor Class ${avecLui(o, x)}`), `, now ${F.ac}`)] : [] };
 }
+/** `carteObjet`, une fois son texte venu : `suite` reçoit la carte. */
+export const lireObjet = (o, p, suite) => avecTexte(o.nom, () => suite(carteObjet(o, p)));
 /** Montre la carte, avec d'autres boutons que ses jets. */
 export const carte = (c, ...plus) => card({ ...c, acts: [...(c.acts || []), ...plus.flat()] });
 const refus = (title, mot) => card({ title, body: [el("p", {}, mot)], acts: [btn("OK", "ok", close)] });
@@ -72,9 +74,9 @@ export function passer(o) {
 export const motBoire = (o) => { const s = soin(o); return s ? `Drink it, ${s[0]}d${s[1]} + ${s[2]}` : estBu(o) ? "Use it now" : null; };
 /** L'équipement se revend la moitié de son prix ; le DM peut toujours en décider autrement, la bourse s'écrit à la main. */
 export function vendre(o, retire = (n) => retirer(o, n)) {
-  const v = valeur(o.nom); if (v == null) return refus("No known price", `Nothing in the shop says what ${o.nom} is worth. Agree on a price with the DM, then write it in the purse.`);
-  let n = 1; const moitie = (k) => Math.floor((v * k) / 2), b = btn("", "ok", () => { const c = moitie(n); retire(n); encaisser(c); close(); change(); annoncerLEcart(c); }), dit = () => { b.textContent = `Sell for ${direPrix(moitie(n))}`; };
-  dit(); card({ title: `Sell ${o.nom}?`, sub: "The shop gives half the price", body: [combien(1, o.qte, (k) => { n = k; dit(); }), el("p", {}, `Worth ${direPrix(v)}${o.qte > 1 ? " each" : ""}.`)], acts: [b, btn("Cancel", "", close)] });
+  const v = valeur(o.nom, o.note), plein = article(o.nom)?.gemme || article(o.nom)?.plein; if (v == null) return refus("No known price", `Nothing in the shop says what ${o.nom} is worth. Agree on a price with the DM, then write it in the purse.`);
+  let n = 1; const moitie = (k) => Math.floor((v * k) / (plein ? 1 : 2)), b = btn("", "ok", () => { const c = moitie(n); retire(n); encaisser(c); close(); change(); annoncerLEcart(c); }), dit = () => { b.textContent = `Sell for ${direPrix(moitie(n))}`; };
+  dit(); card({ title: `Sell ${o.nom}?`, sub: plein ? "The market buys it back at its full price" : "The shop gives half the price", body: [combien(1, o.qte, (k) => { n = k; dit(); }), el("p", {}, `Worth ${direPrix(v)}${o.qte > 1 ? " each" : ""}.`)], acts: [b, btn("Cancel", "", close)] });
 }
 export async function donner(o, n = o.qte) {
   if (!(await deposer({ ...o, qte: n }))) { refus("The party bag did not answer", `${o.nom} is still with you. Try again in a moment.`); return false; }
@@ -91,7 +93,7 @@ export function met(o) {
 export function preciser(nom, suite) {
   const a = article(nom), bases = basesDe(a), court = nom.split(",")[0];
   if (a.v) return card({ title: nom, sub: "Which one?", body: a.v.map(([v, p]) => el("button", { cls: "ln pk", on: () => suite(v[0] === "=" ? v.slice(1) : `${nom}, ${v}`) }, el("b", {}, v.replace(/^=/, "")), el("span", {}, direPrix(p)))), acts: [btn("Cancel", "", close)] });
-  if (!a.plus && bases.length < 2) return suite(nom);
+  if (!a.plus && bases.length < 2) return suite(a.livre && bases.length ? `${nom}, ${bases[0]}` : nom); // la fiche lit la base dans le nom
   const liste = (mot, l) => el("label", { cls: "ln ch-l" }, el("span", {}, mot), el("select", { cls: "pipeline-dropdown" }, l.map(([v, m]) => el("option", { value: v }, m))));
   const b = bases.length > 1 && liste("Made from", bases.map((x) => [x, x])), n = a.plus && liste("Bonus", a.plus.map((p, i) => [i + 1, `+${i + 1}, ${direPrix(p)}`])), lu = (x) => x.querySelector("select").value;
   card({ title: nom, sub: "Which one?", body: [b, n].filter(Boolean), acts: [btn("Choose", "ok", () => suite(a.plus ? `${b ? lu(b) : bases[0] || court} +${lu(n)}` : `${nom}, ${lu(b)}`)), btn("Cancel", "", close)] });

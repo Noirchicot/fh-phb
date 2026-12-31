@@ -7,7 +7,8 @@ import { peutPayer, payerAvecMonnaie, enCuivre } from "./monnaie.js";
 import { reserve, table } from "./transport.js";
 import OBJETS from "./objets.js";
 import A from "./arsenal.js";
-import { ouvrirLAtelier, articleCrafte } from "./atelier.js";
+import { ouvrirLAtelier, ouvrirLaForge, articleCrafte, recetteDe, basesDuType, gemmeDite } from "./atelier.js";
+import { apresFateHand, catalogueDuLivre } from "./catalogue-livre.js";
 
 export const PIECES = [["pp", "PP", "Platinum", 10], ["gp", "GP", "Gold", 1], ["sp", "SP", "Silver", 0.1], ["cp", "CP", "Copper", 0.01]];
 /** boites : ce qu'il porte ; col : l'objet dans le collecteur de Gear, colDe : la case d'où il vient ; bourse : la page où elle
@@ -88,7 +89,7 @@ export const sePorte = (o) => Boolean(o.porte || placeDe(o));
 /* ── ranger, prendre ── */
 /** Deux exemplaires du même objet s'empilent ; un objet harmonisé ou verrouillé reste à part. @returns l'objet, tel qu'il est dans le sac */
 export function ranger(o, l = G.sacs.backpack) {
-  const m = l.find((x) => x.nom === o.nom && (x.sac || null) === (o.sac || null) && !x.attuned && !x.locked && !o.attuned && !o.locked && !x.ch && !o.ch); // la même sacoche ; un objet entamé reste à part
+  const m = l.find((x) => x.nom === o.nom && (x.sac || null) === (o.sac || null) && gemmeDite(x.note) === gemmeDite(o.note) && !x.attuned && !x.locked && !o.attuned && !o.locked && !x.ch && !o.ch); // la même sacoche ; un objet entamé reste à part
   if (m) { m.qte += o.qte; return m; }
   l.push({ ...o, equipped: false, ...(sePorte(o) ? { porte: true } : {}) }); return l.at(-1);
 }
@@ -113,8 +114,44 @@ export function rendre() {
 }
 
 /* ── la boutique : lue une fois, quand on ouvre l'équipement ── */
-let B = null, demande = null;
-export const boutique = () => (demande ||= import("./boutique.js").then((m) => { B = m.default; ouvrirLAtelier(B); return B; }));
+/** SOCLE : le SRD (boutique.js) ; C : ce que Fate's Hand y ajoute (forge.js) ; L : les livres ouverts à ce personnage, lus au serveur ;
+    B : tout ce que la fiche connaît, l'un par-dessus l'autre */
+let B = null, SOCLE = null, C = null, demande = null, L = { cle: "", tout: [] }, RAYONS = null, pour = null;
+/** Le catalogue : le SRD, puis les livres, puis Fate's Hand. Tous les objets se connaissent partout, seuls les rayons suivent les règles ;
+    un nom que deux catalogues portent se lit dans celui qui a priorité, Fate's Hand quand ses règles sont là. */
+function compose() {
+  const srd = F.rules === "srd", k = `${srd} ${L.cle}`; if (pour === k) return; pour = k;
+  const livres = Object.assign({}, ...L.tout.map((l) => l.objets));
+  B = { ...SOCLE, objets: srd ? { ...C.objets, ...livres, ...SOCLE.objets } : { ...livres, ...SOCLE.objets, ...C.objets } };
+  const garde = srd ? () => true : apresFateHand(livres, C.objets), aEux = L.tout.flatMap((l) => l.rayons.map((r) => ({ nom: r.nom, sous: r.sous.map((s) => ({ nom: s.nom, objets: s.objets.filter((n) => garde(n) && !SOCLE.objets[n]) })).filter((s) => s.objets.length) }))).filter((r) => r.sous.length);
+  RAYONS = { tous: mele([...C.rayons, ...aEux]), ici: mele(srd ? aEux : [...C.rayons, ...aEux]) };
+  ouvrirLAtelier(B); ouvrirLaForge({ ...C, objets: B.objets });
+}
+export const boutique = () => (demande ||= Promise.all([import("./boutique.js"), import("./forge.js")]).then(([b, f]) => { SOCLE = b.default; C = f.default; compose(); return B; }, (e) => { demande = null; throw e; }));
+/** Lit au serveur ce que ses livres ouverts ajoutent à la boutique. Un livre qui n'a pas répondu se redemande à la prochaine ouverture.
+    @returns {Promise<boolean>} si le catalogue a changé */
+let enVol = null;
+export const lireLesLivres = () => (enVol ||= lesLivres().finally(() => { enVol = null; }));
+async function lesLivres() {
+  await boutique();
+  const lus = await Promise.all((table.livres || []).filter((b) => !b.own).map(async (b) => {
+    const cle = `${b.id} ${b.version || ""}`, deja = L.tout.find((l) => l.cle === cle); if (deja) return deja;
+    try {
+      const u = encodeURIComponent(b.id), noms = await table.etagere(`/${u}`); if (!noms?.ok) return null;
+      const w = noms.body.lines.find((x) => x.kind === "wares"); if (!w) return { cle, objets: {}, rayons: [] };
+      const r = await table.etagere(`/${u}/${encodeURIComponent(w.id)}`); return r?.ok ? { cle, ...catalogueDuLivre(r.body.data, { id: b.id, name: b.name }) } : null;
+    } catch { return null; }
+  }));
+  const tout = lus.filter(Boolean), cle = tout.map((l) => l.cle).join("|"); if (cle === L.cle) return false;
+  L = { cle, tout }; compose(); return tout.some((l) => l.rayons.length);
+}
+/** Le texte d'un objet de livre vient quand on l'ouvre. `suite` part tout de suite quand rien ne manque. */
+export function avecTexte(nom, suite) {
+  const nu = nom.replace(/, second$/, "");
+  const manque = () => { const r = B && recetteDe(nu), noms = r ? [...(r.pouvoirs || []).map((p) => p.data.name), r.plan?.data.name] : [B && nomDArticle(nu)]; return noms.map((n) => B?.objets[n]).filter((a) => a?.ligne && a.x == null); };
+  const lis = () => Promise.all(manque().map(async (a) => { try { const r = await table.etagere(`/${encodeURIComponent(a.livre.id)}/${encodeURIComponent(a.ligne)}`); if (r?.ok) a.x = r.body.data?.description || ""; } catch { /* la carte dit alors qu'elle n'a pas de texte */ } }));
+  return manque().length ? lis().then(suite) : suite();
+}
 const cherche = (n) => B?.objets[n] && n;
 /** L'article qu'un nom désigne : « Iron Pot » est « Pot, Iron », « Studded Leather » est « Studded Leather Armor ». */
 export function nomDArticle(nom) {
@@ -125,11 +162,24 @@ export function nomDArticle(nom) {
 /** Un objet crafté (« Longsword +1 (Flame Tongue) », « Belt of Giant Strength (Hill) ») n'est pas au catalogue : son article se
     compose de sa recette, avec les règles de craft du builder. */
 export const article = (nom) => { const c = B && articleCrafte(nom.replace(/, second$/, "")); if (c) return c; const n = nomDArticle(nom); return n ? B.objets[n] : null; };
-export const rayons = () => B.rayons;
+/** Les rayons du SRD et ceux de `l`, fondus par nom. */
+function mele(l) {
+  const r = new Map(SOCLE.rayons.map((x) => [x.nom, x]));
+  for (const x of l) {
+    const sous = new Map((r.get(x.nom)?.sous || []).map((s) => [s.nom, s]));
+    for (const s of x.sous) { const la = sous.get(s.nom)?.objets || [], objets = [...new Set([...la, ...s.objets])]; sous.set(s.nom, { nom: s.nom, objets: la.some((n) => SOCLE.objets[n]) ? objets.sort((a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : 1)) : objets }); }
+    r.set(x.nom, { nom: x.nom, sous: [...sous.values()] });
+  }
+  return [...r.values()].sort((a, b) => (a.nom < b.nom ? -1 : 1));
+}
+export const tousRayons = () => { compose(); return RAYONS.tous; };
+/** Ce que Wares montre : le SRD et les livres ouverts ; avec Fate's Hand, ses rayons en plus, et ses gemmes d'abord. */
+export const rayons = () => { compose(); return RAYONS.ici; };
 /** Les bases possibles d'un article bâti sur une arme ou une armure. */
-export const basesDe = (a) => (!a.bases ? [] : a.bases === "armes" ? Object.keys(A.armes) : a.bases === "melee" ? Object.keys(A.armes).filter((n) => !A.armes[n].loin) : a.bases === "armures" ? Object.keys(A.armures) : a.bases);
+export const basesDe = (a) => (a.livre && a.st ? basesDuType(a.st) : !a.bases ? [] : a.bases === "armes" ? Object.keys(A.armes) : a.bases === "melee" ? Object.keys(A.armes).filter((n) => !A.armes[n].loin) : a.bases === "armures" ? Object.keys(A.armures) : a.bases);
 /** Ce que vaut un objet possédé, en cuivre ; null quand rien ne le dit. */
-export function valeur(nom) {
+export function valeur(nom, note) {
+  const g = gemmeDite(note); if (g) return B?.objets[g]?.prix ?? null; // une soulgem vaut sa pierre
   const c = B && articleCrafte(nom.replace(/, second$/, "")); if (c) return c.prix == null ? null : c.prix / (c.lot || 1);
   const a = article(nom); if (!a) return null;
   const x = fait({ nom }), base = a.m && (x.arme || x.armure || x.bouclier) ? B.objets[nomDArticle(x.base)]?.prix || 0 : 0;
@@ -207,5 +257,5 @@ export async function confierLeCommun(porteur) {
 /** Prendre au sac commun : le serveur retire d'abord, pour que deux joueurs ne prennent pas le même objet.
     Un objet fabriqué garde le nom de qui l'a fait. */
 export async function reprendre(i) {
-  try { const r = await reserve("DELETE", "/" + i.id); commun.tout = commun.tout.filter((x) => x.id !== i.id); if (!r.ok) return false; ranger({ nom: i.name, qte: i.qty || 1, equipped: false, attuned: false, locked: false, ...(/^Crafted by /.test(i.note || "") ? { note: i.note } : {}) }); return true; } catch { return false; }
+  try { const r = await reserve("DELETE", "/" + i.id); commun.tout = commun.tout.filter((x) => x.id !== i.id); if (!r.ok) return false; ranger({ nom: i.name, qte: i.qty || 1, equipped: false, attuned: false, locked: false, ...(/^(Crafted by|Gem:) /.test(i.note || "") ? { note: i.note } : {}) }); return true; } catch { return false; }
 }
