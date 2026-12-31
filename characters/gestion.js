@@ -408,8 +408,11 @@ async function lisLaCreation() {
     const r = await P.creation.demande(M.doc(), [], EN_PLUS); if (M !== moi) return; if (r.vue) r.vue = await lisLesEspeces(r.vue); if (M !== moi) return;
     cree = r.vue ? { vue: r.vue, dus: new Set([...lignesCree(r.vue).filter((l) => l.etat !== "answered").map((l) => l.path), ...(r.vue.fonds.length && !r.vue.fond ? ["background"] : [])]) } : { refus: r.refus || r.mot || "The builder did not answer." };
   } catch (e) { if (M !== moi) return; cree = e.absent ? { absent: true } : { refus: e.message }; }
-  /* la ligne d'attente de la première classe a été touchée : sa page s'ouvre dès que le builder a répondu */
-  if (ui.apres) { const vers = ui.apres; ui.apres = null; if (!ui.id) return void aller(cree.vue?.classe ? vers : "classes"); }
+  /* la ligne d'attente de la première classe a été touchée : sa page s'ouvre dès que le builder a répondu.
+     Un vrai toucher passe par `aller`, qui écrit l'adresse : son `hashchange` arrive après coup et repose `sp|class` dans `ui.id`,
+     gardé tant qu'on attend. Ce nom-là n'est donc pas une autre page ouverte entre-temps : c'est la ligne d'attente elle-même.
+     (Sans quoi rien ne s'ouvrait : la section se dépliait, et il fallait toucher la ligne une seconde fois. Eric, 31/12.) */
+  if (ui.apres) { const vers = ui.apres; ui.apres = null; if (!ui.id || ui.id === "sp|class") return void aller(cree.vue?.classe ? vers : "classes"); }
   rendre();
 }
 /** Un geste sur la création : le builder l'applique et recalcule, la fiche de départ se redessine, les niveaux se rejouent dessus. */
