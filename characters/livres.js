@@ -24,17 +24,23 @@ const DIT_SIEN = "The book of this campaign: what the table brings from elsewher
 
 /* genre d'une ligne : au singulier, au pluriel ; l'ordre est celui de la carte */
 const GENRES = { species: ["Species", "species", "species"], class: ["Classes", "class", "classes"], subclass: ["Subclasses", "subclass", "subclasses"], feat: ["Feats", "feat", "feats"], spell: ["Spells", "spell", "spells"], item: ["Magic items", "magic item", "magic items"],
-  background: ["Backgrounds", "background", "backgrounds"], language: ["", "language", "languages"], training: ["", "training", "trainings"], ritual: ["", "Dark Ritual", "Dark Rituals"], gem: ["", "gem", "gems"], catalyst: ["", "catalyst", "catalysts"], ammunition: ["", "kind of ammunition", "kinds of ammunition"] };
+  background: ["Backgrounds", "background", "backgrounds"], language: ["", "language", "languages"], training: ["", "training", "trainings"], ritual: ["", "Dark Ritual", "Dark Rituals"], gem: ["", "gem", "gems"], catalyst: ["", "catalyst", "catalysts"], ammunition: ["", "kind of ammunition", "kinds of ammunition"], monster: ["", "monster for the DM only", "monsters for the DM only"] };
 /** Ce que Fate's Hand contient (inventaire du 31/12, fil « Faire de FHD un vrai livre »). */
 export const CONTENU_FATE = { species: 4, subclass: 4, feat: 4, spell: 4, item: 2, language: 12, training: 1, ritual: 11, gem: 27, catalyst: 562, ammunition: 4 };
 
 const lus = new Map(); // un livre compté ne se recompte pas tant que sa version ne change pas ; celui d'une campagne bouge, on le relit
 const compte = (lignes) => { const n = {}; for (const l of lignes) n[l.kind] = (n[l.kind] || 0) + 1; return n; };
 async function contenu(b, demande) {
-  if (b.fate) return CONTENU_FATE;
+  if (b.fate) return b.mj ? { ...CONTENU_FATE, monster: (await monstresDe(demande))?.length } : CONTENU_FATE;
   const cle = `${b.id} ${b.version || ""}`; if (!b.own && lus.has(cle)) return lus.get(cle);
   const r = await demande("GET", `/books/${encodeURIComponent(b.id)}`); if (b.own && r.status === 404) return {}; /* celui d'une campagne qui n'a encore aucune ligne */ if (!r.ok || !Array.isArray(r.body.lines)) return null;
   const n = compte(r.body.lines); if (!b.own) lus.set(cle, n); return n;
+}
+/** Les monstres de Fate’s Hand, pour le DM seul : le serveur les garde sur son étagère privée et ne les donne qu’à lui. ⛔ Rien d’eux ici. */
+let monstres = null;
+export async function monstresDe(demande) {
+  if (!monstres) { const r = await demande("GET", "/monsters"); if (r.ok && Array.isArray(r.body.monsters)) monstres = r.body.monsters; }
+  return monstres;
 }
 const enListe = (l) => (l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} and ${l.at(-1)}`);
 /** Le modèle de la carte. @param n ses lignes par genre ; `undefined` : on les compte ; `null` : le serveur n'a pas répondu */
@@ -49,8 +55,8 @@ export function modeleDuLivre(b, n) {
 }
 /** View. La carte s'ouvre tout de suite, ses nombres arrivent ensuite ; fermée entre-temps, elle ne revient pas. */
 export async function voirLeLivre(b, { demande, select, verrou }) {
-  const options = { select, apres: verrou ? [el("p", {}, el("b", {}, "Locked."), ` ${verrou}`)] : [] }, su = b.fate ? CONTENU_FATE : b.own ? undefined : lus.get(`${b.id} ${b.version || ""}`);
-  const la = ouvrirCarte(modeleDuLivre(b, su), options); if (su) return;
+  const options = { select, apres: verrou ? [el("p", {}, el("b", {}, "Locked."), ` ${verrou}`)] : [] }, su = b.fate ? !b.mj && CONTENU_FATE : b.own ? undefined : lus.get(`${b.id} ${b.version || ""}`);
+  const la = ouvrirCarte(modeleDuLivre(b, su || undefined), options); if (su) return;
   const n = await contenu(b, demande); if (la.carte.isConnected && carteOuverte()) ouvrirCarte(modeleDuLivre(b, n), options);
 }
 
