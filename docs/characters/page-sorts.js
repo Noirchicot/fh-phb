@@ -109,7 +109,7 @@ function choixEcole(n, fait) {
 /** La carte d'un sort. Toucher, clic droit ou appui long : la même, avec le rang et la métamagie à choisir. */
 export function carteSort(n, choisi, prises = []) {
   const e = SORTS[n], v = voies(n), i = choisi ?? Math.max(0, v.findIndex((x) => x.reste > 0)), voie = v[i], niv = voie?.niv ?? e.l, a = attaque(n), h = soin(n, niv);
-  const c = cielDe(n), clos = c?.etat === "absent", cout = coutDe(n, prises), meta = uses("sp") && !F.spells.only?.includes(n) ? metas().filter(([, , si]) => si(e)) : [];
+  const c = cielDe(n), clos = c?.etat === "absent", cout = coutDe(n, prises), meta = (uses("sp") || uses("ma")) && !F.spells.only?.includes(n) ? metas().filter(([, , si]) => si(e)) : [];
   const jet = (mot, cls, f, opt) => avec(btn(mot, cls, () => { close(); f(); }), opt);
   const mg = magie(n), d1 = des(n, niv), ton = d1.map(([d]) => fmt(d)).join(" + "), effet = h ? `${fmt(h)} healing` : e.de ? fmt(de(e, niv)) : e.tp ? `${dtemp(temp(e, niv))} temp. HP` : d1.length ? (d1.length > 1 ? ton : `${ton} ${d1[0][1][0].toUpperCase()}${d1[0][1].slice(1)}`) : "";
   const m = modeleSort(n, { e, x: texte(n), ecole: ecoleDe(n), temps: prises.includes("Quickened") ? "Bonus Action" : "", comp: prises.includes("Subtle") ? "None" : court(e), jet: [e.atk && `${sg(a.hit)} to hit`, e.s && `${e.s} DC ${mg.dc}`].filter(Boolean).join(", "), effet });

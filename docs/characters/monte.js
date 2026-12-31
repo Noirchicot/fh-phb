@@ -12,7 +12,7 @@ import TRAITS from "./traits.js";
 import { AB, GROUPS, groupesDe, NOMS, RANGS, acSansArmure, evolue, incante, mod, tourDe, INCANTE } from "./calcul.js";
 import { avecSesClasses } from "./classe-livre.js";
 import { FATE, citeFate, deLOrigine } from "./sources.js";
-import { A_CINQ, CHOIX, COPISTES, ECOLES, EFFETS, INVOCATIONS, LIES, LIGNEES, POINTS, SAIT, SORTS_DES_DONS, entraine, optionsDe, saitDuLivre } from "./capacites.js";
+import { A_CINQ, CHOIX, COPISTES, ECOLES, EFFETS, INVOCATIONS, LIES, LIGNEES, META_DES_DONS, POINTS, SAIT, SORTS_DES_DONS, entraine, optionsDe, saitDuLivre } from "./capacites.js";
 
 export const cle = (t) => t.replace(/['’]/g, "’").toLowerCase();
 /** Un nom de sort, comparable. Le SRD tait le nom du mage devant certains sorts, le livre le dit : c'est le même sort. */
@@ -219,7 +219,7 @@ export function etapes(f, choix, livres) {
     else if (nom === "Elemental Affinity") liste(`option:${nom}`, nom, "The damage type of your dragon.", 1, ["Acid", "Cold", "Fire", "Lightning", "Poison"].map((nom) => ({ nom, sous: "Resistance to it, and more damage with it" })));
   /* métamagie, invocations */
   const metas = c.nom === "Sorcerer" && a(c, "Metamagic") ? 2 : 0, invoc = c.nom === "Warlock" ? ligneDe(c).invocations - (c.n > 1 ? k.niv[c.n - 2].invocations : 0) : 0;
-  liste("meta", "Metamagic", "Two ways to bend your spells.", metas, Object.entries(N.metamagies).filter(([n]) => !connaitMeta(f, n)).map(([nom, m]) => ({ nom, sous: `${m.cout} Sorcery Point${m.cout > 1 ? "s" : ""}`, x: m.x })));
+  liste("meta", "Metamagic", "Two ways to bend your spells.", metas, lesMetas(f, []));
   const futur = { ...f, traits: [...f.traits, ["", (pris.invoc || []).map((n) => [n, ""])]] };
   liste("invoc", "Eldritch invocations", invoc > 1 ? `${invoc} more secrets of your patron.` : "One more secret of your patron.", invoc, Object.entries(N.invocations).filter(([n]) => !trait(f, n)).map(([nom, i]) => ({ nom, sous: i.pre || "", x: i.x, non: manque(i.pre, futur, { sorcier: c.n }) })).sort((x, y) => Boolean(x.non) - Boolean(y.non)));
   for (const n of pris.invoc || []) if (SORTS_DES_DONS[n]) sortsDuDon(n);
@@ -272,6 +272,7 @@ export function etapes(f, choix, livres) {
   /** La caractéristique qu'un don monte d'un point, quand il laisse le choix. */
   function scoreDuDon(d) { const don = d && d !== ASI && donDe(d, livres), plafond = don?.cat === "epic-boon" ? 30 : 20; if (don?.de?.length) liste("scores", `${d}: one score`, `Up by 1, to a maximum of ${plafond}.`, 1, don.de.map((i) => ({ nom: AB[i], sous: `${NOMS[i]}, ${f.abil[i]} to ${Math.min(plafond, f.abil[i] + 1)}`, non: f.abil[i] >= plafond ? "Already at its maximum" : d === "Resilient" && f.prof.includes(i) ? "You are proficient in this save already" : "" }))); }
   function sortsDuDon(d) {
+    const me = META_DES_DONS[d]; if (me) liste(`meta:${d}`, `${d}: Metamagic`, `Two ways to bend your spells, paid first with the ${me.res[2]} points of this feat.`, me.n, lesMetas(f, pris.meta || []));
     const x = SORTS_DES_DONS[d]; if (!x) return; const deja = [...(f.spells?.cantrips || []), ...(f.spells?.known || []), ...(pris.tours || []), ...(pris.sorts || [])], toutes = ["Bard", "Cleric", "Druid", "Sorcerer", "Warlock", "Wizard"];
     if (x.listes?.length > 1) liste(`liste:${d}`, `${d}: the list`, "Your two cantrips and your spell come from it.", 1, x.listes.map((nom) => ({ nom })));
     const de = x.listes?.length > 1 ? pris[`liste:${d}`] : x.listes || toutes; if (!de?.length) return;
@@ -280,6 +281,7 @@ export function etapes(f, choix, livres) {
   }
 }
 const sans2 = (l, m) => l.filter((o) => !pareil(m, o.nom));
+const lesMetas = (f, prises) => Object.entries(N.metamagies).filter(([n]) => !connaitMeta(f, n) && !prises.includes(n)).map(([nom, m]) => ({ nom, sous: `${m.cout} Sorcery Point${m.cout > 1 ? "s" : ""}`, x: m.x }));
 const connaitMeta = (f, n) => trait(f, n) || new RegExp(n.replace(/ Spell$/, "")).test(trait(f, "Metamagic Adept")?.[1] || "");
 const langues = (f) => N.langues.filter((n) => !f.train[3].split(", ").includes(n)).map((nom) => ({ nom, sous: "Language" }));
 /** Les sorts toujours prêts de la sous-classe, jusqu'à ce niveau : [[niveau, [noms]]] */
@@ -404,10 +406,11 @@ export function monte(f0, choix, livres) {
   if (neuve && k.multi) { const la = /training with (.*)$/.exec(k.multi)?.[1] || ""; entraine(f, 0, ["Light", "Medium", "Heavy"].filter((a) => la.includes(a)).map((a) => a + " Armor").concat(/Shields/.test(la) ? ["Shields"] : [])); if (/Martial weapons/.test(k.multi)) entraine(f, 1, ["Martial Weapons"]); const o = outilLie(f0, c.nom, f0.rules === "srd" ? () => false : EXPERTS(apres, f0.lvl + 1)); if (o.plus) outil(o.n, o.plus); }
 
   /* dons, style, métamagie, invocations */
-  const pourDon = (nom, origine) => { const d = donDe(nom, livres); if (!d) return; const cleD = "d-" + cle(nom).replace(/\W+/g, "-"), u = d.uses?.map((u) => saitDuLivre({ uses: u, name: nom }, cleD, x).r)[0]; pose("Feats", nom, origine, d.x + (d.livre ? `\n\n${d.livre}` : ""), u ? { res: u[0] } : {}, d.own); if (u) ressource(u); EFFETS[nom]?.(f, x); if (nom === "Resilient" && pris.scores?.[0]) { const i = AB.indexOf(pris.scores[0]); f.prof.push(i); f.save[i] += pb; } sortsDon(nom); };
+  const poseMeta = (groupe, n, dit, res) => { const { cout, x } = N.metamagies[n]; pose(groupe, n, `${dit}, ${cout} point${cout > 1 ? "s" : ""}`, x, { res, ...(cout > 1 ? { cout } : {}) }); };
+  const pourDon = (nom, origine) => { const d = donDe(nom, livres); if (!d) return; const cleD = "d-" + cle(nom).replace(/\W+/g, "-"), u = d.uses?.map((u) => saitDuLivre({ uses: u, name: nom }, cleD, x).r)[0] || META_DES_DONS[nom]?.res; pose("Feats", nom, origine, d.x + (d.livre ? `\n\n${d.livre}` : ""), u ? { res: u[0] } : {}, d.own); if (u) ressource(u); EFFETS[nom]?.(f, x); if (nom === "Resilient" && pris.scores?.[0]) { const i = AB.indexOf(pris.scores[0]); f.prof.push(i); f.save[i] += pb; } sortsDon(nom); for (const n of pris[`meta:${nom}`] || []) poseMeta("Feats", n, nom, META_DES_DONS[nom].res[0]); };
   if (don) pourDon(don, hors ? choix.note || "Outside of levels" : `${c.nom} ${c.n}`); if (pris.lecon?.[0]) pourDon(pris.lecon[0], "Lessons of the First Ones");
   if (pris.style?.[0]) { const st = pris.style[0]; if (N.dons[st] || livres.dons[st]) pourDon(st, "Fighting Style"); else { pose(c.nom, st, `${c.nom} ${c.n}`, optionsDe(k.cap.find(([, n]) => n === "Fighting Style")[2]).find(([n]) => n === st)[1]); sortsDon(st); } }
-  for (const n of pris.meta || []) pose("Sorcerer", n, `Metamagic, ${N.metamagies[n].cout} point${N.metamagies[n].cout > 1 ? "s" : ""}`, N.metamagies[n].x, { res: "sp", ...(N.metamagies[n].cout > 1 ? { cout: N.metamagies[n].cout } : {}) });
+  for (const n of pris.meta || []) poseMeta("Sorcerer", n, "Metamagic", "sp");
 
   /* la magie */
   const lanceurs = apres.filter(lance);
