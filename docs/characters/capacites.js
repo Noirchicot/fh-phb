@@ -108,6 +108,9 @@ export const SORTS_DES_DONS = {
   "Ritual Caster": { un: { n: 2, max: 1, rituel: 1 } }, Telekinetic: { fixes: ["Mage Hand"] }, Telepathic: { fixes: ["Detect Thoughts"], libre: 1 },
   "Pact of the Tome": { tours: 3, un: { n: 2, max: 1, rituel: 1 } }, "Druidic Warrior": { listes: ["Druid"], tours: 2 }, "Blessed Warrior": { listes: ["Cleric"], tours: 2 }
 };
+/** Un don qui donne des options de métamagie, et des points qui ne servent qu'à elles (TCE*, écrit dans le livre de la campagne) ;
+    `res` : son compteur, que page-sorts.js dépense avant les Sorcery Points de la classe. */
+export const META_DES_DONS = { "Metamagic Adept": { n: 2, res: ["ma", "Metamagic Adept points", 2, 0, "Metamagic"] } };
 export const INVOCATIONS = { "Armor of Shadows": "Mage Armor", "Ascendant Step": "Levitate", "Fiendish Vigor": "False Life", "Mask of Many Faces": "Disguise Self", "Master of Myriad Forms": "Alter Self", "Misty Visions": "Silent Image", "Otherworldly Leap": "Jump", "Pact of the Chain": "Find Familiar", "Visions of Distant Realms": "Arcane Eye", "Whispers of the Grave": "Speak with Dead" };
 
 /* ── les tiers de lanceur, et le voleur qui copie ses sorts (Spell Rigger, sa propre table) ── */

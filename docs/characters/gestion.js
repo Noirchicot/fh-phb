@@ -47,7 +47,7 @@ const empreinte = () => JSON.stringify([M.choix(), ident, prets, dEspece()]);
 const change = () => empreinte() !== depart;
 
 /* ── les lignes : tout ce qui s'est choisi, dans l'ordre où Eric les a listées ── */
-const DANS = (id) => { const q = id.split(":")[0]; return q === "pv" ? "pv" : ["points", "apprend", "skilled", "expert", "langues"].includes(q) ? "skills" : ["tours", "sorts", "ecole", "maitre1", "maitre2", "signature", "apprend"].includes(q) && !id.includes(":") ? "spells" : ["hausse", "style", "lecon", "liste", "un"].includes(q) || (q === "tours" && id.includes(":")) ? "feats" : "class"; };
+const DANS = (id) => { const q = id.split(":")[0]; return q === "pv" ? "pv" : ["points", "apprend", "skilled", "expert", "langues"].includes(q) ? "skills" : ["tours", "sorts", "ecole", "maitre1", "maitre2", "signature", "apprend"].includes(q) && !id.includes(":") ? "spells" : ["hausse", "style", "lecon", "liste", "un"].includes(q) || (["tours", "meta"].includes(q) && id.includes(":")) ? "feats" : "class"; };
 /* les points gardés d'un niveau plus bas ne sont pas de nouveaux points : « 2 free » au niveau 4, « 2 kept from before » aux suivants */
 const ditPoints = (e) => { const gardes = Math.min(e.libre, (e.venus || []).find(([d]) => d === "kept from before")?.[1] || 0), neufs = e.libre - gardes; return [neufs || !gardes ? `${neufs} free` : "", gardes ? `${gardes} kept from before` : "", e.lie ? `${e.lie} bound` : ""].filter(Boolean).join(", "); };
 const ditPris = (e) => (e.genre === "pv" ? (e.pris[0] === "die" ? `Rolled ${e.jet}` : e.pris[0] ? `Fixed, ${e.fixe}` : "") : e.genre === "points" ? ditPoints(e) : e.pris.join(", "));
