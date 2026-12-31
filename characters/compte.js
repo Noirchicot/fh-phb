@@ -11,6 +11,7 @@ import { sure } from "./portrait.js";
 import { compte, connecte, deconnecte } from "./carnet.js";
 import { dit as ditDuLivre, ouvreLeLivre } from "./livre.js";
 import { FATE, codeDuSien, courtDe } from "./sources.js";
+import { A_SA_CAMPAGNE, AVEC_LES_REGLES, LIVRE_FATE, SANS_LES_REGLES, ligneDuLivre, rayon } from "./livres.js";
 
 export const champ = (nom, attrs, aide) => { const i = el("input", { autocomplete: "off", spellcheck: "false", ...attrs }); return [i, el("label", { cls: "champ" }, nom, i, aide && el("small", {}, aide))]; };
 const mots = (slug) => slug && slug.split("-").map((m) => m[0].toUpperCase() + m.slice(1)).join(" ");
@@ -19,9 +20,10 @@ const qui = (s) => [mots(s.species), s.classes || [mots(s.class), s.class && s.l
 /** Les règles d'une campagne et d'un personnage. Eric, 27/12, 14:27 : « une section rules dans campagne : Fate's Hand / SRD, puis books ». */
 export const REGLES = { fh: "Fate’s Hand", srd: "SRD" };
 /* Eric, 30/12, 04:28 : « Je ne vois pas le livre FHD dans le choix des livres », « Et sur ma table de dm ! ». Fate's Hand se lit donc
-   aussi parmi les livres, en tête, par son code. ⛔ Ce n'est pas un livre de l'étagère : l'ouvrir, c'est jouer ses règles, et les deux
-   choix (Rules, Books) n'en font qu'un. Il ne part jamais dans la liste `books` envoyée au serveur ni au builder. */
-const FH = "fh", autreRegle = (r) => (r === FH ? "srd" : FH), sienDAbord = (l) => [...l.filter((b) => b.own), ...l.filter((b) => !b.own)], codes = (regles, l) => [regles === FH && FATE[0], ...sienDAbord(l).map(courtDe)].filter(Boolean).join(", ");
+   aussi parmi les livres, en tête, par son code. ⛔ Ce n'est pas un livre de l'étagère : il ne part jamais dans la liste `books` envoyée
+   au serveur ni au builder. Eric, 31/12, 03:07 : « Quand on allume le moteur FH logiquement FHD doit s'allumer aussi et être
+   verrouillé » : Rules décide, Books le montre ouvert et verrouillé (livres.js). */
+const FH = "fh", sienDAbord = (l) => [...l.filter((b) => b.own), ...l.filter((b) => !b.own)], codes = (regles, l) => [regles === FH && FATE[0], ...sienDAbord(l).map(courtDe)].filter(Boolean).join(", ");
 const pluriel = (n, mot) => `${n} ${mot}${n === 1 ? "" : "s"}`;
 const HORS = "The campaign server did not answer. Nothing was changed; try again.";
 
@@ -109,15 +111,14 @@ function persosDuMJ() {
 }
 /* Où il joue, à qui il est : un toucher suffit, un autre le remet. */
 const choix = (liste, pris, on) => el("div", { cls: "voies" }, liste.map(([v, mot, non]) => el("button", { type: "button", cls: "lc-o", "aria-pressed": String(pris(v)), disabled: Boolean(non) && !pris(v), on: () => on(v) }, mot, non && el("small", {}, non))));
-/* les livres d'un choix, Fate's Hand en tête : le toucher change les règles, les autres se prennent un par un */
-const acquis = (code, dit) => el("span", { cls: "lc-o acquis" }, code, el("small", {}, dit));
-const tomes = (liste, regles, pris, regle, prend, sien) => { const h = choix([[FH, FATE[0]], ...sienDAbord(liste).map((b) => [b.id, courtDe(b)])], (v) => (v === FH ? regles === FH : pris.includes(v)), (v) => (v === FH ? regle(autreRegle(regles)) : prend(v))); if (sien) h.firstChild.after(acquis(sien, "Its own book")); return h; };
+/* les livres d'un choix (livres.js) ; celui d'une campagne se nomme par elle quand il sert hors d'elle */
+const sienDe = (c) => c?.book && { id: `campaign-${c.code.toLowerCase()}`, titre: chez.campaigns.length > 1 ? `Campaign book, ${c.title}` : "Campaign book" }, etagere = (p) => rayon({ demande, ...p, liste: p.liste.map((b) => (b.own ? { ...b, titre: chez.campaigns.map((c) => sienDe(c)).find((x) => x?.id === b.id)?.titre } : b)) });
 function reglages(s, faute = "") {
   const place = (b) => geste("PUT", `/sheets/${s.id}/place`, b, (e) => reglages(s, e)), mj = chez.role === "dm", siens = s.campaign ? [] : ouvertsA(s.player ?? null), la = campagne(s.campaign);
   open(el("h3", {}, s.name), el("div", { cls: "st" }, `${qui(s)}. Rules: ${REGLES[s.rules]}`), el("hr"), faute && el("p", { cls: "faute", role: "alert" }, faute),
     refus(s, s.campaign) && el("p", { cls: "faute" }, `${la.title} plays ${REGLES[la.rules]}, this character ${REGLES[s.rules]}: it no longer fits. It stays here until someone moves it.`),
     el("h4", {}, "Plays in"), choix([...chez.campaigns.map((c) => [c.code, c.title, refus(s, c.code)]), [null, "On its own"]], (v) => v === s.campaign, (v) => v !== s.campaign && place({ campaign: v })),
-    (siens.length > 0 || (!s.campaign && s.rules === FH)) && [el("h4", {}, "Books"), el("div", { cls: "voies" }, s.rules === FH && acquis(FATE[0], "Its rules"), [...choix(siens.map((b) => [b.id, courtDe(b)]), (v) => s.books.includes(v), (v) => livreDe(s, siens, v)).children])],
+    (siens.length > 0 || (!s.campaign && s.rules === FH)) && [el("h4", {}, "Books"), ...etagere({ liste: siens, regles: s.rules, pris: s.books, prend: (v) => livreDe(s, siens, v) })],
     mj && [el("h4", {}, "Belongs to"), choix([...chez.players.map((p) => [p.id, p.name]), [null, "No player"]], (v) => v === s.player, (v) => v !== s.player && place({ player: v }))],
     el("p", { cls: "aide" }, mj ? "The sheet moves as it is: hit points, gear and levels follow. Its player joins the campaign with it." : "The sheet moves as it is: hit points, gear and levels follow. A campaign brings its books; on its own, it has no party bag and no game log."),
     el("div", { cls: "row" }, btn("Open", "ok", () => { close(); o.ouvre(s.id); }), btn("Duplicate", "", () => double(s)), btn("Delete", "ko", () => efface(s))));
@@ -163,9 +164,9 @@ function creation(d, faute = "") {
     mj && partie("Player", "You can give it to someone later", choix([[null, "No player yet"], ...chez.players.filter((p) => !c || p.campaigns.includes(c.code)).map((p) => [p.id, p.name])], (v) => v === d.player, (v) => encore({ player: v }))),
     el("div", { cls: "p regles" }, partie("Rules", impose, c ? el("p", { cls: "fixe" }, REGLES[c.rules]) : choix(Object.entries(REGLES), (v) => v === d.rules, (v) => encore({ rules: v })),
       el("p", { cls: "aide" }, rules === "fh" ? "The SRD with Fate’s Hand on top: its species, its 26 skills, Destiny and Soulforging." : "The free core rules, as published, and nothing else.", !c && ` This character will fit the campaigns that play ${rules === "fh" ? "Fate’s Hand" : "the SRD"}.`)),
-    partie("Books", impose, c ? el("p", { cls: "fixe" }, codes(c.rules, c.books) || "None beyond the rules") : tomes(ouverts, d.rules, d.books, (v) => encore({ rules: v }), (v) => encore({ books: bascule(d.books, v) })),
-      !c && el("p", { cls: "aide" }, "FHD is Fate’s Hand: it goes with the rules."), !c && !ouverts.length && el("p", { cls: "aide" }, chez ? "Your DM has not shared another book with you yet." : "The other books come from your DM: sign in to find them."),
-      !c && ouverts.length > 0 && el("p", { cls: "aide" }, mj && !d.player ? "Your whole shelf." : mj ? "The books this player has in their campaigns." : "The books your DM shares with you in a campaign."))),
+    el("div", { cls: "tous" }, partie("Books", impose, c ? etagere({ liste: c.books, regles: c.rules, sien: sienDe(c) }) : etagere({ liste: ouverts, regles: d.rules, pris: d.books, prend: (v) => encore({ books: bascule(d.books, v) }) }),
+      !c && !ouverts.length && el("p", { cls: "aide" }, chez ? "Your DM has not shared another book with you yet." : "The other books come from your DM: sign in to find them."),
+      !c && ouverts.length > 0 && el("p", { cls: "aide" }, mj && !d.player ? "Your whole shelf." : mj ? "The books this player has in their campaigns." : "The books your DM shares with you in a campaign.")))),
     faute && el("p", { cls: "faute seule", role: "alert" }, faute),
     el("div", { cls: "p depart" }, nom ? el("label", { cls: "champ" }, "Name (the builder asks for it, this demo does not open it)", nom) : el("p", {}, "The builder opens with these choices. At the end of its menu, Sheet is this character’s sheet."),
       nom ? btn("Create it, as the builder would", "ok", () => (d.nom.trim() ? cree() : creation(d, "Give this character a name first."))) : btn("Open the builder", "ok", part)),
@@ -200,36 +201,23 @@ const donne = (ids, codes) => { enCours = enCours.then(async () => {
   }
   peins();
 }); };
-/* Fate's Hand pour une campagne, ou pour toutes : ce sont ses règles qui changent. Un personnage déjà fait avec d'autres règles reste où
-   il est, marqué comme n'allant plus : on le dit avant de le faire. */
-const regleDe = (vers, codes) => { enCours = enCours.then(async () => {
-  for (const code of codes) if (campagne(code)?.rules !== vers) { const r = await demande("PUT", `/campaigns/${encodeURIComponent(code)}`, { rules: vers }); if (!r.ok) return peins(r.body.error); chez = r.body; }
-  peins();
-}); };
-function joueFate(cs) {
-  const vers = cs.every((c) => c.rules === FH) ? "srd" : FH, codes = cs.map((c) => c.code), hors = vivants().filter((s) => codes.includes(s.campaign) && s.rules !== vers).map((s) => s.name), ou = cs.map((c) => c.title).join(", ");
-  if (!hors.length) return regleDe(vers, codes);
-  card({ title: vers === FH ? `Open FHD to ${ou}?` : `Close FHD to ${ou}?`, sub: `${ou} will play ${vers === FH ? "Fate’s Hand" : "the SRD alone"}`, body: [el("p", {}, `Made with other rules: ${hors.join(", ")}. They stay in the campaign, marked as not fitting. Nothing on their sheets changes, and the same touch puts it back.`)],
-    acts: [btn("Leave it", "", close), btn(vers === FH ? "Open it" : "Close it", "ko", () => { close(); regleDe(vers, codes); })] });
-}
 function livres() {
-  const tous = chez.available.map((b) => b.id), cs = chez.campaigns;
+  const tous = chez.available.map((b) => b.id), cs = chez.campaigns, seule = cs.length === 1 && cs[0];
   if (!cs.length) return [el("p", { cls: "libre" }, "Create a campaign first, on the Campaigns page: a book opens to the players of a campaign.")];
-  const bouton = (mot, dit, mis, on, cls) => el("button", { cls: "lc-o" + cls, role: "switch", "aria-checked": String(mis), "aria-pressed": String(mis), "aria-label": dit, on }, mot);
-  const porte = (mot, dit, ids, chezQui, cls = "") => bouton(mot, dit, chezQui.every((c) => tient(c, ids)), () => donne(ids, chezQui.map((c) => c.code)), cls);
-  const jouent = cs.filter((c) => c.rules === FH).length, fate = (mot, dit, chezQui, cls = "") => bouton(mot, dit, chezQui.every((c) => c.rules === FH), () => joueFate(chezQui), cls);
-  const ligneFate = el("li", {}, el("span", {}, el("b", {}, FATE[0], el("i", {}, FATE[1])), el("small", {}, jouent === 0 ? "Closed: every campaign plays the SRD alone" : jouent === cs.length ? (jouent > 1 ? "The rules of the whole table" : "The rules of this campaign") : `The rules of ${pluriel(jouent, "campaign")} of ${cs.length}`)),
-    el("div", { cls: "voies" }, cs.length > 1 && fate("Whole table", "Play Fate’s Hand at the whole table", cs, " or"), cs.map((c) => fate(c.title, `Play Fate’s Hand in ${c.title}`, [c]))));
-  /* le livre de chaque campagne : un livre comme les autres, qui n'a pas d'interrupteur puisqu'il est à elle ; on y entre pour l'écrire */
-  const lignesDesSiens = cs.filter((c) => c.book).map((c) => el("li", {}, el("span", {}, el("b", {}, codeDuSien(c.code), el("i", {}, cs.length > 1 ? `Campaign book, ${c.title}` : "Campaign book")), el("small", {}, `${ditDuLivre(c.book, true)}. Yours to write, open to its players`)),
-    btn("Read and write", c.book.asked ? "ok" : "", () => { auLivre(c); scrollTo(0, 0); })));
-  if (!tous.length) return [el("ul", { cls: "p lignes livres" }, ligneFate, lignesDesSiens), el("p", { cls: "libre" }, "The book shelf does not answer for now. Nothing changed for your players.")];
-  const ligne = (nom, sous, ids, dit, cls = "") => el("li", { cls }, el("span", {}, el("b", {}, nom), el("small", {}, sous)),
-    el("div", { cls: "voies" }, cs.length > 1 && porte("Whole table", `Share ${dit} with the whole table`, ids, cs, " or"), cs.map((c) => porte(c.title, `Share ${dit} with ${c.title}`, ids, [c]))));
+  /* le livre de chaque campagne, à part : il est à elle, toujours ouvert ; on y entre pour l'écrire */
+  const siens = cs.filter((c) => c.book), aPart = siens.length > 0 && groupe(siens.length > 1 ? "Campaign books" : "Campaign book", "Yours to write, always open to its players", el("ul", { cls: "p lignes livres a-part" }, siens.map((c) => ligneDuLivre({ ...sienDe(c), own: true }, { demande, sous: ditDuLivre(c.book, true), verrou: A_SA_CAMPAGNE, etat: "Always open", actes: btn("Read and write", c.book.asked ? "ok" : "", () => { auLivre(c); scrollTo(0, 0); }) }))));
+  /* Fate's Hand suit les règles de chaque campagne : dit, pas touché. Les règles se choisissent dans Campaigns. */
+  const avec = cs.filter((c) => c.rules === FH), sans = cs.filter((c) => c.rules !== FH), noms = (l) => l.map((c) => c.title).join(", ");
+  const fate = ligneDuLivre(LIVRE_FATE, { demande, sous: !sans.length ? "Goes with the Fate’s Hand rules" : !avec.length ? "Closed: the SRD rules leave it out" : `Open in ${noms(avec)}. Closed in ${noms(sans)}, which plays the SRD`, verrou: avec.length ? AVEC_LES_REGLES : SANS_LES_REGLES, etat: !sans.length ? "Always open" : !avec.length ? "Closed" : null });
+  if (!tous.length) return [aPart, groupe("Books", null, el("ul", { cls: "p lignes livres" }, fate)), el("p", { cls: "libre" }, "The book shelf does not answer for now. Nothing changed for your players.")];
+  /* une seule campagne : View et Select. Plusieurs : View, puis à qui on l'ouvre, toute la table ou chacune */
+  const porte = (mot, dit, ids, chezQui, cls = "") => { const mis = chezQui.every((c) => tient(c, ids)); return el("button", { cls: "lc-o" + cls, role: "switch", "aria-checked": String(mis), "aria-pressed": String(mis), "aria-label": dit, on: () => donne(ids, chezQui.map((c) => c.code)) }, mot); };
+  const voies = (ids, dit) => el("div", { cls: "voies" }, porte("Whole table", `Share ${dit} with the whole table`, ids, cs, " or"), cs.map((c) => porte(c.title, `Share ${dit} with ${c.title}`, ids, [c])));
   const ou = (n) => (n === 0 ? "Closed: only you can see it" : n === cs.length ? (n > 1 ? "Open to the whole table" : "Open to its players") : `Open in ${pluriel(n, "campaign")} of ${cs.length}`);
-  return [el("p", { cls: "libre" }, `Touch to open a book${cs.length > 1 ? " to the whole table, or to one campaign" : " to a campaign"}, touch again to close it. The SRD is always there. FHD is Fate’s Hand: a campaign without it plays the SRD alone.`),
-    el("ul", { cls: "p lignes livres" }, ligneFate, lignesDesSiens, tous.length > 1 && ligne("All your books", `${chez.available.filter((b) => cs.some((c) => tient(c, [b.id]))).length} of ${tous.length} open somewhere`, tous, "all your books", "tous"),
-      chez.available.map((b) => ligne([courtDe(b), el("i", {}, b.name)], ou(cs.filter((c) => tient(c, [b.id])).length), [b.id], b.name)))];
+  const ouverts = chez.available.filter((b) => cs.some((c) => tient(c, [b.id]))).length, tout = seule && tient(seule, tous), prends = (ids) => donne(ids, [seule.code]);
+  return [aPart, groupe("Books", seule ? `What the players of ${seule.title} can choose from, on top of the SRD` : "What your players can choose from, on top of the SRD", el("ul", { cls: "p lignes livres" }, fate,
+    tous.length > 1 && el("li", { cls: "tous" }, el("span", {}, el("b", {}, "All your books"), el("small", {}, `${ouverts} of ${tous.length} open${seule ? "" : " somewhere"}`)), seule ? el("div", { cls: "gestes" }, btn(tout ? "Close them all" : "Select them all", tout ? "" : "ok", () => prends(tous))) : voies(tous, "all your books")),
+    chez.available.map((b) => { const n = cs.filter((c) => tient(c, [b.id])).length; return ligneDuLivre(b, { demande, sous: ou(n), ...(seule ? { pris: n === 1, on: () => prends([b.id]) } : { actes: voies([b.id], b.name) }) }); })))];
 }
 
 /* Les fenêtres du DM : rien ne part avant Save. `d` est le brouillon, repris tel quel quand le serveur refuse. */
@@ -238,7 +226,7 @@ function regleCampagne(c, d = c ? { title: c.title, joinCode: c.joinCode, rules:
   const [nom, ln] = champ("Name", { maxlength: 60, value: d.title }), [code, lc] = champ("Campaign code", { maxlength: 24, value: d.joinCode, autocapitalize: "characters" }, "Letters, digits and dashes. The builder asks for it.");
   const garde = (plus) => ({ ...d, title: nom.value, joinCode: code.value, ...plus }), encore = (plus, mot) => regleCampagne(c, garde(plus), mot);
   const hors = c ? vivants().filter((s) => s.campaign === c.code && s.rules !== d.rules).map((s) => s.name) : [];
-  const livres = [el("h4", {}, "Books"), tomes(chez.available, d.rules, d.books, (v) => encore({ rules: v }), (v) => encore({ books: bascule(d.books, v) }), c?.book && codeDuSien(c.code)), el("p", { cls: "aide" }, "FHD is Fate’s Hand: it goes with the rules.")];
+  const livres = [el("h4", {}, "Books"), etagere({ liste: chez.available, regles: d.rules, pris: d.books, prend: (v) => encore({ books: bascule(d.books, v) }), sien: sienDe(c) })];
   const f = el("form", {}, ln, lc, el("h4", {}, "Rules"), choix(Object.entries(REGLES), (v) => v === d.rules, (v) => encore({ rules: v })), el("p", { cls: "aide" }, hors.length ? `Made with other rules: ${hors.join(", ")}. They stay in the campaign, marked as not fitting.` : "Only characters made with these rules can join."), livres, el("h4", {}, "Players"), chez.players.length ? choix(chez.players.map((p) => [p.id, p.name]), (v) => d.players.includes(v), (v) => encore({ players: bascule(d.players, v) })) : el("p", { cls: "aide" }, "Create your players first, on the Players page."),
     c?.byName && [el("h4", {}, "Characters with no player"), choix([[true, "Open with the campaign code and their name"], [false, "Only you"]], (v) => v === d.byName, (v) => encore({ byName: v }))],
     faute && el("p", { cls: "faute", role: "alert" }, faute), el("div", { cls: "row" }, el("button", { cls: "btn ok", type: "submit" }, c ? "Save" : "Create"), c && btn("Delete", "ko", () => effaceCampagne(c)), btn("Cancel", "", close)));

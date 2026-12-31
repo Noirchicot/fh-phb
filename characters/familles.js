@@ -28,7 +28,8 @@ export const FAMILLES = {
   catalyst: { nom: "Catalyst", liste: "Catalysts", embleme: "catalyst", domaine: 4, grille: ["Power", "Tier", "Save", "Uses"] },
   soulgem: { nom: "Soulgem", liste: "Soulgems", embleme: "soulgem", domaine: 4, grille: ["Power", "Tier", "Gem value", "Creature"] },
   soulcore: { nom: "Soulcore", liste: "Soulcores", embleme: "soulcore", domaine: 4, grille: ["Family", "Fits", "Awakens at", "Edge at"] },
-  rule: { nom: "Rule", liste: "Rules", embleme: "rule", domaine: 5, grille: [] }
+  rule: { nom: "Rule", liste: "Rules", embleme: "rule", domaine: 5, grille: [] },
+  book: { nom: "Book", liste: "Books", embleme: "book", domaine: 5, grille: ["Species", "Classes", "Subclasses", "Feats", "Spells", "Magic items", "Backgrounds"] }
 };
 /** L'emblème de chaque domaine, pour une barre de navigation. */
 export const EMBLEME_DU_DOMAINE = ["species", "spell", "arcana", "weapon", "soulgem", "rule"];
@@ -66,5 +67,6 @@ export const EMBLEMES = {
   catalyst: "M12.5 2H19.5M13.8 2V11.2L6.2 25Q4 30 9.5 30H22.5Q28 30 25.8 25L18.2 11.2V2 M9.2 19.6Q12.5 17.8 16 19.6Q19.5 21.4 22.8 19.6 M16 22.2Q16 25 18.8 25Q16 25 16 27.8Q16 25 13.2 25Q16 25 16 22.2Z",
   soulcore: "M16 11.2A5.6 5.6 0 1 1 15.9 11.2Z M16 14.2Q16 16.8 18.6 16.8Q16 16.8 16 19.4Q16 16.8 13.4 16.8Q16 16.8 16 14.2Z M16 .8L18.8 4L16 7.2L13.2 4Z M4.9 20.1L7.7 23.3L4.9 26.5L2.1 23.3Z M27.1 20.1L29.9 23.3L27.1 26.5L24.3 23.3Z M12 5.2A12.6 12.6 0 0 0 3.8 18.6M20 5.2A12.6 12.6 0 0 1 28.2 18.6M9 27.2A12.6 12.6 0 0 0 23 27.2",
   rule: "M16 2V28.5M10 29.5H22M5.5 8.5Q11 9.5 16 6.5Q21 9.5 26.5 8.5 M5.5 8.5L1.8 18.5Q5.5 22.5 9.2 18.5Z M26.5 8.5L22.8 18.5Q26.5 22.5 30.2 18.5Z",
+  book: "M7 3H24Q26 3 26 5V29H9Q6 29 6 26V6Q6 3 9 3 M6 26Q6 23 9 23H26 M11 3V23 M18.5 8Q18.5 13 23 13Q18.5 13 18.5 18Q18.5 13 14 13Q18.5 13 18.5 8Z",
   conc: "M10 3Q-3 16 10 29M22 3Q35 16 22 29M16 3V7M16 25V29M10 16L16 8L22 16L16 24Z M16 14L17.5 16L16 18L14.5 16Z"
 };
