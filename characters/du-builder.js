@@ -88,7 +88,9 @@ export function ficheDe(doc) {
   /* Tough : « Your Hit Point maximum increases by an amount equal to twice your character level. » Le builder ne compte pas encore les
      points de vie d'un don ; quand il le fera, il le dira dans ses effets appliqués (`effects.applied`), et on ne comptera plus rien ici. */
   const compte = (cible, nom) => (r.effects?.applied || []).some((e) => e.target === cible && e.object === nom);
-  const dur = (r.traits || []).some((t) => t.name === "Tough") && !compte("hp.max", "Tough") ? 2 * lvl : 0;
+  /* « La parole du MJ bat le JSON » : un nombre fixé à la main dans le builder (`build.overrides`) ne reçoit rien de plus */
+  const fixe = (chemin) => (doc.build.overrides || []).some((o) => o?.path === chemin);
+  const dur = (r.traits || []).some((t) => t.name === "Tough") && !compte("hp.max", "Tough") && !fixe("resolved.vitals.hpMax") ? 2 * lvl : 0;
 
   /* l'Arcane et le Score de Destiny : Fate's Hand seulement */
   const arcane = choix("fh.destiny.arcana"), nomArc = arcane && (arcane.label || arcane.ref?.id.split(":").pop().replace(/-/g, " ")), cle = (t) => String(t || "").toLowerCase().replace(/^the /, "");
@@ -96,14 +98,16 @@ export function ficheDe(doc) {
   const armures = textes(r.training?.armor, motsDArmure), toutesArmes = textes(r.training?.weapons, motsDArme), armes = toutesArmes.filter((t) => !(t.startsWith("Martial Weapons (") && toutesArmes.includes("Martial Weapons")));
   const tours = tousSorts.filter((s) => s.level === 0 && SORTS[s.name].atk && SORTS[s.name].dm).map((s) => tourDe(s.name, SORTS[s.name], lvl, { hit: mags.attackBonus }));
   return {
-    ...(srd ? { rules: "srd" } : {}), esp: id.species || "", cls: id.classes.map((c) => `${c.name} ${c.level}`).join(", "), sub: uniques(id.classes.map((c) => c.subclass)).join(", "), lvl, pb: r.proficiency, init: r.initiative?.bonus ?? r.abilities.dex.mod, ac: r.ac, speed: r.speeds?.walk ?? 30, max: r.vitals.hpMax + dur,
+    ...(srd ? { rules: "srd" } : {}), ...(fixe("resolved.ac") ? { acFixe: true } : {}), esp: id.species || "", cls: id.classes.map((c) => `${c.name} ${c.level}`).join(", "), sub: uniques(id.classes.map((c) => c.subclass)).join(", "), lvl, pb: r.proficiency, init: r.initiative?.bonus ?? r.abilities.dex.mod, ac: r.ac, speed: r.speeds?.walk ?? 30, max: r.vitals.hpMax + dur,
     hd: dv.length ? dv.map((x) => [+x.die.replace(/^\d*d/, ""), x.max]) : [[8, lvl]], abil, save: ORDRE.map((k) => r.saves[k].bonus), prof: ORDRE.flatMap((k, i) => (r.saves[k].proficient ? [i] : [])),
     sk: Object.fromEntries((r.skills || []).map((s) => [s.name, [s.bonus, MAITRISE[s.proficiency], s.ability.toUpperCase()]])),
     tools: [...outils.map((t) => [t.name, t.ability?.toUpperCase() || "INT", t.bonus, MAITRISE[t.proficiency]]), ...[...armures, ...armes].map((t) => [t])],
     train: [armures.join(", ") || "None", armes.join(", ") || "None", outils.map((t) => t.name).join(", ") || "None", (r.languages || []).map((l) => l.name).join(", ") || "None"],
     att: [...(r.actions || []).filter((a) => a.category === "attack" && a.economy === "action" && a.damage).map(attaque), ...tours],
     mag: mags ? { dc: mags.dc, hit: mags.attackBonus, mod: r.abilities[mags.ability]?.mod ?? 0, slots } : null,
-    spells: mags ? { cantrips: tousSorts.filter((s) => s.level === 0).map((s) => s.name), known: tousSorts.filter((s) => s.level > 0).map((s) => s.name) } : null,
+    /* `classe` : les sorts pris à la création dans la liste de SA classe. Un sort d'un livre n'est pas dans les listes de la page : sans ce
+       mot, à la première montée d'un druide ou d'un clerc, il restait « Always on the sheet », en plus des sorts préparés du jour. */
+    spells: mags ? { cantrips: tousSorts.filter((s) => s.level === 0).map((s) => s.name), known: tousSorts.filter((s) => s.level > 0).map((s) => s.name), ...(sc && id.classes.some((c) => c.name === sc.name) ? { classe: (sc.spells || []).filter((s) => s.level > 0).map((s) => s.name) } : {}) } : null,
     res, insp: (r.resources || []).some((x) => x.id === INSP), traits: [...groupes], arc: arcane ? Object.values(ARCANES).find((a) => cle(a.name) === cle(nomArc))?.n || null : null, score: srd ? 0 : (r.stats || []).find((s) => s.id === "fh:destiny")?.value || 1, eveils: 0, gear: { or: { ...r.currency }, boites, pack }
   };
 }

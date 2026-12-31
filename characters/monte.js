@@ -348,7 +348,7 @@ export function acquis(f) {
     (e.l ? sp.known : sp.cantrips).push(n); if (k && e.l) (sp.free ||= {})[n] ||= k;
   }
   if (cl.some((c) => c.nom === "Druid") && !f.train[3].split(", ").includes("Druidic")) f.train = f.train.map((t, i) => (i === 3 ? (t === "None" ? "Druidic" : `${t}, Druidic`) : t));
-  f.ac = acSansArmure(f);
+  if (!f.acFixe) f.ac = acSansArmure(f); // une classe d'armure fixée à la main par le MJ dans le builder reste la sienne
   return f;
 }
 /** Les rangs que ce niveau ajoute, par compétence : les points de Fate's Hand, ou les maîtrises et expertises du SRD. */
@@ -429,7 +429,7 @@ export function monte(f0, choix, livres) {
     for (const n of [...(pris.tours || []), ...(c.n === 3 && copiste(c)?.fixes || [])]) apprend(n, ab);
     if (chaqueJour(c.nom)) {
       const n = compte(c, "sorts"); if (jourDe(sp).includes(c.nom)) sp.day += n - compte({ ...c, n: c.n - 1 }, "sorts");
-      else { sp.jour = [...jourDe(sp), c.nom]; sp.day = (sp.day || 0) + n; if (!neuve) { const siens = new Set(sortsPrets({ ...c, n: 20 }, livres).flatMap(([, m]) => m).map(cle)), donnes = new Set([...neufs.values()].flatMap((d) => (d.s || []).map(([n]) => cle(n)))), jour = sp.known.filter((n) => (SRD[n]?.de_ || []).includes(c.nom) && !siens.has(cle(n)) && !donnes.has(cle(n)) && !sp.free[n]); /* Druidic : Speak with Animals reste toujours prêt, hors du compte du jour */ sp.known = sp.known.filter((n) => !jour.includes(n)); prets.push(...jour); } }
+      else { sp.jour = [...jourDe(sp), c.nom]; sp.day = (sp.day || 0) + n; if (!neuve) { const siens = new Set(sortsPrets({ ...c, n: 20 }, livres).flatMap(([, m]) => m).map(cle)), donnes = new Set([...neufs.values()].flatMap((d) => (d.s || []).map(([n]) => cle(n)))), jour = sp.known.filter((n) => (SRD[n]?.de_?.includes(c.nom) || livres.sorts[n]?.class_keys?.includes(c.nom) || (avant[0]?.nom === c.nom && sp.classe?.includes(n))) && !siens.has(cle(n)) && !donnes.has(cle(n)) && !sp.free[n]); /* Druidic : Speak with Animals reste toujours prêt, hors du compte du jour */ sp.known = sp.known.filter((n) => !jour.includes(n)); prets.push(...jour); } }
       sp.jour ||= [c.nom];
     } else if (c.nom === "Wizard") {
       if (!sp.livre) { const siens = neuve ? [] : sp.known.filter((n) => (SRD[n]?.de_ || livres.sorts[n]?.class_keys || []).includes("Wizard") && !sp.free[n]); sp.livre = siens; sp.known = sans(sp.known, siens); prets.push(...siens); sp.day = (sp.day || 0) + compte(c, "sorts"); } else sp.day += compte(c, "sorts") - compte({ ...c, n: c.n - 1 }, "sorts");
