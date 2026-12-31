@@ -94,13 +94,17 @@ function lignes() {
 
 /* ── les gestes : sur un niveau déjà gagné, on le rouvre, on change, et il se referme dès qu'il ne lui manque rien ── */
 async function geste(g, n = null) {
-  if (occupe) return; occupe = true;
+  if (occupe) return; occupe = true; patiente_();
   try {
     if (n && n.etat === "tenu") { const m = await M.geste({ quoi: "rouvre", n: n.n }); if (m) return void dire(m); }
     const m = await M.geste(g); if (m) dire(m);
     await tiens();
   } finally { occupe = false; rendre(); }
 }
+/* Eric, 31/12 : « le temps de validation d'un choix ». Le bouton touché le montre tout de suite (`aria-busy`), avant même que le
+   journal soit rejoué ou qu'une ligne de livre soit lue ; la page se redessine à la fin et l'efface. */
+let touche = null;
+const patiente_ = () => { if (touche?.isConnected) touche.setAttribute("aria-busy", "true"); };
 /** Tant que ce qui est ouvert est complet, il se valide : un niveau rouvert, puis ceux qui l'attendaient. */
 async function tiens() { for (let i = 0; i < 24; i++) { const v = M.vue(); if (!v.cours || v.hors || !v.pret || (!v.rouvert && !auto)) return; if (await M.geste({ quoi: "confirme" })) return; } }
 let auto = true;     // un niveau neuf tient aussi dès qu'il est complet : on ne « valide » pas dans une liste
@@ -138,7 +142,7 @@ const resume = (o) => { const x = sansSource(o); return o.livre && x.startsWith(
 function choix({ k, cle = k, nom, src = "", sous = "", note = "", non = "", x = "", lis = null, sort = "", pris = false, ferme = Boolean(non), dire: mot, on, mots: [prends, tenu] = ["Select", "Selected"], genre = "", conc = false, rit = false, hors = false, fam = "", ligne = null, faits = null, plus = null }) {
   if (!hors) ui.choix.set(cle, { cle, nom, src, genre, conc, rit, pris: Boolean(pris), ferme: Boolean(non), i: ui.choix.size, mots: [sous, src, genre].join(" ").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean) });
   const presse = () => (ferme ? dire(mot || non) : on());
-  return el("li", { "data-ch": hors ? null : cle },
+  return el("li", { "data-ch": hors ? null : cle, "data-lis": fam && !lis && !x ? sort || nom : null },
     el("div", { cls: `vg-r vg-sp${non && !pris ? " clos" : ""}` }, el("span", {}, el("b", {}, nom), (sous || src) && el("small", {}, [src, sous].filter(Boolean).join(" · ")), (non || note) && el("small", { cls: `pa${non ? " non" : ""}` }, non || note)),
       fam && boutonVoir(cle, nom, () => voir({ cle, fam, nom, src, sous, x, lis, ligne, faits, sort, plus, select: { pris: Boolean(pris), non: ferme ? mot || non || "" : "", mots: [prends, tenu], on: presse } })),
       bouton("vg-se", k, presse, { "aria-pressed": String(Boolean(pris)), "aria-disabled": ferme ? "true" : null }, pris ? tenu : prends)));
@@ -549,7 +553,7 @@ async function prend(m, o, mg) {
   const fin = () => ui.part.delete(cleP(m.classe, s.nom));
   /* pris à un niveau, et le nouveau s'y choisissait aussi : il change dans ce niveau ; sinon c'est un échange hors des niveaux */
   if (s.n !== undefined && s.id === g) { const n = M.histoire().find((x) => x.n === s.n), et = n?.etapes?.find((x) => x.id === g); if (et?.options.some((x) => x.nom === o.nom && !x.non)) { fin(); return geste({ quoi: "pose", id: g, noms: et.pris.map((x) => (x === s.nom ? o.nom : x)) }, n); } }
-  if (occupe) return; occupe = true;
+  if (occupe) return; occupe = true; patiente_();
   try {
     const troque = (de, vers) => M.geste({ quoi: "troque", classe: m.classe, genre: g, part: de, vient: vers });
     /* il était lui-même venu par un échange : on défait celui-là, et l'ancien part pour le nouveau */
@@ -565,21 +569,33 @@ const boutonVoir = (cle, nom, on) => bouton("vg-v", `v|${cle}`, on, { "aria-labe
 const familleDe = (id, o) => { const q = String(id).split(":")[0];
   return o.rang !== undefined ? "spell" : q === "sous" ? "subclass" : q === "invoc" ? "invocation" : q === "meta" ? "metamagic" : ["apprend", "skilled", "expert"].includes(q) ? "skill" : q === "langues" ? "" : o.cat || ["hausse", "style", "option"].includes(q) ? "feat" : "feature"; };
 async function voir({ cle, fam, nom, src = "", sous = "", x = "", lis = null, ligne = null, faits = null, sort = "", plus = null, select = null }) {
-  if (ui.voit) return; ui.voit = cle; const moi = M;
-  try {
-    let texte = x || ui.textes[cle] || "";
-    if (!texte) texte = (await Promise.resolve().then(() => (lis ? lis() : M.texte({ id: "", nom: sort || nom }).then((r) => r?.x))).catch(() => "")) || "";
-    if (M !== moi) return; ui.textes[cle] = texte;
-    const l = await Promise.resolve().then(() => (ligne ? ligne() : M.ligne({ nom: sort || nom }))).catch(() => null);
-    if (M !== moi) return;
-    /* les faits de la grille : ceux d'un sort sont déjà là ; ceux d'une espèce se mesurent au builder (taille, vitesse, vision, Destiny) */
-    let f = faits ? await Promise.resolve().then(faits).catch(() => null) : (sort && ui.faits?.get(sort)) || null;
-    if (faits && f && !f.base) f = { ...f, base: null }; // une ligne de livre sans Destiny Base : la fiche garde la sienne (espece.js), la carte montre un tiret, pas « Base 0 »
-    if (M !== moi) return;
-    /* Select sur la carte : le geste de la ligne ; s'il dit un mot (un refus), la carte le montre et reste ouverte */
-    const sel = select && { ...select, on: async () => { dit = ""; await select.on(); return dit || undefined; } };
-    ouvrirCarte(modeleDe(fam, { nom, src, sous, x: texte, ligne: l || null, faits: f || null, regles: M.fiche().rules === "srd" ? "srd" : "", ...(plus || {}) }), { select: sel, hote: hote() });
-  } finally { ui.voit = null; }
+  /* Eric, 31/12 : « On attend trop avant de voir une carte ». Elle s'ouvre au toucher, avec ce qu'on sait déjà ; ce qui se lit au
+     serveur ou au builder (le texte d'une ligne de livre, les mesures d'une espèce) s'y écrit en arrivant, sans la refermer. */
+  const moi = M, tour = (ui.tourVoir = (ui.tourVoir || 0) + 1), su = { texte: x || ui.textes[cle] || "", l: null, f: (!faits && sort && ui.faits?.get(sort)) || null };
+  /* Select sur la carte : le geste de la ligne ; s'il dit un mot (un refus), la carte le montre et reste ouverte */
+  const sel = select && { ...select, on: async () => { dit = ""; await select.on(); return dit || undefined; } };
+  let main = null, close = false;
+  const dessine = (fini) => { const y = main?.place || 0, la = { clos: false }; main = null;
+    const h = ouvrirCarte(modeleDe(fam, { nom, src, sous, x: su.texte, ligne: su.l || null, faits: su.f || null, regles: M.fiche().rules === "srd" ? "srd" : "", ...(plus || {}) }),
+      { select: sel, hote: hote(), apres: fini ? undefined : [el("p", { cls: "vg-lit", role: "status" }, "Reading…")], surFermeture: () => { if (main === h) close = true; } });
+    main = h; if (y) h.place = y; };
+  const lit = (async () => {
+    /* le texte, puis la ligne du livre quand l'option en vient (l'un après l'autre : c'est la même ligne, lue une fois) ; à côté, les faits
+       de la grille : ceux d'un sort sont déjà là, ceux d'une espèce se mesurent au builder (taille, vitesse, vision, Destiny) */
+    const mesure = faits ? Promise.resolve().then(faits).catch(() => null) : null;
+    if (!su.texte) su.texte = (await Promise.resolve().then(() => (lis ? lis() : moi.texte({ id: "", nom: sort || nom }).then((r) => r?.x))).catch(() => "")) || "";
+    su.l = await Promise.resolve().then(() => (ligne ? ligne() : moi.ligne({ nom: sort || nom }))).catch(() => null);
+    if (mesure) { su.f = await mesure; if (su.f && !su.f.base) su.f = { ...su.f, base: null }; }   // une ligne de livre sans Destiny Base : la fiche garde la sienne (espece.js), la carte montre un tiret, pas « Base 0 »
+    return true;
+  })();
+  /* tout était déjà là (rien à lire au loin) : une seule carte, complète ; sinon elle s'ouvre maintenant et se complète à l'arrivée */
+  const fini = await Promise.race([lit, new Promise((f) => setTimeout(f, 0))]);
+  if (M !== moi || ui.tourVoir !== tour) return;
+  if (su.texte) ui.textes[cle] = su.texte;
+  dessine(Boolean(fini)); if (fini) return;
+  await lit; if (M !== moi) return; if (su.texte) ui.textes[cle] = su.texte;
+  if (ui.tourVoir !== tour || close || !carteOuverte()) return;
+  dessine(true);
 }
 function ligneSort(r) {
   const { s, coche } = r;
@@ -734,13 +750,34 @@ function rendre() {
         : el("section", { cls: "vg-page vg-vide" }, el("div", { cls: "p" }, el("h2", {}, ident.name.trim() || L.v.nom), el("p", {}, `Level ${L.v.lvl} · ${L.v.espece} · ${L.v.cls}`), el("p", { cls: "so" }, "Every choice made since creation is listed on the left. Touch a line: its page opens here, with all its options as a list.")))),
     ch && el("div", { cls: "vg-barre ink" }, el("div", {}, el("span", {}, el("b", {}, "Changes"), el("small", { cls: todos ? "td" : null }, todos ? `${pluriel(todos, "choice")} left before saving` : "Not saved yet")),
       el("span", { cls: "vg-bb" }, bouton("btn", "undo", defaire, {}, "Undo all"), bouton("btn ok", "save", sauver, { disabled: Boolean(todos) || occupe }, "Save"))))].filter(Boolean));   // replaceChildren écrirait « false »
-  filtrerChoix(); filtrerSorts(); suis(); ui.vu = id; const d3 = h.querySelector(".vg-de"); if (d3) mount(d3);
+  filtrerChoix(); filtrerSorts(); suis(); ui.vu = id; const d3 = h.querySelector(".vg-de"); if (d3) mount(d3); davance(h);
   const tout = h.querySelector(".vg-tout");
   if (!nouvelle) { vaEn(y); if (tout) tout.scrollTop = yt; const b = foyer && h.querySelector(`[data-k="${CSS.escape(foyer)}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); return; }
   if (lieu.gd) { vaEn(Math.min(y, Math.max(0, h.querySelector(".vg-deux").getBoundingClientRect().top + hautVu() - 12))); if (tout) tout.scrollTop = yt; }
   else if (id) { if (!avant) ui.yTout = y; vaEn(0); } else vaEn(avant ? ui.yTout : 0);
   if (avant === undefined) return;
   (id ? document.getElementById("vg-titre") : h.querySelector(`[data-k="${CSS.escape(`l|${avant}`)}"]`))?.focus({ preventScroll: true });
+}
+
+/* ── Eric, 31/12 : « L'interface du modifier est toujours très lente. On attend trop avant de voir une carte, ou le temps de validation
+   d'un choix. » Mesuré : ce qui vient d'un livre attend le serveur, une ligne à la fois, au moment du toucher. On lit donc d'avance,
+   en coulisse : les lignes des options qui sont à l'écran depuis un instant (pas celles qu'un défilement traverse), une seule fois
+   chacune ; à l'ouverture, celles que le personnage porte déjà, et la page du builder. Rien ne s'affiche, rien n'est gardé. ── */
+let veilleur = null, tl = 0; const aLire = new Set();
+function davance(h) {
+  veilleur?.disconnect(); aLire.clear(); clearTimeout(tl);
+  if (!M?.lis || typeof IntersectionObserver !== "function") return;
+  const moi = M, lus = (ui.davance ||= new Set());
+  veilleur = new IntersectionObserver((vus) => {
+    for (const v of vus) { const n = v.target.dataset.so || v.target.dataset.lis; if (v.isIntersecting && !lus.has(n)) aLire.add(n); else aLire.delete(n); }
+    clearTimeout(tl); if (aLire.size) tl = setTimeout(() => { const noms = [...aLire]; aLire.clear(); if (M !== moi) return; noms.forEach((n) => lus.add(n)); M.lis(noms); }, 160);
+  }, { root: null, rootMargin: "120px 0px" });
+  for (const li of h.querySelectorAll(".vg-page li[data-so], .vg-page li[data-lis]")) veilleur.observe(li);
+}
+let tc = 0;
+function chauffe() {
+  const moi = M; M.lis?.();
+  clearTimeout(tc); tc = setTimeout(() => { if (M === moi && creable() && !cree) P.creation.chauffe?.(P.copie ? emprunt(M.especePrise()?.choix) : null); }, 700);
 }
 
 /* ── où l'on est : #manage, #manage/<ligne> ── */
@@ -755,7 +792,7 @@ async function gardeLesDes() {
   for (const [n, x] of Object.entries(neuf.niveaux)) for (const [de, jet] of Object.entries(x.des || {})) { j.niveaux[n] ||= niveauVide(); if (j.niveaux[n].des[de] !== jet) { j.niveaux[n].des = { ...j.niveaux[n].des, [de]: jet }; vu = true; } }
   return vu ? P.ecrisSeul(avecJournal(P.o.doc, j)) : null;
 }
-async function ouvrir() { M = await montee({ ...P.args, doc: structuredClone(P.o.doc), boites: G.boites, jet: (x) => S.auto && journal.jet?.(x) }); ident = Object.fromEntries(IDENT.map((q) => [q, P.o.doc[q] || ""])); prets = (P.prets?.() || []).slice(); Object.assign(ui, { part: new Map(), vus: new Set(), venus: new Set(), prets0: prets.slice(), lvl0: M.fiche().lvl }); depart = empreinte(); cree = null; mesurees = new Map(); if (P.creation && !pontLa) { const moi = P; P.creation.existe().then((oui) => { if (P === moi && M && oui) { pontLa = true; rendre(); } }); } }
+async function ouvrir() { M = await montee({ ...P.args, doc: structuredClone(P.o.doc), boites: G.boites, jet: (x) => S.auto && journal.jet?.(x) }); ident = Object.fromEntries(IDENT.map((q) => [q, P.o.doc[q] || ""])); prets = (P.prets?.() || []).slice(); Object.assign(ui, { davance: new Set(), part: new Map(), vus: new Set(), venus: new Set(), prets0: prets.slice(), lvl0: M.fiche().lvl }); depart = empreinte(); cree = null; mesurees = new Map(); if (P.creation && !pontLa) { const moi = P; P.creation.existe().then((oui) => { if (P === moi && M && oui) { pontLa = true; rendre(); chauffe(); } }); } else chauffe(); }
 async function defaire() { if (occupe) return; occupe = true; try { await ouvrir(); dire("Back to what was saved."); } finally { occupe = false; rendre(); } }
 async function sauver() {
   if (occupe) return; occupe = true; rendre();
@@ -770,7 +807,7 @@ function quitter(suite) {
   P.demande({ title: "Leave without saving?", sub: ident.name.trim(), mot: "Your changes are not saved yet. Leaving now loses them; a hit die already rolled stays rolled.", oui: ["Leave", va], non: ["Stay", () => {}] });
 }
 function fermer() {
-  if (!M) return; M = null; cree = null; pontLa = false; P.creation?.ferme(); R.classList.remove("seuil", "gere"); removeEventListener("hashchange", surAdresse); removeEventListener("beforeunload", avantDePartir);
+  if (!M) return; M = null; cree = null; pontLa = false; veilleur?.disconnect(); clearTimeout(tl); clearTimeout(tc); P.creation?.ferme(); R.classList.remove("seuil", "gere"); removeEventListener("hashchange", surAdresse); removeEventListener("beforeunload", avantDePartir);
   hote().replaceChildren(); toast().hidden = true; avec = false; clearTimeout(tp); montre = tendu = ou = null; clearTimeout(tn); volet().hidden = true; loge().replaceChildren(); R.style.removeProperty("--vg-fw"); if (lire() !== undefined) history.replaceState(null, "", location.pathname + location.search); vaEn(0); P.ferme?.();
 }
 const avantDePartir = (ev) => { if (M && change()) { ev.preventDefault(); ev.returnValue = ""; } };
@@ -791,6 +828,8 @@ addEventListener("input", (ev) => {
   const a = c.selectionStart, b = c.selectionEnd; rendre(); const n = hote().querySelector(`[data-k="id|${q}"]`); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(a, b); } catch { /* sans sélection */ } }
 });
 addEventListener("change", (ev) => { const c = ev.target, k = c.dataset?.k || ""; if (!M || !hote()?.contains(c)) return; if (k.startsWith("mn|")) { ui.tri[k.slice(3)] = c.value; filtrerSorts(); } else if (k.startsWith("cm|")) { ui.tr[k.slice(3)] = c.value; filtrerChoix(); } });
+addEventListener("pointerdown", (ev) => { touche = M ? ev.target.closest?.("#gestion button") || null : null; }, true);
+addEventListener("keydown", (ev) => { if (M && (ev.key === "Enter" || ev.key === " ")) touche = ev.target.closest?.("#gestion button") || null; }, true);
 let avale = false;   // le toucher qui éteint la fiche ne doit rien ouvrir dessous
 addEventListener("click", (ev) => { if (avale) { avale = false; ev.preventDefault(); ev.stopPropagation(); } }, true);
 addEventListener("click", (ev) => { const a = M && ev.target.closest?.("#gestion a[href^='#manage']"); if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); const id = a.getAttribute("href").slice(8); aller(id ? decodeURIComponent(id) : null); });
