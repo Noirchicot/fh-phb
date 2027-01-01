@@ -34,7 +34,7 @@
 /* Eric, 31/12 : « Essaye l'aura utilisée dans le Soulforging pour le highlight pour voir. » La ligne allumée, ou l'en-tête de la section
    qu'on vient de développer, garde ses couleurs et prend l'aura bleue des cartes liées de la Soulforge (soulforge-workshop, .scard.bnd). */
 .vg{--aura:160,220,255;--aura2:143,211,255}:root:not([data-lum=nuit]) .vg{--aura:42,128,196;--aura2:58,146,214}
-.vg-l[aria-current=true],.vg-st.sel{background:rgba(var(--aura2),.1);box-shadow:0 0 0 1.5px rgba(var(--aura),.85),0 0 22px rgba(var(--aura2),.55),0 0 9px rgba(var(--aura2),.5),inset 0 0 8px rgba(var(--aura2),.3)}
+.vg-tout:not(:has(.vg-etape)) .vg-l[aria-current=true],.vg-etape:not(.vg-sec) .vg-l[aria-current=true],.vg-st.sel{background:rgba(var(--aura2),.1);box-shadow:0 0 0 1.5px rgba(var(--aura),.85),0 0 22px rgba(var(--aura2),.55),0 0 9px rgba(var(--aura2),.5),inset 0 0 8px rgba(var(--aura2),.3)}
 .vg-l.sans{min-height:48px;color:var(--soft)}.vg-l.sans b{font-weight:400;font-size:18px}
 @media(hover:hover){a.vg-l:not([aria-current=true]):hover,.vg-o:not([aria-pressed=true]):not([aria-disabled=true]):hover{background:color-mix(in srgb,var(--text) 7%,transparent)}}
 a.vg-l:active,.vg-o:not([aria-disabled=true]):active{background:color-mix(in srgb,var(--text) 13%,transparent)}
@@ -281,7 +281,7 @@ li[data-so]>.vg-x,li[data-ch]>.vg-x{margin:0 10px 10px}
    C'est le corps qui défile, dans une fenêtre fixe ; le doigt n'y fait que monter et descendre (ni pincement, ni double tape).
    La colonne des choix, sur un écran large, défile à part sans entraîner le reste (overscroll-behavior, déjà là). */
 @media (pointer:coarse){
-  html.gere{height:100%;overflow:hidden;overscroll-behavior:none}
+  html.gere{height:var(--vg-h,100%);overflow:hidden;overscroll-behavior:none}
   html.gere body{height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
   .gere .vg-tout{touch-action:pan-y}
   @supports (height:100dvh){.gere :where(.vg-gd) .vg-tout{max-height:calc(100dvh - 24px)}.gere :where(.vg-gd).vg-modifie .vg-tout{max-height:calc(100dvh - 106px)}}
@@ -290,9 +290,10 @@ li[data-so]>.vg-x,li[data-ch]>.vg-x{margin:0 10px 10px}
 #gestion button[aria-busy=true]{opacity:.55;cursor:progress}
 .fc-texte .vg-lit{color:var(--fc-muted,var(--soft));font-style:italic}
 
-/* le compteur flottant d'une page (Eric, 31/12) : ce qui reste ici, ce qui reste ailleurs, le choix suivant */
-.vg-fl{position:sticky;bottom:12px;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:8px 14px;margin:18px 0 0;padding:9px 10px 9px 16px;border-radius:14px;background:var(--noir);border:1.4px solid var(--a);box-shadow:0 6px 18px rgba(0,0,0,.4)}
-.vg-modifie .vg-fl{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+/* le guide d'une page (Eric, 31/12 puis 1/1/2027) : ce qui reste ici, les compteurs, ce qui reste dans l'étape, la phrase d'aide, le choix suivant */
+.vg-guide{padding-top:10px;padding-bottom:11px}.vg-gh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center}.vg-gh>*{grid-column:1}.vg-gh>.vg-fn{grid-column:2;grid-row:1/span 2}
+.vg-guide .vg-pu{padding:5px 11px;color:var(--text);box-shadow:inset 0 0 0 1.2px var(--fin)}.vg-guide .vg-pu.td{background:none;color:var(--rouge);box-shadow:inset 0 0 0 1.4px var(--rouge)}
+.vg-guide p{margin:0}.vg-guide :is(.vg-gl,.vg-gm){margin-top:6px;font-size:14.5px;line-height:1.4}.vg-gm{color:var(--soft)}.vg-gl a{color:var(--rouge);font-weight:600}
 .vg-fi{min-width:0}.vg-fi b{display:block;font:700 19px/1.15 var(--titre);letter-spacing:.02em}.vg-fi small{display:block;margin-top:1px;font-size:13px;color:var(--soft)}
 .vg-fi.td b{color:var(--rouge)}
 .vg-fn{flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-height:44px;padding:4px 14px;text-decoration:none;line-height:1.1}
@@ -311,8 +312,72 @@ li[data-so]>.vg-x,li[data-ch]>.vg-x{margin:0 10px 10px}
 :where(.vg-tel) .vg-cd thead th{letter-spacing:.01em}:where(.vg-tel) .vg-cd thead th:nth-child(2){width:13%}:where(.vg-tel) .vg-cd thead th:nth-child(3){width:25%}:where(.vg-tel) .vg-cd thead th:nth-child(4){width:13%}
 @media (max-width:365px){.vg-tel .vg-cd thead th{font-size:8.5px;letter-spacing:0}.vg-tel .vg-cd td.t b{font-size:21px}}
 /* Eric, 31/12 : « un validate cancel en bas du menu développé » : Undo et Done au pied de la section développée (ou de la page d'une section d'une seule ligne) */
-.vg-du{display:flex;justify-content:flex-end;gap:8px;margin:0;padding:10px 6px 6px}.vg-du .btn{min-height:44px;min-width:92px}
-.vg-ll>li.vg-dl{border-top:1px solid var(--fin)}.vg-page>.vg-du{padding:14px 2px 4px}
+.vg-du{display:flex;justify-content:flex-end;gap:8px;margin:0}.vg-du .btn{min-height:44px;min-width:92px}.vg-page>.vg-du{padding:14px 2px 4px}
 /* Eric, 31/12 : le trait d'une espèce se lit en entier dans sa case, sans carte */
 .vg-sp.entier>span:first-child>small:not(.pa){display:block;-webkit-line-clamp:none;line-clamp:none;overflow:visible}
 :where(.vg-tel) .fil.rgs.vg-fm.vg-ct button{flex:1 1 22%;padding:0 4px}
+
+/* ══ Une étape à la fois. Eric, 1/1/2027, sur sa capture annotée de Spells : « Une fois 1 sélectionné masque toutes les autres étapes »,
+   « tu verrouilles 0, 1, 2, 3 », « les listes de spells peuvent scroller mais pas les menus d'en-têtes », « même logique pour les autres
+   étapes ». L'écran ne défile plus : le bandeau, la ligne de titre, la tête de la page et sa phrase restent, et chaque liste défile dans son
+   cadre. Sous 560 px de haut (un téléphone couché), il n'y a pas la place : la page défile entière, comme avant. ══ */
+.vg-seul .vg-cache,.vg-seul .vg-tout>.libre,.vg-seul .vg-autres,.vg-seul .vg-barre{display:none}
+/* la marge : le nom de l'étape, Cancel et Done dessous, comme il les a dessinés ; en tête du cadre quand la colonne est étroite */
+.vg-tout .vg-marge{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px 7px 18px}
+.vg-tout .vg-marge>h2{min-width:0;margin:0;font-size:17px;letter-spacing:.04em;text-shadow:none}
+.vg-marge .vg-du{flex:none}.vg-marge .vg-du .btn{min-width:74px;padding:0 12px;font-size:17px}
+:where(.vg-mg) .vg-tout .vg-marge{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;padding:14px 12px 12px 16px}
+:where(.vg-mg) .vg-marge .vg-du{flex-direction:column}:where(.vg-mg) .vg-marge .vg-du .btn{width:100%;min-width:0;padding:0}
+/* « ligne à highlighter » : le titre de l'étape ; « pas ici » : la ligne ouverte n'a plus qu'un fond discret */
+.vg-sec.vg-etape .vg-l[aria-current=true]{background:color-mix(in srgb,var(--text) 9%,transparent)}
+.vg-tout .vg-etape .vg-st.sel{margin:4px 0 6px}
+/* la page : un seul cadre, sa liste dedans ; les groupes n'ont plus le leur */
+.vg-cadrep{padding:9px 6px}.vg-cadrep .vg-defile{padding:0 4px}
+.vg-cadrep .p::before,.vg-cadrep .p::after,.vg-colo>ul.p::before,.vg-colo>ul.p::after{content:none}.vg-cadrep .vg-cg{margin-top:8px}.vg-cadrep .vg-ca>h3{padding:10px 10px 2px}
+.vg-defile{min-width:0}
+@media (min-height:560px){
+  .gere #gestion.vg-seul{display:flex;flex-direction:column;height:100vh;height:var(--vg-h,100dvh);min-height:0;padding-bottom:0}
+  .vg-seul~.srd{display:none}
+  #gestion.vg-seul>header{flex:none;margin-bottom:0;padding:15px 0 12px}
+  #gestion.vg-seul>.vg-deux{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch;padding:16px 0 calc(14px + env(safe-area-inset-bottom,0px))}
+  .vg-seul :is(.vg-tout,.vg-page){box-sizing:border-box;height:100%;min-height:0}
+  #gestion.vg-seul .vg-tout{position:static;max-height:none;margin:0;padding:0;overflow:visible}
+  .vg-seul:not(.vg-ouvert) .vg-tout,.vg-seul.vg-gd .vg-tout,.vg-seul.vg-ouvert .vg-page{display:flex;flex-direction:column}
+  #gestion .vg-tout .vg-etape{flex:0 1 auto;min-height:0;margin:0}
+  .vg-seul:not(.vg-mg) .vg-etape{display:flex;flex-direction:column}
+  .vg-colo{display:flex;flex-direction:column;min-width:0;min-height:0}
+  .vg-seul .vg-marge,.vg-colo>.vg-ll:not(.vg-defile){flex:none}
+  .vg-seul .vg-defile{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+  .vg-seul .vg-page{gap:12px}.vg-seul .vg-page>*{flex:none}
+  #gestion.vg-seul .vg-tete{position:relative;top:0;margin:0}.vg-seul .vg-page>.libre{margin:0}
+  .vg-seul .vg-page>.vg-cadrep{flex:0 1 auto;min-height:0;display:flex;flex-direction:column}
+  .vg-seul .vg-page>.vg-du{padding:0}
+}
+:where(.vg-mg) .vg-tout .vg-etape.vg-ca{grid-template-rows:minmax(0,1fr);align-items:stretch}
+:where(.vg-mg) .vg-tout .vg-colo{padding:3px 0;background:linear-gradient(var(--case),var(--case)) 0 50%/1.6px calc(100% - 22px) no-repeat}
+:where(.vg-mg) .vg-tout .vg-colo>.vg-ll{padding-top:0;background:none}
+/* « Dégage ça » : la bande claire au-dessus du bandeau, et sur une autre capture la même sous la page. C'est le fond, que le navigateur
+   de l'iPad découvre quand sa barre se replie. Le bandeau monte plus haut que l'écran, l'image descend plus bas, et ce qui resterait est
+   de la couleur du bandeau (gestion.js : `theme-color`, et `cale`, qui remet la page en place). */
+html.gere{background-color:var(--noir)}html.gere body{background-color:transparent}
+.gere .sky{inset:-160px 0}.gere #gestion>header::before{inset:-160px -50vw 0}
+/* une colonne étroite : le bandeau tient sur une ligne, la place va à la liste */
+@media (min-height:560px){
+  #gestion.vg-seul.vg-tel>header{flex-wrap:nowrap;gap:8px;padding:9px 0 8px}
+  .vg-seul.vg-tel>header :is(.chemin,p){display:none}#gestion.vg-seul.vg-tel h1{font-size:21px;line-height:1.05}
+  #gestion.vg-seul.vg-tel>.vg-deux{padding-top:10px}.vg-seul.vg-ouvert.vg-tel>.vg-deux{padding-top:0!important}
+  .vg-seul.vg-tel .vg-page{gap:9px}.vg-seul.vg-tel .vg-page>.libre{padding:8px 12px 9px}.vg-seul.vg-tel .vg-guide :is(.vg-gl,.vg-gm){margin-top:4px;font-size:13.5px;line-height:1.35}
+}
+.vg-page>.vg-du .btn{background:var(--voile)}
+/* un écran trop bas pour rester fixe : le guide suit le doigt au pied de la page */
+@media (max-height:559px){#gestion.vg-seul .vg-tete{position:relative;top:0}.vg-seul.vg-ouvert .vg-page{display:flex;flex-direction:column}.vg-seul .vg-guide{order:9;position:sticky;bottom:8px;z-index:7;margin:12px 0 0}.vg-seul .vg-guide .vg-gm{display:none}}
+.vg-cadrep .vg-leg{padding:7px 4px 0}
+.vg-tel .vg-guide:has(.vg-fi.td) .vg-gm{display:none}   /* au téléphone, ce qui reste à faire passe avant le mode d'emploi */
+
+/* ce qui reste, sous le nom de chaque étape, et le tout à droite sous le nom du perso (Eric, 1/1/2027, sur la liste globale) */
+.vg-tout .vg-g>h2 small.vg-af,.vg-tout .vg-marge>h2 small.vg-af{display:flex;flex-direction:column;gap:1px;margin-top:2px;font:600 12px/1.25 Inter,-apple-system,sans-serif;letter-spacing:0;color:var(--rouge)}
+.vg-tout:not(.vg-mg .vg-tout) .vg-g>h2 small.vg-af{flex-flow:row wrap;gap:0 10px;margin-top:0}
+:where(.vg-mg) .vg-tout .vg-marge>h2{display:flex;flex-direction:column}
+.vg-general{margin-top:14px;padding:0}.vg-vide .vg-general{padding-top:12px;border-top:1px solid var(--fin)}.vg-tout>.libre>.vg-general{margin:0}.vg-tout>.libre .vg-gm{display:none}
+.vg-gt{margin:10px 0 2px;padding:0;list-style:none}.vg-gt li{display:grid;grid-template-columns:minmax(96px,150px) minmax(0,1fr);gap:4px 12px;padding:7px 0;border-top:1px solid var(--fin);font-size:15px;line-height:1.4}
+.vg-gt b{font:700 16px/1.25 var(--titre);letter-spacing:.03em}.vg-gt a{color:var(--rouge);font-weight:600;text-underline-offset:3px}

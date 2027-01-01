@@ -256,11 +256,13 @@ function listeRangee(options, une, nom = (o) => o.nom) {
   return l.length > 1 && !l.some(([c]) => c === "Other") ? l.map(([, t, sous, x]) => groupe(t, sous, x.map(une))) : [groupe("", "", options.map(une))];
 }
 const filDesCategories = (cats) => el("div", { cls: "fil rgs vg-fm vg-ct", role: "group", "aria-label": "Categories" }, ["", ...cats].map((c) => bouton("", `ct|${c || "All"}`, () => montreCategorie(c), { "aria-pressed": String(ui.tr.cat === c) }, c || "All")));
+/** Un filtre qu'on vient de toucher se lit depuis le début de sa liste. */
+const enHaut = () => { const d = hote().querySelector(".vg-page .vg-defile"); if (d) d.scrollTop = 0; };
 function montreCategorie(c) {
   const h = hote(), pg = h.querySelector(".vg-page"); ui.tr.cat = c;
   pg.querySelectorAll(".vg-g[data-cat]").forEach((g) => { g.hidden = Boolean(c) && g.dataset.cat !== c; });
   pg.querySelectorAll('[data-k^="ct|"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === `ct|${c || "All"}`)));
-  const haut = pg.querySelector(".vg-tete"), g = pg.querySelector(".vg-g[data-cat]:not([hidden])"); if (g && g.getBoundingClientRect().top < haut.getBoundingClientRect().bottom) pg.scrollIntoView({ block: "start" });
+  const haut = pg.querySelector(".vg-tete"), g = pg.querySelector(".vg-g[data-cat]:not([hidden])"); if (g && g.getBoundingClientRect().top < haut.getBoundingClientRect().bottom) pg.scrollIntoView({ block: "start" }); enHaut();
 }
 function pagePoints(r) {
   const e = r.e, n = r.n, prix = (t) => COUT[RANG[t]];
@@ -272,7 +274,7 @@ function pagePoints(r) {
         return bouton("vg-tb ic", `pt|${o.nom}|${t}`, () => (t === ici ? null : non ? dire(non) : geste({ quoi: "points", nom: o.nom, rangs: t - o.r }, n)), { "aria-pressed": String(t === ici && t > 0), "aria-current": t === ici ? "true" : null, "aria-disabled": non && t !== ici ? "true" : null, "aria-label": MOTS[RANG[t]], title: MOTS[RANG[t]] }, el("i", { cls: `vg-rg r${t}`, "aria-hidden": "true" })); }))));
   };
   const lie = e.lie ? e.groupes[0] : null, langues = e.groupes.find(([t]) => t === "Languages"), range = rangees([...(lie ? [["Bound", lie[0], "", lie[1]]] : []), ...parCategorie(e.groupes.filter((x) => x !== lie && x !== langues).flatMap(([, l]) => l)), ...(langues ? [["Languages", "Languages", "", langues[1]]] : [])], rang);
-  return { titre: "Skill points", cats: range.cats, dit: `${n.classe} ${n.k}, level ${n.n}`, intro: `${e.reste < 0 ? `${-e.reste} too many` : `${e.reste} free`}${e.lie ? `, ${e.resteLie} bound` : ""} left to place. Novice costs 1 point, Adept 2, Expert 4.${e.lie ? ` Bound points go to ${e.parmi.join(", ")} first.` : ""}`,
+  return { titre: "Skill points", cats: range.cats, dit: `${n.classe} ${n.k}, level ${n.n}`, compte: [[e.reste < 0 ? `${-e.reste} too many` : `${e.reste} free`, e.reste !== 0], ...(e.lie ? [[`${e.resteLie} bound`, e.resteLie > 0]] : [])], intro: `Novice costs 1 point, Adept 2, Expert 4.${e.lie ? ` Bound points go to ${e.parmi.join(", ")} first.` : ""}`,
     corps: [el("p", { cls: "vg-leg" }, ICO.map((nom, t) => el("span", {}, el("i", { cls: `vg-rg r${t}`, "aria-hidden": "true" }), MOTS[RANG[t]]))), ...range.groupes] };
 }
 function pagePv(r) {
@@ -560,23 +562,50 @@ function pageCreation(c, L) {
     compte: [c.pris.length ? [`Chosen: ${c.pris.map(nomCree).join(", ")}`] : ["1 to choose", !cree.dus?.has(c.path)]] };
 }
 /* Eric, 31/12 : « Pas toujours clair dans les menus de droite de savoir ce qu'on doit encore choisir, un compteur flottant serait bien. »
-   Au pied de la page ouverte, toujours en vue : ce qui reste ICI (les mots rouges de sa ligne), ce qui reste ailleurs, et le choix
-   suivant — celui du même genre d'abord, pour faire tous les PV, puis tous les skills, puis tous les sorts. */
-function flotte(L, id, todos, ch) {
-  if (todos) ui.restait = true; if (!todos && !(ch && ui.restait)) return null;
-  const rouges = L.secs.flatMap((g) => g.rows.filter((r) => r.todo).map((r) => ({ r, g }))), la = rouges.filter((x) => x.r.id === id), ailleurs = rouges.filter((x) => x.r.id !== id);
-  const toutes = L.secs.flatMap((g) => g.rows), moi = toutes.findIndex((r) => r.id === id), sec = L.secs.find((g) => g.rows.some((r) => r.id === id)), rang = (x) => { const i = toutes.indexOf(x.r); return (x.g === sec ? 0 : 1000) + (i > moi ? i - moi : 500 + i); };
-  const suite = ailleurs.slice().sort((a, b) => rang(a) - rang(b))[0], nomDe = ({ r, g }) => [r.e?.titre || r.cree?.titre || g.titre, r.lab || (r.plus ? r.val : "")].filter(Boolean).join(", ");
-  return el("div", { cls: "vg-fl ink" },
-    el("span", { cls: `vg-fi${la.length ? " td" : ""}`, role: "status" }, el("b", {}, la.length ? [...new Set(la.map((x) => x.r.todo))].join(" · ") : todos ? "Nothing left on this page" : "Everything is chosen"),
-      el("small", {}, ailleurs.length ? `${pluriel(ailleurs.length, "choice")} left elsewhere` : la.length ? "The last thing to choose" : "Save keeps it")),
-    suite && el("a", { cls: "btn vg-fn", href: `#manage/${encodeURIComponent(suite.r.id)}`, "data-k": "next", "aria-label": `Next choice: ${nomDe(suite)}` }, el("small", {}, nomDe(suite)), el("span", {}, "Next ›")));
+   Le 1/1/2027, une flèche vers la phrase d'aide : « Guide avec compteurs si besoin, résumé de tout ce qu'il y a à faire ici ». Le
+   compteur et la phrase ne font donc plus qu'un, sous la tête de la page, là où rien ne défile : ce qui reste sur CETTE page, les
+   compteurs, ce qui reste dans l'étape (chaque mot y mène), la phrase, et le choix suivant — celui du même genre d'abord, pour faire
+   tous les PV, puis tous les skills, puis tous les sorts. */
+const cleDe = (x) => String(x).replace(/^(sp-.+)-(tours|sorts)$/, "$1");   // les places libres d'une classe s'ouvrent sur sa liste
+function guide(L, id, g, { compte = [], mot = "", bref = "" } = {}) {
+  const toutes = L.secs.flatMap((s) => s.rows.map((r) => ({ r, g: s }))), rouges = toutes.filter((x) => x.r.todo), la = rouges.filter((x) => id && cleDe(x.r.id) === cleDe(id)), etape = rouges.filter((x) => x.g === g && !la.includes(x)), ailleurs = rouges.length - la.length - etape.length;
+  const moi = toutes.findIndex((x) => x.r.id === id), rang = (x) => { const i = toutes.indexOf(x); return (x.g === g ? 0 : 1000) + (i > moi ? i - moi : 500 + i); }, suite = rouges.filter((x) => x.r.id !== id).sort((a, b) => rang(a) - rang(b))[0];
+  const nomDe = ({ r, g: s }) => [r.e?.titre || r.cree?.titre || s.titre, r.lab || (r.plus ? r.val : "")].filter(Boolean).join(", "), nom = g?.titre || "";
+  /* un seul compteur, et il dit ce qui manque : c'est lui le titre */
+  if (la.length && compte.length === 1 && compte[0][1]) { bref = compte[0][0]; compte = []; }
+  /* ce qui reste dans l'étape, par genre : « Skill points: Lvl 2 (2 to place), Lvl 4 (2 to place) » */
+  const genres = [...etape.reduce((m, x) => { const t = x.r.e?.titre || x.r.cree?.titre || ""; return m.set(t, [...(m.get(t) || []), x]); }, new Map())];
+  const tete = la.length ? bref || [...new Set(la.map((x) => x.r.todo))].join(" · ") : etape.length ? (id ? "Nothing left on this page" : `${pluriel(etape.length, "choice")} to make in ${nom}`) : rouges.length ? `Nothing left ${id ? "on this page" : `in ${nom}`}` : change() ? "Everything is chosen" : "Nothing left to choose here";
+  const sous = ailleurs ? `${pluriel(ailleurs, "choice")} left elsewhere` : la.length && !etape.length ? "The last thing to choose" : change() && !rouges.length ? "Done, then Save keeps it" : "";
+  return el("div", { cls: `vg-guide libre${rouges.length || change() ? " vg-fl" : ""}` },
+    el("div", { cls: "vg-gh" }, el("span", { cls: `vg-fi${la.length || (!id && etape.length) ? " td" : ""}`, role: "status" }, el("b", {}, tete), sous && el("small", {}, sous)),
+      compte.length > 0 && el("p", { cls: "vg-cp" }, compte.map(([m, rouge]) => el("span", { cls: `vg-pu${rouge ? " td" : ""}` }, m))),
+      suite && el("a", { cls: "btn vg-fn", href: `#manage/${encodeURIComponent(suite.r.id)}`, "data-k": "next", "aria-label": `Next choice: ${nomDe(suite)}` }, el("small", {}, nomDe(suite)), el("span", {}, "Next ›"))),
+    etape.length > 0 && el("p", { cls: "vg-gl" }, id ? `Also in ${nom}: ` : "To do: ", genres.map(([t, l], i) => [i ? " · " : "", t && t !== nom && `${t}, `, l.map((x, j) => [j ? ", " : "", el("a", { href: `#manage/${encodeURIComponent(x.r.id)}`, "data-k": `gd|${x.r.id}` }, resteDit(x.r)[0] || x.r.val || nom), /\d/.test(x.r.todo) && ` (${x.r.todo})`])])),
+    mot && el("p", { cls: "vg-gm" }, mot));
+}
+/* Eric, 1/1/2027, sur sa capture de la liste globale : le cadre du haut à gauche barré ; « dans la liste globale, choix généraux ici »,
+   sous le nom du perso ; « éléments spécifiques ici », dans la marge, sous le nom de chaque étape. À droite donc, tout ce qui reste à
+   choisir, étape par étape ; sous chaque titre, ce qui reste à cette étape-là. */
+const resteDit = (r) => { const m = /^(\d+) free (cantrip|spell) slots?$/.exec(r.val || ""); return m ? [pluriel(Number(m[1]), m[2]), ""] : [r.lab || "", /\d/.test(r.todo) || !r.lab ? r.todo : r.e?.genre === "pv" ? "" : "to choose"]; };
+function restes(g) {
+  const l = g.rows.filter((r) => r.todo).map(resteDit); if (!l.length) return null;
+  const dits = l.every(([, x]) => !x) ? [l.map(([x]) => x).join(", ")] : l.map(([a, b]) => [a, b].filter(Boolean).join(": "));
+  return el("small", { cls: "vg-af" }, dits.slice(0, 4).map((x) => el("span", {}, x)), dits.length > 4 && el("span", {}, `and ${dits.length - 4} more`));
+}
+function general(L) {
+  const par = L.secs.map((g) => ({ g, l: g.rows.filter((r) => r.todo) })).filter((x) => x.l.length), n = par.reduce((t, x) => t + x.l.length, 0), suite = par[0]?.l[0], ch = change();
+  return el("div", { cls: "vg-guide vg-general" },
+    el("div", { cls: "vg-gh" }, el("span", { cls: `vg-fi${n ? " td" : ""}`, role: "status" }, el("b", {}, n ? `${pluriel(n, "choice")} left to make` : ch ? "Everything is chosen" : "Nothing left to choose"), el("small", {}, n ? "Save opens once they are made" : ch ? "Save keeps your changes" : "Everything is saved")),
+      suite && el("a", { cls: "btn vg-fn", href: `#manage/${encodeURIComponent(suite.id)}`, "data-k": "next" }, el("small", {}, par[0].g.titre), el("span", {}, "Start ›"))),
+    n > 0 && el("ul", { cls: "vg-gt" }, par.map(({ g, l }) => el("li", {}, el("b", {}, g.titre), el("span", {}, l.map((r, i) => { const [a, x] = resteDit(r), t = x === "to choose" ? r.e?.titre || r.cree?.titre : "", b = t ? "" : x; return [i ? ", " : "", el("a", { href: `#manage/${encodeURIComponent(r.id)}`, "data-k": `gd|${r.id}` }, t ? `${t}, ${a}` : a || b), a && b && ` (${b})`]; }))))),
+    el("p", { cls: "vg-gm" }, "Touch a line to open that step alone. Done or Cancel brings the whole list back."));
 }
 function page(L, id) {
   if (ui.trDe !== id) { ui.tr = TR0(); ui.trDe = id; }
   ui.choix = new Map(); ui.faits = new Map(L.mg ? [...L.mg.classes.flatMap((x) => x.offre), ...(L.mg.jour?.bassin || [])].map((o) => [o.nom, o]) : []);
   const p = pageDe(L, id); if (id.startsWith("sp-")) return p;   // la liste d'une classe a son outil à elle
-  const long = !p.cats && ui.choix.size > SEUIL, tete = [p.compte?.length > 0 && el("p", { cls: "vg-cp", role: "status" }, p.compte.map(([mot, rouge]) => el("span", { cls: `vg-pu${rouge ? " td" : ""}` }, mot))), p.cats ? filDesCategories(p.cats) : long && outilDeChoix(p.genre)].filter(Boolean);
+  const long = !p.cats && ui.choix.size > SEUIL, tete = [p.cats ? filDesCategories(p.cats) : long && outilDeChoix(p.genre)].filter(Boolean);
   if (tete.length) p.tete = tete;
   if (long) p.corps = [...p.corps, el("p", { cls: "vg-note vg-rien", hidden: true }, "Nothing matches. ", bouton("vg-lien", "cq|x", () => { ui.tr = TR0(); rendre(); }, {}, "Clear the search and filters"))];
   return p;
@@ -761,16 +790,16 @@ function pageSorts(L, id) {
     bouton("vg-se", `se|${o.nom}`, appuie, { "aria-pressed": String(Boolean(e.pris || e.fixe)), "aria-disabled": e.ferme || e.fixe ? "true" : null }, e.pris || e.fixe ? "Selected" : "Select"))); };
   /* la tête : les compteurs, les niveaux, la loupe ; dessous, repliable, ce qu'on tape, ce qu'on presse et les trois menus */
   const pli = lePli();
-  const puce = (mot, rouge) => el("span", { cls: `vg-pu${rouge ? " td" : ""}` }, mot);
   const menu = (q, tous, l) => el("select", { "data-k": `mn|${q}`, "aria-label": tous, "data-actif": t[q] ? "" : null }, [["", tous], ...l.map((k) => [k, k])].map(([v, mot]) => el("option", { value: v, selected: v === t[q], "data-mot": mot }, mot)));
   const outils = el("div", { cls: "outils", id: "vg-outils", role: "search", hidden: pli }, el("div", { cls: "cherche" }, el("input", { type: "search", "data-k": "sq", value: t.texte, placeholder: "Search", "aria-label": "Search this list", autocomplete: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "search" }),
     BASC.filter(([, , , f]) => offre.some(f)).map(([k, mot, dit]) => bouton("bascule", `bs|${k}`, () => { t[k] = !t[k]; filtrerSorts(); }, { "aria-pressed": String(t[k]), "aria-label": dit }, mot))),
     el("div", { cls: "cherche" }, menu("action", "Any action", ACTIONS.filter(([, f]) => offre.some(f)).map(([k]) => k)), menu("ecole", "Any school", [...new Set(offre.map((o) => o.ecole).filter(Boolean))].sort()), menu("source", "Any source", [...new Set(offre.map((o) => o.src))].sort())));
-  const tete = [el("p", { cls: "vg-cp", role: "status" }, c.tours + c.lt > 0 && puce(`Cantrips ${c.tours}${c.lt ? ` of ${c.tours + c.lt}` : ""}`), m.genre !== "jour" && puce(`${m.genre === "livre" ? "Spellbook" : "Spells"} ${c.sorts}${c.ls ? ` of ${c.sorts + c.ls}` : ""}`), c.max > 0 && puce(`Prepared ${c.prets} of ${c.max}`), c.lj > 0 && puce(`${c.lj} to prepare`), puce(c.lt + c.ls ? pluriel(c.lt + c.ls, "free slot") : "No free slot", c.lt + c.ls > 0)),
-    el("div", { cls: "tri-sorts" }, el("div", { cls: "rang-tete" }, el("div", { cls: "fil rgs", role: "group", "aria-label": "Spell levels" }, [["All", null, "All spells"], ...rangs.map((x) => [String(x), x, x ? `Level ${x} spells` : "Cantrips"])].map(([mot, k, dit]) => bouton("", `rg|${k}`, () => { t.rang = k; filtrerSorts(); vaEn(lieu.gd ? hautVu() : 0); }, { "aria-pressed": String(k === t.rang), "aria-label": dit }, mot))),
+  const combien = [c.tours + c.lt > 0 && [`Cantrips ${c.tours} of ${c.tours + c.lt}`, c.lt > 0], m.genre !== "jour" && [`${m.genre === "livre" ? "Spellbook" : "Spells"} ${c.sorts} of ${c.sorts + c.ls}`, c.ls > 0], c.max > 0 && [`Prepared ${c.prets} of ${c.max}`, c.prets > c.max], !(c.lt + c.ls) && ["No free slot"]].filter(Boolean);
+  const tete = [
+    el("div", { cls: "tri-sorts" }, el("div", { cls: "rang-tete" }, el("div", { cls: "fil rgs", role: "group", "aria-label": "Spell levels" }, [["All", null, "All spells"], ...rangs.map((x) => [String(x), x, x ? `Level ${x} spells` : "Cantrips"])].map(([mot, k, dit]) => bouton("", `rg|${k}`, () => { t.rang = k; filtrerSorts(); enHaut(); }, { "aria-pressed": String(k === t.rang), "aria-label": dit }, mot))),
       laLoupe(pli)), outils)];
   const mots = { connus: "Select puts a spell in a free slot; unselect one you know to free its slot.", jour: "Cantrips are known; the other spells are prepared for the day, and change as often as you like.", livre: "Select copies a spell into a free place of the spellbook. Check the ones you prepare in the list of your spells." };
-  return { titre: `${m.classe} spell list`, dit: `${GENRE[m.genre]} · ${m.classe} ${m.n}${m.rang ? `, up to level ${m.rang}` : ""}`, tete, intro: mots[m.genre],
+  return { titre: `${m.classe} spell list`, dit: `${GENRE[m.genre]} · ${m.classe} ${m.n}${m.rang ? `, up to level ${m.rang}` : ""}`, tete, compte: combien, bref: c.lt + c.ls > 0 ? `${pluriel(c.lt + c.ls, "free slot")}: ${[c.lt > 0 && pluriel(c.lt, "cantrip"), c.ls > 0 && pluriel(c.ls, "spell")].filter(Boolean).join(", ")}` : "", intro: mots[m.genre],
     corps: [el("div", { cls: "vg-sorts" }, rangs.map((x) => groupe(rangDit(x), "", offre.filter((o) => o.rang === x).map(une)))), el("p", { cls: "vg-note vg-rien", hidden: true }, "No spell matches. ", bouton("vg-lien", "sq|x", () => { Object.assign(t, TRI0(), { rang: t.rang }); rendre(); }, {}, "Clear the search and filters"))] };
 }
 /** La recherche et les filtres cachent des lignes sans redessiner : le champ garde son curseur. Chaque choix d'un menu dit son compte. */
@@ -840,7 +869,7 @@ window.fhGestion = {
 };
 /** Le jour et la nuit se choisissent d'ici : la fiche à côté suit. */
 const accorde = () => { for (const c of cadres()) try { c.contentWindow.fhLum.set(window.fhLum.get()); } catch { /* pas encore dessinée : elle le lira en s'ouvrant */ } };
-addEventListener("resize", () => { if (M && hote()?.firstChild) range(); });
+addEventListener("resize", () => { if (!M || !hote()?.firstChild) return; range(); if (ui.gd !== lieu.gd) rendre(); });   // Cancel et Done changent de place avec la mise en page
 
 /* ── dessiner ── */
 function ligne(r, id) {
@@ -855,20 +884,24 @@ function ligne(r, id) {
 /* Eric, 29/12 : « Chacun des items class, species etc. devraient avoir juste un court résumé en dessous, cliquer dessus développe. En
    dehors referme. » Une section d'une seule ligne est cette ligne ; les autres se replient sous leur résumé. Reste développée celle
    qu'on a touchée, celle de la page ouverte, et celles où un choix manque : ce qui est en rouge ne se cache pas. */
-function section(g, id) {
+/* Eric, 1/1/2027, sur sa capture de Spells : « Une fois 1 sélectionné masque toutes les autres étapes » ; « même logique pour les autres
+   étapes » ; « les listes de spells peuvent scroller mais pas les menus d'en-têtes ». L'étape ouverte (`seule`) est seule à l'écran : son nom,
+   Cancel et Done dans la marge, sa ligne de titre allumée et fixe, ses lignes qui défilent dans leur cadre. Les autres sont cachées. */
+function section(g, id, enCours) {
+  const seule = g === enCours, cache = enCours && !seule ? " vg-cache" : "";
   /* Eric, 30/12, sur sa capture : le titre de chaque section dans la marge de gauche (gestion.css, .vg-mg), « je veux un titre »
      pour Feats & Inheritance et Spells, et le même cadre pour toutes. Une ligne `haut` (les classes) reste en vue au-dessus du pli. */
   const li = (r) => (r.rt ? el("li", { cls: "vg-rt" }, r.val, r.sub && el("small", {}, r.sub)) : el("li", {}, r.s ? ligneSort(r) : r.sans ? el("span", { cls: "vg-l sans" }, el("span", {}, el("b", {}, r.val), r.sub && el("small", {}, r.sub))) : ligne(r, id)));
-  const titre = el("h2", {}, el("span", {}, g.titre), g.note && el("small", {}, g.note)), haut = g.rows.filter((r) => r.haut), bas = g.rows.filter((r) => !r.haut);
+  const titre = el("h2", {}, el("span", {}, g.titre), g.note && el("small", {}, g.note), restes(g)), haut = g.rows.filter((r) => r.haut), bas = g.rows.filter((r) => !r.haut);
   /* Eric, 30/12 : « les noms de catégories qui flottent dans le vide même s'ils sont bien localisés, pas joli ». Le cadre est
      celui de la section entière (`p vg-ca`) : son nom est dedans, à sa place, plus posé sur l'image de fond. */
-  if (bas.length < 2) return el("div", { cls: "groupe vg-g p vg-ca" }, titre, el("ul", { cls: "p vg-ll" }, g.rows.map(li)));
+  if (bas.length < 2) return el("div", { cls: `groupe vg-g p vg-ca${cache}${seule ? " vg-etape" : ""}` }, seule ? marge(titre, id) : titre, el("ul", { cls: "p vg-ll" }, g.rows.map(li)));
   const todos = bas.filter((r) => r.todo).length, ouverte = Boolean(ui.secs?.has(g.titre)) || todos > 0 || g.rows.some((r) => r.id === id) || Boolean(g.resume && String(id).startsWith("sp-")), dits = bas.filter((r) => !r.plus && !r.gris).map((r) => r.val).filter(Boolean);
-  return el("div", { cls: `groupe vg-g p vg-ca vg-sec${ouverte ? " ouverte" : ""}`, "data-sec": g.titre }, titre,
-    el("ul", { cls: "p vg-ll" }, haut.map(li),
-      el("li", {}, bouton(`vg-st${ui.sel === g.titre && !id ? " sel" : ""}`, `sec|${g.titre}`, () => { const tenue = ouverte && (ui.sel === g.titre || g.rows.some((r) => r.id === ui.id)); ui.sel = tenue ? null : g.titre; ui.secs = new Set(tenue ? [] : [g.titre]); if (ui.id) aller(null); else rendre(); }, { "aria-expanded": String(ouverte), title: ouverte ? "Fold" : "Unfold" },
-        el("span", { cls: "vg-sr" }, g.resume || [...new Set(dits)].join(", ") || "Nothing yet"), todos > 0 && el("small", { cls: "td" }, `${pluriel(todos, "choice")} to make`), el("i", { "aria-hidden": "true" }, ouverte ? "–" : "+"))),
-      ouverte && bas.map(li), ouverte && ui.sel === g.titre && el("li", { cls: "vg-dl" }, pied())));
+  const tete = el("li", {}, bouton(`vg-st${seule ? " sel" : ""}`, `sec|${g.titre}`, () => { if (seule) return fini(); ui.sel = g.titre; ui.secs = new Set([g.titre]); const une = g.resume && lieu.gd ? g.rows.filter((r) => r.tete) : []; if (une.length === 1) aller(une[0].id); else rendre(); }, { "aria-expanded": String(ouverte), title: seule ? "Back to every step" : "Open this step alone" },
+    el("span", { cls: "vg-sr" }, g.resume || [...new Set(dits)].join(", ") || "Nothing yet"), todos > 0 && el("small", { cls: "td" }, `${pluriel(todos, "choice")} to make`), el("i", { "aria-hidden": "true" }, ouverte ? "–" : "+")));
+  const cadre = (...x) => el("div", { cls: `groupe vg-g p vg-ca vg-sec${ouverte ? " ouverte" : ""}${cache}${seule ? " vg-etape" : ""}`, "data-sec": g.titre }, ...x);
+  return seule ? cadre(marge(titre, id), el("div", { cls: "vg-colo" }, el("ul", { cls: "p vg-ll" }, haut.map(li), tete), el("ul", { cls: "p vg-ll vg-defile" }, bas.map(li))))
+    : cadre(titre, el("ul", { cls: "p vg-ll" }, haut.map(li), tete, ouverte && bas.map(li)));
 }
 /* Eric, 31/12 : « Identity en blanc quand sélectionné. Quand je tape sur species, identity reste en blanc, et ça ouvre quand même species
    qui ne s'affiche pas en blanc. […] taper ailleurs, voire même sur species, devrait deselect identity. » Une seule chose est allumée : la
@@ -881,13 +914,20 @@ function entame(titre) {
   if ((ui.cours?.titre || null) === (titre || null)) return;
   ui.cours = titre ? { titre, m: M.photo(), ident: { ...ident }, prets: prets.slice(), part: new Map(ui.part), vus: new Set(ui.vus), venus: new Set(ui.venus), cree, e: empreinte() } : null;
 }
-const pied = () => (ui.cours ? el("p", { cls: "vg-du" }, bouton("btn", "du|undo", reprends, { disabled: occupe || empreinte() === ui.cours.e }, "Undo"), bouton("btn ok", "du|done", fini, {}, "Done")) : null);
+/* Eric, 1/1/2027 : Cancel et Done dessinés dans la marge, sous le nom de l'étape, et une flèche qui ramène à la liste des étapes. Cancel
+   rend l'étape comme on l'a trouvée, Done garde ; les deux ramènent à toutes les étapes. Là où la page prend tout l'écran (un
+   téléphone), une étape d'une seule ligne n'a pas d'autre endroit que le pied de sa page. */
+const pied = () => (ui.cours ? el("p", { cls: "vg-du" }, bouton("btn", "du|undo", annule, { disabled: occupe }, "Cancel"), bouton("btn ok", "du|done", fini, {}, "Done")) : null);
+const marge = (titre, id) => el("div", { cls: "vg-marge" }, titre, lieu.gd || !id ? pied() : null);
 function fini() { ui.sel = null; ui.secs = new Set(); ui.cours = null; if (ui.id) aller(null); else rendre(); }
+async function annule() { if (occupe) return; const c = ui.cours; if (c && (empreinte() !== c.e || [...ui.part.keys()].join() !== [...c.part.keys()].join())) await reprends(); fini(); }   // un sort décoché dont la place attend n'est pas encore un choix : Cancel le recoche aussi
 async function reprends() {
   const c = ui.cours; if (!c || occupe) return; occupe = true;
   try { M.reviens(c.m); ident = { ...c.ident }; prets = c.prets.slice(); ui.part = new Map(c.part); ui.vus = new Set(c.vus); ui.venus = new Set(c.venus); cree = c.cree; await tiens(); dire(`${c.titre}: back to what it was when you opened it.`); }
-  finally { occupe = false; rendre(); }
+  finally { occupe = false; }
 }
+/** La ligne de la page ouverte, dans la liste qui défile : « Next › » peut mener à une ligne qu'on ne voyait pas. */
+function enVue(d, l) { if (!d || !l || d.scrollHeight <= d.clientHeight) return; const a = d.getBoundingClientRect(), b = l.getBoundingClientRect(); if (b.top < a.top) d.scrollTop -= a.top - b.top + 8; else if (b.bottom > a.bottom) d.scrollTop += b.bottom - a.bottom + 8; }
 function rendre() {
   const h = hote(); if (!h || !M) return;
   if (creable() && !cree && regardeLaCreation()) {
@@ -897,30 +937,32 @@ function rendre() {
     lisLaCreation();   // pose `cree.attend` tout de suite, puis redessine à la réponse
   }
   const L = lignes(); if (ui.id && !L.par[ui.id] && !(cree?.attend && /^(background$|sp\|)/.test(String(ui.id)))) ui.id = null;
-  const id = ui.id && L.par[ui.id] ? ui.id : null, nouvelle = id !== ui.vu, avant = ui.vu, foyer = document.activeElement?.getAttribute?.("data-k"), y = hautVu(), yt = h.querySelector(".vg-tout")?.scrollTop || 0;
+  const id = ui.id && L.par[ui.id] ? ui.id : null, nouvelle = id !== ui.vu, avant = ui.vu, foyer = document.activeElement?.getAttribute?.("data-k"), y = hautVu(), ou = (q) => h.querySelector(q)?.scrollTop || 0, yt = ou(".vg-tout"), yl = ou(".vg-etape .vg-defile"), yp = ou(".vg-page .vg-defile"), etapeVue = ui.etape || null;
   /* la section en cours : celle de la page ouverte, sinon celle qu'on a développée ; y entrer en prend la photo, pour son « Undo » */
   const enCours = id ? sectionDe(L, id) : L.secs.find((g) => g.titre === ui.sel) || null;
   if (id && enCours && ui.sel !== enCours.titre) { ui.sel = enCours.titre; ui.secs = new Set([enCours.titre]); }
-  if (!id && !(enCours && pliable(enCours))) ui.sel = null;
-  entame(ui.sel); const seule = Boolean(id && enCours && !pliable(enCours));
+  const etape = enCours && (id || pliable(enCours)) ? enCours : null; if (!etape) ui.sel = null;
+  entame(ui.sel); ui.etape = etape?.titre || null; const seule = Boolean(id && etape && !pliable(etape));
+  if (etape && !etapeVue) { ui.yTout = y; ui.ytTout = yt; }   // d'où l'on part : Cancel et Done y ramènent
   const todos = Object.values(L.par).filter((r) => r.todo).length, ch = change(), p = id && page(L, id);
-  h.className = `accueil vg${id ? " vg-ouvert" : ""}${ch ? " vg-modifie" : ""}`; range();
+  h.className = `accueil vg${id ? " vg-ouvert" : ""}${ch ? " vg-modifie" : ""}${etape ? " vg-seul" : ""}`; range(); ui.gd = lieu.gd;
   h.replaceChildren(...[
     el("header", { cls: "ink" }, el("div", {}, el("div", { cls: "chemin" }, el("span", { cls: "marque" }, "Sowlreach")), el("h1", {}, P.mj ? "Manage this character" : "Manage my character"), el("p", {}, `${ident.name.trim() || L.v.nom}, level ${L.v.lvl}`)),
       el("div", { cls: "droite" }, bouton("btn vg-vf", "sheetview", bascule, { "aria-pressed": String(avec), title: "Show or hide your sheet beside your choices: it follows them, saved or not" }, el("span", { cls: "vg-lg" }, "Sheet peek"), el("span", { cls: "vg-et" }, "Peek")), bouton("btn", "fiche", () => quitter(), {}, el("span", { cls: "vg-lg" }, "Back to the sheet"), el("span", { cls: "vg-et" }, "Sheet")), bouton("astre", "lum", () => { document.getElementById("astre")?.click(); accorde(); }, { "aria-label": "Switch between day and night" }, el("span")))),
     el("div", { cls: `vg-deux${id ? " vg-ouvert" : ""}` },
-      el("section", { cls: "vg-tout", "aria-label": "Every choice made since creation" }, el("p", { cls: `libre${todos ? " td" : ""}` }, todos ? `${pluriel(todos, "choice")} left to make: ${todos === 1 ? "it is" : "they are"} written in red.` : `Every choice made since creation. Touch a line to change it.${ch ? "" : " Everything is saved."}`),
-        L.secs.map((g) => section(g, id)),
+      el("section", { cls: "vg-tout", "aria-label": "Every choice made since creation" }, !etape && !lieu.gd && todos > 0 && el("div", { cls: "libre" }, general(L)),
+        L.secs.map((g) => section(g, id, etape)),
         P.autres?.length > 0 && el("div", { cls: "groupe vg-g p vg-ca vg-autres" }, el("h2", {}, el("span", {}, "More")), el("ul", { cls: "p vg-ll" }, P.autres.map(([mot, sous, on], i) => el("li", {}, bouton("vg-l", `autre|${i}`, () => quitter(on), {}, el("span", {}, el("b", {}, mot), el("small", {}, sous)), el("i", { "aria-hidden": "true" }, "›"))))))),
-      p ? el("section", { cls: "vg-page", "aria-labelledby": "vg-titre" }, el("div", { cls: "vg-tete" }, el("a", { cls: "btn vg-ret", href: "#manage", "data-k": "ret" }, "‹ All choices"), el("div", {}, el("h2", { id: "vg-titre", tabindex: "-1" }, p.titre), p.dit && el("p", {}, p.dit)), p.tete && el("div", { cls: "vg-th" }, p.tete)), p.intro && el("p", { cls: "libre" }, p.intro), p.corps, seule && pied(), flotte(L, id, todos, ch))
-        : el("section", { cls: "vg-page vg-vide" }, el("div", { cls: "p" }, el("h2", {}, ident.name.trim() || L.v.nom), el("p", {}, `Level ${L.v.lvl} · ${L.v.espece} · ${L.v.cls}`), el("p", { cls: "so" }, "Every choice made since creation is listed on the left. Touch a line: its page opens here, with all its options as a list.")))),
+      p ? el("section", { cls: "vg-page", "aria-labelledby": "vg-titre" }, el("div", { cls: "vg-tete" }, el("a", { cls: "btn vg-ret", href: "#manage", "data-k": "ret" }, etape && !seule ? `‹ ${etape.titre.split(" & ")[0]}` : "‹ All choices"), el("div", {}, el("h2", { id: "vg-titre", tabindex: "-1" }, p.titre), p.dit && el("p", {}, p.dit)), p.tete && el("div", { cls: "vg-th" }, p.tete)), guide(L, id, enCours, { compte: p.compte, mot: p.intro, bref: p.bref }), el("div", { cls: "p vg-cadrep" }, el("div", { cls: "vg-defile" }, p.corps)), seule && !lieu.gd && pied())
+        : el("section", { cls: "vg-page vg-vide" }, etape && guide(L, null, etape, { mot: `Touch a line on the left: its page opens here. Done keeps your changes, Cancel takes them back.` }), !etape && el("div", { cls: "p" }, el("h2", {}, ident.name.trim() || L.v.nom), el("p", {}, `Level ${L.v.lvl} · ${L.v.espece} · ${L.v.cls}`), general(L)))),
     ch && el("div", { cls: "vg-barre ink" }, el("div", {}, el("span", {}, el("b", {}, "Changes"), el("small", { cls: todos ? "td" : null }, todos ? `${pluriel(todos, "choice")} left before saving` : "Not saved yet")),
       el("span", { cls: "vg-bb" }, bouton("btn", "undo", defaire, {}, "Undo all"), bouton("btn ok", "save", sauver, { disabled: Boolean(todos) || occupe }, "Save"))))].filter(Boolean));   // replaceChildren écrirait « false »
   filtrerChoix(); filtrerSorts(); suis(); ui.vu = id; const d3 = h.querySelector(".vg-de"); if (d3) mount(d3); davance(h);
-  const tout = h.querySelector(".vg-tout");
-  if (!nouvelle) { vaEn(y); if (tout) tout.scrollTop = yt; const b = foyer && h.querySelector(`[data-k="${CSS.escape(foyer)}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); return; }
-  if (lieu.gd) { vaEn(Math.min(y, Math.max(0, h.querySelector(".vg-deux").getBoundingClientRect().top + hautVu() - 12))); if (tout) tout.scrollTop = yt; }
-  else if (id) { if (!avant) ui.yTout = y; vaEn(0); } else vaEn(avant ? ui.yTout : 0);
+  /* chacun reste où il était : la liste de l'étape, la page ; et la liste de toutes les étapes, quand on y revient */
+  const pose = (q, x) => { const e = h.querySelector(q); if (e) e.scrollTop = x; }, meme = ui.etape === etapeVue;
+  if (etape) { pose(".vg-etape .vg-defile", meme ? yl : 0); pose(".vg-page .vg-defile", nouvelle ? 0 : yp); vaEn(nouvelle || !meme ? 0 : y); if (id && nouvelle) enVue(h.querySelector(".vg-etape .vg-defile"), h.querySelector(".vg-etape .vg-l[aria-current=true]")); }
+  else { pose(".vg-tout", etapeVue ? ui.ytTout || 0 : yt); vaEn(etapeVue ? ui.yTout : y); }
+  if (!nouvelle) { const b = foyer && h.querySelector(`[data-k="${CSS.escape(foyer)}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); return; }
   if (avant === undefined) return;
   (id ? document.getElementById("vg-titre") : h.querySelector(`[data-k="${CSS.escape(`l|${avant}`)}"]`))?.focus({ preventScroll: true });
 }
@@ -976,23 +1018,41 @@ function quitter(suite) {
   P.demande({ title: "Leave without saving?", sub: ident.name.trim(), mot: "Your changes are not saved yet. Leaving now loses them; a hit die already rolled stays rolled.", oui: ["Leave", va], non: ["Stay", () => {}] });
 }
 function fermer() {
-  if (!M) return; M = null; cree = null; pontLa = false; veilleur?.disconnect(); clearTimeout(tl); clearTimeout(tc); P.creation?.fermeLesDes?.(); P.creation?.ferme(); R.classList.remove("seuil", "gere"); removeEventListener("hashchange", surAdresse); removeEventListener("beforeunload", avantDePartir);
+  if (!M) return; M = null; cree = null; pontLa = false; veilleur?.disconnect(); clearTimeout(tl); clearTimeout(tc); P.creation?.fermeLesDes?.(); P.creation?.ferme(); R.classList.remove("seuil", "gere"); teinte(false); R.style.removeProperty("--vg-h"); removeEventListener("hashchange", surAdresse); removeEventListener("beforeunload", avantDePartir);
   hote().replaceChildren(); toast().hidden = true; avec = false; clearTimeout(tp); montre = tendu = ou = null; clearTimeout(tn); volet().hidden = true; loge().replaceChildren(); R.style.removeProperty("--vg-fw"); if (lire() !== undefined) history.replaceState(null, "", location.pathname + location.search); vaEn(0); P.ferme?.();
 }
 const avantDePartir = (ev) => { if (M && change()) { ev.preventDefault(); ev.returnValue = ""; } };
 
+/** La couleur que le navigateur donne à ce qui entoure la page (la barre du haut d'un iPad) : celle du bandeau, le temps de Manage. */
+function teinte(oui) {
+  let m = document.querySelector('meta[name="theme-color"]'); if (!oui) return void m?.remove();
+  if (!m) { m = el("meta", { name: "theme-color" }); document.head.append(m); } m.setAttribute("content", getComputedStyle(R).getPropertyValue("--noir").trim() || "#12171b");
+}
+/* Eric, 1/1/2027, deux captures de son iPad (Chrome) : une bande claire au-dessus du bandeau, puis le bandeau coupé en haut et la bande en bas.
+   La fenêtre du navigateur a changé de taille (sa barre se replie) ou le clavier a poussé la page, et elle n'est pas revenue. Au toucher, la
+   page de Manage ne défile jamais (c'est le corps qui défile) : tout décalage de la fenêtre est donc un accident, qu'on rattrape, sauf
+   pendant qu'on écrit, où c'est le clavier qui le demande. La hauteur suit celle que la fenêtre dit avoir. */
+let tcale = 0;
+function cale() {
+  clearTimeout(tcale); tcale = setTimeout(() => {
+    if (!M || !matchMedia("(pointer:coarse)").matches || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName || "")) return;
+    R.style.setProperty("--vg-h", `${Math.max(innerHeight, R.clientHeight)}px`); if (scrollY || window.visualViewport?.offsetTop > 0) scrollTo(0, 0);
+  }, 90);
+}
+for (const t of ["resize", "scroll", "orientationchange", "pageshow", "focusout"]) addEventListener(t, cale, { passive: true });
+for (const t of ["resize", "scroll"]) window.visualViewport?.addEventListener(t, cale, { passive: true });
 /** Ouvre la gestion sur le personnage de la fiche.
     @param {{ o: object, args: object, ecrire: Function, deLancer: Function, demande: Function, versLeBuilder?: Function, copie: boolean, mj: boolean, ferme?: Function }} porte */
 export async function gestion(porte) {
   P = porte; ui = { id: null, vu: undefined, yTout: 0, tri: TRI0(), tr: TR0(), trDe: null, choix: new Map(), faits: new Map(), lus: new Set(), textes: {}, offre: new Map(), secs: new Set(porte.section ? [porte.section] : []), sel: porte.section || null, cours: null }; await ouvrir();
-  R.classList.add("seuil", "gere"); avec = voulue && place(true).cote; ui.id = lire() || null; if (lire() === undefined) history.pushState(null, "", "#manage");
+  R.classList.add("seuil", "gere"); teinte(true); cale(); avec = voulue && place(true).cote; ui.id = lire() || null; if (lire() === undefined) history.pushState(null, "", "#manage");
   addEventListener("hashchange", surAdresse); addEventListener("beforeunload", avantDePartir); vaEn(0); rendre();
 }
 /* les champs : l'identité suit à chaque lettre, la recherche filtre sans redessiner */
 addEventListener("input", (ev) => {
   const c = ev.target; if (!M || !hote()?.contains(c)) return;
-  if (c.dataset.k === "q") { ui.tr.texte = c.value; return void filtrerChoix(); }
-  if (c.dataset.k === "sq") { ui.tri.texte = c.value; return void filtrerSorts(); }
+  if (c.dataset.k === "q") { ui.tr.texte = c.value; filtrerChoix(); return void enHaut(); }
+  if (c.dataset.k === "sq") { ui.tri.texte = c.value; filtrerSorts(); return void enHaut(); }
   const q = c.dataset.id; if (!q) return; ident[q] = c.value; if (ev.isComposing) return;
   const a = c.selectionStart, b = c.selectionEnd; rendre(); const n = hote().querySelector(`[data-k="id|${q}"]`); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(a, b); } catch { /* sans sélection */ } }
 });
@@ -1006,13 +1066,13 @@ addEventListener("click", (ev) => { const a = M && ev.target.closest?.("#gestion
    de la page ouverte, de la liste, de la tête et de la barre, il referme la page. */
 addEventListener("pointerdown", (ev) => {
   /* une carte ouverte par View est par-dessus tout : un toucher sur elle ou sur son voile ne regarde qu'elle */
+  aReplier = false;
   if (!M || document.getElementById("veil")?.hidden === false || ev.target.closest?.("#gestion-mot") || carteOuverte() || ev.target.closest?.("[data-fc]")) return;
   const dans = (s) => ev.target.closest?.(s);
   if (dans("header") || dans(".vg-barre") || dans("#gestion-fiche")) return;
-  if (ui.id && !dans(".vg-page") && !dans(".vg-tout .groupe")) return void aller(null);
-  /* rien d'ouvert à droite : un toucher hors de la section développée la replie */
-  if (!ui.id && ui.secs?.size && !dans(".vg-sec")) aReplier = true;   // au clic qui suit : redessiner maintenant perdrait ce toucher
+  /* hors de l'étape et de sa page : comme Done, on garde et on revient à toutes les étapes */
+  if (ui.etape ? !dans(".vg-page") && !dans(".vg-tout .groupe") : ui.secs?.size && !dans(".vg-sec")) aReplier = true;   // au clic qui suit : redessiner maintenant perdrait ce toucher
 });
 let aReplier = false;
-addEventListener("click", () => { if (!aReplier) return; aReplier = false; if (M && ui.secs?.size) { ui.secs.clear(); ui.sel = null; rendre(); } });
+addEventListener("click", () => { if (!aReplier) return; aReplier = false; if (M && (ui.etape || ui.secs?.size)) fini(); });
 addEventListener("keydown", (ev) => { if (!M || ev.key !== "Escape" || !document.getElementById("veil")?.hidden || carteOuverte()) return; if (avec && !lieu.cote) bascule(); else if (ui.id && !lieu.gd) aller(null); });
