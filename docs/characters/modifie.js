@@ -4,7 +4,7 @@
    Il ne reste ici que le calcul : les écarts déjà rangés avec l'état de jeu (S.main, que le serveur garde au DM) s'appliquent
    encore à la fiche, jusqu'à ce que le DM les efface depuis Manage (campagne.js, effacerLaMain). Plus rien n'en écrit. */
 import { AB, RANGS, evolue, groupesDe, mod } from "./calcul.js";
-import { N } from "./regles-jeu.js";
+import { abDOutil } from "./regles-jeu.js";
 import ARCANES from "./arcanes.js";
 
 const RANG = ["", "½", "1", "2"], idx = (r) => RANG.indexOf(r || "");
@@ -22,7 +22,7 @@ export function applique(f0, d) {
   const vaut = (r) => RANGS[r]?.(f.pb) || 0, neuf = (r, plus) => RANG[Math.max(0, Math.min(3, idx(r) + plus))];
   for (const [n, plus] of Object.entries(d.sk || {})) if (plus) { const ab = f.sk[n]?.[2] || groupesDe(f.rules).flatMap(([, l]) => l || []).find(([x]) => x === n)?.[1]; if (!ab) continue; const [b = m[AB.indexOf(ab)], r] = f.sk[n] || [], x = neuf(r, plus); f.sk[n] = [b + vaut(x) - vaut(r), x || undefined, ab]; }
   for (const [n, plus] of Object.entries(d.tools || {})) if (plus) {
-    const t = f.tools.find((t) => t[0] === n && t.length > 2), ab = t?.[1] || N.outils[n], x = neuf(t?.[3], plus), l = [n, ab, (t?.[2] ?? m[AB.indexOf(ab)]) + vaut(x) - vaut(t?.[3]), x]; if (!ab) continue;
+    const t = f.tools.find((t) => t[0] === n && t.length > 2), ab = t?.[1] || abDOutil(n), x = neuf(t?.[3], plus), l = [n, ab, (t?.[2] ?? m[AB.indexOf(ab)]) + vaut(x) - vaut(t?.[3]), x]; if (!ab) continue;
     f.tools = x ? (t ? f.tools.map((y) => (y === t ? l : y)) : [l, ...f.tools]) : f.tools.filter((y) => y !== t); if (Boolean(t) !== Boolean(x)) f.train[2] = mots(f.train[2], n, x);
   }
   for (const [n, v] of Object.entries(d.langues || {})) if (v) f.train[3] = mots(f.train[3], n, v > 0);

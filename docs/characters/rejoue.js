@@ -184,7 +184,7 @@ function change(a, b, choix, prets) {
     Eric, 27/12 : « Pour les augmentations de caracs et feats c'est dans inheritance, là ça devient Évolution » : le cran `background`. */
 function chapitre(id, pris, rules) {
   const i = id.indexOf(":"), q = i < 0 ? id : id.slice(0, i), don = i < 0 ? null : id.slice(i + 1);
-  if (["points", "apprend", "skilled", "expert", "langues"].includes(q)) return rules === "srd" ? "class" : "skills";
+  if (["points", "apprend", "skilled", "expert", "langues", "instrument"].includes(q)) return rules === "srd" ? "class" : "skills";
   return ["hausse", "scores"].includes(q) || (don && ["liste", "tours", "un"].includes(q) && don === pris.hausse?.[0]) ? "background" : "class";
 }
 /** Un don, ou les caractéristiques montées à sa place, en une ligne. */

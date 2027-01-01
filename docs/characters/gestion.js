@@ -48,7 +48,7 @@ const empreinte = () => JSON.stringify([M.choix(), ident, prets, dEspece()]);
 const change = () => empreinte() !== depart;
 
 /* ── les lignes : tout ce qui s'est choisi, dans l'ordre où Eric les a listées ── */
-const DANS = (id) => { const q = id.split(":")[0]; return q === "pv" ? "pv" : ["points", "apprend", "skilled", "expert", "langues"].includes(q) ? "skills" : ["tours", "sorts", "ecole", "maitre1", "maitre2", "signature", "apprend"].includes(q) && !id.includes(":") ? "spells" : ["hausse", "style", "lecon", "liste", "un"].includes(q) || (["tours", "meta"].includes(q) && id.includes(":")) ? "feats" : "class"; };
+const DANS = (id) => { const q = id.split(":")[0]; return q === "pv" ? "pv" : ["points", "apprend", "skilled", "expert", "langues", "instrument"].includes(q) ? "skills" : ["tours", "sorts", "ecole", "maitre1", "maitre2", "signature", "apprend"].includes(q) && !id.includes(":") ? "spells" : ["hausse", "style", "lecon", "liste", "un"].includes(q) || (["tours", "meta"].includes(q) && id.includes(":")) ? "feats" : "class"; };
 /* les points gardés d'un niveau plus bas ne sont pas de nouveaux points : « 2 free » au niveau 4, « 2 kept from before » aux suivants */
 const ditPoints = (e) => { const gardes = Math.min(e.libre, (e.venus || []).find(([d]) => d === "kept from before")?.[1] || 0), neufs = e.libre - gardes; return [neufs || !gardes ? `${neufs} free` : "", gardes ? `${gardes} kept from before` : "", e.lie ? `${e.lie} bound` : ""].filter(Boolean).join(", "); };
 const ditPris = (e) => (e.genre === "pv" ? (e.pris[0] === "die" ? `Rolled ${e.jet}` : e.pris[0] ? `Fixed, ${e.fixe}` : "") : e.genre === "points" ? ditPoints(e) : e.pris.join(", "));
@@ -238,7 +238,7 @@ const ICO = [0, 1, 2, 3];
 /* ── Eric, 1/1/2027 : « modify : skills et tools classés par catégories » ──
    Les compétences suivent les groupes de la fiche. Les règles ne rangent pas les outils (« there is no such thing as an artisan
    tool ») : ces familles ne servent qu'à les trouver, elles ne comptent dans aucun calcul. */
-const FAMILLES_OUTILS = [["Crafts", /\b(supplies|tools|utensils)$|^soulforging$|^\w+[’']s?$/i], ["Kits & Field Tools", /\bkit$|^(thieves|navigator|poisoner)\b/i], ["Instruments & Games", /instrument|\b(gaming|card|dice|dragonchess|chess) set\b|\bante$|^(bagpipes|drum|dulcimer|flute|horn|lute|lyre|pan flute|shawm|viol)$/i], ["Mounts & Vehicles", /^(mount|vehicle)s?\b/i]];
+const FAMILLES_OUTILS = [["Crafts", /\b(supplies|tools|utensils)$|^soulforging$|^\w+[’']s?$/i], ["Kits & Field Tools", /\bkit$|^(thieves|navigator|poisoner)\b/i], ["Instruments & Games", /instrument|\b(gaming|card|dice|dragonchess|chess) set\b|\bante\b|^(bagpipes|drum|dulcimer|flute|horn|lute|lyre|pan flute|shawm|viol)$/i], ["Mounts & Vehicles", /^(mount|vehicle)s?\b/i]];
 const familleOutil = (n) => [1, 2, 3, 0].map((i) => FAMILLES_OUTILS[i]).find(([, re]) => re.test(n))?.[0] || "";
 /** Des lignes rangées : [catégorie, titre, petit titre, lignes]. Les quatre groupes de compétences, les familles d'outils, le reste. */
 function parCategorie(l, nom = (o) => o.nom) {
@@ -709,7 +709,7 @@ async function prend(m, o, mg) {
 const boutonVoir = (cle, nom, on) => bouton("vg-v", `v|${cle}`, on, { "aria-label": `View ${nom}`, "aria-haspopup": "dialog" }, "View");
 /** La famille de carte d'une option de niveau : un sort a un rang ; sinon c'est la liste d'où elle vient qui le dit. */
 const familleDe = (id, o) => { const q = String(id).split(":")[0];
-  return o.rang !== undefined ? "spell" : q === "sous" ? "subclass" : q === "invoc" ? "invocation" : q === "meta" ? "metamagic" : ["apprend", "skilled", "expert"].includes(q) ? "skill" : q === "langues" ? "" : o.cat || ["hausse", "style", "option"].includes(q) ? "feat" : "feature"; };
+  return o.rang !== undefined ? "spell" : q === "sous" ? "subclass" : q === "invoc" ? "invocation" : q === "meta" ? "metamagic" : ["apprend", "skilled", "expert"].includes(q) ? "skill" : ["langues", "instrument"].includes(q) ? "" : o.cat || ["hausse", "style", "option"].includes(q) ? "feat" : "feature"; };
 async function voir({ cle, fam, nom, src = "", sous = "", x = "", lis = null, ligne = null, faits = null, sort = "", plus = null, select = null }) {
   /* Eric, 31/12 : « On attend trop avant de voir une carte ». Elle s'ouvre au toucher, avec ce qu'on sait déjà ; ce qui se lit au
      serveur ou au builder (le texte d'une ligne de livre, les mesures d'une espèce) s'y écrit en arrivant, sans la refermer. */
