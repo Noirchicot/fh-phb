@@ -5,7 +5,7 @@
    ui/builder/creation-pont.html) et lui parle par messages, comme le builder le fait avec elle pour les niveaux (niveaux-pont.js) :
    aucun des deux n'importe l'autre.
 
-   d'ici      : { fh: "creation", n, doc, gestes?, livres?, lignes?, avec?, ouverts? }   (ouverts : les livres de campagne ouverts à ce
+   d'ici      : { fh: "creation", n, doc, gestes?, livres?, lignes?, avec?, ouverts?, sans? }   (ouverts : les livres de campagne ouverts à ce
                 personnage, qu'il les déclare ou non ; plus bas, `lesOuverts`)
                 doc : le document entier, à chaque fois ; gestes : { quoi: "espece", id }, { quoi: "fond", id },
                 { quoi: "pose", path, id }, { quoi: "ote", path } ; livres : les noms d'un livre ouvert ; lignes : une ligne prise
@@ -110,19 +110,22 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
       const miens = idsOuverts.length ? await lesOuverts() : [];
       let plus = { ...(tous ? { livres: await (apportes ||= tousLesNoms()) } : miens.length ? { livres: miens } : {}), ...(miens.length ? { ouverts: miens.map((l) => l.id) } : {}), ...(avec ? { avec } : {}) }, r = null;
       if (tous) doc = { ...doc, build: { ...doc.build, layers: await (pile ||= laPile(doc, plus.livres)) } };
-      for (let tour = 0; tour < 4; tour++) {
+      for (let tour = 0; tour < 7; tour++) {
         r = await pose({ doc, gestes, ...plus });
         if (r.manque?.length) {
-          const lues = plus.lignes ? null : await lesLignes(r.manque);
-          if (lues) { plus = { ...plus, lignes: lues }; continue; }
+          /* la marchandise d'un livre se lit avant ce que le personnage y a pris : il peut manquer une ligne deux fois de suite, jamais la même */
+          const tenues = new Set((plus.lignes || []).map((l) => l.id)), lues = r.manque.some((m) => tenues.has(m.id)) ? null : await lesLignes(r.manque);
+          if (lues) { plus = { ...plus, lignes: [...(plus.lignes || []), ...lues] }; continue; }
           /* un geste qui prend une ligne illisible ne se fait pas, et rien d'autre ne bouge ; à la lecture, c'est le personnage qui est refusé */
           return gestes.length ? { mot: "This comes from a book whose line could not be read just now. Nothing was changed." } : { refus: r.refus };
         }
         /* le builder nomme les livres qui lui manquent : ceux qui ne sont pas déjà partis s'ajoutent, une fois */
-        if (r.refus && r.livres?.length) { const partis = new Set((plus.livres || []).map((l) => l.id)), faut = r.livres.filter((id) => !partis.has(id)), noms = faut.length ? await lesNoms(faut) : null; if (noms) { plus = { ...plus, livres: [...(plus.livres || []), ...noms] }; continue; } }
+        if (r.refus && r.livres?.length) { const partis = new Set((plus.livres || []).map((l) => l.id)), faut = r.livres.filter((id) => !partis.has(id)), noms = faut.length ? await lesNoms(faut) : null; if (noms) { plus = { ...plus, livres: [...(plus.livres || []), ...noms] }; continue; }
+          /* un livre que le MJ a refermé ne s'apporte plus : le builder répond sans lui si ce personnage n'y a rien pris */
+          const fermes = faut.filter((id) => !livres.some((b) => b.id === id)); if (fermes.length && !plus.sans) { plus = { ...plus, sans: fermes }; continue; } }
         break;
       }
-      if (r?.vue) dernier = { ...(plus.livres ? { livres: plus.livres } : {}), ...(plus.lignes ? { lignes: plus.lignes } : {}) };
+      if (r?.vue) dernier = { ...(plus.livres ? { livres: plus.livres } : {}), ...(plus.lignes ? { lignes: plus.lignes } : {}), ...(plus.sans ? { sans: plus.sans } : {}) };
       return r;
     },
     /** L'écran des dés du builder, pour refaire les six caractéristiques : son cadre se montre, le joueur y lance ou y pose ses scores,
