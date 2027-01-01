@@ -210,6 +210,7 @@ li[data-so]>.vg-x,li[data-ch]>.vg-x{margin:0 10px 10px}
 .fil.rgs.vg-fm.vg-ct{flex:1 0 100%;flex-wrap:wrap}.fil.rgs.vg-fm.vg-ct button{flex:1 1 auto;padding:0 10px}
 .vg-g[data-cat] .vg-h small{margin-left:8px}
 .vg-se{flex:none;min-width:92px;height:42px;padding:0 12px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--case);font:400 17px/1 var(--titre);letter-spacing:.03em;color:var(--text);transition:background .12s}
+.vg-chg{min-width:84px}:where(.vg-tel) .vg-chg{min-width:74px}
 .vg-se[aria-pressed=true]{background:var(--text);color:var(--fond);box-shadow:none}
 .vg-se[aria-disabled=true]{opacity:.38;cursor:default}
 .vg-g[hidden],.vg-ol>li[hidden]{display:none}

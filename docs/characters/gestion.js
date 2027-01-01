@@ -115,6 +115,7 @@ function lignes() {
   const T = [["Identity", "identity"], ["Species", "species"], ["Classes & Subclasses", "class", `Level ${v.lvl}`], ["Feats & Inheritance", "feats"], ["Skills", "skills"], ["Spells", "spells"], ["Abilities", "abilities"], ["Hit Points", "pv"], ["Destiny", "destiny"], ["Tweaks & Cheats", "tweaks"]];
   if (resume) S.spells = [...S.spells.filter((r) => r.m || r.rt), ...S.spells.filter((r) => !r.m && !r.rt)];   // les choix d'un niveau qui ne sont ni tours ni sorts (une école, un arcane) viennent après
   const par = Object.fromEntries(Object.values(S).flat().map((r) => [r.id, r])); for (const [a, id] of Object.entries(alias)) par[a] ||= par[id];
+  for (const nom of new Set(h.map((n) => n.classe).filter((n) => n && remplacable(n)))) par[`cls-${nom}`] = par.classes;   // la page « Change Bard » est de l'étape des classes
   return { v, h, hors, mg, secs: T.map(([titre, k, note]) => ({ titre, note, rows: S[k], resume: k === "spells" ? resume : k === "tweaks" ? `${pluriel(S.tweaks.length, "change")} noted` : "" })).filter((s) => s.rows.length), par };
 }
 
@@ -296,16 +297,30 @@ function pageClasses(L) {
   const monte = (classe) => { if (ouvert && !neuf) return dire(`Level ${ouvert.n} is open: finish its choices first.`); if (total >= 20) return dire("Level 20 is the last one."); geste(neuf ? { quoi: "empile", classe } : { quoi: "classe", classe }); };
   const baisse = (c) => { if (haut) return haut.classe === c.nom ? geste({ quoi: "depile" }) : dire(`Level ${haut.n} was added after it, in ${haut.classe}: take that one back first.`); if (neuf?.classe === c.nom) return geste({ quoi: "defait", n: neuf.n }); if (ouvert) return dire(`Level ${ouvert.n} is open: finish its choices first.`); geste({ quoi: "retire", classe: c.nom }); };
   const venues = [...new Set([neuf?.classe, ...enAttente.map((n) => n.classe)].filter((nom) => nom && !v.classes.siennes.some((c) => c.nom === nom)))];
+  /* Eric, 1/1/2027 : « pouvoir remettre en question les premiers niveaux de la classe choisie. Si j'ai pris Fighter, je peux annuler et
+     mettre Rogue. » Le − de la première classe était grisé (« Its levels came with the sheet ») et le changement, un lien au pied de la
+     page. Chaque classe a son bouton « Change », et le − du tout premier niveau y mène aussi : on ne le retire qu'en choisissant l'autre. */
+  const premiere = P.copie ? null : classeDeDepart(), versLaPremiere = !P.copie && (cree?.vue?.classe || (!cree && creable())) ? () => aller(cree?.vue?.classe ? "class1" : "sp|class") : null;
+  const changer = (nom, k, on) => on && bouton("vg-se vg-chg", k, on, { "aria-label": `Change ${nom} for another class` }, "Change");
   const sous = h.flatMap((n) => (n.etapes || []).filter((e) => e.id === "sous" || e.id === "groupe").map((e) => ({ n, e })));
-  return { titre: "Classes & Subclasses", dit: `Level ${v.lvl}`, intro: "Plus gains a level in a class, minus takes back the last one gained here. Add several at once if you wish: their choices line up on the left by kind, to take in the order you like.",
-    corps: [groupe("Your classes", "", v.classes.siennes.map((c) => { const k = c.n + neufs(c.nom), moins = neufs(c.nom) > 0 || c.moins; return el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, c.nom), el("small", {}, [c.sous, c.groupe, neufs(c.nom) ? `${pluriel(neufs(c.nom), "new level")}: their choices are on the left` : ""].filter(Boolean).join(" · ") || (moins ? "" : "Its levels came with the sheet"))),
-      pas(`lvl|${c.nom}`, String(k), moins ? () => baisse(c) : null, v.vers && k < 20 && total < 20 ? () => monte(c.nom) : null, c.nom))); }).concat(venues.map((nom) => el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, nom), el("small", {}, "New class")), pas(`lvl|${nom}`, String(neufs(nom)), () => baisse({ nom }), total < 20 ? () => monte(nom) : null, nom)))))),
+  return { titre: "Classes & Subclasses", dit: `Level ${v.lvl}`, intro: "Plus gains a level in a class, minus takes one back, Change puts another class in its place. Add several at once if you wish: their choices line up on the left by kind, to take in the order you like.",
+    corps: [groupe("Your classes", "", v.classes.siennes.map((c) => { const k = c.n + neufs(c.nom), moins = neufs(c.nom) > 0 || c.moins, un = c.nom === premiere, autre = un ? versLaPremiere : remplacable(c.nom) ? () => aller(`cls-${c.nom}`) : null;
+      return el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, c.nom), el("small", {}, [un && "First class", c.sous, c.groupe, neufs(c.nom) ? `${pluriel(neufs(c.nom), "new level")}: their choices are on the left` : ""].filter(Boolean).join(" · ") || (moins ? "" : "Its levels came with the sheet"))),
+        changer(c.nom, un ? "cl1" : `chg|${c.nom}`, autre), pas(`lvl|${c.nom}`, String(k), moins ? () => baisse(c) : un ? versLaPremiere : null, v.vers && k < 20 && total < 20 ? () => monte(c.nom) : null, c.nom))); }).concat(venues.map((nom) => el("li", {}, el("div", { cls: "vg-r" }, el("span", {}, el("b", {}, nom), el("small", {}, "New class")), changer(nom, `chg|${nom}`, () => aller(`cls-${nom}`)), pas(`lvl|${nom}`, String(neufs(nom)), () => baisse({ nom }), total < 20 ? () => monte(nom) : null, nom)))))),
       ...sous.map(({ n, e }) => groupe(e.titre, `${n.classe} ${n.k}, level ${n.n}`, e.options.map((o) => { const on = e.pris.includes(o.nom);
         return choix({ k: `o|${n.n}|${e.id}|${o.nom}`, nom: o.nom, src: source(o), sous: resume(o), non: o.non || "", x: o.x || "", lis: !o.x && o.livre ? () => M.texte({ id: e.id, nom: o.nom }).then((t) => t?.x) : null, fam: familleDe(e.id, o), plus: { id: e.id, o, niveau: n.n, classe: n.classe }, pris: on, on: () => (on ? dire("It is the one you have: select another to change it.") : geste({ quoi: "pose", id: e.id, noms: [o.nom] }, n)) }); }))),
       v.vers && v.classes.autres.length > 0 && groupe("Add a class", "", v.classes.autres.map((c) => choix({ k: `add|${c.nom}`, nom: c.nom, src: c.livre || "SRD", sous: c.donne ? `Gives: ${c.donne}` : "Gives its Hit Point Die and its level 1 features", non: c.non || "", mots: ["Add", "Add"], fam: "class", plus: { o: c }, on: () => monte(c.nom) }))),
-      !P.copie && (cree?.vue?.classe || (!cree && creable())) ? note("The first class and its level 1 choices were made at creation. ", bouton("vg-lien", "cl1", () => aller(cree?.vue?.classe ? "class1" : "sp|class"), {}, "Change the first class"))
-        : P.versLeBuilder && note("The first class and its level 1 choices were made at creation. ", el("button", { cls: "vg-lien", type: "button", on: () => quitter(P.versLeBuilder) }, "Change them in the builder"))] };
+      !versLaPremiere && P.versLeBuilder && note("The first class and its level 1 choices were made at creation. ", el("button", { cls: "vg-lien", type: "button", on: () => quitter(P.versLeBuilder) }, "Change them in the builder"))] };
 }
+/** Une classe prise plus tard que la première : ses niveaux sont tous dans le journal, ils peuvent passer à une autre. */
+const remplacable = (nom) => !String(M.depart()?.cls || "").split(", ").some((x) => x.replace(/ \d+$/, "") === nom);
+function pageRemplace(L, nom) {
+  const { v, h } = L, lvls = h.filter((n) => n.classe === nom).map((n) => n.n), miennes = v.classes.siennes.filter((c) => c.nom !== nom);
+  const une = ({ nom: n, livre, non = "", sous, o }) => choix({ k: `cls|${n}`, nom: n, src: livre || "SRD", sous, non, fam: "class", plus: { o }, pris: n === nom, on: () => (n === nom ? dire("It is the class you have: select another to change it.") : remplaceLaClasse(nom, n)) });
+  return { titre: `Change ${nom}`, dit: lvls.length ? `Level${lvls.length > 1 ? "s" : ""} ${lvls.join(", ")}` : "", intro: `Choose the class that takes the place of ${nom}. Its levels pass to the new class: what is no longer offered there is given back and asked again, in red on the left. Nothing is written before Save.`,
+    corps: [groupe("", "", [{ nom, sous: "The class you have", o: { nom } }, ...miennes.map((c) => ({ nom: c.nom, sous: `You have it: its levels add up, ${c.n + lvls.length} in all`, o: c })), ...v.classes.autres.filter((c) => c.nom !== nom).map((c) => ({ nom: c.nom, livre: c.livre, non: c.non, sous: c.donne ? `Gives: ${c.donne}` : "Gives its Hit Point Die and its level 1 features", o: c }))].sort((a, b) => a.nom.localeCompare(b.nom)).map(une))], compte: [[`Chosen: ${nom}`]] };
+}
+async function remplaceLaClasse(nom, par) { await sansSesSorts(() => geste({ quoi: "remplace", classe: nom, par })); aller("classes"); }
 function pageDon(r) {
   const d = r.don, cle = `don|${d.nom}`;
   /* son texte, sous son nom : la page d'un don dit ce qu'il fait avant qu'on le retire */
@@ -520,17 +535,21 @@ function pageFond() {
   return { titre: "Background", dit: v.fond?.nom || "", intro: "Changing background gives back its ability boosts and languages and asks for them again: those lines turn red on the left. Nothing is written before Save.",
     corps: [groupe("", "", v.fonds.map(une))], compte: v.fond ? [[`Chosen: ${v.fond.nom}`]] : [["1 to choose", true]] };
 }
-async function changeLaClasse(e) {
+/** @param {() => Promise<void>} change le geste qui change une classe */
+async function sansSesSorts(change) {
   /* ce que l'ancienne classe tenait préparé (sa liste du jour, ses sorts sus) et que plus aucune classe n'offre s'en va avec elle : sinon
      « 8 of 6 prepared » fermerait Save sans rien montrer à décocher. Ce qui venait d'ailleurs (un don, l'espèce, un objet) reste. */
   const duJour = (mg) => new Set(mg ? [...(mg.jour?.bassin || []).map((o) => o.nom), ...mg.classes.flatMap((m) => m.sorts.map((x) => x.nom))] : []), tenus = duJour(M.magie());
-  const avant = cree?.vue?.classe?.prise; await creer([{ quoi: "classe", id: e.id }]); const apres = cree?.vue?.classe?.prise;
-  if (apres && apres.id !== avant?.id) { const restent = duJour(M.magie()); prets = prets.filter((x) => !tenus.has(x) || restent.has(x)); M.retouche({ k: "class", was: avant ? nomCree(avant) : "", now: nomCree(apres) }); rendre(); }
+  await change(); const restent = duJour(M.magie()); prets = prets.filter((x) => !tenus.has(x) || restent.has(x));
+}
+async function changeLaClasse(e) {
+  const avant = cree?.vue?.classe?.prise; await sansSesSorts(() => creer([{ quoi: "classe", id: e.id }])); const apres = cree?.vue?.classe?.prise;
+  if (apres && apres.id !== avant?.id) { M.retouche({ k: "class", was: avant ? nomCree(avant) : "", now: nomCree(apres) }); rendre(); }
 }
 function pageClasse1() {
   const v = cree.vue.classe, une = (e) => { const on = e.id === v.prise?.id;
     return choix({ k: `cl1|${e.id}`, nom: nomCree(e), src: srcCree(e) || "SRD", sous: e.sous || "", x: texteCree(e), lis: lisCree(e), fam: "class", ligne: ligneCree(e), plus: { o: e }, pris: on, on: () => (on ? dire("It is the class you have: select another to change it.") : changeLaClasse(e)) }); };
-  return { titre: "First class", dit: v.prise ? nomCree(v.prise) : "", intro: "Changing the first class gives back its level 1 choices and asks for the new ones: those lines turn red on the left. The levels gained in the old class follow into the new one, and what they no longer offer is asked again. Nothing is written before Save.",
+  return { titre: "First class", dit: v.prise ? nomCree(v.prise) : "", intro: `${v.prise ? `Choose the class that takes the place of ${nomCree(v.prise)}.` : "Choose the first class."} Its level 1 choices are given back and the new ones asked for, in red on the left. The levels gained in the old class follow into the new one, and what they no longer offer is asked again. Nothing is written before Save.`,
     corps: [groupe("", "", v.classes.map(une))], compte: v.prise ? [[`Chosen: ${nomCree(v.prise)}`]] : [["1 to choose", true]] };
 }
 /* Eric, 31/12, sur la lignée du Dragonborn : « Refaire une fiche de species juste pour un trait d'une species illogique ! Juste affiche
@@ -618,6 +637,7 @@ function pageDe(L, id) {
   if (id === "class1" && cree?.vue?.classe) return pageClasse1();
   if (r?.cree) return pageCreation(r.cree, L);
   if (id === "classes") return pageClasses(L);
+  if (id.startsWith("cls-")) return pageRemplace(L, id.slice(4));
   if (id === "abilities") return pageCaracs(L);
   if (id === "destiny") return pageDestin(L);
   if (id === "add-feat") return pageHors(r, L, "don");
@@ -944,7 +964,7 @@ function rendre() {
   const etape = enCours && (id || pliable(enCours)) ? enCours : null; if (!etape) ui.sel = null;
   entame(ui.sel); ui.etape = etape?.titre || null; const seule = Boolean(id && etape && !pliable(etape));
   if (etape && !etapeVue) { ui.yTout = y; ui.ytTout = yt; }   // d'où l'on part : Cancel et Done y ramènent
-  const todos = Object.values(L.par).filter((r) => r.todo).length, ch = change(), p = id && page(L, id);
+  const todos = [...new Set(Object.values(L.par))].filter((r) => r.todo).length, ch = change(), p = id && page(L, id);
   h.className = `accueil vg${id ? " vg-ouvert" : ""}${ch ? " vg-modifie" : ""}${etape ? " vg-seul" : ""}`; range(); ui.gd = lieu.gd;
   h.replaceChildren(...[
     el("header", { cls: "ink" }, el("div", {}, el("div", { cls: "chemin" }, el("span", { cls: "marque" }, "Sowlreach")), el("h1", {}, P.mj ? "Manage this character" : "Manage my character"), el("p", {}, `${ident.name.trim() || L.v.nom}, level ${L.v.lvl}`)),

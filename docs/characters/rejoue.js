@@ -227,6 +227,9 @@ export async function montee(p) {
   const choixDe = (n) => choixSous(n, suivi);
   const brouillon = () => don || (f.lvl < 20 ? j.niveaux[f.lvl + 1] || null : null), mets = (plus) => { if (don) { don = { ...don, ...plus }; return; } const n = f.lvl + 1; j.niveaux[n] = { ...(j.niveaux[n] || niveauVide()), ...plus }; };
   refais();
+  /* une classe changée donne moins de points que l'ancienne (ceux du barde, liés ou non) : un niveau qui en a posé plus qu'il n'en a les
+     rend tous, à poser de nouveau. Sans quoi il fallait deviner lesquels reprendre (« 5 too many »). */
+  const rendsLesPoints = () => { for (const { n } of suivi.slice()) { const x = suivi.find((q) => q.n === n), e = x && etapes(x.avant, x.c, L).find((q) => q.id === "points"); if (e && e.reste < 0 && j.niveaux[n]) { j.niveaux[n].points = {}; refais(); } } };
   /* Eric, 27/12 : « Souviens-toi du done qui remplit le point vert ». Une étape n'est réglée qu'une fois signée ; en changer le choix la
      rouvre. Un niveau qui avait déjà été validé l'est tout entier, jusqu'à ce qu'on y touche. */
   const deja = (n) => !n.hors && f.lvl < j.fait && !n.vus.includes("open"), signee = (n, id) => deja(n) || n.vus.includes(id);
@@ -441,6 +444,14 @@ export async function montee(p) {
     },
     /** défaire : ce niveau et ceux d'après disparaissent, sauf les dés déjà lancés */
     defait({ n }) { if (don) { don = null; return; } for (const k of Object.keys(j.niveaux)) if (Number(k) >= n) { if (Object.keys(j.niveaux[k].des).length) j.niveaux[k] = niveauVide(j.niveaux[k].des); else delete j.niveaux[k]; } j.fait = Math.min(j.fait, n - 1); if (j.fait <= base.lvl) j.fait = 0; refais(); },
+    /** Eric, 1/1/2027 : « pouvoir remettre en question les premiers niveaux de la classe choisie. Si j'ai pris Fighter, je peux annuler
+        et mettre Rogue. » La première classe change dans la création (`change`) ; une classe prise plus tard, ici : tous ses niveaux
+        passent à l'autre, et ce qui ne s'y choisit plus retombe au rejeu (`propre`), comme quand la première change. */
+    async remplace({ classe, par }) {
+      if (!N.classes[par]) return "Which class?"; if (classes(base).some((c) => c.nom === classe)) return "These levels came with the sheet.";
+      const siens = Object.values(j.niveaux).filter((n) => n?.classe === classe); if (!siens.length) return "No level was gained in this class.";
+      await r.lis([par].filter((c) => r.L.classes[c])); for (const n of siens) n.classe = par; refais(); rendsLesPoints();
+    },
     /** Eric, 27/12 : « Monter et descendre de niveau doit pouvoir être commandé dans class. » Descendre d'un niveau dans UNE classe :
         son dernier s'en va, ceux d'après glissent d'un cran avec leurs choix ; le dé qu'il avait lancé attend le prochain niveau. */
     retire({ classe }) {
@@ -476,7 +487,7 @@ export async function montee(p) {
          suivent dans la nouvelle ; ce qui ne s'y choisit plus retombe au rejeu (`propre`), et ce qui s'y choisit se demande. */
       const avant = classes(base)[0]?.nom, apres = classes(b)[0]?.nom;
       if (avant && apres && avant !== apres) for (const n of Object.values(j.niveaux)) if (n?.classe === avant) n.classe = apres;
-      doc = d; base = b; refais();
+      doc = d; base = b; refais(); if (avant && apres && avant !== apres) rendsLesPoints();
     },
     /** L'espèce d'un personnage recopié : { nom, id, choix, g } (espece.js), ou rien pour revenir à celle de la copie. */
     espece(e) { j.espece = e || null; refais(); }, especePrise: () => j.espece, depart: () => base,
