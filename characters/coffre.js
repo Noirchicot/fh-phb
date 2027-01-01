@@ -19,7 +19,7 @@ export const total = () => Math.floor(enCuivre(G.or) / 100);
 /** Le corps, le sac et la bourse du personnage ouvert, puis ce que le serveur a gardé. */
 export function initGear(garde) {
   const d = structuredClone(F.gear || { or: {}, boites: {}, pack: [] });
-  Object.assign(G, { boites: d.boites, col: null, colDe: null, dest: "backpack", sacs: { backpack: d.pack }, poches: [], or: { pp: 0, gp: 0, sp: 0, cp: 0, ...d.or }, bourse: false, tally: [] }, garde);
+  Object.assign(G, { boites: d.boites, col: null, colDe: null, dest: "backpack", sacs: { backpack: d.pack }, poches: [], or: { pp: 0, gp: 0, sp: 0, cp: 0, ...d.or }, bourse: false, tally: [] }); delete G.recus; Object.assign(G, garde);
   /* l'essai d'avant gardait un « Party bag » que personne d'autre ne voyait : ses objets reviennent dans le sac */
   if (G.sacs.party?.length) G.sacs.backpack.push(...G.sacs.party);
   G.sacs = { backpack: G.sacs.backpack }; G.bourse = false; G.poches = pochesSaines(G.poches);
@@ -223,7 +223,7 @@ export const portesDuCorps = () => portes(G.boites);
 /* ── le sac commun ──
    C'est l'inventaire de la campagne que le site a déjà (page Party inventory, atelier de Soulforge) : ce que la fiche y
    met s'y voit, et l'inverse. Un personnage sans campagne n'en a pas. */
-export const commun = { tout: [], lu: false, dit: "", groupe: null, porteur: null, get items() { return this.tout.filter(aMoi); } };
+export const commun = { tout: [], lu: false, dit: "", groupe: null, porteur: null, get items() { return this.tout.filter((i) => aMoi(i) && !piecesDe(i)); } };
 export const aUnCommun = () => !hote && Boolean(table.code); // un sidekick n'a pas de part au sac commun
 /** Ce que le groupe possède, et ce qui m'y est attribué ; les composants de l'atelier restent à l'atelier. */
 export const aMoi = (i) => !i.owner || F.nom.toLowerCase().startsWith(i.owner.toLowerCase());
@@ -258,4 +258,54 @@ export async function confierLeCommun(porteur) {
     Un objet fabriqué garde le nom de qui l'a fait. */
 export async function reprendre(i) {
   try { const r = await reserve("DELETE", "/" + i.id); commun.tout = commun.tout.filter((x) => x.id !== i.id); if (!r.ok) return false; ranger({ nom: i.name, qte: i.qty || 1, equipped: false, attuned: false, locked: false, ...(/^(Crafted by|Gem:) /.test(i.note || "") ? { note: i.note } : {}) }); return true; } catch { return false; }
+}
+
+/* ── les pièces qu'on envoie ── Eric, 01/01 : « la bourse peut être mieux faite dropdown pour envoyer à un autre joueur ».
+   La bourse d'un autre ne s'écrit pas d'ici : elle est dans sa fiche, peut-être ouverte. Les pièces voyagent donc par l'inventaire de la
+   campagne, dans un objet à son nom ; sa fiche le retire du serveur, puis crédite sa bourse. La note dit tout, `owner` n'accepte pas
+   toutes les lettres d'un nom. */
+const NOTE = /^Coins \| for: (.*?) \| from: (.*?) \| pp (\d+), gp (\d+), sp (\d+), cp (\d+)$/, MAX = 99999;
+/** Les pièces que porte un objet de l'inventaire, ou null. */
+export function piecesDe(i) { const m = NOTE.exec(i.note || ""); return m && { pour: m[1], de: m[2], or: { pp: Number(m[3]), gp: Number(m[4]), sp: Number(m[5]), cp: Number(m[6]) } }; }
+/** « 2 PP, 5 GP » */
+export const direPieces = (m) => PIECES.filter(([k]) => m[k]).map(([k, mot]) => `${m[k].toLocaleString("en-US")} ${mot}`).join(", ");
+const ajoute = (or, m) => { for (const [k] of PIECES) or[k] = Math.max(0, Math.min(MAX, (or[k] || 0) + (m[k] || 0))); };
+export const gagner = (m) => ajoute(G.or, m);
+/** Assez dans la bourse, au besoin en faisant de la monnaie. */
+export const peutDonner = (m) => peutPayer(G.or, m);
+export function depenser(m) { const b = payerAvecMonnaie(G.or, m); if (!b) return false; Object.assign(G.or, b); return true; }
+/** Les autres personnages du groupe, une fois le sac commun lu. */
+export const lesAutres = () => (aUnCommun() && commun.groupe ? commun.groupe.filter((n) => plat(n) !== plat(F.nom)) : []);
+/** Au personnage (null) ou à un de ses sidekicks : tout est ici, rien ne passe par le serveur. */
+export function donnerPieces(m, vers, sidekicks) {
+  const s = vers == null ? null : sidekicks.find((x) => x.id === vers); if ((vers == null ? !hote : !s) || !depenser(m)) return false;
+  if (!s) ajoute(hote.moi.or, m); else { const g = s.G && typeof s.G === "object" ? s.G : {}, or = { ...NU().or, ...g.or }; ajoute(or, m); s.depose({ ...NU(), ...g, or }); }
+  return true;
+}
+/** À un autre joueur. Les pièces quittent la bourse d'abord, et y reviennent si le serveur ne les a pas prises. @returns {Promise<boolean>} */
+export async function envoyerPieces(m, pour) {
+  const or = G.or, avant = { ...or }; if (!depenser(m)) return false;
+  const pris = Object.fromEntries(PIECES.map(([k]) => [k, avant[k] - or[k]])), net = (n) => n.replace(/\s*\|\s*/g, " ");
+  try { const r = await reserve("POST", "", { name: `${direPieces(m)} for ${pour}`.slice(0, 80), qty: 1, note: `Coins | for: ${net(pour)} | from: ${net(F.nom)} | ${PIECES.map(([k]) => `${k} ${m[k] || 0}`).join(", ")}`, kind: "other", subtype: "equipment", owner: pour }); if (r.ok) return true; } catch { /* rien n'est parti */ }
+  ajoute(or, pris); return false;
+}
+/* un envoi dont la réponse s'est perdue : s'il n'est plus là à la lecture suivante, c'est bien nous qui l'avons retiré */
+const doute = new Map(); let releve = null;
+/** Prend les pièces qu'on lui a envoyées. Le serveur les retire d'abord, pour qu'un second écran ne les compte pas aussi ; `G.recus` retient
+    les derniers envois reçus, car l'inventaire peut montrer un instant ce qui vient d'en partir. @returns {Promise<object[]>} ce qui est arrivé */
+export const recevoirPieces = () => (releve ||= lesPieces().finally(() => { releve = null; }));
+async function lesPieces() {
+  const code = table.code, arrive = [], moi = plat(F.nom); if (!code) return arrive;
+  const prend = (id, p) => { const g = duPersonnage(); ajoute(g.or, p.or); g.recus = [...(g.recus || []), id].slice(-40); doute.delete(id); arrive.push(p); };
+  try {
+    const r = await reserve("GET", ""); if (!r.ok || table.code !== code) return arrive;
+    const recu = (id) => (duPersonnage().recus || []).includes(id);
+    for (const [id, p] of doute) if (!r.body.items.some((i) => i.id === id)) prend(id, p);
+    for (const i of r.body.items) {
+      const p = piecesDe(i); if (!p || plat(p.pour) !== moi) continue;
+      let ok; try { ok = (await reserve("DELETE", "/" + i.id)).ok; } catch { if (!recu(i.id)) doute.set(i.id, p); continue; }
+      if (ok && !recu(i.id)) prend(i.id, p); else doute.delete(i.id);
+    }
+  } catch { /* au prochain passage */ }
+  return arrive;
 }
