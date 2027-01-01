@@ -29,7 +29,7 @@ export function damage(label, [n, f, m0], what = "damage", bas = 0, en = []) {
 /* ── ce qu'on peut ajouter à un jet, selon le personnage ── */
 const chance = () => (uses("luck") && left("luck") ? [{ mot: "Luck Point", pente: 1, use: () => spend("luck") }] : []);
 export const optTest = (nom, mod, plus = [], attente = null, genre) => prepare({ nom, mod, extras: [...plus, ...chance()], attente, genre });
-export const optAttaque = (a) => (tirees.delete(a.name), optTest(a.name, a.hit, [...(a.str && F.traits.some(([, l]) => l.some(([n]) => n === "Reckless Attack")) ? [{ mot: "Reckless", pente: 1 }] : []), ...(a.spell && uses("innate") ? [{ mot: "Innate Sorcery", pente: 1 }] : []), ...munitions(a, true)], null, "to hit"));
+export const optAttaque = (a) => (tirees.delete(a.name), optTest(a.name, a.hit, [...(a.str && F.traits.some(([, l]) => l.some(([n]) => n === "Reckless Attack")) ? [{ mot: "Reckless", pente: 1 }] : []), ...(a.spell && uses("innate") ? [{ mot: "Innate Sorcery", pente: 1, actif: S.etats.includes("Innate Sorcery") }] : []), ...munitions(a, true)], null, "to hit"));
 /* Une munition +1, +2 ou +3 qu'il a sur lui : à prendre au lanceur, pour l'attaque (elle part) puis pour les dégâts. Eric, 28/12 : « Oui on compte les charges ». */
 /* La munition qui vient de partir vaut encore pour les dégâts de CE tir, même si c'était la dernière de sa pile : on la retient par arme,
    en mémoire seulement, jusqu'à la prochaine attaque de cette arme. Elle est alors comptée d'office aux dégâts, et on peut l'ôter. */
