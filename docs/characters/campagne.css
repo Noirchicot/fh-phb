@@ -227,3 +227,5 @@
 .mo-ab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px;text-align:center}.mo-ab>div{padding:6px 2px;border-radius:6px;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 28%,transparent)}
 .mo-ab span,.mo-ab small{display:block;font-size:13px;line-height:1.2}.mo-ab b{font-size:19px;line-height:1.25}.mo-code{display:block;width:100%;margin-top:6px;font:12px/1.35 monospace}
 @media(min-width:560px){.mo-ab{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* deux façons de créer un personnage : pas à pas, ou tout à la fois dans Manage */
+.depart p>b{display:block;margin-bottom:3px;font:700 20px/1.2 var(--titre);letter-spacing:.02em}.depart+.depart{margin-top:16px}.depart.tout p{flex:1 1 100%;max-width:none}

@@ -157,8 +157,17 @@ function creation(d, faute = "") {
     const r = await demande("POST", "/sheets", { document: await o.DEMO.document(d.nom.trim(), rules), campaign: d.campaign, ...(c ? {} : { books: d.books }), ...(player ? { player } : {}) });
     if (r.ok) { chez = r.body; return finie(); } creation(d, r.body.error);
   };
+  /* Eric, 1/1/2027 : « Je devrais théoriquement être capable de créer un perso avec l'expert (Modify) à partir du lvl 1 ». Le personnage
+     naît vide, se range tout de suite là où il joue, et s'ouvre dans Manage, où tout se choisit sur une seule liste. */
+  const la = el("input", { maxlength: 60, value: d.nom, autocomplete: "off", spellcheck: "false" }); la.addEventListener("input", () => { d.nom = la.value; });
+  const naitLa = async (b) => {
+    if (!d.nom.trim()) { creation(d, "Give this character a name first."); return; }
+    b.disabled = true; b.textContent = "Making it…"; const r = await o.nait({ nom: d.nom.trim(), regles: rules, campagne: d.campaign }); if (!r.doc) return creation(d, r.mot);
+    const e = await demande("POST", "/sheets", { document: r.doc, campaign: d.campaign, ...(c ? {} : { books: d.books }), ...(player ? { player } : {}) }); if (!e.ok) return creation(d, e.body.error);
+    chez = e.body; o.vue = null; peins(); const neuf = chez.sheets.find((s) => s.doc === r.doc.id); if (neuf) o.ouvre(neuf.id);
+  };
   const part = () => { o.builder({ campaign: d.campaign, title: c ? c.title : null, rules, books: livres.map(face), player }); finie(); };
-  $("accueil").replaceChildren(...[o.tete("New character", "Choose where they play, then build them step by step"),
+  $("accueil").replaceChildren(...[o.tete("New character", "Choose where they play, then how to make them"),
     el("div", { cls: "retour" }, btn(mj ? "Back to the table" : "Back to my characters", "", finie)),
     partie("Campaign", chez ? "It sets the rules and the books" : "Sign in first to play in your DM’s campaign", el("div", { cls: "lieux" }, (chez?.campaigns || []).map((x) => lieu(x.code, x.title, x.rules === FH ? codes(x.rules, x.books) : [REGLES[x.rules], ...sienDAbord(x.books).map(courtDe)].join(", "))), lieu(null, "On its own", "In no campaign: you choose the rules and the books"))),
     mj && partie("Player", "You can give it to someone later", choix([[null, "No player yet"], ...chez.players.filter((p) => !c || p.campaigns.includes(c.code)).map((p) => [p.id, p.name])], (v) => v === d.player, (v) => encore({ player: v }))),
@@ -168,8 +177,10 @@ function creation(d, faute = "") {
       !c && !ouverts.length && el("p", { cls: "aide" }, chez ? "Your DM has not shared another book with you yet." : "The other books come from your DM: sign in to find them."),
       !c && ouverts.length > 0 && el("p", { cls: "aide" }, mj && !d.player ? "Your whole shelf." : mj ? "The books this player has in their campaigns." : "The books your DM shares with you in a campaign.")))),
     faute && el("p", { cls: "faute seule", role: "alert" }, faute),
-    el("div", { cls: "p depart" }, nom ? el("label", { cls: "champ" }, "Name (the builder asks for it, this demo does not open it)", nom) : el("p", {}, "The builder opens with these choices. At the end of its menu, Sheet is this character’s sheet."),
+    el("div", { cls: "p depart" }, nom ? el("label", { cls: "champ" }, "Name (the builder asks for it, this demo does not open it)", nom) : el("p", {}, el("b", {}, "Step by step"), "The builder opens with these choices. At the end of its menu, Sheet is this character’s sheet."),
       nom ? btn("Create it, as the builder would", "ok", () => (d.nom.trim() ? cree() : creation(d, "Give this character a name first."))) : btn("Open the builder", "ok", part)),
+    !nom && (chez ? el("div", { cls: "p depart tout" }, el("p", {}, el("b", {}, "All at once"), "Manage opens on an empty character: every choice on one list, in any order, and the first levels too if you wish."), el("label", { cls: "champ" }, "Name", la), (() => { const b = btn("Make it in Manage", "ok", () => naitLa(b)); return b; })())
+      : el("div", { cls: "p depart tout" }, el("p", {}, el("b", {}, "All at once"), "Once you are signed in, a character can also be made in Manage, with every choice on one list."))),
   ].flat().filter(Boolean));
 }
 /* ce que le builder garde dans ce navigateur, et qui n'est pas encore dans le compte */
