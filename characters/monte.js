@@ -5,7 +5,7 @@
 
    choix : { classe, pris: { étape: [noms] }, points: { compétence: rangs montés }, pv: null | le dé lancé }
    livres : { dons, sorts, sous } par nom, remplis par manage.js à mesure qu'on choisit */
-import { N, jourDe, offert } from "./regles-jeu.js";
+import { N, abDOutil, jourDe, offert } from "./regles-jeu.js";
 import SRD from "./listes.js"; // le SRD, et les sorts que Fate's Hand ajoute
 import SORTS from "./sorts.js";
 import TRAITS from "./traits.js";
@@ -257,11 +257,13 @@ export function etapes(f, choix, livres) {
     liste("expert", "Expertise", c.nom === "Wizard" ? "Scholar: twice your Proficiency Bonus in one of these." : "Twice your Proficiency Bonus in a skill you already have.", combien, toutes.map(([n]) => n).filter((n) => (rangs(n) === 2 || neufs.includes(n)) && (c.nom !== "Wizard" || LIES.Wizard.includes(n))).map(mot));
   }
   function points() {
-  const dons = [pris.hausse?.[0], pris.lecon?.[0]].filter(Boolean), [libres, lies] = hors ? [0, 0] : k.pts[c.n - 1], multi = neuve && { Artificer: 1, Bard: 1, Ranger: 1, Rogue: 1 }[c.nom], expert = EXPERTS(apres, lvl), outil = neuve && outilLie(f, c.nom, expert);
+  const dons = [pris.hausse?.[0], pris.lecon?.[0]].filter(Boolean), [libres, lies] = hors ? [0, 0] : k.pts[c.n - 1], multi = neuve && { Artificer: 1, Bard: 1, Ranger: 1, Rogue: 1 }[c.nom], expert = EXPERTS(apres, lvl), outil = neuve && outilLie(f, c.nom, expert, pris.instrument?.[0]);
   /* Eric, 27/12 : « Skills, on gagne des free points en montant de level ; certaines races, certaines classes : renvoyer le choix dans skills » */
   const venus = [["kept from before", f.prog?.points], [`${c.nom} ${c.n}`, multi ? EXPERTISE_SECONDE[c.nom] || 0 : libres], [`level ${lvl}`, !hors && lvl % 4 === 0 ? 2 : 0], ["Fast Learner", !hors && APPRENTIS.test(f.esp) && (lvl === 3 || lvl === 6) ? 2 : 0], [c.sous, !hors && POINTS[c.sous]?.[c.n]],
     ...dons.map((d) => [d, typeof POINTS[d] === "number" ? POINTS[d] : 0]), ["a tool already known", outil?.rendu]].filter(([, n]) => n), libre = venus.reduce((t, [, n]) => t + n, 0);
   const lie = multi ? 2 : lies;
+  /* Fate's Hand éclate « Musical Instrument » en trois outils : le barde pris en seconde classe dit lequel, ou garde le mot du SRD */
+  if (neuve && c.nom === "Bard" && N.anciens["Musical Instrument"]) liste("instrument", "Musical Instrument", "The two bound tool points of a new Bard go to this one. Until you pick, the sheet says Musical Instrument.", 1, Object.keys(N.outils).filter((n) => /^Instrument/.test(n)).map((nom) => ({ nom, sous: NOMS[AB.indexOf(N.outils[nom])] })), { facultatif: true, bon: true });
   const e = pointsDe(f, choix, { libre, lie, parmi: multi ? k.comp : LIES[c.nom] || [], mot: multi ? `${c.nom} list` : { Barbarian: "Primal Knowledge", Wizard: "Scholar" }[c.nom] || c.nom, expert, outil });
   if (libre + lie) l.push({ ...e, venus }); else if (e.retrait || e.pris.length) l.push({ ...e, venus, facultatif: true });
   }
@@ -295,8 +297,8 @@ const rangDe = (f, n) => RANG.indexOf((f.sk[n]?.[1] ?? f.tools.find((t) => t[0] 
 /** Le prix du rang suivant, 0 s'il n'y en a pas ou s'il n'est pas encore permis. */
 const suivant = (n, r, expert) => (r < 2 || (r === 2 && expert(n)) ? COUT[RANG[r + 1]] - COUT[RANG[r]] : 0);
 /** L'outil que donne une seconde classe : deux points liés, posés d'office. Rend les rangs gagnés et les points devenus libres. */
-function outilLie(f, classe, expert) {
-  const n = { Artificer: "Tinker’s Tools", Rogue: "Thieves’ Tools", Bard: "Musical Instrument" }[classe]; if (!n) return { rendu: 0 };
+function outilLie(f, classe, expert, instrument) {
+  const n = { Artificer: "Tinker’s Tools", Rogue: "Thieves’ Tools", Bard: instrument || "Musical Instrument" }[classe]; if (!n) return { rendu: 0 };
   const r = rangDe(f, n); let plus = 0, reste = 2; for (let p; (p = suivant(n, r + plus, expert)) && p <= reste; plus++) reste -= p;
   return { n, plus, rendu: reste };
 }
@@ -308,10 +310,10 @@ function pointsDe(f, choix, { libre, lie, parmi, mot, expert, outil }) {
   const garde = Math.max(0, lie - dans), peut = parmi.map((n) => suivant(n, rang(n) + (p[n] || 0), expert)).some((x) => x && x <= garde);
   const rendu = peut ? 0 : garde, resteLie = garde - rendu, reste = libre + rendu + repris - hors - Math.max(0, dans - lie);
   const une = (n, genre, ab) => { const r = rang(n), plus = p[n] || 0, cout = suivant(n, r + plus, expert); return { nom: n, ab, genre, r, plus, cout, monte: cout > 0 && cout <= reste + (parmi.includes(n) ? resteLie : 0), rend: plus > 0 || r + plus > 1, haut: expert(n) ? 3 : 2, non: r + plus === 2 && !expert(n) ? "Expert from level 4" : "" }; };
-  const outils = [...new Set([...f.tools.filter((t) => t.length > 2).map((t) => t[0]), ...Object.keys(N.outils)])], abDe = (n) => f.sk[n]?.[2] || GROUPS.flatMap(([, l]) => l || []).find(([x]) => x === n)[1];
+  const outils = [...new Set([...f.tools.filter((t) => t.length > 2).map((t) => t[0]), ...Object.keys(N.outils), ...Object.keys(p).filter((n) => N.anciens[n])])], abDe = (n) => f.sk[n]?.[2] || GROUPS.flatMap(([, l]) => l || []).find(([x]) => x === n)[1];
   const retrait = [...Object.keys(f.sk), ...f.tools.filter((t) => t.length > 2).map((t) => t[0])].some((n) => rang(n) + Math.min(0, p[n] || 0) > 1);
   return { id: "points", titre: "Skill points", genre: "points", libre, lie, rendu, repris, retrait, parmi, mot, reste, resteLie, bon: reste >= 0 && !resteLie, pris: Object.keys(p).filter((n) => p[n]),
-    groupes: [...(lie ? [[mot, parmi.map((n) => une(n, "skill", abDe(n)))]] : []), ...(!libre && !rendu && !hors && !repris && !retrait ? [] : [...GROUPS.filter(([, l]) => l).map(([t, l]) => [t, l.map(([n, ab]) => une(n, "skill", f.sk[n]?.[2] || ab))]), ["Tools", outils.map((n) => une(n, "tool", f.tools.find((t) => t[0] === n)?.[1] || N.outils[n]))],
+    groupes: [...(lie ? [[mot, parmi.map((n) => une(n, "skill", abDe(n)))]] : []), ...(!libre && !rendu && !hors && !repris && !retrait ? [] : [...GROUPS.filter(([, l]) => l).map(([t, l]) => [t, l.map(([n, ab]) => une(n, "skill", f.sk[n]?.[2] || ab))]), ["Tools", outils.map((n) => une(n, "tool", f.tools.find((t) => t[0] === n)?.[1] || abDOutil(n)))],
       ["Languages", langues(f).map(({ nom }) => ({ nom, genre: "language", r: 0, plus: p[nom] || 0, cout: 1, monte: !p[nom] && reste >= 1 }))]])] };
 }
 
@@ -403,7 +405,7 @@ export function monte(f0, choix, livres) {
   if (poing && !hors) { f.speed += pas(c) - (neuve ? 0 : pas({ ...c, n: c.n - 1 })); const i = m[1] >= m[0] ? 1 : 0; f.att = f.att.map((a) => { if (a.ico !== "unarmed") return a; const { flat, str, ...r } = a; return { ...r, hit: Math.max(a.hit, m[i] + pb), dmg: [[poing[0], poing[1], m[i]]], ...(i ? {} : { str: 1 }) }; }); }
 
   /* une seconde classe : ce que « As a Multiclass Character » donne, rien de plus */
-  if (neuve && k.multi) { const la = /training with (.*)$/.exec(k.multi)?.[1] || ""; entraine(f, 0, ["Light", "Medium", "Heavy"].filter((a) => la.includes(a)).map((a) => a + " Armor").concat(/Shields/.test(la) ? ["Shields"] : [])); if (/Martial weapons/.test(k.multi)) entraine(f, 1, ["Martial Weapons"]); const o = outilLie(f0, c.nom, f0.rules === "srd" ? () => false : EXPERTS(apres, f0.lvl + 1)); if (o.plus) outil(o.n, o.plus); }
+  if (neuve && k.multi) { const la = /training with (.*)$/.exec(k.multi)?.[1] || ""; entraine(f, 0, ["Light", "Medium", "Heavy"].filter((a) => la.includes(a)).map((a) => a + " Armor").concat(/Shields/.test(la) ? ["Shields"] : [])); if (/Martial weapons/.test(k.multi)) entraine(f, 1, ["Martial Weapons"]); const o = outilLie(f0, c.nom, f0.rules === "srd" ? () => false : EXPERTS(apres, f0.lvl + 1), pris.instrument?.[0]); if (o.plus) outil(o.n, o.plus); }
 
   /* dons, style, métamagie, invocations */
   const poseMeta = (groupe, n, dit, res) => { const { cout, x } = N.metamagies[n]; pose(groupe, n, `${dit}, ${cout} point${cout > 1 ? "s" : ""}`, x, { res, ...(cout > 1 ? { cout } : {}) }); };
@@ -476,7 +478,7 @@ export function monte(f0, choix, livres) {
 
   /* compétences, langues */
   const langue = (n) => { f.train = f.train.map((t, i) => (i === 3 ? (t === "None" ? n : `${t}, ${n}`) : t)); };
-  for (const [n, plus] of Object.entries(rangsPris(choix))) if (plus) { if (N.langues.includes(n)) langue(n); else if (f.tools.some((t) => t[0] === n) || N.outils[n]) outil(n, plus); else { const ab = f.sk[n]?.[2] || [...GROUPS, ...groupesDe("srd")].flatMap(([, l]) => l || []).find(([x]) => x === n)[1], [b = m[AB.indexOf(ab)], r] = f.sk[n] || [], neuf = RANG[RANG.indexOf(r || "") + plus]; f.sk[n] = [b + RANGS[neuf](pb) - (RANGS[r]?.(pb) || 0), neuf, ...(f.sk[n]?.[2] ? [f.sk[n][2]] : [])]; } }
+  for (const [n, plus] of Object.entries(rangsPris(choix))) if (plus) { if (N.langues.includes(n)) langue(n); else if (f.tools.some((t) => t[0] === n) || abDOutil(n)) outil(n, plus); else { const ab = f.sk[n]?.[2] || [...GROUPS, ...groupesDe("srd")].flatMap(([, l]) => l || []).find(([x]) => x === n)[1], [b = m[AB.indexOf(ab)], r] = f.sk[n] || [], neuf = RANG[RANG.indexOf(r || "") + plus]; f.sk[n] = [b + RANGS[neuf](pb) - (RANGS[r]?.(pb) || 0), neuf, ...(f.sk[n]?.[2] ? [f.sk[n][2]] : [])]; } }
   for (const n of pris.langues || []) langue(n);
   if (Object.values(pris).flat().includes("Thaumaturge")) for (const n of ["Arcana", "Religion"]) f.sk[n] = [(f.sk[n]?.[0] ?? m[3]) + Math.max(1, m[4]), f.sk[n]?.[1], ...(f.sk[n]?.[2] ? [f.sk[n][2]] : [])];
   if (pris["option:Primal Order"]?.[0] === "Magician") for (const n of ["Arcana", "Nature"]) f.sk[n] = [(f.sk[n]?.[0] ?? m[3]) + Math.max(1, m[4]), f.sk[n]?.[1], ...(f.sk[n]?.[2] ? [f.sk[n][2]] : [])];
@@ -485,7 +487,7 @@ export function monte(f0, choix, livres) {
   const e = etapes(f0, choix, livres).find((e) => e.id === "points"); f.prog = { classes: apres, points: e ? Math.max(0, e.reste) : f0.prog?.points || 0 };
   return { fiche: f, prets };
 
-  function outil(n, plus) { const t = f.tools.find((t) => t[0] === n), ab = t?.[1] || N.outils[n], r = t?.[3] || "", neuf = RANG[Math.min(3, RANG.indexOf(r) + plus)], b = t?.[2] ?? m[AB.indexOf(ab)], l = [n, ab, b + (RANGS[neuf]?.(pb) || 0) - (RANGS[r]?.(pb) || 0), neuf]; if (t) f.tools = f.tools.map((x) => (x === t ? l : x)); else { f.tools = [l, ...f.tools]; f.train = f.train.map((v, i) => (i === 2 ? (v === "None" ? n : `${v}, ${n}`) : v)); } }
+  function outil(n, plus) { const t = f.tools.find((t) => t[0] === n), ab = t?.[1] || abDOutil(n), r = t?.[3] || "", neuf = RANG[Math.min(3, RANG.indexOf(r) + plus)], b = t?.[2] ?? m[AB.indexOf(ab)], l = [n, ab, b + (RANGS[neuf]?.(pb) || 0) - (RANGS[r]?.(pb) || 0), neuf]; if (t) f.tools = f.tools.map((x) => (x === t ? l : x)); else { f.tools = [l, ...f.tools]; f.train = f.train.map((v, i) => (i === 2 ? (v === "None" ? n : `${v}, ${n}`) : v)); } }
   /* un sort de sous-classe que personne n'a sur son étagère garde au moins son rang : celui que la classe atteint ce niveau-là */
   function ecrit(n, ab) { const du = apres.flatMap((k) => sortsPrets(k, livres).filter(([, l]) => l.includes(n)).map(([q]) => rangMax({ ...k, n: q })))[0], e = sortDe(n, livres, du || 1); if (!SORTS[n]?.x || SORTS[n].x !== e.x) textes.sorts[n] = e; if (ab !== undefined && f.mag && ab !== incante(f)) f.spells.par = { ...f.spells.par, [n]: ab }; return e; }
   function apprend(n, ab, libre, seul) {

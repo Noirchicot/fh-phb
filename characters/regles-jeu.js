@@ -8,8 +8,10 @@ const dit = (c) => ([n, nom, x, ...r]) => [n, nom, SRD.cap[c]?.[nom] || x, ...r]
 const seul = () => ({ ...FH,
   classes: Object.fromEntries(Object.entries(FH.classes).map(([c, k]) => [c, { ...k, comp: SRD.comp[c] || k.compSrd || [], pts: k.pts.map(() => [0, 0]), sous: k.sous.filter(([, de]) => de !== MAISON).map(([nom, de, sc, ...r]) => [nom, de, sc.map(dit(c)), ...r]), cap: k.cap.map(dit(c)) }])),
   dons: Object.fromEntries(Object.entries(FH.dons).filter(([, d]) => !d.fh).map(([n, d]) => [n, SRD.dons[n] ? { ...d, x: SRD.dons[n] } : d])),
-  langues: SRD.langues });
+  outils: FH.outilsSrd, anciens: {}, langues: SRD.langues });
 export let N = FH;
+/** La caractéristique d'un outil, offert ou gardé d'avant ; rien si ce n'est pas un outil. */
+export const abDOutil = (n) => N.outils[n] || N.anciens[n];
 /** @param {"fh"|"srd"|undefined} rules une fiche qui ne dit rien est une fiche Fate's Hand */
 export const joue = (rules) => { N = rules === "srd" ? seul() : FH; };
 /** Une classe d'un livre de la campagne (classe-livre.js) se range à côté des douze, pour les deux jeux de règles. */
