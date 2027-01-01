@@ -4,7 +4,7 @@
 import { el, card, close, btn } from "./ui.js";
 import { construireLeSac, poserLesDalles, CASES_DU_SAC, COLS_GRILLE } from "./sac-ecran.js";
 import { fait } from "./calcul.js";
-import { G, article, commun, lireCommun, reprendre, aUnCommun, atelier, encombrement, capacite, pesee, lb, sePorte, ranger, poserSur, portesDuCorps, DEPOT, PARTY, pocheDe, surLui, laisses, partDuCommun } from "./coffre.js";
+import { G, article, commun, lireCommun, reprendre, aUnCommun, atelier, encombrement, capacite, pesee, lb, sePorte, ranger, poserSur, portesDuCorps, DEPOT, PARTY, pocheDe, surLui, laisses, partDuCommun, auGroupeEst, sacDuGroupe, nomDuSac, changerLesSacs, changerDeSac } from "./coffre.js";
 import { ctx, change, lireObjet, carte, met, boire, motBoire, vendre, donner, livrer, motPasser, passer } from "./objet.js";
 import { tally } from "./wares.js";
 import { ouEstLeCommun, rendreLePoidsTouchable } from "./poids.js";
@@ -19,13 +19,15 @@ const lache = (c) => { if (tenue() === c) P.col = null; };
 const repeins = () => ctx.repeindre();
 
 /* ── les sacoches ── */
-const dans = (id) => siens().filter((o) => pocheDe(o) === id), nomDe = (p) => (p.id === DEPOT ? "Backpack" : p.id === PARTY ? "Party bag" : p.nom || "Storage");
+const dans = (id) => siens().filter((o) => pocheDe(o) === id), nomDe = (p) => (p.id === DEPOT ? "Drop bag" : auGroupeEst(p) ? nomDuSac(p.id) : p.nom || (p.dehors ? "Storage" : "Backpack"));
+/* le groupe : ce qu'on y voit, et tout ce qui y est, mis de côté pour un autre compris */
+const duSacCommun = (id) => commun.items.filter((i) => sacDuGroupe(i) === id), toutDuSac = (id) => commun.tout.filter((i) => sacDuGroupe(i) === id);
+const visible = (p) => !auGroupeEst(p) || (aUnCommun() && nomDuSac(p.id) !== null);
 /** Les écrans du sac, dans l'ordre de la roue : une sacoche en a autant qu'il faut pour ses objets et une place libre où lâcher. */
 function ecrans() {
   const l = [];
-  for (const p of G.poches) {
-    const party = p.id === PARTY; if (party && !aUnCommun()) continue;
-    const n = party ? Math.max(1, Math.ceil(commun.items.length / CASES_DU_SAC)) : Math.ceil((dans(p.id).length + 1) / CASES_DU_SAC);
+  for (const p of siennes()) {
+    const party = auGroupeEst(p), n = party ? Math.max(1, Math.ceil((duSacCommun(p.id).length + (p.id === PARTY ? 0 : 1)) / CASES_DU_SAC)) : Math.ceil((dans(p.id).length + 1) / CASES_DU_SAC);
     for (let k = 0; k < n; k++) l.push({ poche: p, page: k, party });
   }
   return l;
@@ -36,25 +38,43 @@ function mettre(o, id, r) {
   const l = siens(); l.splice(l.indexOf(o), 1); if (id === DEPOT) delete o.sac; else o.sac = id;
   const apres = dans(id)[r]; l.splice(apres ? l.indexOf(apres) : l.length, 0, o);
 }
-/** Le premier nom libre : « Storage 1 », « Storage 2 »… comme dans le builder. */
-const nomNeuf = () => { const pris = new Set(G.poches.map((p) => p.nom)); let n = 1; while (pris.has(`Storage ${n}`)) n++; return `Storage ${n}`; };
-const siennes = () => G.poches.filter((p) => p.id !== PARTY || aUnCommun());
+/** Le premier nom libre : « Backpack », « Backpack 2 »… comme dans le builder (Eric, 01/01). */
+const nomNeuf = (base) => { const pris = new Set(G.poches.map(nomDe)); let n = 1; const mot = () => (n > 1 ? `${base} ${n}` : base); while (pris.has(mot())) n++; return mot(); };
+const siennes = () => G.poches.filter(visible);
+/** Un sac commun change pour tout le groupe : le serveur d'abord, l'écran ensuite. */
+let enRoute = false;
+async function auServeur(corps, suite) {
+  if (enRoute) return; enRoute = true; let faute; try { faute = await changerLesSacs(corps); } finally { enRoute = false; }
+  if (!faute) { suite?.(); return change(); }
+  repeins(); card({ title: "Party bags", sub: "Nothing changed", body: [el("p", {}, faute)], acts: [btn("OK", "ok", () => { close(); relire(); })] });
+}
 /** Ouvre la roue sur le premier écran de cette sacoche. */
 const montre = (p) => { P.dalle = Math.max(0, ecrans().findIndex((e) => e.poche === p)); P.vue = { id: p.id, page: 0 }; };
 function ajouter(genre) {
-  const p = { id: "s" + (Math.max(0, ...G.poches.map((x) => Number(/^s(\d+)$/.exec(x.id)?.[1]) || 0)) + 1), nom: nomNeuf(), ...(genre === "dehors" ? { dehors: true } : {}) };
-  G.poches.splice(G.poches.indexOf(ecran().poche) + 1, 0, p); P.renommage = false; montre(p); change();
+  P.renommage = false;
+  if (genre === "party") { const avant = new Set(G.poches.map((p) => p.id)); return auServeur({ add: nomNeuf("Party bag") }, () => { const p = G.poches.find((x) => !avant.has(x.id)); if (p) montre(p); }); }
+  const p = { id: "s" + (Math.max(0, ...G.poches.map((x) => Number(/^s(\d+)$/.exec(x.id)?.[1]) || 0)) + 1), nom: nomNeuf(genre === "dehors" ? "Storage" : "Backpack"), ...(genre === "dehors" ? { dehors: true } : {}) };
+  G.poches.splice(G.poches.indexOf(ecran().poche) + 1, 0, p); montre(p); change();
 }
 function renommer(k, nom) {
   const p = ecran(k).poche; P.renommage = false; if (p.id === DEPOT || p.id === PARTY) return repeins();
-  p.nom = String(nom).trim().slice(0, 22) || nomNeuf(); change();
+  const dit = String(nom).trim().slice(0, 22);
+  if (auGroupeEst(p)) return !dit || dit === nomDe(p) ? repeins() : auServeur({ rename: p.id.slice(1), name: dit });
+  if (dit !== p.nom) p.nom = dit || nomNeuf(p.dehors ? "Storage" : "Backpack");
+  change();
 }
 /** Une sacoche ne s'efface que vide : sinon on propose de reverser ce qu'elle tient dans le sac. */
 function supprimer() {
-  const p = ecran().poche, l = dans(p.id); if (p.id === DEPOT || p.id === PARTY) return;
+  const p = ecran().poche; if (p.id === DEPOT || p.id === PARTY) return;
+  if (auGroupeEst(p)) return supprimerDuGroupe(p);
+  const l = dans(p.id);
   const ote = () => { for (const o of l.slice()) { delete o.sac; siens().splice(siens().indexOf(o), 1); ranger(o); } const i = G.poches.indexOf(p); G.poches.splice(i, 1); P.renommage = false; montre(G.poches[Math.max(0, i - 1)]); change(); };
   if (!l.length) return ote();
-  card({ title: `Delete ${nomDe(p)}?`, sub: `${l.length} ${l.length > 1 ? "items" : "item"} inside`, body: [el("p", {}, `${l.slice(0, 4).map((o) => o.nom).join(", ")}${l.length > 4 ? ` and ${l.length - 4} more` : ""}. ${l.length > 1 ? "They go" : "It goes"} back to the backpack.`)], acts: [btn("Empty and delete", "ok", () => { close(); ote(); }), btn("Cancel", "", close)] });
+  card({ title: `Delete ${nomDe(p)}?`, sub: `${l.length} ${l.length > 1 ? "items" : "item"} inside`, body: [el("p", {}, `${l.slice(0, 4).map((o) => o.nom).join(", ")}${l.length > 4 ? ` and ${l.length - 4} more` : ""}. ${l.length > 1 ? "They go" : "It goes"} back to the Drop bag.`)], acts: [btn("Empty and delete", "ok", () => { close(); ote(); }), btn("Cancel", "", close)] });
+}
+function supprimerDuGroupe(p) {
+  const n = toutDuSac(p.id).length, ote = () => { const v = siennes(), avant = v[Math.max(0, v.indexOf(p) - 1)]; P.renommage = false; auServeur({ remove: p.id.slice(1) }, () => montre(avant)); };
+  card({ title: `Delete ${nomDe(p)}?`, sub: n ? `${n} ${n > 1 ? "items" : "item"} inside` : "It is empty", body: [el("p", {}, `It disappears for the whole group.${n ? ` ${n > 1 ? "What it holds goes" : "Its item goes"} back to the first party bag.` : ""}`)], acts: [btn(n ? "Empty and delete" : "Delete", "ok", () => { close(); ote(); }), btn("Cancel", "", close)] });
 }
 /** Déplace la sacoche d'un cran sur la roue, parmi celles qu'on voit. */
 function deplacer_(sens) {
@@ -62,20 +82,20 @@ function deplacer_(sens) {
   const a = G.poches.indexOf(p), b = G.poches.indexOf(autre); G.poches[a] = autre; G.poches[b] = p; montre(p); change();
 }
 
-/* ── « edit sections » ── l'établi des sacoches est celui du builder (lot 407), repris tel quel. La fiche n'y ôte que
-   « + Pack Drop » : son sac s'allonge seul d'un écran quand il est plein. */
-const habiller = (noeud) => { noeud.querySelector('.sac-notice [data-organe="ajout-depot"]')?.remove(); };
+/* ── « edit sections » ── l'établi des sacoches est celui du builder, repris tel quel. Sans campagne, ou si le serveur n'en
+   tient qu'un, il n'y a pas de sac commun à ajouter. */
+const habiller = (noeud) => { if (!aUnCommun() || !commun.sacs) { noeud.querySelector('.sac-notice [data-organe="ajout-party"]')?.remove(); noeud.dataset.ajouts = "2"; } };
 
 async function relire() { if (await lireCommun()) repeins(); else if (commun.dit) card({ title: "Party bag", sub: "No answer", body: [el("p", {}, commun.dit)], acts: [btn("Try again", "ok", () => { close(); relire(); })] }); }
 async function prend(i, suite) {
   if (await reprendre(i)) { P.col = null; if (suite) return suite(siens().find((o) => o.nom === i.name)); return repeins(); }
   repeins(); card({ title: "Too late", sub: "Party bag", body: [el("p", {}, `${i.name} is no longer in the party bag: someone took it first, or the table is not answering.`)], acts: [btn("OK", "ok", () => { close(); relire(); })] });
 }
-async function auGroupe(o) { if (!(await donner(o))) return; P.col = null; close(); repeins(); }
+async function auGroupe(o, poche) { if (!(await donner(o, o.qte, poche))) return; P.col = null; close(); repeins(); }
 
 function lire(c) {
   const o = objet(c); if (!o) return;
-  if (duGroupe(c)) return lireObjet({ nom: o.name, qte: o.qty || 1 }, { sous: `Party bag${o.owner ? `, set aside for ${o.owner}` : ""}${o.note ? `, ${o.note}` : ""}` }, (c) => carte(c, !atelier(o) && btn("Take it", "ok", () => { close(); prend(o); })));
+  if (duGroupe(c)) return lireObjet({ nom: o.name, qte: o.qty || 1 }, { sous: `${nomDuSac(sacDuGroupe(o))}${o.owner ? `, set aside for ${o.owner}` : ""}${o.note ? `, ${o.note}` : ""}` }, (c) => carte(c, !atelier(o) && btn("Take it", "ok", () => { close(); prend(o); })));
   const b = motBoire(o);
   lireObjet(o, { sous: o.locked ? "Locked in the pack" : undefined }, (x) => carte(x, b ? btn(b, "ok", () => boire(o)) : sePorte(o) ? btn("Wear it", "ok", () => met(o)) : btn(o.qte > 1 ? "Use one" : "Use it", "ok", () => boire(o)),
     !o.locked && aUnCommun() && btn("Give to the party", "", () => auGroupe(o)), !o.locked && motPasser() && btn(motPasser(), "", () => passer(o)), !o.locked && btn("Sell…", "", () => vendre(o))));
@@ -90,11 +110,17 @@ function envoyer() {
 }
 /** Le rang d'une place dans sa sacoche : l'écran, puis la case. */
 const rang = (creneau, e) => { const [, r, col] = /case-(\d+)-(\d+)/.exec(creneau).map(Number); return e.page * CASES_DU_SAC + (r - 1) * COLS_GRILLE + col - 1; };
+/** D'un sac commun à un autre : pour tout le groupe. */
+async function autreSac(o, poche) {
+  if (await changerDeSac(o, poche)) return repeins();
+  repeins(); card({ title: "It did not move", sub: nomDuSac(poche) || "Party bag", body: [el("p", {}, `${o.name} is no longer there, or the table is not answering.`)], acts: [btn("OK", "ok", () => { close(); relire(); })] });
+}
 /** Lâché sur une place : du sac au groupe ou l'inverse, sinon un autre rang, dans la sacoche qu'on regarde. */
 function placer(c, creneau) {
   const o = objet(c), e = ecran(); lache(c);
-  if (duGroupe(c)) return e.party || atelier(o) ? repeins() : prend(o, (x) => { if (x) mettre(x, e.poche.id, rang(creneau, e)); change(); });
-  if (e.party) return auGroupe(o);
+  if (duGroupe(c) && e.party) return sacDuGroupe(o) === e.poche.id ? repeins() : autreSac(o, e.poche.id);
+  if (duGroupe(c)) return atelier(o) ? repeins() : prend(o, (x) => { if (x) mettre(x, e.poche.id, rang(creneau, e)); change(); });
+  if (e.party) return auGroupe(o, e.poche.id);
   mettre(o, e.poche.id, rang(creneau, e)); change();
 }
 
@@ -102,7 +128,7 @@ function placer(c, creneau) {
 /** Un objet de Gear, ou un achat, lâché sur une place du sac ; dans l'écran du groupe, il est pour le groupe. @returns où il est */
 export async function dansLeSac(o, creneau, cible) {
   const e = ecran(Number(cible.closest("[data-dalle]").dataset.dalle));
-  if (e.party) return (await donner(ranger(o), o.qte)) ? "party" : "backpack";
+  if (e.party) return (await donner(ranger(o), o.qte, e.poche.id)) ? "party" : "backpack";
   const avant = siens().length, x = ranger(e.poche.id === DEPOT ? o : { ...o, sac: e.poche.id });
   if (siens().length > avant) mettre(x, e.poche.id, rang(creneau, e)); // sinon il a rejoint sa pile
   return "backpack";
@@ -121,17 +147,17 @@ export const ouvrirPack = () => { P.col = null; P.edition = P.renommage = false;
 export function ecranPack(porte, { lune, double }) {
   const E = ecrans(), rangDe = new Map(siens().map((o, i) => [o, i])), retenu = tenue(), tenu = retenu && objet(retenu);
   const jeton = (o) => ({ index: "b" + rangDe.get(o), nom: o.nom, qte: o.qte, locked: o.locked, attuned: o.attuned }), duSac = (o) => ({ index: "p" + o.id, nom: o.name, qte: o.qty || 1, locked: atelier(o) });
-  const dalles = E.map((e, k) => { const l = (e.party ? commun.items : dans(e.poche.id)).slice(e.page * CASES_DU_SAC, (e.page + 1) * CASES_DU_SAC).map(e.party ? duSac : jeton); return { section: k, objets: Array.from({ length: CASES_DU_SAC }, (_, i) => l[i] || null) }; });
-  /* le sac et le sac commun ne s'effacent ni ne se renomment ; une sacoche loin de lui se dit « dehors », comme dans le builder */
+  const dalles = E.map((e, k) => { const l = (e.party ? duSacCommun(e.poche.id) : dans(e.poche.id)).slice(e.page * CASES_DU_SAC, (e.page + 1) * CASES_DU_SAC).map(e.party ? duSac : jeton); return { section: k, objets: Array.from({ length: CASES_DU_SAC }, (_, i) => l[i] || null) }; });
+  /* le Drop bag et le premier sac commun ne s'effacent ni ne se renomment ; une sacoche loin de lui se dit « dehors », comme dans le builder */
   /* ce qui n'est pas sur lui dit son poids sur sa tuile, tous écrans compris ; le sac commun, une fois lu */
-  const part = partDuCommun(), poidsLa = (e) => (e.party ? (part ? lb(part.poids) : commun.lu ? lb(pesee(commun.items.map((i) => ({ nom: i.name, qte: i.qty || 1 })))) : "") : lb(pesee(dans(e.poche.id))));
-  const sections = E.map((e) => ({ nom: nomDe(e.poche) + (e.page ? ` ${e.page + 1}` : ""), ...(e.party ? { party: true, fige: true, renommable: false, poids: poidsLa(e) } : e.poche.id === DEPOT ? { depot: true, fige: true, renommable: false } : { ...(e.poche.dehors ? { dehors: true, poids: poidsLa(e) } : {}), ...(e.page ? { renommable: false, mot: e.poche.dehors ? "Kept away, on a horse or in a chest. It never weighs on you." : "Carried on you. It counts in Encumbrance." } : {}) }) })); // une sacoche se renomme sur son premier écran
+  const part = partDuCommun(), poidsLa = (e) => (e.party ? (commun.lu ? lb(pesee((part ? toutDuSac : duSacCommun)(e.poche.id).map((i) => ({ nom: i.name, qte: i.qty || 1 })))) : "") : lb(pesee(dans(e.poche.id))));
+  const sections = E.map((e) => ({ nom: nomDe(e.poche) + (e.page ? ` (${e.page + 1})` : ""), ...(e.party ? { party: true, poids: poidsLa(e), ...(e.poche.id === PARTY ? { fige: true, renommable: false } : e.page ? { renommable: false, mot: "Shared by the whole party." } : {}) } : e.poche.id === DEPOT ? { depot: true, fige: true, renommable: false } : { ...(e.poche.dehors ? { dehors: true, poids: poidsLa(e) } : { depot: true }), ...(e.page ? { renommable: false, mot: e.poche.dehors ? "Kept away, on a horse or in a chest. It never weighs on you." : "Carried on you. It counts in Encumbrance." } : {}) }) })); // une sacoche se renomme sur son premier écran
   /* la vue suit sa sacoche, pas son rang sur la roue : un écran qui naît ou s'en va avant elle ne la déplace pas */
   const memes = P.vue ? E.filter((e) => e.poche.id === P.vue.id) : []; if (memes.length) P.dalle = E.indexOf(memes[Math.min(P.vue.page, memes.length - 1)]);
   P.dalle = Math.max(0, Math.min(P.dalle, dalles.length - 1)); P.vue = { id: E[P.dalle].poche.id, page: E[P.dalle].page };
   /* l'objet tenu reste dans le collecteur quelle que soit la page ouverte */
   if (tenu) { const t = dalles.flatMap((d) => d.objets).find((o) => o?.index === retenu); for (const d of dalles) if (!d.objets.includes(t)) d.objets.push(t); } else P.col = null;
-  const groupe = duGroupe(retenu), dest = [...(groupe ? [{ valeur: "backpack", mot: "Backpack" }] : []), { valeur: "gear", mot: "Wear it" }, ...(groupe ? [] : [{ valeur: "party", mot: "Party bag", actif: aUnCommun() }, { valeur: "sell", mot: "Sell it" }])];
+  const groupe = duGroupe(retenu), dest = [...(groupe ? [{ valeur: "backpack", mot: "Drop bag" }] : []), { valeur: "gear", mot: "Wear it" }, ...(groupe ? [] : [{ valeur: "party", mot: "Party bag", actif: aUnCommun() }, { valeur: "sell", mot: "Sell it" }])];
   if (!dest.some((d) => d.valeur === P.dest)) P.dest = dest[0].valeur;
   const porte_ = pesee(portesDuCorps()), poids = encombrement(), max = capacite(), loin = laisses(), compte = (l) => { const n = l.reduce((t, o) => t + o.qte, 0); return `${n} ${n === 1 ? "item" : "items"}`; };
   const { noeud } = construireLeSac({ sections, section: P.dalle, dalle: P.dalle, dalles, retenu: tenu && retenu, compteurs: { tally: G.tally.length }, destinations: dest, destination: P.dest, bourseOuverte: G.bourse === "backpack", lune, recoitVoisin: double, surDepotVoisin: double && porterSur,

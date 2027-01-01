@@ -23,7 +23,7 @@ export function initGear(garde) {
   /* l'essai d'avant gardait un « Party bag » que personne d'autre ne voyait : ses objets reviennent dans le sac */
   if (G.sacs.party?.length) G.sacs.backpack.push(...G.sacs.party);
   G.sacs = { backpack: G.sacs.backpack }; G.bourse = false; G.poches = pochesSaines(G.poches);
-  commun.lu = false; commun.tout = []; commun.groupe = commun.porteur = null;
+  commun.lu = false; commun.tout = []; commun.groupe = commun.porteur = commun.sacs = null;
   hote = null; inviter(false);
   habille(G.boites);
 }
@@ -63,13 +63,15 @@ export function confier(o, vers, sidekicks) {
 }
 
 /* ── les sacoches : le sac se range en sections, comme dans le builder. G.poches est leur ordre sur la roue. « depot » est
-   le sac lui-même, là où arrive tout ce qu'on lui envoie, et « party » le sac commun : ces deux-là ne se renomment ni ne
-   s'effacent. Les autres sont au joueur, { id, nom, dehors } ; dehors : un rangement loin de lui (un cheval, un coffre),
-   qui ne pèse pas. Un objet dit sa sacoche par `sac` ; sans lui, il est dans le sac. ── */
+   le « Drop bag », là où arrive tout ce qu'on lui envoie, et « party » le premier sac commun : ces deux-là ne se renomment ni
+   ne s'effacent (Eric, 01/01). Les autres sont au joueur, { id, nom, dehors } ; dehors : un rangement loin de lui (un cheval,
+   un coffre), qui ne pèse pas. « g… » : un sac commun que le groupe a ajouté ; son nom est au serveur, ici n'est que sa place
+   sur la roue. Un objet dit sa sacoche par `sac` ; sans lui, il est dans le Drop bag. ── */
 export const DEPOT = "depot", PARTY = "party";
+export const auGroupeEst = (p) => p.id === PARTY || p.id[0] === "g";
 function pochesSaines(l) {
   const vus = new Set(), p = (Array.isArray(l) ? l : []).filter((x) => x && typeof x.id === "string" && !vus.has(x.id) && vus.add(x.id))
-    .map((x) => (x.id === DEPOT || x.id === PARTY ? { id: x.id } : { id: x.id, nom: String(x.nom ?? "").slice(0, 22), ...(x.dehors ? { dehors: true } : {}) }));
+    .map((x) => (x.id === DEPOT || auGroupeEst(x) ? { id: x.id } : { id: x.id, nom: String(x.nom ?? "").slice(0, 22), ...(x.dehors ? { dehors: true } : {}) }));
   if (!vus.has(DEPOT)) p.unshift({ id: DEPOT }); if (!vus.has(PARTY)) p.push({ id: PARTY });
   return p;
 }
@@ -223,7 +225,8 @@ export const portesDuCorps = () => portes(G.boites);
 /* ── le sac commun ──
    C'est l'inventaire de la campagne que le site a déjà (page Party inventory, atelier de Soulforge) : ce que la fiche y
    met s'y voit, et l'inverse. Un personnage sans campagne n'en a pas. */
-export const commun = { tout: [], lu: false, dit: "", groupe: null, porteur: null, get items() { return this.tout.filter((i) => aMoi(i) && !piecesDe(i)); } };
+/** sacs : ceux que le groupe a ajoutés au premier, [{ id, name }] ; null quand le serveur ne sait pas en tenir plusieurs */
+export const commun = { tout: [], lu: false, dit: "", groupe: null, porteur: null, sacs: null, get items() { return this.tout.filter((i) => aMoi(i) && !piecesDe(i)); } };
 export const aUnCommun = () => !hote && Boolean(table.code); // un sidekick n'a pas de part au sac commun
 /** Ce que le groupe possède, et ce qui m'y est attribué ; les composants de l'atelier restent à l'atelier. */
 export const aMoi = (i) => !i.owner || F.nom.toLowerCase().startsWith(i.owner.toLowerCase());
@@ -234,13 +237,33 @@ export async function lireCommun() {
   try { const [r, p] = await Promise.all([reserve("GET", ""), partage("GET")]); if (table.code !== code) return false; if (!r.ok) throw 0; commun.tout = r.body.items; commun.lu = true; commun.dit = ""; reparti(p); } catch { commun.dit = "The party bag did not answer. Try again in a moment."; }
   return commun.lu;
 }
-export async function deposer(o) {
-  try { const r = await reserve("POST", "", { name: o.nom, qty: Math.min(999, o.qte), note: o.note || `From ${F.nom}`, kind: "other", subtype: "equipment", owner: null }); if (!r.ok) return false; commun.tout.push(r.body.item); return true; } catch { return false; }
+export async function deposer(o, poche = PARTY) {
+  try { const r = await reserve("POST", "", { ...(poche === PARTY ? {} : { bag: poche.slice(1) }), name: o.nom, qty: Math.min(999, o.qte), note: o.note || `From ${F.nom}`, kind: "other", subtype: "equipment", owner: null }); if (!r.ok) return false; commun.tout.push(r.body.item); return true; } catch { return false; }
 }
 /* Qui le porte (Eric, 30/12) : tout le groupe à parts égales, ou celui que la table a choisi ; le serveur le garde, tous lisent la
    même réponse. Un serveur d'avant ne connaît pas cette porte : le sac ne pèse alors sur personne, comme avant. */
 const partage = async (methode, corps) => { try { return await table.partage(methode, corps); } catch { return null; } };
-const reparti = (p) => { commun.groupe = p?.ok && p.body.group?.length ? p.body.group : null; commun.porteur = commun.groupe ? p.body.carrier : null; };
+const reparti = (p) => { commun.groupe = p?.ok && p.body.group?.length ? p.body.group : null; commun.porteur = commun.groupe ? p.body.carrier : null; if (p?.ok) { commun.sacs = p.body.bags ?? null; placerLesSacs(); } };
+/* la roue de ce personnage suit les sacs du groupe : un neuf arrive après les autres, un effacé s'en va */
+function placerLesSacs() {
+  const g = duPersonnage(), ids = (commun.sacs || []).map((s) => "g" + s.id); if (!commun.sacs) return;
+  const l = g.poches.filter((p) => p.id[0] !== "g" || ids.includes(p.id));
+  for (const id of ids) if (!l.some((p) => p.id === id)) l.splice(l.findLastIndex(auGroupeEst) + 1, 0, { id });
+  g.poches = l;
+}
+/** Le sac commun où est cet objet ; le premier, si le sien a été effacé. */
+export const sacDuGroupe = (i) => (i.bag && commun.sacs?.some((s) => s.id === i.bag) ? "g" + i.bag : PARTY);
+/** Les sacs communs qu'on voit : le premier, et ceux que le serveur connaît. */
+export const nomDuSac = (id) => (id === PARTY ? "Party bag" : commun.sacs?.find((s) => "g" + s.id === id)?.name ?? null);
+/** Ajoute, renomme ou efface un sac commun, pour tout le groupe : { add }, { rename, name } ou { remove }. @returns {Promise<string>} ce qui a empêché, ou "" */
+export async function changerLesSacs(corps) {
+  const p = await partage("PUT", corps); if (p?.ok) { reparti(p); return ""; }
+  return !p?.status ? "The campaign server did not answer. Nothing was changed; try again." : p.status === 400 ? "A party bag’s name takes letters, digits, spaces and . - _ ’ only." : p.status === 404 ? "This bag is no longer there: someone in the group deleted it." : p.status === 413 ? "The group already has as many bags as it can hold." : "Someone else has just changed the bags. Try again.";
+}
+/** Passe un objet du groupe d'un sac commun à un autre. */
+export async function changerDeSac(i, poche) {
+  try { const r = await reserve("POST", "/" + encodeURIComponent(i.id), { action: "update", bag: poche === PARTY ? null : poche.slice(1) }); if (!r.ok) return false; const k = commun.tout.findIndex((x) => x.id === i.id); if (k >= 0) commun.tout[k] = r.body.item; return true; } catch { return false; }
+}
 const plat = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
 /** Ce que le sac commun pèse sur lui. `poids` : le sac entier, mis de côté compris ; `moi` : son nom dans le groupe, ou null.
     @returns {{poids:number, part:number, nombre:number, porteur:(string|null), moi:(string|null)}|null} null : on ne le sait pas */

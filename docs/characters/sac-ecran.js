@@ -20,7 +20,7 @@ export const CLEF_DE = Object.freeze({
   "POIDS TOTAL": "poids-total", "POIDS DETAIL": "poids-detail",
   "RECULER": "reculer", "AVANCER": "avancer", "EFFACER": "effacer", "EDITER": "editer",
   "NOTICE": "notice", "ENCART": "encart", "AJOUT SAC": "ajout-sac", "AJOUT DEHORS": "ajout-dehors",
-  "AJOUT DEPOT": "ajout-depot",
+  "AJOUT PARTY": "ajout-party",
   "DONE": "done",
   "COLLECTEUR": "collecteur", "TALLY": "tally", "PARTY TALLY": "party-tally", "PURSE": "purse",
   "SEND VERS": "send-vers", "BACKPACK": "backpack", "WARES": "wares", "GEAR": "gear", "SEND": "send",
@@ -258,7 +258,7 @@ export function motDeLaSection(s) {
   if (typeof s.mot === "string") return s.mot;
   const fige = s.fige === true, sansNom = s.renommable === false;
   const quoi = s.party === true ? "Shared by the whole party."
-    : s.depot === true || fige ? "Where everything lands."
+    : fige ? "Everything you send to the pack lands here first."
     : s.dehors === true ? "Kept away, on a horse or in a chest. It never weighs on you."
     : "Carried on you. It counts in Encumbrance.";
   const refus = fige && sansNom ? (s.party === true ? " It can only be moved." : " It cannot be renamed or deleted.")
@@ -289,13 +289,13 @@ function notice(options) {
   if (options.renommage === true) poignees.editer.dataset.on = "true";
   n.append(poignees.editer, poignees.reculer, poignees.avancer, poignees.effacer);
   for (const [clef, ou, quoi, genre, aide] of [
-    ["ajout-sac", "Backpack", "Storage", "sac", "New backpack section"],
-    ["ajout-dehors", "Other", "Storage", "dehors", "New section outside the backpack"],
-    ["ajout-depot", "Pack", "Drop", "depot", "New pack drop"]]) {
+    ["ajout-sac", "New", "Backpack", "depot", "New backpack, carried on you"],
+    ["ajout-dehors", "Other", "Storage", "dehors", "New storage, kept away from you"],
+    ["ajout-party", "Party", "Bag", "party", "New party bag"]]) {
     const b = bouton("bouton gear-porte sac-ajout", "", aide,
       () => options.surAjouter && options.surAjouter(genre));
     b.dataset.organe = clef;
-    if (genre !== "sac") b.dataset.lieu = genre;
+    b.dataset.lieu = genre;
     b.append(el("span", "sac-ajout-plus", "+"),
              el("span", "sac-ajout-ou", ou),
              el("span", "sac-ajout-quoi", quoi));
