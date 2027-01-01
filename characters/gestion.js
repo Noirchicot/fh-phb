@@ -16,6 +16,7 @@ import { FATE, sourceDuLivre, deLOrigine, mot as motDeSource } from "./sources.j
 import { G } from "./coffre.js";
 import { createDieHost, mount } from "./dice3d.js";
 import { S } from "./etat.js";
+import { groupesDe } from "./calcul.js";
 import { journal } from "./ui.js";
 import { lisJournal, avecJournal, niveauVide } from "./journal.js";
 import { ceQueDonne, choixDEspece, emprunt, mesures, questions } from "./espece.js";
@@ -160,7 +161,7 @@ const groupe = (t, sous, lis) => el("div", { cls: t ? "vg-g p vg-ca vg-cg" : "vg
    `ui.choix` : quand la page en compte assez, l'outil des sorts vient en tête (la loupe, la recherche, ce qu'on presse, les menus
    qui disent leur compte), avec l'ordre de la liste en plus. */
 const SEUIL = 6;   // jusque-là une liste se lit d'un regard : pas d'outil
-const TR0 = () => ({ texte: "", genre: "", source: "", ordre: "", ouvert: false, pris: false, conc: false, rit: false });
+const TR0 = () => ({ texte: "", genre: "", source: "", ordre: "", ouvert: false, pris: false, conc: false, rit: false, cat: "" });
 const MARQUES = [["ouvert", "Open", "Only what this character can take", (o) => !o.ferme], ["pris", "Chosen", "Only what is chosen", (o) => o.pris], ["conc", "Con", "Concentration spells only", (o) => o.conc], ["rit", "Ritual", "Ritual spells only", (o) => o.rit]];
 const ORDRES = [["", "As listed"], ["nom", "A to Z"], ["source", "By source"], ["pris", "Chosen first"]];
 const CATS = { general: "General", origin: "Origin", "epic-boon": "Epic boon", "fighting-style": "Fighting style", dragonmark: "Dragonmark" };
@@ -221,7 +222,7 @@ function pageListe(r, e = r.e, n = r.n, id = e.id) {
       on: () => (on && e.n === 1 && !e.facultatif ? dire("It is the one you have: select another to change it.") : pose(on ? (e.n === 1 ? [] : e.pris.filter((x) => x !== o.nom)) : e.n === 1 ? [o.nom] : [...e.pris, o.nom])) }); };
   const corps = [], reste = e.bon || e.facultatif ? 0 : Math.max(0, e.n - e.pris.length);
   if (rangs.length > 1) for (const x of rangs) corps.push(groupe(x ? `Level ${x}` : "Cantrips", `${e.pris.filter((p) => e.options.find((o) => o.nom === p)?.rang === x).length} chosen`, e.options.filter((o) => o.rang === x).map(une)));
-  else corps.push(groupe("", "", e.options.map(une)));
+  else corps.push(...listeRangee(e.options, une));
   if (e.oubli) corps.push(groupe(e.oubli.titre, e.oubli.pris.length ? `${e.oubli.pris.join(", ")} leaves` : "Optional: one leaves, one more is yours to choose", e.oubli.options.map((o) => { const on = e.oubli.pris.includes(o.nom);
     return choix({ k: `o|${e.oubli.id}|${o.nom}`, nom: o.nom, sous: o.sous || "", lis: () => M.texte({ id: e.oubli.id, nom: o.nom }).then((t) => t?.x), sort: o.nom, fam: "spell", plus: { id: e.oubli.id, o, niveau: n?.n, classe: n?.classe }, pris: on, hors: true, on: () => geste({ quoi: "pose", id: e.oubli.id, noms: on ? [] : [o.nom] }, n) }); })));
   if (r.scores) corps.push(pageScores(r.scores, n));
@@ -234,6 +235,33 @@ function pageScores(e, n) {
     pas(`sc|${k}`, String(e.abil[i] + plus(k)), plus(k) ? () => { const l = e.pris.slice(); l.splice(l.indexOf(k), 1); geste({ quoi: "pose", id: e.id, noms: l }, n); } : null, reste && e.abil[i] + plus(k) < e.max ? () => geste({ quoi: "pose", id: e.id, noms: [...e.pris, k] }, n) : null, nom))); }));
 }
 const ICO = [0, 1, 2, 3];
+/* ── Eric, 1/1/2027 : « modify : skills et tools classés par catégories » ──
+   Les compétences suivent les groupes de la fiche. Les règles ne rangent pas les outils (« there is no such thing as an artisan
+   tool ») : ces familles ne servent qu'à les trouver, elles ne comptent dans aucun calcul. */
+const FAMILLES_OUTILS = [["Crafts", /\b(supplies|tools|utensils)$|^soulforging$|^\w+[’']s?$/i], ["Kits & Field Tools", /\bkit$|^(thieves|navigator|poisoner)\b/i], ["Instruments & Games", /instrument|\b(gaming|card|dice|dragonchess|chess) set\b|\bante$|^(bagpipes|drum|dulcimer|flute|horn|lute|lyre|pan flute|shawm|viol)$/i], ["Mounts & Vehicles", /^(mount|vehicle)s?\b/i]];
+const familleOutil = (n) => [1, 2, 3, 0].map((i) => FAMILLES_OUTILS[i]).find(([, re]) => re.test(n))?.[0] || "";
+/** Des lignes rangées : [catégorie, titre, petit titre, lignes]. Les quatre groupes de compétences, les familles d'outils, le reste. */
+function parCategorie(l, nom = (o) => o.nom) {
+  const g = groupesDe(M.depart().rules).filter(([, x]) => x), de = (o) => g.find(([, x]) => x.some(([n]) => n === nom(o)))?.[0], reste = l.filter((o) => !de(o)), autres = reste.filter((o) => !familleOutil(nom(o)));
+  return [...g.map(([t]) => [t, t, "", l.filter((o) => de(o) === t)]), ...FAMILLES_OUTILS.map(([t]) => ["Tools", t, "Tools", reste.filter((o) => familleOutil(nom(o)) === t)]), ["Other", "Other", "", autres]].filter(([, , , x]) => x.length);
+}
+/** Les groupes d'une page, et ses boutons de catégorie dès qu'il y en a trois et que la page est longue : en presser un ne laisse que son groupe. */
+function rangees(l, ligne) {
+  const cats = [...new Set(l.map(([c]) => c))], fil = cats.length > 2 && l.flatMap(([, , , x]) => x).length > 2 * SEUIL; if (!cats.includes(ui.tr.cat)) ui.tr.cat = "";
+  return { ...(fil ? { cats } : {}), groupes: l.map(([c, t, sous, x]) => { const g = groupe(t, sous, x.map(ligne)); g.dataset.cat = c; g.hidden = fil && Boolean(ui.tr.cat) && ui.tr.cat !== c; return g; }) };
+}
+/** Une liste d'options : en groupes si ce sont des compétences ou des outils, d'un seul tenant sinon. */
+function listeRangee(options, une, nom = (o) => o.nom) {
+  const l = parCategorie(options, nom);
+  return l.length > 1 && !l.some(([c]) => c === "Other") ? l.map(([, t, sous, x]) => groupe(t, sous, x.map(une))) : [groupe("", "", options.map(une))];
+}
+const filDesCategories = (cats) => el("div", { cls: "fil rgs vg-fm vg-ct", role: "group", "aria-label": "Categories" }, ["", ...cats].map((c) => bouton("", `ct|${c || "All"}`, () => montreCategorie(c), { "aria-pressed": String(ui.tr.cat === c) }, c || "All")));
+function montreCategorie(c) {
+  const h = hote(), pg = h.querySelector(".vg-page"); ui.tr.cat = c;
+  pg.querySelectorAll(".vg-g[data-cat]").forEach((g) => { g.hidden = Boolean(c) && g.dataset.cat !== c; });
+  pg.querySelectorAll('[data-k^="ct|"]').forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === `ct|${c || "All"}`)));
+  const haut = pg.querySelector(".vg-tete"), g = pg.querySelector(".vg-g[data-cat]:not([hidden])"); if (g && g.getBoundingClientRect().top < haut.getBoundingClientRect().bottom) pg.scrollIntoView({ block: "start" });
+}
 function pagePoints(r) {
   const e = r.e, n = r.n, prix = (t) => COUT[RANG[t]];
   const rang = (o) => {
@@ -243,8 +271,9 @@ function pagePoints(r) {
       el("span", { cls: "vg-t", role: "group", "aria-label": `${o.nom}: ${MOTS[RANG[ici]]}` }, ICO.map((nom, t) => { const non = t < o.r ? `${o.nom} was ${MOTS[RANG[o.r]]} before this level: it cannot go lower here.` : t > (o.haut ?? 2) ? o.non || "Expert is not open to this character yet." : t > ici && prix(t) - prix(ici) > bourse ? `${MOTS[RANG[t]]} costs ${pluriel(prix(t) - prix(ici), "point")} more: ${bourse} left.` : "";
         return bouton("vg-tb ic", `pt|${o.nom}|${t}`, () => (t === ici ? null : non ? dire(non) : geste({ quoi: "points", nom: o.nom, rangs: t - o.r }, n)), { "aria-pressed": String(t === ici && t > 0), "aria-current": t === ici ? "true" : null, "aria-disabled": non && t !== ici ? "true" : null, "aria-label": MOTS[RANG[t]], title: MOTS[RANG[t]] }, el("i", { cls: `vg-rg r${t}`, "aria-hidden": "true" })); }))));
   };
-  return { titre: "Skill points", dit: `${n.classe} ${n.k}, level ${n.n}`, intro: `${e.reste < 0 ? `${-e.reste} too many` : `${e.reste} free`}${e.lie ? `, ${e.resteLie} bound` : ""} left to place. Novice costs 1 point, Adept 2, Expert 4.${e.lie ? ` Bound points go to ${e.parmi.join(", ")} first.` : ""}`,
-    corps: [el("p", { cls: "vg-leg" }, ICO.map((nom, t) => el("span", {}, el("i", { cls: `vg-rg r${t}`, "aria-hidden": "true" }), MOTS[RANG[t]]))), ...e.groupes.map(([t, l]) => groupe(t, "", l.map(rang)))] };
+  const lie = e.lie ? e.groupes[0] : null, langues = e.groupes.find(([t]) => t === "Languages"), range = rangees([...(lie ? [["Bound", lie[0], "", lie[1]]] : []), ...parCategorie(e.groupes.filter((x) => x !== lie && x !== langues).flatMap(([, l]) => l)), ...(langues ? [["Languages", "Languages", "", langues[1]]] : [])], rang);
+  return { titre: "Skill points", cats: range.cats, dit: `${n.classe} ${n.k}, level ${n.n}`, intro: `${e.reste < 0 ? `${-e.reste} too many` : `${e.reste} free`}${e.lie ? `, ${e.resteLie} bound` : ""} left to place. Novice costs 1 point, Adept 2, Expert 4.${e.lie ? ` Bound points go to ${e.parmi.join(", ")} first.` : ""}`,
+    corps: [el("p", { cls: "vg-leg" }, ICO.map((nom, t) => el("span", {}, el("i", { cls: `vg-rg r${t}`, "aria-hidden": "true" }), MOTS[RANG[t]]))), ...range.groupes] };
 }
 function pagePv(r) {
   const e = r.e, n = r.n, total = (x) => `${sg(e.con)} from Constitution: ${Math.max(1, x + e.con)} Hit Points`, dit = ui.dits?.has(n.n), pose = e.jet !== null, lance = pose && !dit;
@@ -519,14 +548,15 @@ function pageCreation(c, L) {
         el("span", { cls: "vg-t", role: "group", "aria-label": `${o.nom}: ${MOTS[RANG[ici]]}` }, ICO.map((nom, t) => { const non = t > 0 && !o.rangs[t - 1]?.ouvert ? `${MOTS[RANG[t]]} does not fit in these points.` : "";
           return bouton("vg-tb ic", `cr|${o.id}|${t}`, () => (t === ici ? null : non ? dire(non) : creer([t ? { quoi: "pose", path: `${c.path}.${o.id}`, id: RANG_CREE[t] } : { quoi: "ote", path: `${c.path}.${o.id}` }])), { "aria-pressed": String(t === ici && t > 0), "aria-current": t === ici ? "true" : null, "aria-disabled": non && t !== ici ? "true" : null, "aria-label": MOTS[RANG[t]], title: MOTS[RANG[t]] }, el("i", { cls: `vg-rg r${t}`, "aria-hidden": "true" })); }))));
     };
-    return { titre: c.titre, dit, intro: `${c.pris} of ${c.attendu} placed. These points come with the species and go to the skills below only.`,
-      corps: [el("p", { cls: "vg-leg" }, ICO.map((nom, t) => el("span", {}, el("i", { cls: `vg-rg r${t}`, "aria-hidden": "true" }), MOTS[RANG[t]]))), groupe("", "", c.competences.map(rang))] };
+    const range = rangees(parCategorie(c.competences), rang);
+    return { titre: c.titre, cats: range.cats, dit, intro: `${c.pris} of ${c.attendu} placed. These points come with the ${c.racine === "class" ? "class" : "species"} and go to the skills below only.`,
+      corps: [el("p", { cls: "vg-leg" }, ICO.map((nom, t) => el("span", {}, el("i", { cls: `vg-rg r${t}`, "aria-hidden": "true" }), MOTS[RANG[t]]))), ...range.groupes] };
   }
   const tenu = new Set(c.pris.map((o) => o.id)), perdu = c.pris.filter((o) => !c.options.some((x) => x.id === o.id));
   return { titre: c.titre, dit, intro: c.mot || (c.etat === "answered" ? "" : "One to choose."),
-    corps: [groupe("", "", [...perdu.map((o) => choix({ k: `cr|${o.id}`, nom: nomCree(o), note: "No longer offered", pris: true, mots: ["Remove", "Remove"], hors: true, on: () => creer([{ quoi: "ote", path: c.path }]) })),
-        ...c.options.map((o) => { const fam = familleCree(c.path), court = fam === "trait" && !lisCree(o);
-          return choix({ k: `cr|${o.id}`, nom: nomCree(o), src: srcCree(o), sous: court ? (o.x || o.sous || "").replace(/\s*\n+\s*/g, " ") : o.sous || "", x: texteCree(o), lis: lisCree(o), fam: court ? "" : fam, entier: court, ligne: ligneCree(o), plus: { o, chemin: c.path }, pris: tenu.has(o.id), on: () => (tenu.has(o.id) ? dire("It is the one you have: select another to change it.") : creer([{ quoi: "pose", path: c.path, id: o.id }])) }); })])],
+    corps: [perdu.length > 0 && groupe("", "", perdu.map((o) => choix({ k: `cr|${o.id}`, nom: nomCree(o), note: "No longer offered", pris: true, mots: ["Remove", "Remove"], hors: true, on: () => creer([{ quoi: "ote", path: c.path }]) }))),
+      ...listeRangee(c.options, (o) => { const fam = familleCree(c.path), court = fam === "trait" && !lisCree(o);
+          return choix({ k: `cr|${o.id}`, nom: nomCree(o), src: srcCree(o), sous: court ? (o.x || o.sous || "").replace(/\s*\n+\s*/g, " ") : o.sous || "", x: texteCree(o), lis: lisCree(o), fam: court ? "" : fam, entier: court, ligne: ligneCree(o), plus: { o, chemin: c.path }, pris: tenu.has(o.id), on: () => (tenu.has(o.id) ? dire("It is the one you have: select another to change it.") : creer([{ quoi: "pose", path: c.path, id: o.id }])) }); }, nomCree)],
     compte: [c.pris.length ? [`Chosen: ${c.pris.map(nomCree).join(", ")}`] : ["1 to choose", !cree.dus?.has(c.path)]] };
 }
 /* Eric, 31/12 : « Pas toujours clair dans les menus de droite de savoir ce qu'on doit encore choisir, un compteur flottant serait bien. »
@@ -546,7 +576,7 @@ function page(L, id) {
   if (ui.trDe !== id) { ui.tr = TR0(); ui.trDe = id; }
   ui.choix = new Map(); ui.faits = new Map(L.mg ? [...L.mg.classes.flatMap((x) => x.offre), ...(L.mg.jour?.bassin || [])].map((o) => [o.nom, o]) : []);
   const p = pageDe(L, id); if (id.startsWith("sp-")) return p;   // la liste d'une classe a son outil à elle
-  const long = ui.choix.size > SEUIL, tete = [p.compte?.length > 0 && el("p", { cls: "vg-cp", role: "status" }, p.compte.map(([mot, rouge]) => el("span", { cls: `vg-pu${rouge ? " td" : ""}` }, mot))), long && outilDeChoix(p.genre)].filter(Boolean);
+  const long = !p.cats && ui.choix.size > SEUIL, tete = [p.compte?.length > 0 && el("p", { cls: "vg-cp", role: "status" }, p.compte.map(([mot, rouge]) => el("span", { cls: `vg-pu${rouge ? " td" : ""}` }, mot))), p.cats ? filDesCategories(p.cats) : long && outilDeChoix(p.genre)].filter(Boolean);
   if (tete.length) p.tete = tete;
   if (long) p.corps = [...p.corps, el("p", { cls: "vg-note vg-rien", hidden: true }, "Nothing matches. ", bouton("vg-lien", "cq|x", () => { ui.tr = TR0(); rendre(); }, {}, "Clear the search and filters"))];
   return p;

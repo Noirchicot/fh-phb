@@ -206,6 +206,9 @@ li[data-so]>.vg-x,li[data-ch]>.vg-x{margin:0 10px 10px}
 .vg-sp.clos>span:first-child>b{opacity:.55}
 .vg-x.vg-xd{margin:0 0 14px}
 .fil.rgs.vg-fm button,.fil.rgs.vg-fm button:first-child{flex:1 1 0;min-width:0;padding:0 6px}
+/* les catégories des compétences et des outils (Eric, 1/1/2027) : la largeur suit le mot, deux rangées s'il le faut */
+.fil.rgs.vg-fm.vg-ct{flex:1 0 100%;flex-wrap:wrap}.fil.rgs.vg-fm.vg-ct button{flex:1 1 auto;padding:0 10px}
+.vg-g[data-cat] .vg-h small{margin-left:8px}
 .vg-se{flex:none;min-width:92px;height:42px;padding:0 12px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--case);font:400 17px/1 var(--titre);letter-spacing:.03em;color:var(--text);transition:background .12s}
 .vg-se[aria-pressed=true]{background:var(--text);color:var(--fond);box-shadow:none}
 .vg-se[aria-disabled=true]{opacity:.38;cursor:default}
@@ -312,3 +315,4 @@ li[data-so]>.vg-x,li[data-ch]>.vg-x{margin:0 10px 10px}
 .vg-ll>li.vg-dl{border-top:1px solid var(--fin)}.vg-page>.vg-du{padding:14px 2px 4px}
 /* Eric, 31/12 : le trait d'une espèce se lit en entier dans sa case, sans carte */
 .vg-sp.entier>span:first-child>small:not(.pa){display:block;-webkit-line-clamp:none;line-clamp:none;overflow:visible}
+:where(.vg-tel) .fil.rgs.vg-fm.vg-ct button{flex:1 1 22%;padding:0 4px}
