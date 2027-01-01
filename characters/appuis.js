@@ -65,8 +65,8 @@ export function armerJeton(n, o) {
 export function armerImmobile(n, { onVoir } = {}) { auClavier(n, onVoir); geste.armerImmobile(n, { onVoir }); }
 
 /* ── où part ce que l'écran Blueprint fabrique : les lieux de la fiche. La liste d'achats ne prend pas un objet crafté. ── */
-export const DESTINATIONS = [{ valeur: "backpack", mot: "Drop bag", actif: true }, { valeur: "gear", mot: "Wear it now", actif: true },
-  { valeur: "party", mot: "Party bag", get actif() { return aUnCommun(); } }];
+export const DESTINATIONS = [{ valeur: "backpack", mot: "Backpack - drop", actif: true }, { valeur: "gear", mot: "Wear it now", actif: true },
+  { valeur: "party", mot: "Party - drop", get actif() { return aUnCommun(); } }];
 
 /* ── un prix, lu et écrit : « 1,000 GP » et les pièces qu'il demande ── */
 export function parseCout(t) { const m = /^([\d,]+) (CP|SP|GP|PP)$/.exec(t || ""); return m && { pp: 0, gp: 0, sp: 0, cp: 0, [m[2].toLowerCase()]: Number(m[1].replace(/,/g, "")) }; }

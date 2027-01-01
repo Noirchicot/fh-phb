@@ -5,7 +5,7 @@ import { fait, attaqueDe, autreNom } from "./calcul.js";
 import { damage } from "./jets.js";
 import { annoncerLEcart } from "./monnaie.js";
 import { modeleObjet } from "./cartes-fiche.js";
-import { G, article, avecTexte, valeur, direPrix, peut, payer, encaisser, recevoir, retirer, deposer, porter, sePorte, aUnCommun, basesDe, chargesDe, porteur, confier } from "./coffre.js";
+import { G, article, ranger, avecTexte, valeur, direPrix, peut, payer, encaisser, recevoir, retirer, deposer, porter, sePorte, aUnCommun, basesDe, chargesDe, porteur, confier } from "./coffre.js";
 
 /** Ce que la fiche prête aux trois écrans : trouver une attaque, en faire la carte, se redessiner. */
 export const ctx = { attaque: null, carte: null, redessiner: null, chiffres: null, repeindre: null };
@@ -79,8 +79,14 @@ export function vendre(o, retire = (n) => retirer(o, n)) {
   dit(); card({ title: `Sell ${o.nom}?`, sub: plein ? "The market buys it back at its full price" : "The shop gives half the price", body: [combien(1, o.qte, (k) => { n = k; dit(); }), el("p", {}, `Worth ${direPrix(v)}${o.qte > 1 ? " each" : ""}.`)], acts: [b, btn("Cancel", "", close)] });
 }
 export async function donner(o, n = o.qte, poche) {
-  if (!(await deposer({ ...o, qte: n }, poche))) { refus("The party bag did not answer", `${o.nom} is still with you. Try again in a moment.`); return false; }
+  if (!(await deposer({ ...o, qte: n }, poche))) { refus("The party storage did not answer", `${o.nom} is still with you. Try again in a moment.`); return false; }
   retirer(o, n); return true;
+}
+/** Donne au groupe ce qui n'est pas encore dans le sac : un achat, un objet de Gear. Sans réponse, il va au sac. */
+export async function donnerNeuf(o, poche) {
+  const l = G.sacs.backpack, { poches } = G, x = { ...o, sac: undefined, equipped: false }; l.push(x); // dans le sac en attendant : une page fermée trop tôt ne le perd pas
+  const pris = await deposer(x, poche), k = l.indexOf(x); if (k >= 0) l.splice(k, 1); if (pris) return true;
+  ranger(x, l, poches); refus("The party storage did not answer", `${o.nom} is in your pack. Try again in a moment.`); return false;
 }
 /** Le met sur lui, ou dit pourquoi ce n'est pas possible. */
 export function met(o) {
@@ -99,7 +105,7 @@ export function preciser(nom, suite) {
   card({ title: nom, sub: "Which one?", body: [b, n].filter(Boolean), acts: [btn("Choose", "ok", () => suite(a.plus ? `${b ? lu(b) : bases[0] || court} +${lu(n)}` : `${nom}, ${lu(b)}`)), btn("Cancel", "", close)] });
 }
 export const prixNeuf = (nom) => { const v = valeur(nom); return v == null ? null : Math.round(v * (article(nom)?.lot || 1)); };
-export const arrive = { backpack: "in the pack", gear: "on you", sol: "on the ground", party: "in the party bag" };
+export const arrive = { backpack: "in the pack", gear: "on you", sol: "on the ground", party: "in the party storage" };
 /** Livre un achat déjà payé, là où il doit aller. */
 export async function livrer(nom, n, dest) {
   if (dest === "party" && aUnCommun() && !article(nom)?.dedans && (await deposer({ nom, qte: n * (article(nom)?.lot || 1) }))) return "party";

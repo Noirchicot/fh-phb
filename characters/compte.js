@@ -120,7 +120,7 @@ function reglages(s, faute = "") {
     el("h4", {}, "Plays in"), choix([...chez.campaigns.map((c) => [c.code, c.title, refus(s, c.code)]), [null, "On its own"]], (v) => v === s.campaign, (v) => v !== s.campaign && place({ campaign: v })),
     (siens.length > 0 || (!s.campaign && s.rules === FH)) && [el("h4", {}, "Books"), ...etagere({ liste: siens, regles: s.rules, pris: s.books, prend: (v) => livreDe(s, siens, v) })],
     mj && [el("h4", {}, "Belongs to"), choix([...chez.players.map((p) => [p.id, p.name]), [null, "No player"]], (v) => v === s.player, (v) => v !== s.player && place({ player: v }))],
-    el("p", { cls: "aide" }, mj ? "The sheet moves as it is: hit points, gear and levels follow. Its player joins the campaign with it." : "The sheet moves as it is: hit points, gear and levels follow. A campaign brings its books; on its own, it has no party bag and no game log."),
+    el("p", { cls: "aide" }, mj ? "The sheet moves as it is: hit points, gear and levels follow. Its player joins the campaign with it." : "The sheet moves as it is: hit points, gear and levels follow. A campaign brings its books; on its own, it has no party storage and no game log."),
     el("div", { cls: "row" }, btn("Open", "ok", () => { close(); o.ouvre(s.id); }), btn("Duplicate", "", () => double(s)), btn("Delete", "ko", () => efface(s))));
 }
 /* un livre pris ou rendu : la fenêtre reste ouverte, on en choisit souvent deux */

@@ -257,11 +257,11 @@ export function motDeLaSection(s) {
   if (!s) return "";
   if (typeof s.mot === "string") return s.mot;
   const fige = s.fige === true, sansNom = s.renommable === false;
-  const quoi = s.party === true ? "Shared by the whole party."
-    : fige ? "Everything you send to the pack lands here first."
+  const quoi = s.party === true ? (fige ? "All you send to the party lands here." : "Shared by the whole party.")
+    : fige ? "All you send to the pack lands here."
     : s.dehors === true ? "Kept away, on a horse or in a chest. It never weighs on you."
     : "Carried on you. It counts in Encumbrance.";
-  const refus = fige && sansNom ? (s.party === true ? " It can only be moved." : " It cannot be renamed or deleted.")
+  const refus = fige && sansNom ? " It cannot be renamed or deleted."
     : fige ? " It cannot be deleted." : sansNom ? " It cannot be renamed." : "";
   return quoi + refus;
 }
@@ -289,9 +289,9 @@ function notice(options) {
   if (options.renommage === true) poignees.editer.dataset.on = "true";
   n.append(poignees.editer, poignees.reculer, poignees.avancer, poignees.effacer);
   for (const [clef, ou, quoi, genre, aide] of [
-    ["ajout-sac", "New", "Backpack", "depot", "New backpack, carried on you"],
-    ["ajout-dehors", "Other", "Storage", "dehors", "New storage, kept away from you"],
-    ["ajout-party", "Party", "Bag", "party", "New party bag"]]) {
+    ["ajout-sac", "Backpack", "Storage", "depot", "New backpack storage, carried on you"],
+    ["ajout-dehors", "External", "Storage", "dehors", "New external storage, kept away from you"],
+    ["ajout-party", "Party", "Storage", "party", "New party storage"]]) {
     const b = bouton("bouton gear-porte sac-ajout", "", aide,
       () => options.surAjouter && options.surAjouter(genre));
     b.dataset.organe = clef;
