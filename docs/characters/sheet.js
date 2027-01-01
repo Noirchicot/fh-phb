@@ -8,6 +8,8 @@ import SORTS from "./sorts.js";
 import { F, S, mods, uses, spent, ouvre, malus } from "./etat.js";
 import { D, initDestiny, paintDestiny, restDestiny, restCourt, twiceBorn, parRepos, vibrate } from "./destiny.js";
 import { gearScreen, paintGear } from "./gear.js";
+import { releverLaBourse } from "./bourse.js";
+import { table } from "./transport.js";
 import { initGear, boutique, porteur, chez, duPersonnage, duPorteur } from "./coffre.js";
 import { N, initNotes, pageNotes, sidekicks } from "./notes.js";
 import { modeleObjet, modeleFrappe, modeleAction } from "./cartes-fiche.js";
@@ -343,5 +345,8 @@ const start = (doc, garde) => {
   initHP({ S, get MAX() { return F.max; }, paint, concentration: F.mag ? concentration : null }); initDice({ S, paint: redessiner }); initInspiration(redessiner);
   identite(); caracs(); skills(); paint(); layout();
 };
+/* les pièces qu'un autre joueur lui envoie arrivent d'elles-mêmes, à l'ouverture, au retour sur la page, puis chaque minute ; le MJ qui regarde une fiche ne les prend qu'en ouvrant sa bourse */
+const pieces = () => { if (!document.hidden && !table.mj && !document.documentElement.classList.contains("seuil")) releverLaBourse(); };
+addEventListener("fh-ouverte", pieces); addEventListener("visibilitychange", pieces); setInterval(pieces, 60000);
 /* La porte de la campagne tend l'état gardé par le serveur, puis relit celui-ci pour l'enregistrer. */
 porte({ start, etat: etatGarde });

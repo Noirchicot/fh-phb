@@ -3,7 +3,7 @@
    (outils/equipement.mjs). */
 import * as geste from "./glisser.js";
 import { total, G, aUnCommun } from "./coffre.js";
-import { popupBourse } from "./bourse.js";
+import { popupBourse, LARGE, HAUT } from "./bourse.js";
 
 export { MAINTIEN_EQUIPEMENT_MS } from "./glisser.js";
 export const versionQuery = () => "";
@@ -79,8 +79,8 @@ export function montantDeLaBourse() {
   nombre.className = "gear-montant-nombre"; nombre.textContent = t >= 10000 ? `${Math.floor(t / 1000)}K` : t.toLocaleString("en-US"); unite.className = "gear-montant-unite"; unite.textContent = "gp"; m.append(nombre, unite); return m;
 }
 export const popupDeLaBourse = () => popupBourse(G);
-/** Le popup se centre sur la bourse, et reste dans la dalle : les cotes du builder (186 × 218, 6 de marge). */
+/** Le popup se centre sur la bourse, et reste dans la dalle : les cotes de bourse.js, 6 de marge. */
 export function reglesDeLaBourse(portee, ancre, dalle, haut = 0) {
   const serre = (v, max) => Math.min(Math.max(v, 6), max - 6);
-  return ancre ? [`.gear ${portee} .gear-bourse{left:${serre(ancre.x + ancre.l / 2 - 93, dalle.l - 186)}px;top:${serre(ancre.y + ancre.h / 2 - 109, dalle.h - haut - 218)}px}`] : [];
+  return ancre ? [`.gear ${portee} .gear-bourse{left:${serre(ancre.x + ancre.l / 2 - LARGE / 2, dalle.l - LARGE)}px;top:${serre(ancre.y + ancre.h / 2 - HAUT / 2, dalle.h - haut - HAUT)}px}`] : [];
 }
