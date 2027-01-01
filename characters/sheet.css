@@ -364,9 +364,9 @@ h1{font:700 27px/1 var(--titre);letter-spacing:.015em;white-space:nowrap}
 .gear .attend{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-size:var(--t3);color:var(--text-soft)}
 .gear>.wares,.gear>.sac{position:absolute;left:0;top:0;width:375px;height:495px;overflow:clip}
 .gear>.x5{position:absolute;left:0;top:0;width:375px;height:500px}.gear:has(>.x5) .aide{visibility:hidden} /* l'écran Blueprint du builder : son aide se tait, comme là-bas */ /* clip : un chevron atteint au clavier ne fait pas glisser tout l'écran */
-/* Pack, « edit sections » : l'établi est celui du builder. Sans « + Backpack Dropdown », les deux créations se partagent la rangée. */
-.gear>.sac[data-mode="edition"] .sac-notice .sac-ajout{width:126px}
-.gear>.sac[data-mode="edition"] .sac-notice [data-organe="ajout-dehors"]{left:190.5px}
+/* Pack, « edit sections » : l'établi est celui du builder. Sans sac commun à ajouter (pack.js), les deux créations restantes se partagent la rangée. */
+.gear>.sac[data-mode="edition"][data-ajouts="2"] .sac-notice .sac-ajout{width:126px}
+.gear>.sac[data-mode="edition"][data-ajouts="2"] .sac-notice [data-organe="ajout-dehors"]{left:190.5px}
 .gear [data-occupe],.gear [data-glissable="true"]{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 /* le « ? » de la fiche, à la place et dans l'habit du point de guide du builder */
 /* « Encumbrance » s'ouvre (poids.js) : le bleu des mots qui répondent, sans soulignement (NORMES), et 44 à toucher. Dans Pack la cible

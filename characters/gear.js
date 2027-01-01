@@ -19,7 +19,7 @@ const CLEF = { "BODY FORGING": "forge1", "BODY FORGING opt": "forge2", "HEAD/NEC
   "EXTRA STORAGE 1": "poche1", "EXTRA STORAGE 3": "poche2", "EXTRA STORAGE 2": "poche3", "EXTRA STORAGE 4": "poche4", "GROUND 1": "sol1", "GROUND 2": "sol2" };
 /* les sidekicks du personnage (notes.js), que la fiche prête : chacun a son Gear et son Pack, et on se passe les objets par « Send » */
 const sidekicks = () => ctx.sidekicks?.() || [], prenom = () => F.nom.split(/\s+/)[0] || "your character", VERS = "to:";
-const DEST = () => { const p = porteur(); return [{ valeur: "backpack", mot: "Backpack", actif: true }, { valeur: "party", mot: "Party bag", actif: aUnCommun() },
+const DEST = () => { const p = porteur(); return [{ valeur: "backpack", mot: "Drop bag", actif: true }, { valeur: "party", mot: "Party bag", actif: aUnCommun() },
   ...(p ? [{ valeur: VERS, mot: prenom(), actif: true }] : []), ...sidekicks().filter((s) => s.id !== p?.id).map((s) => ({ valeur: VERS + s.id, mot: s.nom, actif: true }))]; };
 const mot = (n) => n.replace(/\s+opt$/, "").replace(/\s+\d+$/, ""), num = (n) => (/\s+(\d+)$/.exec(n) || [])[1];
 
@@ -57,7 +57,7 @@ function aide(page = "gear") {
   card({ title: PAGES[page], sub: "How it works", body: [
     page === "wares" && el("p", {}, el("b", {}, "The shop."), " The two wheels choose a shelf: click an arrow or a neighbouring tile, roll the mouse wheel on an arrow, or slide a finger. To buy, put an item on “Drop here”, choose where it goes and press Send: nothing is paid before you confirm."),
     page === "backpack" && el("p", {}, el("b", {}, "The pack."), " The wheel at the top goes from one bag to the next. Sort tidies the bag you are looking at."),
-    page === "backpack" && el("p", {}, el("b", {}, "Storages."), " “edit sections” adds, renames, moves and deletes your storages. A Backpack Storage is carried: it counts in Encumbrance. An Other Storage is kept away, on a horse or in a chest: it never weighs on you. To move an item into one, put it on “Drop here”, turn the wheel, then pick it up again and place it."),
+    page === "backpack" && el("p", {}, el("b", {}, "Bags."), " “edit sections” adds, renames, moves and deletes your bags. The Drop bag receives all you send to the pack; it keeps its name. A Backpack is carried: it counts in Encumbrance. An Other Storage is kept away, on a horse or in a chest: it never weighs on you. A Party Bag belongs to the whole group, and so do its name and what is in it; the first one always stays. To move an item into one, put it on “Drop here”, turn the wheel, then pick it up again and place it."),
     page !== "gear" && el("p", {}, el("b", {}, "Encumbrance."), " Tap it for the detail, and to choose who carries the party bag: the whole group, or one of you."),
     el("p", {}, el("b", {}, "Mouse."), " Click an item to pick it up: the free places turn blue, click one to put it there. Right-click opens its card."),
     el("p", {}, el("b", {}, "Finger."), " Hold an item to pick it up, then tap a blue place. A tap opens its card."),

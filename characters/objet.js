@@ -78,8 +78,8 @@ export function vendre(o, retire = (n) => retirer(o, n)) {
   let n = 1; const moitie = (k) => Math.floor((v * k) / (plein ? 1 : 2)), b = btn("", "ok", () => { const c = moitie(n); retire(n); encaisser(c); close(); change(); annoncerLEcart(c); }), dit = () => { b.textContent = `Sell for ${direPrix(moitie(n))}`; };
   dit(); card({ title: `Sell ${o.nom}?`, sub: plein ? "The market buys it back at its full price" : "The shop gives half the price", body: [combien(1, o.qte, (k) => { n = k; dit(); }), el("p", {}, `Worth ${direPrix(v)}${o.qte > 1 ? " each" : ""}.`)], acts: [b, btn("Cancel", "", close)] });
 }
-export async function donner(o, n = o.qte) {
-  if (!(await deposer({ ...o, qte: n }))) { refus("The party bag did not answer", `${o.nom} is still with you. Try again in a moment.`); return false; }
+export async function donner(o, n = o.qte, poche) {
+  if (!(await deposer({ ...o, qte: n }, poche))) { refus("The party bag did not answer", `${o.nom} is still with you. Try again in a moment.`); return false; }
   retirer(o, n); return true;
 }
 /** Le met sur lui, ou dit pourquoi ce n'est pas possible. */
@@ -99,7 +99,7 @@ export function preciser(nom, suite) {
   card({ title: nom, sub: "Which one?", body: [b, n].filter(Boolean), acts: [btn("Choose", "ok", () => suite(a.plus ? `${b ? lu(b) : bases[0] || court} +${lu(n)}` : `${nom}, ${lu(b)}`)), btn("Cancel", "", close)] });
 }
 export const prixNeuf = (nom) => { const v = valeur(nom); return v == null ? null : Math.round(v * (article(nom)?.lot || 1)); };
-export const arrive = { backpack: "in the backpack", gear: "on you", sol: "on the ground", party: "in the party bag" };
+export const arrive = { backpack: "in the pack", gear: "on you", sol: "on the ground", party: "in the party bag" };
 /** Livre un achat déjà payé, là où il doit aller. */
 export async function livrer(nom, n, dest) {
   if (dest === "party" && aUnCommun() && !article(nom)?.dedans && (await deposer({ nom, qte: n * (article(nom)?.lot || 1) }))) return "party";

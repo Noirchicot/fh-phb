@@ -7,7 +7,7 @@ import { ctx } from "./objet.js";
 
 /** Où est le sac commun, en deux mots : sur sa tuile et sous son poids. */
 export const ouEstLeCommun = (p) => (!p.porteur ? (p.nombre > 1 ? `shared by ${p.nombre}` : "on you") : p.porteur === p.moi ? "on you" : `on ${p.porteur.split(" ")[0]}`);
-const phrase = (p) => (p.porteur ? `${p.porteur === p.moi ? "You carry" : `${p.porteur} carries`} the whole party bag, ${lb(p.poids)}.`
+const phrase = (p) => (commun.sacs?.length ? "All party bags count together. " : "") + (p.porteur ? `${p.porteur === p.moi ? "You carry" : `${p.porteur} carries`} the whole party bag, ${lb(p.poids)}.`
   : `The party bag weighs ${lb(p.poids)}, shared equally by ${p.nombre === 1 ? "one character" : `${p.nombre} characters`}.`) + (p.moi ? "" : " This character is not in the group: it does not weigh here.");
 
 let corps = null, enRoute = false;
