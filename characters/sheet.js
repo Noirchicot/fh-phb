@@ -5,7 +5,7 @@ import { $, el, encre, sg, rnd, show, open, close, card, btn, prose, journal } f
 import SRD from "./srd.js";
 import TRAITS from "./traits.js";
 import SORTS from "./sorts.js";
-import { F, S, mods, uses, spent, ouvre, malus } from "./etat.js";
+import { F, S, duree, finir, left, mods, uses, spent, ouvre, malus } from "./etat.js";
 import { D, initDestiny, paintDestiny, restDestiny, restCourt, twiceBorn, parRepos, vibrate } from "./destiny.js";
 import { gearScreen, paintGear } from "./gear.js";
 import { releverLaBourse } from "./bourse.js";
@@ -22,7 +22,7 @@ import { avec } from "./menu.js";
 import { NOMS, AB, groupesDe } from "./calcul.js";
 import { EMBLEMES } from "./familles.js";
 import { pageSorts, carteSort } from "./page-sorts.js";
-import { brancher, pageTraits, liste, parAction, opportunite, tous } from "./page-traits.js";
+import { actif, arrete as acheve, brancher, commence, durables, pageTraits, liste, parAction, opportunite, tous } from "./page-traits.js";
 import { choisir, sure } from "./portrait.js";
 import { bandeau, brancherCiel, aube, veilleur } from "./ciel.js";
 import { APP, arrete, glisse, place, repliee } from "./volet.js";
@@ -68,11 +68,14 @@ const epuise = () => (srd() ? SRD.conditions.Exhaustion.split("\n\n").slice(1).j
 let shown = null;
 function conditions() {
   open(el("h3", {}, "Conditions"), el("div", { cls: "st" }, "Tap to add or remove. Exhaustion climbs one level per tap and lowers every d20."), el("hr"),
+    durables().map((t) => { const [n, , o] = t, on = actif(t), fait = (f) => () => { f(t); redessiner(); conditions(); };
+      return el("div", { cls: "ln" }, el("span", {}, n, on && duree(t) ? `: ${duree(t)[1]}` : on ? ": on" : `, ${left(o.res)} left`), on ? btn("End it", "", fait(acheve)) : btn("Start", "ok", fait(commence), left(o.res) < (o.cout || 1))); }),
+    S.etats.filter((n) => SORTS[n]).map((n) => el("div", { cls: "ln" }, el("span", {}, `${n}, ${SORTS[n].d}`), btn("End it", "", () => { S.etats = S.etats.filter((x) => x !== n); redessiner(); conditions(); }))),
+    S.conc && el("div", { cls: "ln" }, el("span", {}, `Concentrating on ${S.conc}`), btn("End it", "", () => { S.conc = null; paint(); page(); conditions(); })),
     el("div", { cls: "toks" }, Object.keys(SRD.conditions).map((n) => {
       const ex = n === "Exhaustion", on = ex ? S.exh > 0 : S.cond.includes(n);
-      return el("button", { "aria-pressed": String(on), on: () => { if (ex) S.exh = (S.exh + 1) % 7; else S.cond = on ? S.cond.filter((c) => c !== n) : [...S.cond, n]; shown = n; paint(); conditions(); } }, ex && S.exh ? `Exhaustion ${S.exh}` : n);
+      return el("button", { cls: n === "Invisible" ? "bon" : null, "aria-pressed": String(on), on: () => { if (ex) S.exh = (S.exh + 1) % 7; else S.cond = on ? S.cond.filter((c) => c !== n) : [...S.cond, n]; shown = n; paint(); conditions(); } }, ex && S.exh ? `Exhaustion ${S.exh}` : n);
     })), shown && el("div", { cls: "long", style: "max-height:24vh;margin-top:12px" }, el("p", {}, el("b", {}, shown)), shown === "Exhaustion" ? prose(epuise()) : prose(SRD.conditions[shown]).slice(1)),
-    S.conc && el("div", { cls: "ln" }, el("span", {}, `Concentrating on ${S.conc}`), btn("End it", "", () => { S.conc = null; paint(); page(); conditions(); })),
     el("div", { cls: "row" }, shown && journal.bouton({ title: shown === "Exhaustion" && S.exh ? `Exhaustion ${S.exh}` : shown, sub: "Condition", body: prose(shown === "Exhaustion" ? epuise() : SRD.conditions[shown]) })));
 }
 const PAS = "ready", PLUS = "used until a Long Rest";
@@ -85,7 +88,7 @@ function repos(court) {
 }
 function shortRest() {
   const con = mods()[2], fini = () => {
-    const dit = repos(true); S.rage = false;
+    const dit = repos(true); finir(true);
     if (!srd() && S.exh && !S.sr) { S.exh--; S.sr = true; dit.push("−1 Exhaustion"); }
     const g = srd() ? null : restCourt(F.esp); if (g?.got) dit.push("+1 Destiny Point"); if (g?.back.length) dit.push(g.back.join(", ") + " back");
     paint(); page(); close(); show("Short Rest", dit.join(", ") || "Nothing more to recover", S.hp, [], "", () => g && vibrate(g));
@@ -99,7 +102,7 @@ function shortRest() {
     el("div", { cls: "row" }, pieces.map(([f, , i]) => btn(`Spend a d${f}`, "ok", () => { S.hd[i]--; S.hp = Math.min(F.max, S.hp + damage("Hit Die", [1, f, con], "healing")); paint(); shortRest(); }, !S.hd[i] || S.hp >= F.max)), btn("Finish the rest", "info", fini)));
 }
 function longRest() {
-  const las = S.exh > 0, insp = srd() && F.insp && !S.insp, ciel = aube(); repos(false); if (insp) S.insp = true; Object.assign(S, { hp: F.max, temp: 0, hd: F.hd.map(([, n]) => n), exh: Math.max(0, S.exh - 1), slots: S.slots.map(() => 0), sr: false, rage: false, conc: null });
+  const las = S.exh > 0, insp = srd() && F.insp && !S.insp, ciel = aube(); repos(false); if (insp) S.insp = true; Object.assign(S, { hp: F.max, temp: 0, hd: F.hd.map(([, n]) => n), exh: Math.max(0, S.exh - 1), slots: S.slots.map(() => 0), sr: false, conc: null }); finir();
   const g = srd() ? { got: 0 } : restDestiny(); paint(); page();
   show("Long Rest", `Hit Points, Hit Dice${F.mag ? ", spell slots" : ""} and limited uses are back${insp ? ", +Heroic Inspiration" : ""}${las ? ", −1 Exhaustion" : ""}${g.got ? `, +${g.got} Destiny Point${g.got > 1 ? "s" : ""} (Potency ${parRepos()})` : ""}${ciel ? ", a new sky to roll" : ""}`, F.max, [], "", () => g.vibs && vibrate(g));
 }
@@ -167,7 +170,7 @@ $("res").onclick = reservesCard;
 const attack = (a) => { const dm = a.dmg?.map((d) => rage(a, d)); return avec(el("div", { cls: "at" },
   el("button", { cls: "ic", "aria-label": a.name + " details", on: () => carteAttaque(a) }, encre("ico-" + a.ico)),
   el("button", { cls: "nm", on: () => carteAttaque(a) }, a.magic || a.spell ? el(a.magic ? "em" : "i", {}, a.name + (a.magic ? "*" : "")) : a.name, el("small", {}, a.notes)),
-  el("div", { cls: "rg" }, a.rg, el("small", {}, a.rs)), token(a.name, a.hit, { options: () => optAttaque(a) }),
+  el("div", { cls: "rg" }, a.rg, el("small", {}, a.rs)), token(a.name, a.hit, { note: () => (a.spell && S.etats.includes("Innate Sorcery") ? ", Advantage with Innate Sorcery: hold to roll it" : ""), options: () => optAttaque(a) }),
   el("div", { cls: "dm" }, dm ? dm.map((d, i) => avec(el("button", { cls: "r" + (i ? " alt" : ""), "aria-label": `Roll ${fmt(d)} ${a.type} damage${office(a).map((e) => ` ${enMots(e)}`).join("")}`, title: (i ? "Two hands" : a.type) + office(a).map((e) => ` ${enMots(e)}`).join(""), on: () => damage(a.name, d, "damage", a.gwf ? 3 : 0, office(a)) }, el("span", {}, fmt(d) + (office(a).length ? "+" : "")), !i && glyph(a.type)), () => optDegats(a.name, d, a)))
     : el("button", { cls: "r", "aria-label": `${plat(a)} ${a.type} damage`, title: a.type, on: () => show(a.name, a.type + " damage", plat(a), []) }, String(plat(a)), glyph(a.type)))), () => carteAttaque(a)); };
 const pips = (n, spent, set, what) => Array.from({ length: n }, (_, i) => el("button", { cls: "pip", "aria-pressed": String(i >= n - spent), "aria-label": `${what} ${i + 1}, ${i >= n - spent ? "spent" : "ready"}`, on: () => { set(i >= n - spent ? spent - 1 : spent + 1); page(); } }));
@@ -268,7 +271,7 @@ addEventListener("resize", () => fige || layout());
 let etats = [];
 function pastilles() {
   const b = $("defs").querySelector(".cds"); if (!b) return;
-  const met = (n) => b.replaceChildren(...etats.slice(0, n).map((x) => el("span", { cls: "pill on" }, x)), n < etats.length ? el("span", { cls: "pill on" }, `+${etats.length - n}`) : "", el("span", { cls: "pill" }, etats.length ? "+" : "+ Condition"));
+  const met = (n) => b.replaceChildren(...etats.slice(0, n).map((x) => el("span", { cls: `pill ${x[1]}` }, x[0])), n < etats.length ? el("span", { cls: "pill on" }, `+${etats.length - n}`) : "", el("span", { cls: "pill" }, etats.length ? "+" : "+ Condition"));
   let n = etats.length; met(n); while (b.clientHeight && n && b.scrollHeight > b.clientHeight + 1) met(--n);
 }
 new ResizeObserver(pastilles).observe($("defs"));
@@ -281,12 +284,13 @@ function paint() {
   const marche = $("speed").closest(".stat"), plus = Boolean(F.aussi?.length); marche.classList.toggle("plus", plus); marche.querySelector(".cap").textContent = plus ? "Speed +" : "Speed";
   if (plus) { marche.setAttribute("role", "button"); marche.tabIndex = 0; marche.setAttribute("aria-label", `Speed ${$("speed").textContent} feet, and ${F.aussi.map(([m]) => m).join(", ")}: see`); marche.onclick = carteVitesses; marche.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); carteVitesses(); } }; }
   else { marche.removeAttribute("role"); marche.removeAttribute("tabindex"); marche.removeAttribute("aria-label"); marche.onclick = marche.onkeydown = null; }
-  const all = [...(S.rage ? ["Rage"] : []), ...(S.conc ? [S.conc] : []), ...(S.exh ? [`Exh. ${S.exh}`] : []), ...S.cond];
+  const all = [...(S.exh ? [`Exhaustion ${S.exh}`] : []), ...(S.rage ? ["Rage"] : []), ...S.etats, ...(S.conc ? [S.conc] : []), ...S.cond];
   /* « on ne marque que ce qui est » (Eric, 01/01) : « Resist Fire », et rien pour ce qui manque ; la place va aux conditions */
   const def = [["Resist", "Resistances", [...new Set([...(F.def?.r || []), ...(S.rage ? WEAPONS : [])])]], ["Immune", "Immunities", F.def?.i || []], ["Vulnerable", "Vulnerabilities", F.def?.v || []]].filter(([, , l]) => l.length);
   const court = (l) => (WEAPONS.every((w) => l.includes(w)) ? [...l.filter((w) => !WEAPONS.includes(w)), "B, P, S"] : l).join(", ");
-  etats = all;
-  $("defs").replaceChildren(...(def.length ? [el("button", { cls: "dfs", "aria-label": def.map(([, n, l]) => `${n}: ${l.join(", ")}`).join(". "), on: () => card({ title: "Defenses", log: true, body: lignes(def.map(([, n, l]) => [n, l.join(", ")])) }) }, def.map(([mot, , l]) => el("span", {}, el("b", {}, mot), " ", court(l))))] : []),
+  /* « états positifs en vert, négatifs en rouge » (Eric, 01/01) : ses capacités, le sort qu'il tient et Invisible aident ; l'épuisement et les autres conditions gênent */
+  const bons = [...(S.rage ? ["Rage"] : []), ...S.etats, S.conc, "Invisible"]; etats = all.map((n) => [n, bons.includes(n) ? "bon" : "on"]);
+  $("defs").replaceChildren(...(def.length ? [el("button", { cls: "dfs", "aria-label": def.map(([, n, l]) => `${n}: ${l.join(", ")}`).join(". "), on: () => card({ title: "Defenses", log: true, body: lignes(def.map(([, n, l]) => [n, l.join(", ")])) }) }, def.map(([mot, , l]) => el("span", {}, el("b", { cls: mot === "Vulnerable" ? "ko" : "ok" }, mot), " ", court(l))))] : []),
     el("button", { cls: "cds", "aria-label": all.length ? `Conditions: ${all.join(", ")}` : "Add a condition", on: () => { shown = S.cond[0] || (S.exh ? "Exhaustion" : null); conditions(); } }));
   pastilles();
 }

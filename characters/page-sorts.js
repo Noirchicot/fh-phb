@@ -1,7 +1,7 @@
 /* La page Spells : ce que le personnage a de prêt, rang par rang, et la carte d'un sort avec ses façons de le lancer. */
 import { el, open, close, card, btn, sg, encre, avis } from "./ui.js";
 import { modeleSort } from "./cartes-fiche.js";
-import { F, S, mods, uses, left, spent, spend, malus } from "./etat.js";
+import { F, S, mods, surLui, tient, uses, left, spent, spend, malus } from "./etat.js";
 import { d20, damage, fmt, token, optTest, optAttaque, optDegats, dit } from "./jets.js";
 import { jet } from "./inspiration.js";
 import { avec } from "./menu.js";
@@ -96,9 +96,9 @@ function tente(n, voie, metas, dc) {
 function lancer(n, voie, metas, preuve = "") {
   const e = SORTS[n], niv = voie?.niv ?? e.l, fin = conc(e) && S.conc && S.conc !== n ? S.conc : null, h = soin(n, niv);
   voie?.use(); payer(coutDe(n, metas));
-  if (conc(e)) S.conc = n;
+  if (conc(e)) S.conc = n; const la = conc(e) ? null : surLui(n); if (la === "self") tient(n);
   close(); redessine(); if (S.auto) envoyer(pli(n, voie, metas, preuve));
-  const acts = [e.atk && [`Attack ${sg(attaque(n).hit)}`, () => { d20(n, attaque(n).hit); }], ...des(n, niv).slice(0, 2).map(([d, t]) => [fmt(d), () => { damage(n, d, t); }]), h && [`Heal ${fmt(h)}`, () => { damage(n, h, "healing"); }], e.de && [fmt(de(e, niv)), () => { damage(n, de(e, niv), e.de[2]); }], e.tp && [`Take ${dtemp(temp(e, niv))} temp`, () => prendTemp(n, temp(e, niv))]].filter(Boolean);
+  const acts = [la === "touch" && ["On me", () => { tient(n); redessine(); }], e.atk && [`Attack ${sg(attaque(n).hit)}`, () => { d20(n, attaque(n).hit); }], ...des(n, niv).slice(0, 2).map(([d, t]) => [fmt(d), () => { damage(n, d, t); }]), h && [`Heal ${fmt(h)}`, () => { damage(n, h, "healing"); }], e.de && [fmt(de(e, niv)), () => { damage(n, de(e, niv), e.de[2]); }], e.tp && [`Take ${dtemp(temp(e, niv))} temp`, () => prendTemp(n, temp(e, niv))]].filter(Boolean);
   avis({ ico: "ico-spell", titre: n, sous: [preuve, voie && voie.dit[0].toUpperCase() + voie.dit.slice(1), e.s && `${e.s} save DC ${magie(n).dc}${metas.includes("Heightened") ? ", one at Disadvantage" : ""}`, conc(e) && "Concentration", fin && `${fin} ends`].filter(Boolean).join(", ") || "Cast", acts });
 }
 /* un sort maison ne dit pas son école : on la choisit une fois, elle reste avec le personnage */
