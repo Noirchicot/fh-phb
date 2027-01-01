@@ -22,7 +22,7 @@ export function initGear(garde) {
   Object.assign(G, { boites: d.boites, col: null, colDe: null, dest: "backpack", sacs: { backpack: d.pack }, poches: [], or: { pp: 0, gp: 0, sp: 0, cp: 0, ...d.or }, bourse: false, tally: [] }); delete G.recus; Object.assign(G, garde);
   /* l'essai d'avant gardait un « Party bag » que personne d'autre ne voyait : ses objets reviennent dans le sac */
   if (G.sacs.party?.length) G.sacs.backpack.push(...G.sacs.party);
-  G.sacs = { backpack: G.sacs.backpack }; G.bourse = false; G.poches = pochesSaines(G.poches);
+  G.sacs = { backpack: G.sacs.backpack }; G.bourse = false; G.poches = pochesSaines(G.poches); deborder(G.sacs.backpack, G.poches);
   commun.lu = false; commun.tout = []; commun.groupe = commun.porteur = commun.sacs = null;
   hote = null; inviter(false);
   habille(G.boites);
@@ -49,7 +49,7 @@ export function chez(qui) {
   if (!qui) return habille(G.boites);
   const g = qui.G && typeof qui.G === "object" ? qui.G : {}, or = { ...NU().or, ...(g.or && typeof g.or === "object" ? g.or : {}) };
   hote = { moi: { ...G }, qui };
-  Object.assign(G, { boites: g.boites && typeof g.boites === "object" ? g.boites : {}, sacs: { backpack: Array.isArray(g.sacs?.backpack) ? g.sacs.backpack : [] }, poches: pochesSaines(g.poches), or, col: null, colDe: null, dest: "backpack", bourse: false, tally: [] });
+  Object.assign(G, { boites: g.boites && typeof g.boites === "object" ? g.boites : {}, sacs: { backpack: Array.isArray(g.sacs?.backpack) ? g.sacs.backpack : [] }, poches: pochesSaines(g.poches), or, col: null, colDe: null, dest: "backpack", bourse: false, tally: [] }); deborder(G.sacs.backpack, G.poches);
   inviter(true);
 }
 /** Passe un objet à un autre : du personnage à un sidekick, d'un sidekick au personnage ou à un autre. `vers` : l'id du
@@ -57,26 +57,50 @@ export function chez(qui) {
 export function confier(o, vers, sidekicks) {
   const chezQui = vers == null ? hote?.moi : sidekicks.find((s) => s.id === vers);
   if (!chezQui) return false;
-  if (vers == null) { ranger({ ...o, sac: undefined }, chezQui.sacs.backpack); return true; }
-  const g = chezQui.G && typeof chezQui.G === "object" ? chezQui.G : NU(), sac = Array.isArray(g.sacs?.backpack) ? g.sacs.backpack : [];
-  ranger({ ...o, sac: undefined }, sac); chezQui.depose({ ...NU(), ...g, sacs: { backpack: sac } }); return true;
+  if (vers == null) { ranger({ ...o, sac: undefined }, chezQui.sacs.backpack, chezQui.poches); return true; }
+  const g = chezQui.G && typeof chezQui.G === "object" ? chezQui.G : NU(), sac = Array.isArray(g.sacs?.backpack) ? g.sacs.backpack : [], poches = pochesSaines(g.poches);
+  ranger({ ...o, sac: undefined }, sac, poches); chezQui.depose({ ...NU(), ...g, sacs: { backpack: sac }, poches }); return true;
 }
 
 /* ── les sacoches : le sac se range en sections, comme dans le builder. G.poches est leur ordre sur la roue. « depot » est
-   le « Drop bag », là où arrive tout ce qu'on lui envoie, et « party » le premier sac commun : ces deux-là ne se renomment ni
-   ne s'effacent (Eric, 01/01). Les autres sont au joueur, { id, nom, dehors } ; dehors : un rangement loin de lui (un cheval,
+   « Backpack - drop », là où arrive tout ce qu'on lui envoie, et « party » le premier sac commun, « Party - drop » : ces deux-là
+   ne se renomment ni ne s'effacent (Eric, 01/01). Les autres sont au joueur, { id, nom, dehors, n } ; n : son nom est d'après le
+   01/01 au soir, on n'y touche plus ; dehors : un rangement loin de lui (un cheval,
    un coffre), qui ne pèse pas. « g… » : un sac commun que le groupe a ajouté ; son nom est au serveur, ici n'est que sa place
-   sur la roue. Un objet dit sa sacoche par `sac` ; sans lui, il est dans le Drop bag. ── */
+   sur la roue. Un objet dit sa sacoche par `sac` ; sans lui, il est dans le drop. ── */
 export const DEPOT = "depot", PARTY = "party";
 export const auGroupeEst = (p) => p.id === PARTY || p.id[0] === "g";
+/** Ce que montre un sac, et ce qu'il tient : au-delà, le drop déborde. */
+export const CASES = 12;
+const BASES = { depot: "Backpack - Storage", dehors: "External Storage", party: "Party - Storage" };
+/* les noms que la fiche donnait avant : ils prennent le nouveau. Un nom choisi par le joueur reste. */
+const AVANT = { depot: /^(?:(?:Backpack|Storage)(?: \d+)?)?$/, dehors: /^(?:Storage(?: \d+)?)?$/, party: /^Party bag(?: \d+)?$/ };
+/** Le premier nom libre : « Backpack - Storage 1 », 2, 3… */
+export const nomNeuf = (genre, pris) => { let n = 1; while (pris.includes(`${BASES[genre]} ${n}`)) n++; return `${BASES[genre]} ${n}`; };
+const rangDeId = (x) => Number(/^s(\d+)$/.exec(x.id)?.[1]) || 0;
+/** Une sacoche neuve, à placer sur la roue. */
+export const pocheNeuve = (genre, poches) => ({ id: "s" + (Math.max(0, ...poches.map(rangDeId)) + 1), nom: nomNeuf(genre, poches.map((p) => p.nom)), n: 1, ...(genre === "dehors" ? { dehors: true } : {}) });
+/* « Quand un drop est plein on déborde sur les autres sacs, s'il n'en existe pas tu en crée un » (Eric, 01/01) : les sacs qu'il porte,
+   dans l'ordre où il les a créés, jamais un rangement loin de lui. */
+const portees = (poches) => poches.filter((p) => p.id !== DEPOT && !auGroupeEst(p) && !p.dehors).sort((a, b) => rangDeId(a) - rangDeId(b));
+const sacoche = (o, poches) => (o.sac && poches.some((p) => p.id === o.sac) ? o.sac : DEPOT);
+const nombreDans = (id, l, poches) => l.filter((o) => sacoche(o, poches) === id).length;
+function deborder(l, poches) {
+  for (const o of l.filter((o) => sacoche(o, poches) === DEPOT).slice(CASES)) {
+    let p = portees(poches).find((p) => nombreDans(p.id, l, poches) < CASES);
+    if (!p) { const dernier = portees(poches).at(-1) || poches.find((x) => x.id === DEPOT); p = pocheNeuve("depot", poches); poches.splice(poches.indexOf(dernier) + 1, 0, p); }
+    o.sac = p.id;
+  }
+}
 function pochesSaines(l) {
   const vus = new Set(), p = (Array.isArray(l) ? l : []).filter((x) => x && typeof x.id === "string" && !vus.has(x.id) && vus.add(x.id))
-    .map((x) => (x.id === DEPOT || auGroupeEst(x) ? { id: x.id } : { id: x.id, nom: String(x.nom ?? "").slice(0, 22), ...(x.dehors ? { dehors: true } : {}) }));
+    .map((x) => (x.id === DEPOT || auGroupeEst(x) ? { id: x.id } : { id: x.id, nom: String(x.nom ?? "").slice(0, 22), n: x.n ? 1 : 0, ...(x.dehors ? { dehors: true } : {}) }));
+  for (const x of p.filter((x) => x.n === 0).sort((a, b) => rangDeId(a) - rangDeId(b))) { const g = x.dehors ? "dehors" : "depot"; if (AVANT[g].test(x.nom.trim())) x.nom = nomNeuf(g, p.map((y) => y.nom)); x.n = 1; }
   if (!vus.has(DEPOT)) p.unshift({ id: DEPOT }); if (!vus.has(PARTY)) p.push({ id: PARTY });
   return p;
 }
 /** La sacoche où il est ; le sac, si la sienne n'existe plus. */
-export const pocheDe = (o) => (o.sac && G.poches.some((p) => p.id === o.sac) ? o.sac : DEPOT);
+export const pocheDe = (o) => sacoche(o, G.poches);
 const auLoin = (o) => Boolean(o.sac && G.poches.find((p) => p.id === o.sac)?.dehors);
 /** Ce qu'il porte dans son sac, et ce qu'il a laissé dans un rangement loin de lui. */
 export const surLui = () => G.sacs.backpack.filter((o) => !auLoin(o)), laisses = () => G.sacs.backpack.filter(auLoin);
@@ -89,20 +113,23 @@ export const libre = (o) => { const p = o && placeDe(o); return [...(PLACES[p] |
 export const sePorte = (o) => Boolean(o.porte || placeDe(o));
 
 /* ── ranger, prendre ── */
-/** Deux exemplaires du même objet s'empilent ; un objet harmonisé ou verrouillé reste à part. @returns l'objet, tel qu'il est dans le sac */
-export function ranger(o, l = G.sacs.backpack) {
-  const m = l.find((x) => x.nom === o.nom && (x.sac || null) === (o.sac || null) && gemmeDite(x.note) === gemmeDite(o.note) && !x.attuned && !x.locked && !o.attuned && !o.locked && !x.ch && !o.ch); // la même sacoche ; un objet entamé reste à part
+/** Deux exemplaires du même objet s'empilent ; un objet harmonisé ou verrouillé reste à part. Sans sacoche dite, il va au drop ; plein,
+    le drop déborde, d'abord sur la pile du même objet. @returns l'objet, tel qu'il est dans le sac */
+export function ranger(o, l = G.sacs.backpack, poches = G.poches) {
+  const pile = (sac) => l.find((x) => x.nom === o.nom && sacoche(x, poches) === sac && gemmeDite(x.note) === gemmeDite(o.note) && !x.attuned && !x.locked && !o.attuned && !o.locked && !x.ch && !o.ch); // la même sacoche ; un objet entamé reste à part
+  const la = sacoche(o, poches); let m = pile(la);
+  if (!m && la === DEPOT && nombreDans(DEPOT, l, poches) >= CASES) for (const p of portees(poches)) if ((m = pile(p.id))) break;
   if (m) { m.qte += o.qte; return m; }
-  l.push({ ...o, equipped: false, ...(sePorte(o) ? { porte: true } : {}) }); return l.at(-1);
+  l.push({ ...o, equipped: false, ...(sePorte(o) ? { porte: true } : {}) }); const neuf = l.at(-1); deborder(l, poches); return neuf;
 }
 export function retirer(o, n = o.qte, l = G.sacs.backpack) { if (o.qte > n) o.qte -= n; else l.splice(l.indexOf(o), 1); }
 /** Met sur le corps un objet du sac, un seul de la pile ; une armure ou un bouclier remplace celui qu'il porte. @returns la case, ou null si tout est pris */
 export function porter(o) {
   const x = fait(o), deja = (x.armure || x.bouclier) && Object.keys(G.boites).find((c) => { const y = G.boites[c]; return y && !y.locked && /^(torse|fourreau)/.test(c) && (x.armure ? fait(y).armure : fait(y).bouclier); });
   const k = deja || libre(o); if (!k) return null;
-  if (deja) { ranger(G.boites[deja]); delete G.boites[deja]; }
   const lance = x.arme?.p.includes("Thrown"); // un lot de javelines se porte ensemble
-  retirer(o, lance ? o.qte : 1); G.boites[k] = { ...o, sac: undefined, qte: lance ? o.qte : 1, equipped: true }; habille(G.boites); return k;
+  retirer(o, lance ? o.qte : 1); if (deja) { ranger(G.boites[deja]); delete G.boites[deja]; } // sa place au sac est libre d'abord
+  G.boites[k] = { ...o, sac: undefined, qte: lance ? o.qte : 1, equipped: true }; habille(G.boites); return k;
 }
 
 /** Pose un objet du sac sur la case choisie, avec toute sa pile : ce qu'on glisse est ce qui bouge. */
@@ -234,10 +261,24 @@ export const atelier = (i) => i.kind !== "other" || Boolean(i.soulforge) || i.su
 export async function lireCommun() {
   if (!aUnCommun()) return false;
   const code = table.code;
-  try { const [r, p] = await Promise.all([reserve("GET", ""), partage("GET")]); if (table.code !== code) return false; if (!r.ok) throw 0; commun.tout = r.body.items; commun.lu = true; commun.dit = ""; reparti(p); } catch { commun.dit = "The party bag did not answer. Try again in a moment."; }
+  try { const [r, p] = await Promise.all([reserve("GET", ""), partage("GET")]); if (table.code !== code) return false; if (!r.ok) throw 0; commun.tout = r.body.items; commun.lu = true; commun.dit = ""; reparti(p); } catch { commun.dit = "The party storage did not answer. Try again in a moment."; }
   return commun.lu;
 }
+/** Combien on en voit dans ce sac commun. */
+const tenus = (id) => commun.items.filter((i) => sacDuGroupe(i) === id).length;
+export const sacPlein = (id) => tenus(id) >= CASES;
+/** Le sac commun qui le reçoit : celui qu'on a choisi, sinon le drop ; plein, le premier qui a de la place ; aucun, un neuf. */
+async function sacOuvert(voulu) {
+  if (!commun.lu) await lireCommun(); if (!commun.lu || !sacPlein(voulu)) return voulu;
+  const place = () => [voulu, PARTY, ...(commun.sacs || []).map((s) => "g" + s.id)].find((id) => !sacPlein(id));
+  for (let essai = 0; essai < 2; essai++) { // un autre a pu faire de la place, ou ajouter un sac : on relit avant d'en créer un
+    await lireCommun(); const la = place(); if (la || !commun.sacs) return la || voulu;
+    if (!(await changerLesSacs({ add: nomNeuf("party", nomsDuGroupe()) }))) return place() || voulu;
+  }
+  return voulu; // le serveur n'en veut pas d'autre : il reste au sac demandé, sur un second écran
+}
 export async function deposer(o, poche = PARTY) {
+  poche = await sacOuvert(poche);
   try { const r = await reserve("POST", "", { ...(poche === PARTY ? {} : { bag: poche.slice(1) }), name: o.nom, qty: Math.min(999, o.qte), note: o.note || `From ${F.nom}`, kind: "other", subtype: "equipment", owner: null }); if (!r.ok) return false; commun.tout.push(r.body.item); return true; } catch { return false; }
 }
 /* Qui le porte (Eric, 30/12) : tout le groupe à parts égales, ou celui que la table a choisi ; le serveur le garde, tous lisent la
@@ -254,11 +295,14 @@ function placerLesSacs() {
 /** Le sac commun où est cet objet ; le premier, si le sien a été effacé. */
 export const sacDuGroupe = (i) => (i.bag && commun.sacs?.some((s) => s.id === i.bag) ? "g" + i.bag : PARTY);
 /** Les sacs communs qu'on voit : le premier, et ceux que le serveur connaît. */
-export const nomDuSac = (id) => (id === PARTY ? "Party bag" : commun.sacs?.find((s) => "g" + s.id === id)?.name ?? null);
+export const nomDuSac = (id) => { if (id === PARTY) return "Party - drop"; const k = (commun.sacs || []).findIndex((s) => "g" + s.id === id); return k < 0 ? null : nomsDuGroupe()[k]; };
+/** Le nom de chaque sac que le groupe a ajouté. Ceux que la fiche nommait avant le 01/01 au soir se disent sous le nouveau ; le serveur n'est pas réécrit.
+    Deux joueurs qui débordent au même instant peuvent créer deux sacs du même nom : le second se dit sous le suivant. */
+export const nomsDuGroupe = () => { const l = (commun.sacs || []).map((s) => s.name); l.forEach((n, k) => { if (AVANT.party.test(n) || (/^Party - Storage \d+$/.test(n) && l.indexOf(n) < k)) l[k] = nomNeuf("party", l); }); return l; };
 /** Ajoute, renomme ou efface un sac commun, pour tout le groupe : { add }, { rename, name } ou { remove }. @returns {Promise<string>} ce qui a empêché, ou "" */
 export async function changerLesSacs(corps) {
   const p = await partage("PUT", corps); if (p?.ok) { reparti(p); return ""; }
-  return !p?.status ? "The campaign server did not answer. Nothing was changed; try again." : p.status === 400 ? "A party bag’s name takes letters, digits, spaces and . - _ ’ only." : p.status === 404 ? "This bag is no longer there: someone in the group deleted it." : p.status === 413 ? "The group already has as many bags as it can hold." : "Someone else has just changed the bags. Try again.";
+  return !p?.status ? "The campaign server did not answer. Nothing was changed; try again." : p.status === 400 ? "A party storage’s name takes letters, digits, spaces and . - _ ’ only." : p.status === 404 ? "This bag is no longer there: someone in the group deleted it." : p.status === 413 ? "The group already has as many bags as it can hold." : "Someone else has just changed the bags. Try again.";
 }
 /** Passe un objet du groupe d'un sac commun à un autre. */
 export async function changerDeSac(i, poche) {

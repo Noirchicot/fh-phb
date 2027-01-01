@@ -15,7 +15,7 @@ import { atelier, ouverture, choisir, valeurDe, nomDeLEnvoi, cuivreDe, vivier, p
 
 /** x5 : le plan ouvert dans l'écran Blueprint, avec ses choix ; null quand la boutique est à l'écran */
 const W = { rayon: 0, sous: 0, page: 0, col: null, dest: "backpack", x5: null };
-const DEST = () => [{ valeur: "backpack", mot: "Drop bag" }, { valeur: "gear", mot: "Wear it now" }, { valeur: "party", mot: "Party bag", actif: aUnCommun() }, { valeur: "tally", mot: "Tally" }];
+const DEST = () => [{ valeur: "backpack", mot: "Backpack - drop" }, { valeur: "gear", mot: "Wear it now" }, { valeur: "party", mot: "Party - drop", actif: aUnCommun() }, { valeur: "tally", mot: "Tally" }];
 const va = (o) => { Object.assign(W, o); ctx.repeindre(); };
 /** Dans la liste d'achats : payée d'un coup, quand on a fini de choisir. */
 const note = (nom) => { const l = G.tally.find((x) => x.nom === nom); if (l) l.qte++; else G.tally.push({ nom, qte: 1 }); };
