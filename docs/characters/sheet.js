@@ -18,6 +18,7 @@ import { initInspiration, jet } from "./inspiration.js";
 import { d20, damage, fmt, num, dit, token, optTest, optAttaque, optDegats, office, enMots } from "./jets.js";
 import { avec } from "./menu.js";
 import { NOMS, AB, groupesDe } from "./calcul.js";
+import { EMBLEMES } from "./familles.js";
 import { pageSorts, carteSort } from "./page-sorts.js";
 import { brancher, pageTraits, liste, parAction, opportunite, tous } from "./page-traits.js";
 import { choisir, sure } from "./portrait.js";
@@ -29,7 +30,9 @@ const COMBAT = ["Attack", "Dash", "Disengage", "Dodge", "Grapple", "Help", "Hide
 const TABS = ["Spells", "Gear", "Skills", "Traits", "Actions", "Notes"], FILTERS = ["All", "Attack", "Action", "Bonus Action", "Reaction", "Limited Use"];
 /** Une compétence telle que le personnage l'a : [nom, caractéristique, bonus, maîtrise]. */
 const skill = ([n, ab]) => { const [m, t, a] = F.sk[n] || []; return [n, a || ab, m ?? mods()[AB.indexOf(ab)], t]; };
-const groupe = (i) => (GROUPES()[i][1] ? GROUPES()[i][1].map(skill) : F.tools);
+const groupe = (i) => (GROUPES()[i][1] ? GROUPES()[i][1].map(skill) : outils());
+/* « Proficiencies exclu de tools & trainings » (Eric, 01/01) : l'armure et l'arme maîtrisées ne se lisent que dans leur cadre ; une autre formation reste ici */
+const outils = () => F.tools.filter((t) => t.length > 2 || !`${F.train[0]}, ${F.train[1]}`.split(", ").includes(t[0]));
 const GLYPH = { slashing: "M4 20C10 16 16 10 20 3M3 13C7 11 11 7 13 3M11 21c4-2 8-6 10-10", bludgeoning: "M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8M12 10.2a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 0 0 0-3.6", piercing: "M3 21L20 4M20 4l-7 2M20 4l-2 7M4 15l5 5", radiant: "M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" };
 const glyph = (t) => glyphe(GLYPH[t] || GLYPH.radiant), glyphe = (d) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(s.namespaceURI, "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", d); s.append(p); return s; };
 
@@ -117,8 +120,16 @@ function caracs() {
       avec(el("button", { cls: "sv" + (p ? " on" : ""), "aria-label": `Roll ${n} save, ${dit(sv)}${p ? ", proficient" : ""}${a ? `, Advantage ${a}` : ""}`, on: () => d20(n + " save", sv, note()) },
         a ? el("span", { cls: "adv", title: `Advantage ${a}` }, "A") : dot(p && "1"), el("span", {}, "Save"), el("b", {}, sg(sv))), () => optTest(n + " save", sv)));
   }));
-  $("prof").replaceChildren(...["Armor", "Weapons", "Tools", "Languages"].map((h, i) => el("div", { cls: "rw" }, el("span", { cls: "lb" }, h), el("span", { cls: "v", title: F.train[i] }, F.train[i]))));
+  $("prof").replaceChildren(...MAITRISES.map(([h, i, d, court]) => el("span", { cls: "pf", role: "img", "aria-label": `${h}: ${F.train[i]}`, title: `${h}: ${F.train[i]}` }, trait(d), el("span", { cls: F.train[i] === "None" ? "no" : null }, court(F.train[i])))));
 }
+/* Les maîtrises (Eric, 01/01) : un dessin au lieu du mot, et l'essentiel : « All » quand rien ne manque, « Medium », « Simple » sans « Armor » ni « Weapons ».
+   L'arme et l'armure sont les emblèmes des cartes. Le cadre se touche : tout y est en entier. */
+const BULLE = "M4 6.5Q4 4.5 6 4.5H26Q28 4.5 28 6.5V20Q28 22 26 22H15L8.5 28V22H6Q4 22 4 20Z M9.5 10.5H22.5 M9.5 16H18.5";
+const courtArmure = (t) => (["Light Armor", "Medium Armor", "Heavy Armor", "Shields"].every((a) => t.split(", ").includes(a)) ? "All" : t.replace(/ Armor/g, "").replace("Shields", "Shield"));
+const MAITRISES = [["Weapons", 1, EMBLEMES.weapon, (t) => t.replace(/ Weapons/g, "")], ["Armor", 0, EMBLEMES.armor, courtArmure], ["Languages", 3, BULLE, (t) => t]];
+const trait = (d) => { const s = glyphe(d); s.setAttribute("viewBox", "0 0 32 32"); return s; };
+const lignes = (l) => l.map(([n, v]) => el("div", { cls: "ln" }, el("span", {}, n), el("b", {}, v)));
+$("profs").onclick = () => card({ title: "Proficiencies", sub: "What you are trained with", log: true, body: lignes(MAITRISES.map(([h, i]) => [h, F.train[i]])) });
 
 const skillRow = ([n, ab, m, t]) => m == null ? el("div", { cls: "sk tr on" }, dot("1"), el("span", { cls: "n", title: n }, n), el("em", {}, "Trained"))
   : avec(el("button", { cls: "sk" + (t ? " on" : "") + (F.skAv?.[n] ? " av" : ""), "aria-label": `Roll ${n}, ${dit(m)}${avSur(n) ? `, Advantage with ${avSur(n)}` : ""}`, on: () => d20(n, m, avSur(n) ? `, Advantage with ${avSur(n)}: hold to roll it` : "") }, dot(t, !srd()), el("small", {}, ab), el("span", { cls: n.length > 20 ? "n lg" : "n" }, n, F.skAv?.[n] ? el("i", { cls: "avm", "aria-hidden": "true", title: `Advantage with ${avSur(n)}` }, "A") : null), el("span", { cls: "r" }, num(m))), () => optTest(n, m, F.skAv?.[n] ? [{ mot: `${F.skAv[n][0]}, Advantage`, pente: 1, actif: !F.skAv[n][1] }] : []));
@@ -130,7 +141,7 @@ function skills() {
   const l = groupe(S.grp), n = Math.max(4, Math.ceil(l.length / 2)), rangs = [...Array(n).keys()], a = l.slice(0, n), b = l.slice(n), cell = (x) => (x ? skillRow(x) : el("span")); // quatre lignes au moins, plus quand les outils débordent
   $("skills").replaceChildren(passives(),
     el("div", { cls: "grp", role: "tablist", "aria-label": "Skill groups" }, GROUPES().map(([g], i) => el("button", { role: "tab", "aria-selected": String(i === S.grp), on: () => { S.grp = i; skills(); } }, g))),
-    el("div", { cls: "sks", style: `--n:${n}` }, skh(), rangs.map((i) => cell(a[i])), skh(), rangs.map((i) => cell(b[i]))));
+    el("div", { cls: "sks", style: `--n:${n}` }, l.length ? skh() : el("p", { cls: "note" }, "No tool or training yet."), rangs.map((i) => cell(a[i])), b.length ? skh() : el("span"), rangs.map((i) => cell(b[i]))));
 }
 
 const beads = (n, spent) => Array.from({ length: n }, (_, i) => el("i", { cls: i >= n - spent ? "no" : null }));
@@ -251,13 +262,14 @@ $("lune").onclick = async () => {
 addEventListener("resize", () => fige || layout());
 
 /* ══ L'ÉTAT ════════════════════════════════════════════════════════════════ */
-/* autant de noms entiers que la ligne en tient, puis le reste en nombre */
-function pillsOf(all) {
-  if (!all.length) return [el("span", { cls: "pill" }, "+ Add")];
-  const w = (n) => n.length * 6.4 + 18, out = []; let room = 178;
-  all.forEach((n, i) => { if (room >= 0 && room - w(n) >= (i < all.length - 1 ? 30 : 0)) { room -= w(n); out.push(n); } else room = -1; });
-  return [...out.map((n) => el("span", { cls: "pill on" }, n)), out.length < all.length && el("span", { cls: "pill on" }, `+${all.length - out.length}`)];
+/* autant de noms entiers que le cadre en tient, puis le reste en nombre : mesuré, et mesuré de nouveau quand le cadre change de taille */
+let etats = [];
+function pastilles() {
+  const b = $("defs").querySelector(".cds"); if (!b) return;
+  const met = (n) => b.replaceChildren(...etats.slice(0, n).map((x) => el("span", { cls: "pill on" }, x)), n < etats.length ? el("span", { cls: "pill on" }, `+${etats.length - n}`) : "", el("span", { cls: "pill" }, etats.length ? "+" : "+ Condition"));
+  let n = etats.length; met(n); while (b.clientHeight && n && b.scrollHeight > b.clientHeight + 1) met(--n);
 }
+new ResizeObserver(pastilles).observe($("defs"));
 const IMMOBILE = ["Grappled", "Restrained", "Paralyzed", "Petrified", "Unconscious"], WEAPONS = ["Bludgeoning", "Piercing", "Slashing"];
 function paint() {
   $("hp").textContent = S.hp; $("bar").style.width = $("grip").style.left = (S.hp / F.max) * 100 + "%"; for (const n of ["bar", "hp"]) $(n).classList.toggle("low", S.hp <= F.max / 4);
@@ -268,9 +280,13 @@ function paint() {
   if (plus) { marche.setAttribute("role", "button"); marche.tabIndex = 0; marche.setAttribute("aria-label", `Speed ${$("speed").textContent} feet, and ${F.aussi.map(([m]) => m).join(", ")}: see`); marche.onclick = carteVitesses; marche.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); carteVitesses(); } }; }
   else { marche.removeAttribute("role"); marche.removeAttribute("tabindex"); marche.removeAttribute("aria-label"); marche.onclick = marche.onkeydown = null; }
   const all = [...(S.rage ? ["Rage"] : []), ...(S.conc ? [S.conc] : []), ...(S.exh ? [`Exh. ${S.exh}`] : []), ...S.cond];
-  const def = [["Resistances", [...(F.def?.r || []), ...(S.rage ? WEAPONS : [])]], ["Immunities", F.def?.i || []], ["Vulnerabilities", F.def?.v || []]];
-  $("defs").replaceChildren(...def.map(([n, l]) => el("div", { cls: "rw" }, el("span", { cls: "lb" }, n), el("span", { cls: l.length ? "v" : "no", title: l.join(", ") }, (WEAPONS.every((w) => l.includes(w)) ? [...l.filter((w) => !WEAPONS.includes(w)), "B, P, S"] : l).join(", ") || "none"))),
-    el("div", { cls: "rw" }, el("span", { cls: "lb" }, "Conditions"), el("button", { cls: "cds", "aria-label": all.length ? `Conditions: ${all.join(", ")}` : "Add a condition", on: () => { shown = S.cond[0] || (S.exh ? "Exhaustion" : null); conditions(); } }, ...pillsOf(all))));
+  /* « on ne marque que ce qui est » (Eric, 01/01) : « Resist Fire », et rien pour ce qui manque ; la place va aux conditions */
+  const def = [["Resist", "Resistances", [...new Set([...(F.def?.r || []), ...(S.rage ? WEAPONS : [])])]], ["Immune", "Immunities", F.def?.i || []], ["Vulnerable", "Vulnerabilities", F.def?.v || []]].filter(([, , l]) => l.length);
+  const court = (l) => (WEAPONS.every((w) => l.includes(w)) ? [...l.filter((w) => !WEAPONS.includes(w)), "B, P, S"] : l).join(", ");
+  etats = all;
+  $("defs").replaceChildren(...(def.length ? [el("button", { cls: "dfs", "aria-label": def.map(([, n, l]) => `${n}: ${l.join(", ")}`).join(". "), on: () => card({ title: "Defenses", log: true, body: lignes(def.map(([, n, l]) => [n, l.join(", ")])) }) }, def.map(([mot, , l]) => el("span", {}, el("b", {}, mot), " ", court(l))))] : []),
+    el("button", { cls: "cds", "aria-label": all.length ? `Conditions: ${all.join(", ")}` : "Add a condition", on: () => { shown = S.cond[0] || (S.exh ? "Exhaustion" : null); conditions(); } }));
+  pastilles();
 }
 const redessiner = () => { paint(); page(); };
 /* un objet mis ou retiré : tout ce qui porte un nombre se relit, l'écran Gear se redessine lui-même */

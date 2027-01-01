@@ -221,18 +221,21 @@ h1{font:700 27px/1 var(--titre);letter-spacing:.015em;white-space:nowrap}
 .dice .perdu{opacity:.35}.dice.foule{flex-wrap:wrap;width:204px;gap:1px 2px}
 
 /* ── deux panneaux jumeaux ── */
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:var(--g);flex:9 0 116px}
-.tab{padding:11px 14px 9px;display:flex;flex-direction:column;gap:3px}
-.tab>div{flex:1;min-height:0;display:grid;grid-template-rows:repeat(4,minmax(0,1fr))}
-.rw{display:flex;align-items:center;gap:6px;border-top:1px solid var(--fin);font-size:var(--t0);white-space:nowrap}
-.rw:first-child{border:0}
-.rw .lb{width:62px;flex:none}.def .rw .lb{width:82px}
-.rw .v{overflow:hidden;text-overflow:ellipsis;letter-spacing:-.015em}.rw .no{color:var(--faible)}
-.def:has(.slot:not([hidden])) .rw:not(:last-child){margin-right:88px}.cds{display:flex;gap:5px;flex:1;height:100%;align-items:center;text-align:left;border-radius:4px}
+/* les maîtrises tiennent sous deux caractéristiques, le reste va aux défenses et aux conditions (Eric, 01/01) */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,calc(200% / 3 - var(--g)/3));grid-template-rows:minmax(0,1fr);gap:var(--g);flex:9 0 116px;min-height:0}
+.tab{padding:11px 14px 9px;display:flex;flex-direction:column;gap:4px;min-width:0;text-align:left;color:inherit}
+#prof{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;width:100%}
+.pf{display:flex;align-items:center;gap:8px;font-size:var(--t0);line-height:1.15;letter-spacing:-.015em}
+.pf svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--soft);stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.pf>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.pf .no{color:var(--faible)}
+#defs{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.def:has(.slot:not([hidden]))>:is(h2,div){margin-right:88px}
+.dfs{flex:none;display:flex;flex-wrap:wrap;gap:2px 14px;text-align:left;font-size:var(--t0);line-height:1.3;max-height:32px;overflow:hidden;border-radius:4px}
+.dfs b{font:400 15px/1 var(--titre);letter-spacing:.03em;color:var(--soft)}
+.cds{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-height:0;width:100%;align-content:flex-start;align-items:center;text-align:left;border-radius:4px;overflow:hidden}
 .pill{height:18px;line-height:18px;flex:none;border-radius:4px;padding:0 7px;font-size:var(--t0);font-weight:500;letter-spacing:-.01em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--soft);box-shadow:inset 0 0 0 1.2px var(--fin)}
 .pill.on{color:var(--rouge);box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--rouge) 60%,transparent)}
-.def .rw:last-child .lb{width:66px}
-.slot{position:absolute;right:13px;top:13px;bottom:37px;width:78px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--case);display:grid;place-items:center;overflow:hidden}
+.slot{position:absolute;right:13px;top:13px;bottom:13px;width:78px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--case);display:grid;place-items:center;overflow:hidden}
 .slot span{padding:0 12px;font:400 14.5px/1.15 var(--titre);color:var(--soft);letter-spacing:.03em;transition:opacity .2s}
 .slot img{position:absolute;left:50%;top:50%;height:88%;width:auto;border-radius:3px;transform:translate(-50%,70%);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.1),opacity .2s;box-shadow:0 0 0 1.5px var(--or)}
 .slot[aria-pressed=true] span{opacity:0}.slot[aria-pressed=true] img{transform:translate(-50%,-50%);opacity:1}
