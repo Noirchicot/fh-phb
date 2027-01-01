@@ -106,12 +106,13 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
     /* `tous` : Eric, 29/12 au soir, « les races accessibles ici ». Un personnage recopié n'a pas de création : la fiche demande alors ce
        qu'une espèce donne avec un personnage d'emprunt, qui ne déclare aucun livre (le builder lui donne sa pile montée). Les livres
        ouverts à ce personnage partent donc avec la première question, pour que leurs espèces soient dans la liste. */
-    async demande(doc, gestes = [], { tous = false, avec = null } = {}) {
-      const miens = idsOuverts.length ? await lesOuverts() : [];
+    async demande(doc, gestes = [], { tous = false, avec = null, ouvre = false, neuf = null } = {}) {
+      /* `ouvre` : un personnage en création (naissance.js). Tous les livres ouverts s'offrent ; le builder n'inscrit que ceux où il prend quelque chose. */
+      const miens = ouvre ? await (apportes ||= tousLesNoms()) : idsOuverts.length ? await lesOuverts() : [];
       let plus = { ...(tous ? { livres: await (apportes ||= tousLesNoms()) } : miens.length ? { livres: miens } : {}), ...(miens.length ? { ouverts: miens.map((l) => l.id) } : {}), ...(avec ? { avec } : {}) }, r = null;
       if (tous) doc = { ...doc, build: { ...doc.build, layers: await (pile ||= laPile(doc, plus.livres)) } };
       for (let tour = 0; tour < 7; tour++) {
-        r = await pose({ doc, gestes, ...plus });
+        r = await pose({ ...(neuf ? { neuf } : { doc }), gestes, ...plus });
         if (r.manque?.length) {
           /* la marchandise d'un livre se lit avant ce que le personnage y a pris : il peut manquer une ligne deux fois de suite, jamais la même */
           const tenues = new Set((plus.lignes || []).map((l) => l.id)), lues = r.manque.some((m) => tenues.has(m.id)) ? null : await lesLignes(r.manque);
@@ -128,6 +129,8 @@ export function pontDeCreation(adresse, { livres = [], etagere = null } = {}) {
       if (r?.vue) dernier = { ...(plus.livres ? { livres: plus.livres } : {}), ...(plus.lignes ? { lignes: plus.lignes } : {}), ...(plus.sans ? { sans: plus.sans } : {}) };
       return r;
     },
+    /** Un document neuf, sans espèce ni classe (fhpc, lot 438) : { doc, vue }. Un builder plus ancien répond qu'il ne connaît pas ce personnage. */
+    naissance(neuf) { return this.demande(null, [], { neuf, ouvre: true, avec: ["classe", "caracs", "points", "depart"] }); },
     /** L'écran des dés du builder, pour refaire les six caractéristiques : son cadre se montre, le joueur y lance ou y pose ses scores,
         et le geste revient ({ geste: { quoi: "caracs", … } }, à tendre à `demande`), ou { annule: true }, ou { raison }. Sans limite de
         temps : c'est le joueur qui finit. Les livres et les lignes que la dernière question a dû apporter repartent avec. */

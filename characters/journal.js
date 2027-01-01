@@ -5,6 +5,7 @@
    défaire un ne laisse rien derrière lui. Ici, l'écriture seule ; aucune règle, aucun écran.
 
    Dans build.choices, des lignes plates { path, value }, à côté de celles du builder, qui ne les lit pas :
+     levels.creation          ce personnage est né dans Manage et n'est pas fini (naissance.js) ; Save, tout choisi, retire la marque
      levels.done              le plus haut niveau validé
      levels[7].class          la classe qui monte
      levels[7].pick[0]        « étape|nom » : ce qui a été pris à une étape (monte.js, etapes)
@@ -50,6 +51,7 @@ export function lisJournal(doc) {
   for (const { path, value } of doc.build.choices) {
     if (RETOUCHE.test(path)) { try { const t = JSON.parse(value); if (t && typeof t.k === "string") j.retouches.push(t); } catch { /* illisible : pas de trace */ } continue; }
     const s = ESPECE.exec(path); if (s) { esp[s[1]] = value; continue; }
+    if (path === "levels.creation") { if (value === true) j.creation = true; continue; }
     if (path === "levels.done") { j.fait = Number(value) || 0; continue; }
     const e = EVENEMENT.exec(path); if (e) { (j.evenements[e[1]] ||= {})[e[2]] = value; continue; }
     const q = DE_L_EVENEMENT.exec(path); if (q) { const x = j.evenements[q[1]] ||= {}, [avant, apres] = coupe(value); if (q[2] === "pick") ((x.pris ||= {})[avant] ||= []).push(apres); else (x.points ||= {})[avant] = Number(apres); continue; }
@@ -73,7 +75,7 @@ export const destinChange = (j) => j.destin.arc !== undefined || Boolean(j.desti
 /* la barre qui sépare est la dernière : un nom n'en porte jamais */
 const coupe = (v) => { const t = String(v), i = t.lastIndexOf("|"); return [t.slice(0, i), t.slice(i + 1)]; };
 export function choixDuJournal(j) {
-  const l = j.fait ? [{ path: "levels.done", value: j.fait }] : [];
+  const l = [...(j.creation ? [{ path: "levels.creation", value: true }] : []), ...(j.fait ? [{ path: "levels.done", value: j.fait }] : [])];
   for (const [k, n] of Object.entries(j.niveaux)) {
     const met = (quoi, value) => l.push({ path: `levels[${k}].${quoi}`, value });
     if (n.classe) met("class", n.classe);

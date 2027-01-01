@@ -16,12 +16,14 @@ import { pontDeCreation } from "./creation-pont.js";
 import { N, joue, jourDe } from "./regles-jeu.js";
 import { voyant } from "./voyant.js";
 import { aRejouer, classesDites, especeDite, lisJournal } from "./journal.js";
+import { enCreation, nait, pretsDe, provisoire, retiensPrets } from "./naissance.js";
 import { detailDesCaracs } from "./caracs-detail.js";
 import SORTS from "./sorts.js";
 import SORTS_FH from "./sorts-fh.js";
 import { APP } from "./volet.js";
 
 const BUILDER = "https://noirchicot.github.io/fhpc/ui/builder/index.html", REGLES = "https://noirchicot.github.io/fh-phb/";
+const PONT = BUILDER.replace("index.html", "creation-pont.html");
 /* le builder s'ouvre comme partout sur le site : dans sa fenêtre, à sa taille (fh-widget.js) ; un onglet sur iPad */
 const aller = (ou) => { if (DEDANS) return void auxParents("au-builder"); const a = el("a", { href: BUILDER + ou, "data-fh-widget": "", ...(DEMO ? { target: "_blank", rel: "noopener" } : {}) }); document.body.append(a); a.click(); a.remove(); };
 const lien = (mot, href) => el("a", { cls: "btn info", href, target: "_blank", rel: "noopener" }, mot);
@@ -131,6 +133,8 @@ const outils = {
   vue: null, nouveau: null,
   /* le builder s'ouvre avec ces choix, et y range le personnage qu'il crée ; la démo, elle, le crée sans lui */
   builder: (choix) => { naissance(choix); aller("#new"); },
+  /* Eric, 1/1/2027 : « créer un perso avec l'expert (Modify) à partir du lvl 1 ». Son document neuf ; compte.js le range, puis l'ouvre. */
+  nait: async (choix) => { const pont = pontDeCreation(PONT, {}); try { return await nait(pont, choix); } finally { pont.ferme(); } },
 };
 async function entrer(v) {
   moi = { code: v.code.trim().toUpperCase(), name: v.name.trim(), key: v.key || "" }; table.code = moi.code;
@@ -193,6 +197,7 @@ async function bibliotheque(f) {
 /* né au builder : la fiche qu'on tire de son document, avec les capacités de sa classe, que le builder ne liste pas */
 async function dessine(doc) { const f = ficheDe(doc); if (f) joue(f.rules); return f && (await import("./monte.js")).acquis(f); }
 async function montrer(s) {
+  if (!s.local && enCreation(s.build)) return enManage(s);
   /* Recopié de Beyond, le document porte son dessin ; né au builder, la fiche se dessine de ce qu'il a calculé. */
   /* une classe du livre de la campagne se lit d'abord : la fiche ne sait compter que celles qu'elle connaît */
   const porte = { mj: vu?.role === "dm", livres: vu?.books || [], etagere: etagere(s) }, brute = s.build.fiche || ficheDe(s.build), gardees = brute && classesDites(brute.cls, s.build).split(", ").some((c) => !N.classes[c.replace(/ \d+$/, "")]) ? await (await import("./rejoue.js")).classesDuPersonnage(brute, s.build, porte, s.play?.S?.livres) : null;
@@ -204,7 +209,7 @@ async function montrer(s) {
   /* les niveaux gagnés se rejouent sur ce départ */
   const m = aRejouer(s.build) ? await (await import("./rejoue.js")).ficheMontee(s.build, base, porte, gardees || s.play?.S?.livres) : { fiche: base, prets: [] };
   const vraie = vu?.lines?.length ? (await import("./monte.js")).avecLeLivre(m.fiche, vu.lines) : m.fiche;
-  await bibliotheque(vraie); fiche.start({ ...s.build, fiche: vraie, depart: base, prets: m.prets }, s.play); demarree = true;
+  await bibliotheque(vraie); const coches = s.play ? retiensPrets(s.build.id, null) : pretsDe(s.build.id); fiche.start({ ...s.build, fiche: vraie, depart: base, prets: coches || m.prets }, s.play); demarree = true;
   ouverte = { id: s.id, name: s.name, doc: s.build, brev: s.buildRevision, rev: s.playRevision, texte: null, local: s.local, base, fiche: m.fiche, hausses: m.hausses || [] };
   ouverte.texte = JSON.stringify(fiche.etat()); if (m.livres || gardees) S.livres = m.livres || gardees;
   $("persos-mot").textContent = vu?.role === "dm" ? "The table" : "Characters"; $("persos").setAttribute("aria-label", vu?.role === "dm" ? "The table: every character, campaign and player" : "My characters");
@@ -214,6 +219,18 @@ let demarree = false;
 /** Eric, 31/12 : le détail d'un score, « consultable dans la fiche » : ses jets, son Inheritance, ses dons, ce qui l'a changé, son total.
     `boites` : ce qu'il porte maintenant. Sans personnage ouvert par ici (un exemple), rien. */
 export const detailDuScore = (i, boites) => (ouverte ? detailDesCaracs({ doc: ouverte.doc, depart: ouverte.base, fiche: ouverte.fiche, hausses: ouverte.hausses, boites })[i] : null);
+/** Un personnage né dans Manage et pas encore fini (naissance.js) : il s'y rouvre, sur une fiche prêtée le temps qu'il en ait une. Rien
+    de cette fiche ne s'enregistre : la sienne naîtra de son document, une fois fini. */
+async function enManage(s) {
+  reprendra(moi.player ? { id: s.id } : moi); if (demarree) return location.reload();
+  Object.assign(table, { mj: vu?.role === "dm", livres: vu?.books || [], etagere: etagere(s) });
+  if (dehorsEncore()) accueil(); card({ title: s.name, sub: "Not finished yet", body: [el("p", {}, "Reading the builder’s rules…")], acts: [] });
+  const etag = etagereGardee(s), pont = pontDeCreation(PONT, { livres: vu?.books || [], etagere: etag }), r = await provisoire(pont, s.build, dessine);
+  if (!r.base) { pont.ferme(); reprendra(null); return card({ title: s.name, sub: "Not finished yet", body: [el("p", {}, `${r.mot} Nothing was changed.`)], acts: [btn("Back", "", close), btn("Try again", "ok", () => enManage(s))] }); }
+  fiche.start({ ...s.build, fiche: r.base, depart: r.base, prets: [] }, null); demarree = true;
+  ouverte = { id: s.id, name: s.name, doc: s.build, brev: s.buildRevision, rev: s.playRevision, texte: null, base: r.base, fiche: r.base, hausses: [], neuf: true };
+  await gerer(null, { pont, etag, vue: r.vue });
+}
 /* sans classe ni scores, il n'y a pas de fiche à montrer : on ramène là où il s'est arrêté */
 function pasFinie(doc) {
   if (dehorsEncore()) accueil(); const mj = vu?.role === "dm";
@@ -227,13 +244,13 @@ let attente = 0, envoi = null, dernier = "", ditGarde = "";
    bouton dit Manage, et ne dit autre chose que si rien ne part. L'enclume, elle, le dit toujours. */
 const garde = (mot, ton = "") => { ditGarde = { Saved: "Everything is saved as you play.", "Saving…": "Saving what you just did…" }[mot] || `${mot}: this screen tries again by itself.`; $("garde").textContent = ton ? mot : "Manage"; $("garde").dataset.ton = ton; const l = $("garde-dit"); if (l) l.textContent = ditGarde; };
 setInterval(() => {
-  if (!ouverte || envoi || ouverte.arret) return;
+  if (!ouverte || envoi || ouverte.arret || ouverte.neuf) return;
   const t = JSON.stringify(fiche.etat());
   if (t === ouverte.texte) return;
   if (t !== dernier) { dernier = t; clearTimeout(attente); garde("Saving…"); attente = setTimeout(enregistrer, 2000); }
 }, 500);
 function enregistrer() {
-  if (!ouverte || envoi || ouverte.arret) return envoi;
+  if (!ouverte || envoi || ouverte.arret || ouverte.neuf) return envoi;
   clearTimeout(attente);
   const o = ouverte, etat = fiche.etat(), t = JSON.stringify(etat);
   if (t === o.texte) return null;
@@ -280,25 +297,25 @@ export function enclume() {
   if (ouverte && !(ouverte.local && ouverte.doc.fiche)) return void gerer();
   enclumeAncienne();
 }
-async function gerer(section) {
+async function gerer(section, neuf = null) {
   const o = ouverte, mj = vu?.role === "dm"; await enregistrer(); close();
   const avant = o.doc.fiche?.avant && lisJournal(o.doc).fait <= o.base.lvl, main = mj && S.main && Object.values(S.main).some((v) => (typeof v === "object" ? Object.values(v).some(Boolean) : v));
   /* Eric, 31/12 : « toujours très lente ». Tant que Manage est ouvert, ce qui a été lu sur l'étagère du serveur (la table d'un livre, une
      ligne) ne se redemande pas : le journal rejoué et la page du builder lisaient chacun les mêmes. Un échec ne se garde pas. */
-  const lus = new Map(), lit = etagere(o), etag = (chemin) => lus.get(chemin) || (lus.set(chemin, lit(chemin).then((r) => { if (!r?.ok) lus.delete(chemin); return r; }, (e) => { lus.delete(chemin); throw e; })), lus.get(chemin));
-  const { gestion } = await import("./gestion.js"), pont = pontDeCreation(BUILDER.replace("index.html", "creation-pont.html"), { livres: vu?.books || [], etagere: etag });
+  const etag = neuf?.etag || etagereGardee(o), { gestion } = await import("./gestion.js"), pont = neuf?.pont || pontDeCreation(PONT, { livres: vu?.books || [], etagere: etag });
   const ecris = (doc) => (o.local ? rangeIci(o, doc, pont) : ecrireDoc(o, doc));
   await gestion({ o, mj, section: typeof section === "string" ? section : null, copie: Boolean(o.doc.fiche), args: { base: o.base, livres: vu?.books || [], etagere: etag, garde: S.livres },
     /* tout s'écrit d'un coup : les livres lus dans l'état de jeu, puis le document ; la fiche se recharge dessus */
     /* `prets` : Eric, 29/12, « d'autres doivent choisir leur pool de sorts » : ce qui est préparé pour le jour se choisit aussi là */
-    prets: () => S.prep.slice(),
+    prets: () => (o.neuf ? pretsDe(o.doc.id) || [] : S.prep.slice()),
+    neuf: neuf && { vue: neuf.vue }, ferme: o.neuf ? sortir : null,
     /* Eric, 29/12 au soir, une image à l'appui : « Le sheet Peek devrait ressembler à ça », la vraie fiche à droite de Manage. Ce que
        son cadre reçoit (plus bas, `enApercu`) : le document tel que les choix le font, enregistrés ou non, et l'état de jeu d'ici
        sans ce qui ne se regarde pas ; `la` : l'onglet où le cadre précédent en était. En texte : aucun objet ne passe d'une fenêtre
        à l'autre. Ce que les choix préparent pour le jour s'y voit comme Save l'écrirait (`ecrire`, plus bas). */
     apercu: async (doc, prets, la) => {
       const e = fiche.etat(), f = vu?.lines?.length ? (await import("./monte.js")).avecLeLivre(doc.fiche, vu.lines) : doc.fiche;
-      return JSON.stringify({ mj, doc: { ...doc, fiche: f, depart: o.base, prets: [] }, jeu: { ...e, S: { ...e.S, ...la, livres: null, mode: "single", sat: null, ...(prets && { prep: prets.noms, vu: e.S.vu && { ...e.S.vu, lvl: prets.lvl } }) } } });
+      return JSON.stringify({ mj, doc: { ...doc, fiche: f, depart: o.base, prets: [] }, jeu: { ...(o.neuf ? {} : e), S: { ...(o.neuf ? { lum: e.S.lum, ton: e.S.ton } : e.S), ...la, livres: null, mode: "single", sat: null, ...(prets && { prep: prets.noms, vu: e.S.vu && { ...e.S.vu, lvl: prets.lvl } }) } } });
     },
     /* Eric, 29/12 : « On doit pouvoir changer la species dans modify. » Le builder dit ce qui s'y choisit et recalcule (creation-pont.js) ;
        `dessine` refait la fiche de départ de ce qu'il rend. Un personnage recopié n'a pas de création : le pont ne lui sert qu'à
@@ -306,11 +323,11 @@ async function gerer(section) {
     creation: pont, dessine,
     /* ce qu'un niveau gagné là rend préparé d'office y a déjà été montré (et peut-être décoché) : la fiche, en se rouvrant, n'a plus
        à le rajouter (etat.js, rattrape, ne le fait que si le niveau a monté depuis `vu`) ; les points de vie, eux, suivent toujours */
-    ecrire: async (doc, livres, prets) => { S.livres = livres; if (prets) { S.prep = prets.noms; if (S.vu) S.vu = { ...S.vu, lvl: prets.lvl }; } await enregistrer(); if (o.arret) return AILLEURS; return ecris(doc); },
+    ecrire: async (doc, livres, prets) => { if (o.neuf) { retiensPrets(doc.id, prets?.noms || null); return ecris(doc); } S.livres = livres; if (prets) { S.prep = prets.noms; if (S.vu) S.vu = { ...S.vu, lvl: prets.lvl }; } await enregistrer(); if (o.arret) return AILLEURS; return ecris(doc); },
     ecrisSeul: ecris,
     demande: ({ title, sub, mot, oui, non }) => card({ title, sub, body: [el("p", {}, mot)], acts: [btn(non[0], "", () => { close(); non[1](); }), btn(oui[0], "ko", () => { close(); oui[1](); })] }),
-    versLeBuilder: DEMO ? null : modifier,
-    autres: [avant && [`Undo level ${F.lvl}`, "It was taken on the sheet, before levels moved to the builder", defaireLAncien], main && ["Clear the hand changes", "Made with the old Cheat: the sheet follows its document again", effacerLaMain], ETROITE && ["Narrow window", "This sheet alone, at the right of your screen", enFenetre]].filter(Boolean) });
+    versLeBuilder: DEMO || o.neuf ? null : modifier,
+    autres: o.neuf ? [] : [avant && [`Undo level ${F.lvl}`, "It was taken on the sheet, before levels moved to the builder", defaireLAncien], main && ["Clear the hand changes", "Made with the old Cheat: the sheet follows its document again", effacerLaMain], ETROITE && ["Narrow window", "This sheet alone, at the right of your screen", enFenetre]].filter(Boolean) });
 }
 function enclumeAncienne() {
   const o = ouverte; if (!o) return; const mj = vu?.role === "dm", va = (mot, sous, on) => el("button", { cls: "opt va-la", disabled: !on, on }, el("b", {}, mot), el("span", {}, sous));
@@ -341,6 +358,11 @@ export function gererLesSorts({ preparer } = {}) {
 export const mesPersos = () => { if (ouverte) sortir(); };
 /** Les livres ouverts à ce personnage : leurs noms, ou une ligne (serveur, readBook). */
 const etagere = (s) => (s.local || !moi ? async () => null : (chemin) => appel(moi, "GET", (moi.player ? `/sheets/${s.id}` : "") + "/books" + chemin));
+/** La même, qui ne redemande pas ce qui a déjà été lu ; un échec ne se garde pas. */
+function etagereGardee(s) {
+  const lus = new Map(), lit = etagere(s);
+  return (chemin) => lus.get(chemin) || (lus.set(chemin, lit(chemin).then((r) => { if (!r?.ok) lus.delete(chemin); return r; }, (e) => { lus.delete(chemin); throw e; })), lus.get(chemin));
+}
 const AILLEURS = "This character changed on another screen since you opened it. Close it and open it again; nothing was changed.";
 /** Le document neuf, sur la révision qu'on a ouverte. Rend un mot quand rien n'a été écrit. */
 async function ecrireDoc(o, doc) {
