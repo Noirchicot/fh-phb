@@ -4,6 +4,7 @@ import {
   RENDU_GRILLE, RANGEE, PAR_PAGE, COLONNES_GRILLE, RANGEES_GRILLE, FOND, CLEF_DE,
   ORGANES, JOUR, pistesDuPied, aQuatre,
 } from "./wares-disposition.js";
+import { popupDeRecherche } from "./recherche-wares.js";
 import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.js";
 import { REPOS_MS } from "./sac-ecran.js";
 import { corpsDuJeton, motDuJeton } from "./jeton-objet.js";
@@ -17,6 +18,8 @@ import { feuilleDuNom } from "./nom-entier.js";
 import { armerEngrenage } from "./engrenage.js";
 const px = (n) => `${Math.round(n * 1000) / 1000}px`;
 const CRENEAU_COLLECTEUR = "wares:collecteur";
+const CRENEAU_PORTE = "wares:porte-";
+let poseSurUnePorte = 0;
 let rouesEnAttente = [];
 export function placeDeLaPiste(p, xs) {
   const n = xs.length;
@@ -70,6 +73,9 @@ export function feuilleDesCotesWares() {
          `gap:${px(ROUE.pas - ROUE.tuile)}}`);
   r.push(`.wares .roue-cale{flex:0 0 auto;align-self:stretch;` +
          `inline-size:${px(coteDeLaCale(ROUE))}}`);
+  const ch = ORGANES.find((x) => x.nom === "SEARCH").cible, rq = ORGANES.find((x) => x.nom === "ROUE CATEGORIES");
+  r.push(`.wares .roue-cale:has(> .wares-chercher){display:grid;align-items:center;grid-template-columns:${px(ch.x - rq.x)} ${px(ch.l)} 1fr}`);
+  r.push(`.wares-chercher{grid-column:2;inline-size:${px(ch.l)};block-size:${px(ch.h)}}`);
   r.push(`.wares-piste{display:flex;gap:${px(JOUR)};position:relative;` +
          `overflow-x:hidden;overflow-y:hidden;scroll-snap-type:none;touch-action:pan-y}`);
   const chevron = ORGANES.find((o) => o.nom === "CHEVRON G"), titre = ORGANES.find((o) => o.nom === "TITRE"), compte = ORGANES.find((o) => o.nom === "COMPTE");
@@ -161,7 +167,16 @@ function tuner(clef, sens, roue, nb) {
   } });
   return b;
 }
-function etage(nom, items, actif, surViser, suiveur) {
+function porteDeLaRecherche(o) {
+  if (!o.surRecherche) return null;
+  const plan = ORGANES.find((x) => x.nom === "SEARCH");
+  const b = bouton("wares-porte wares-chercher", plan.mot, "Search Wares", () => o.surRecherche());
+  b.dataset.porte = "recherche";
+  b.dataset.organe = CLEF_DE[plan.nom];
+  b.dataset.loin = (o.categorie | 0) > 0 ? "oui" : "non";
+  return b;
+}
+function etage(nom, items, actif, surViser, suiveur, tete = null) {
   const roue = el("div", "wares-roue wares-etage");
   roue.dataset.organe = CLEF_DE[nom];
   roue.setAttribute("role", "tablist");
@@ -190,10 +205,11 @@ function etage(nom, items, actif, surViser, suiveur) {
     }
     const k = Math.max(0, Math.min(Math.round(roue.scrollLeft / ROUE.pas), items.length - 1));
     roue.marquer(k);
+    if (tete) tete.dataset.loin = k > 0 ? "oui" : "non";
     if (minuteur) clearTimeout(minuteur);
     minuteur = setTimeout(() => { if (k !== actif && surViser) surViser(k); }, REPOS_MS);
   });
-  monterLeTambour({ roue, ruban, crans, actif, pas: ROUE.pas, loupe });
+  monterLeTambour({ roue, ruban, crans, actif, pas: ROUE.pas, loupe, tete });
   rouesEnAttente.push(roue);
   const court = nom === "ROUE CATEGORIES" ? "categories" : "sous-categories";
   const rang = nom === "ROUE CATEGORIES" ? "1" : "2";
@@ -215,8 +231,12 @@ function jeton(item, o) {
     onLever: (x, y) => fantome.lever(b, x, y),
     onBouger: (x, y) => fantome.suivre(x, y),
     onPoser: () => fantome.ranger(),
-    onDepot: (creneau) => { if (creneau === CRENEAU_COLLECTEUR && o.surDepot) o.surDepot(item.ref); },
+    onDepot: (creneau) => {
+      if (creneau === CRENEAU_COLLECTEUR && o.surDepot) o.surDepot(item.ref);
+      else if (String(creneau).startsWith(CRENEAU_PORTE) && o.surDepotPorte) { poseSurUnePorte = Date.now(); o.surDepotPorte(item.ref, creneau.slice(CRENEAU_PORTE.length)); }
+    },
     onDepotVoisin: o.surDepotVoisin ? (creneau, cible) => o.surDepotVoisin(item.ref, cible) : undefined,
+    pageVoisine: true,
     accepteVoisin: o.accepteVoisin || ((cible) => cible.dataset.creneau === "collecteur"),
   });
   return b;
@@ -259,7 +279,7 @@ export function construireLesWares(o = {}) {
   };
   const tambour = el("div", "wares-tambour wares-dalle");
   tambour.append(
-    ...etage("ROUE CATEGORIES", o.categories || [], o.categorie | 0, o.surCategorie),
+    ...etage("ROUE CATEGORIES", o.categories || [], o.categorie | 0, o.surCategorie, null, porteDeLaRecherche(o)),
     ...etage("ROUE SOUS-CATEGORIES", o.sousCategories || [], o.sousCategorie | 0, o.surSousCategorie,
              suivre),
   );
@@ -326,6 +346,7 @@ export function construireLesWares(o = {}) {
       onDepot: () => {},
       onHorsCible: () => { if (o.surVider) o.surVider(); },
       onDepotVoisin: o.surRetenuVoisin ? (creneau, cible) => o.surRetenuVoisin(cible) : undefined,
+      pageVoisine: true,
     });
   }
   pied.append(collecteur);
@@ -345,12 +366,15 @@ export function construireLesWares(o = {}) {
   pied.append(rangeeDuPied());
   noeud.append(tambour, piste, pied);
   if (o.bourseOuverte) noeud.append(popupDeLaBourse(o));
+  if (o.recherche) noeud.append(popupDeRecherche(o.recherche));
   return { noeud };
 }
 function portesDuPied(o) {
-  const carres = portesCarrees({ courant: "wares", surPorte: o.surPorte, avant: o.lune || null });
+  const surPorte = (id) => { if (Date.now() - poseSurUnePorte > 400 && o.surPorte) o.surPorte(id); };
+  const carres = portesCarrees({ courant: "wares", surPorte, avant: o.lune || null });
   carres.dataset.organe = "portes";
   for (const b of carres.children) b.dataset.organe = b.dataset.porte === "double" ? CLEF_DE.LUNE : b.dataset.porte;
+  if (o.surDepotPorte) for (const b of carres.children) if (["gear", "backpack"].includes(b.dataset.porte)) { b.dataset.creneau = CRENEAU_PORTE + b.dataset.porte; b.dataset.vise = "false"; }
   return carres;
 }
 function sendDuPied(o) {

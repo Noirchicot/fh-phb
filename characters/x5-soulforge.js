@@ -3,6 +3,7 @@ import * as D from "./x5-disposition.js";
 import { PLAFOND_QTE } from "./craft.js";
 import { formatCout } from "./appuis.js";
 import { DESTINATIONS } from "./appuis.js";
+import { lieuxDEnvoi } from "./collecteur-envoi.js";
 import { pieceDuPlan, nomDUnePiece, motDuPP, lireLeCR, famillesDuCatalyseur } from "./soulforge.js";
 import { creaturesDuSoulforge, catalyseursDuSoulforge, gemmesDuSoulforge, offreDuFormulaire, gemmeChoisie,
   coteDUneSoulgem, TOUT, LES_SIENNES } from "./craft-soulforge.js";
@@ -120,7 +121,7 @@ export function construireX5Soulforge(o, pieces) {
   n.append(menu("QTY", String(qte),
     Array.from({ length: PLAFOND_QTE }, (_, k) => ({ valeur: String(k + 1), mot: String(k + 1) })), surChoix));
   const destination = choix.destination || "backpack";
-  const destOk = DESTINATIONS.some((d) => d.valeur === destination && d.actif && d.valeur !== "craft");
+  const destOk = lieuxDEnvoi(DESTINATIONS, choix).some((d) => d.valeur === destination && d.actif);
   const pret = Boolean(surEnvoyer) && cote.legal && destOk;
   const envoi = () => ({ plan, piece, ...ceQueCEst(choisi), cote, status: "Crafting", destination, cout: cote.cout });
   const nom = choisi ? nomDUnePiece(plan.name, choisi.nom) : null;
@@ -130,7 +131,7 @@ export function construireX5Soulforge(o, pieces) {
     auVoisin: surDepotVoisin && pret ? (cible) => surDepotVoisin({ envoi: envoi(), cible }) : null }));
   n.append(...laBourse({ bourse, bourseOuverte, surBourse, surFermerBourse, surMonnaie }));
   if (o.lune) n.append(o.lune);
-  n.append(...lePied({ destination, surChoix, surAnnuler, pret, pourquoi: choisi ? "not available here" : mots.manque,
+  n.append(...lePied({ destination, lieux: lieuxDEnvoi(DESTINATIONS, choix), surChoix, surAnnuler, pret, pourquoi: choisi ? "not available here" : mots.manque,
     mot: piece === "soulgem" ? "Infuse &\nSend" : D.ORGANES.find((x) => x.nom === "SEND" && x.famille === famille).mot,
     envoyer: () => surEnvoyer(envoi()) }));
   return { noeud: n, cote };

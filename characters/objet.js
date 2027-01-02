@@ -63,6 +63,11 @@ export function boire(o, apres) {
   else if (s) { S.hp = Math.min(F.max, S.hp + damage(o.nom, s, "healing")); ctx.redessiner(); }
   else { ctx.repeindre(); avis({ ico: "ico-heal", titre: `${o.nom}, used`, sous: "One less in the pack" }); }
 }
+/** Détruire ce qu'il a : la carte le propose à son pied, la question le confirme ; d'une pile, autant qu'il dit. `retire(n)` l'ôte de là où il est. */
+export function detruire(o, retire = (n) => retirer(o, n), sous = "It is gone for good") {
+  let n = o.qte; const b = btn("", "ko", () => { close(); retire(n); }), dit = () => { b.textContent = o.qte > 1 ? `Destroy ${n === o.qte ? `all ${n}` : n}` : "Destroy"; };
+  dit(); card({ title: `Destroy ${o.nom}?`, sub: sous, body: [combien(n, o.qte, (k) => { n = k; dit(); })].filter(Boolean), acts: [b, btn("Cancel", "", close)] });
+}
 /* ── passer un objet du sac à un sidekick, ou d'un sidekick au personnage (Gear le fait aussi, par « Send ») ── */
 const autres = () => (ctx.sidekicks?.() || []).filter((s) => s.id !== porteur()?.id);
 export const motPasser = () => (porteur() || autres().length ? "Hand over…" : null);
@@ -106,18 +111,29 @@ export function preciser(nom, suite) {
 }
 export const prixNeuf = (nom) => { const v = valeur(nom); return v == null ? null : Math.round(v * (article(nom)?.lot || 1)); };
 export const arrive = { backpack: "in the pack", gear: "on you", sol: "on the ground", party: "in the party storage" };
-/** Livre un achat déjà payé, là où il doit aller. */
-export async function livrer(nom, n, dest) {
-  if (dest === "party" && aUnCommun() && !article(nom)?.dedans && (await deposer({ nom, qte: n * (article(nom)?.lot || 1) }))) return "party";
-  const o = recevoir(nom, n); return dest === "gear" && sePorte(o) && porter(o) ? "gear" : "backpack";
+/** Ce qu'un article donne une fois pris : son lot, et la note de celui qui l'a fabriqué. */
+export const objetNeuf = (nom, n, note) => ({ nom, qte: n * (article(nom)?.lot || 1), equipped: false, attuned: false, locked: false, ...(note ? { note } : {}) });
+/** Livre un article déjà payé, là où il doit aller. */
+export async function livrer(nom, n, dest, note) {
+  if (dest === "party" && aUnCommun() && !article(nom)?.dedans && (await deposer(objetNeuf(nom, n, note)))) return "party";
+  const o = note && !article(nom)?.dedans ? ranger(objetNeuf(nom, n, note)) : recevoir(nom, n); return dest === "gear" && sePorte(o) && porter(o) ? "gear" : "backpack";
 }
-/** « Buy this item for 15 GP? » : la question du builder, avec sa quantité. `dest` : un des lieux, ou ce qui livre à l'endroit choisi. */
-export function acheter(nom, dest, fini) {
-  const p = prixNeuf(nom), lot = article(nom)?.lot || 1; let n = 1;
-  const fait_ = async (c) => {
-    if (c && !payer(c)) return; close(); const ou = await (typeof dest === "function" ? dest(nom, n) : livrer(nom, n, dest)); fini?.(); change(); if (c) annoncerLEcart(-c);
-    const o = ou === "backpack" && G.sacs.backpack.find((x) => x.nom === nom); avis({ ico: "ico-heal", titre: `${nom}${n * lot > 1 ? ` ×${n * lot}` : ""}, ${c ? "bought" : "found"}`, sous: `Now ${arrive[ou]}${c ? `, ${direPrix(c)} paid` : ""}`, acts: o && sePorte(o) ? [["Wear it", () => met(o)]] : [] });
+/** Comment l'a-t-il eu ? Eric, 02/01 : « Le drag de wares à ailleurs doit demander, crafted, found ou bought », « préciser le prix de chacune des
+    opérations ». Fabriqué, il coûte la moitié en matières (la règle du SRD, celle de Blueprint), arrondie au cuivre du dessus, et le dit sur sa
+    carte ; une gemme, une œuvre d'art ne se fabriquent pas. `dest` : un des lieux, ou ce qui livre à l'endroit choisi ; `ou` : le nom de cet endroit. */
+const LIEUX = { backpack: "Backpack - drop", gear: "Gear", party: "Party - drop" };
+export function acheter(nom, dest, fini, ou = LIEUX[dest]) {
+  const p = prixNeuf(nom), a = article(nom), lot = a?.lot || 1, fabrique = !a?.gemme && !a?.plein; let n = 1;
+  const prix = { bought: () => (p == null ? null : p * n), crafted: () => (p == null || !fabrique ? null : Math.ceil(p / 2) * n), found: () => 0 };
+  const prend = async (mot) => {
+    const c = prix[mot](); if (c && !payer(c)) return; close(); const note = mot === "crafted" ? `Crafted by ${F.nom}` : undefined, la = await (typeof dest === "function" ? dest(nom, n, note) : livrer(nom, n, dest, note)); fini?.(); change(); if (c) annoncerLEcart(-c);
+    const o = la === "backpack" && G.sacs.backpack.find((x) => x.nom === nom); avis({ ico: "ico-heal", titre: `${nom}${n * lot > 1 ? ` ×${n * lot}` : ""}, ${mot}`, sous: `Now ${arrive[la]}${c ? `, ${direPrix(c)} paid` : ""}`, acts: o && sePorte(o) ? [["Wear it", () => met(o)]] : [] });
   };
-  const oui = btn("", "ok", () => fait_(p * n)), q = el("p", {}), dit = () => { const c = p * n, ok = p != null && peut(c); oui.textContent = p == null ? "Buy" : `Buy for ${direPrix(c)}`; oui.disabled = !ok; q.textContent = p == null ? "No known price: the DM sets it. Found keeps the purse as it is." : ok ? "Found adds it without touching the purse." : "Not enough coin in the purse."; };
-  dit(); card({ title: p == null ? nom : `Buy this item for ${direPrix(p)}?`, sub: p == null ? "No known price" : lot > 1 ? `${nom}, ${lot} of them` : nom, body: [combien(1, 999, (k) => { n = k; dit(); }), q], acts: [oui, btn("Found", "info", () => fait_(0)), btn("Cancel", "", close)] });
+  const geste = (mot, dit) => { const s = el("small"), b = btn("", "prov", () => prend(mot)); b.append(el("b", {}, dit), s); return { b, mot, s }; };
+  const trois = [geste("bought", "Bought"), geste("crafted", "Crafted"), geste("found", "Found")], q = el("p", { cls: "note" });
+  const dit = () => {
+    for (const { b, mot, s } of trois) { const c = prix[mot](); s.textContent = mot === "found" ? "free" : c == null ? "no price" : direPrix(c); b.disabled = c == null || !peut(c); }
+    q.textContent = p == null ? "No known price: the DM sets it. Found keeps the purse as it is." : !peut(prix.crafted() ?? prix.bought()) ? "Not enough coin in the purse." : !fabrique ? "It cannot be crafted." : "Crafted costs half the price, in raw materials.";
+  };
+  dit(); card({ title: nom, sub: `How did you get it?${ou ? ` It goes to ${ou}.` : ""}`, body: [lot > 1 && el("p", {}, `They come ${lot} at a time.`), combien(1, 999, (k) => { n = k; dit(); }), q].filter(Boolean), acts: [...trois.map((t) => t.b), btn("Cancel", "", close)] });
 }
