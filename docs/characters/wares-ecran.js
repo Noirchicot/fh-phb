@@ -74,7 +74,7 @@ export function feuilleDesCotesWares() {
   r.push(`.wares .roue-cale{flex:0 0 auto;align-self:stretch;` +
          `inline-size:${px(coteDeLaCale(ROUE))}}`);
   const ch = ORGANES.find((x) => x.nom === "SEARCH").cible, rq = ORGANES.find((x) => x.nom === "ROUE CATEGORIES");
-  r.push(`.wares .roue-cale:has(> .wares-chercher){display:grid;align-items:center;grid-template-columns:${px(ch.x - rq.x)} ${px(ch.l)} 1fr}`);
+  r.push(`.wares .roue-cale:has(> .wares-chercher){display:grid;align-items:center;grid-template-rows:100%;grid-template-columns:${px(ch.x - rq.x)} ${px(ch.l)} 1fr}`);
   r.push(`.wares-chercher{grid-column:2;inline-size:${px(ch.l)};block-size:${px(ch.h)}}`);
   r.push(`.wares-piste{display:flex;gap:${px(JOUR)};position:relative;` +
          `overflow-x:hidden;overflow-y:hidden;scroll-snap-type:none;touch-action:pan-y}`);
@@ -167,10 +167,22 @@ function tuner(clef, sens, roue, nb) {
   } });
   return b;
 }
+function loupeDeRecherche() {
+  const SVG = "http://www.w3.org/2000/svg", s = document.createElementNS(SVG, "svg");
+  s.setAttribute("viewBox", "0 0 18 18");
+  s.setAttribute("aria-hidden", "true");
+  for (const [forme, traits] of [["circle", { cx: 7.5, cy: 7.5, r: 5 }], ["line", { x1: 11.2, y1: 11.2, x2: 15.5, y2: 15.5 }]]) {
+    const n = document.createElementNS(SVG, forme);
+    for (const [k, v] of Object.entries(traits)) n.setAttribute(k, String(v));
+    s.append(n);
+  }
+  return s;
+}
 function porteDeLaRecherche(o) {
   if (!o.surRecherche) return null;
   const plan = ORGANES.find((x) => x.nom === "SEARCH");
-  const b = bouton("wares-porte wares-chercher", plan.mot, "Search Wares", () => o.surRecherche());
+  const b = bouton("wares-chercher", "", "Search Wares", () => o.surRecherche());
+  b.append(loupeDeRecherche());
   b.dataset.porte = "recherche";
   b.dataset.organe = CLEF_DE[plan.nom];
   b.dataset.loin = (o.categorie | 0) > 0 ? "oui" : "non";
