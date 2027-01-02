@@ -1,12 +1,11 @@
 /* Repris de fhpc/ui/builder/wares-disposition.mjs par outils/equipement.mjs, sans ses commentaires. Ne pas retoucher ici. */
-import { ORGANES as ORGANES_DU_SAC, aQuatre, etatsDuPied } from "./sac-disposition.js";
-export { aQuatre, etatsDuPied };
+import { ORGANES as ORGANES_DU_SAC, aQuatre, etatsDuPied, COLONNES, RANGEES, JETON, MARGE_GRILLE } from "./sac-disposition.js";
+export { aQuatre, etatsDuPied, JETON };
 export const DALLE = { l: 375, h: 495 };
 export const REMBOURRAGE = 4;
-export const REMBOURRAGE_PIED_BAS = 3;
+export const REMBOURRAGE_PIED_BAS = 7;
 export const ECART = 8;
 export const TOUCH = 44;
-export const JETON = { l: 87, h: 48 };
 export const BLEED = 8;
 export const DALLES = Object.freeze([
   { nom: "TAMBOUR", y: 0,   h: 92,  mot: "les deux étages de la roue" },
@@ -21,14 +20,18 @@ export const ROUE = {
 };
 export const ECART_ETAGES = 4;
 export const PAR_PAGE = 12;
-export const COLONNES_GRILLE = 3;
-export const RANGEES_GRILLE = 4;
-export const REMBOURRAGE_GRILLE = 6;
+export const COLONNES_GRILLE = COLONNES.length;
+export const RANGEES_GRILLE = RANGEES.length;
+const auCentieme = (v) => Math.round(v * 100) / 100;
+export const ECART_COLONNES = auCentieme(COLONNES[1] - COLONNES[0] - JETON.l);
+export const ECART_RANGEES = auCentieme(RANGEES[1] - RANGEES[0] - JETON.h);
+export const PIED_DE_GRILLE = auCentieme(DALLES[1].y + DALLES[1].h - RANGEES[RANGEES.length - 1] - JETON.h);
 export const RENDU_GRILLE = Object.freeze({
-  jetons: { l: 277, h: 216 },
-  gouttiere: 49,
-  colonnes: [49, 144, 239],
-  rangees: [106, 162, 218, 274],
+  jetons: { l: auCentieme(COLONNES_GRILLE * JETON.l + (COLONNES_GRILLE - 1) * ECART_COLONNES),
+            h: auCentieme(RANGEES_GRILLE * JETON.h + (RANGEES_GRILLE - 1) * ECART_RANGEES) },
+  gouttiere: MARGE_GRILLE,
+  colonnes: COLONNES,
+  rangees: RANGEES,
 });
 export const JOUR = Math.round(DALLE.l * (ECART / ROUE.tuile) * 100) / 100;
 const DU_SAC = Object.freeze(Object.fromEntries(ORGANES_DU_SAC.map((o) => [o.nom, o])));
@@ -37,6 +40,10 @@ function dePack(nom) {
   if (!o) throw new Error(`wares-disposition : « ${nom} » n'est pas au plan du sac`);
   const { dans, ...reste } = o;
   return { ...reste, dalle: "PIED" };
+}
+function enTete(nom, chezPack, sorte, reste) {
+  const o = dePack(chezPack);
+  return { ...o, ...reste, nom, sorte, dalle: "GRILLE" };
 }
 export const RANGEE = { l: 367, h: TOUCH, borne: TOUCH, porte: { l: 77, h: TOUCH }, carre: { l: 40, h: 40 }, rond: 22 };
 export const PORTES = Object.freeze(["gear", "backpack", "wares", "send"]);
@@ -55,10 +62,10 @@ export const ORGANES = [
   { nom: "TUNER SOUS-CAT G",    sorte: "tuner", dalle: "TAMBOUR", dans: "ROUE SOUS-CATEGORIES", x: 4,   y: 62, l: 10, h: 20, cible: { x: 0, y: 46, l: 44, h: 44 } },
   { nom: "TUNER SOUS-CAT D",    sorte: "tuner", dalle: "TAMBOUR", dans: "ROUE SOUS-CATEGORIES", x: 361, y: 62, l: 10, h: 20, cible: { x: 331, y: 46, l: 44, h: 44 } },
   { nom: "PISTE",               sorte: "piste",      dalle: "GRILLE",  x: RENDU_GRILLE.gouttiere, y: RENDU_GRILLE.rangees[0], l: RENDU_GRILLE.jetons.l, h: RENDU_GRILLE.jetons.h },
-  { nom: "CHEVRON G",           sorte: "chevron",    dalle: "GRILLE",  x: 14,     y: 194, l: 21,  h: 40, cible: { x: 2, y: 192, l: 44, h: 44 }, mot: "page précédente" },
-  { nom: "CHEVRON D",           sorte: "chevron",    dalle: "GRILLE",  x: 340,    y: 194, l: 21,  h: 40, cible: { x: 329, y: 192, l: 44, h: 44 }, mot: "page suivante" },
-  { nom: "COMPTE OBJETS",       sorte: "voyant",     dalle: "GRILLE",  x: 4,      y: 238, l: 41,  h: 14, mot: "33", cran: "T1/600" },
-  { nom: "COMPTE PAGES",        sorte: "voyant",     dalle: "GRILLE",  x: 330,    y: 238, l: 41,  h: 14, mot: "1/3", cran: "T1/600" },
+  enTete("CHEVRON G", "SAC PRECEDENT", "chevron", { mot: "page précédente" }),
+  enTete("CHEVRON D", "SAC SUIVANT", "chevron", { mot: "page suivante" }),
+  enTete("TITRE", "ENTETE NOM", "voyant", { mot: "Adventuring Gear" }),
+  { nom: "COMPTE",              sorte: "voyant",     dalle: "GRILLE",  x: 48,     y: 132, l: 279, h: 22, mot: "33 items, page 1 of 3", cran: "T2/400" },
   carre("LUNE"),
   dePack("PARTY TALLY"),
   dePack("TALLY"),
@@ -79,10 +86,10 @@ export const ORGANES = [
   carre("BACKPACK"),
   carre("WARES"),
   { ...dePack("RANGEE"), sorte: "rangee" },
-  { nom: "?",                   sorte: "rond",       dalle: "PIED",    x: 345,    y: 459, l: 22,  h: 22, cible: { x: 331, y: 448, l: 44, h: 44 }, mot: "?", coquille: true },
+  { nom: "?",                   sorte: "rond",       dalle: "PIED",    x: 345,    y: 455, l: 22,  h: 22, cible: { x: 331, y: 444, l: 44, h: 44 }, mot: "?", coquille: true },
 ];
 const PX = { l: 649, h: 600 };
-const FOND_H = 228;
+const FOND_H = DALLES[1].h;
 export const FOND = {
   image: "wares-fond.webp",
   px: PX,
@@ -90,7 +97,7 @@ export const FOND = {
   h: FOND_H,
   l: FOND_H * (PX.l / PX.h),
   x: (DALLE.l - FOND_H * (PX.l / PX.h)) / 2,
-  y: DALLES[1].y + REMBOURRAGE_GRILLE - (FOND_H - RENDU_GRILLE.jetons.h) / 2,
+  y: DALLES[1].y,
 };
 export const CLEF_DE = Object.freeze({
   "ROUE CATEGORIES": "roue-categories",
@@ -103,8 +110,8 @@ export const CLEF_DE = Object.freeze({
   "TUNER SOUS-CAT D": "tuner-sous-categories-d",
   "CHEVRON G": "page-precedente",
   "CHEVRON D": "page-suivante",
-  "COMPTE OBJETS": "compte-objets",
-  "COMPTE PAGES": "compte-pages",
+  "TITRE": "titre",
+  "COMPTE": "compte",
   "LUNE": "lune",
   "PARTY TALLY": "party-tally",
   "TALLY": "tally",
@@ -143,6 +150,7 @@ export function sommeVerticale() {
   const dalles = DALLES.reduce((n, d) => n + d.h, 0);
   return dalles + BLEED * (DALLES.length - 1);
 }
+export const EN_TETE = auCentieme(RANGEES[0] - DALLES[1].y);
 export function hauteurGrille(rangees = RANGEES_GRILLE) {
-  return REMBOURRAGE_GRILLE * 2 + rangees * JETON.h + (rangees - 1) * ECART;
+  return auCentieme(EN_TETE + rangees * JETON.h + (rangees - 1) * ECART_RANGEES + PIED_DE_GRILLE);
 }

@@ -4,6 +4,7 @@ import { ORGANES } from "./gear-disposition.js";
 import { corpsDuJeton, motDuJeton } from "./jeton-objet.js";
 import { portesCarrees, carreAMenu } from "./porte-carree.js";
 import { destinationDEnvoi } from "./collecteur-envoi.js";
+import { ajusterLesNoms } from "./nom-entier.js";
 import { armerJeton, armerImmobile, fantome, montantDeLaBourse, MAINTIEN_EQUIPEMENT_MS } from "./appuis.js";
 import { el, open, card, close, btn, avis } from "./ui.js";
 import { F, S, habille } from "./etat.js";
@@ -57,7 +58,7 @@ function aide(page = "gear") {
   card({ title: PAGES[page], sub: "How it works", body: [
     page === "wares" && el("p", {}, el("b", {}, "The shop."), " The two wheels choose a shelf: click an arrow or a neighbouring tile, roll the mouse wheel on an arrow, or slide a finger. To buy, put an item on “Drop here”, choose where it goes and press Send: nothing is paid before you confirm."),
     page === "backpack" && el("p", {}, el("b", {}, "The pack."), " The wheel at the top goes from one bag to the next. Sort tidies the bag you are looking at."),
-    page === "backpack" && el("p", {}, el("b", {}, "Bags."), " “edit sections” adds, renames, moves and deletes your bags. Backpack - drop receives all you send to the pack, and Party - drop all you send to the group; these two keep their name and always stay. Each bag holds twelve items: when a drop is full, the next item goes to another bag of the same kind, or to a new one. A Backpack Storage is carried: it counts in Encumbrance. An External Storage is kept away, on a horse or in a chest: it never weighs on you. A Party Storage belongs to the whole group, and so do its name and what is in it. Only an empty bag can be deleted. To move an item into one, put it on “Drop here”, turn the wheel, then pick it up again and place it."),
+    page === "backpack" && el("p", {}, el("b", {}, "Bags."), " “edit sections” adds, renames, moves and deletes your bags. Backpack - drop receives all you send to the pack, and Party - drop all you send to the group; these two keep their name and always stay. Each bag holds twelve items: when a drop is full, the next item goes to another bag of the same kind, or to a new one. A Backpack Storage is carried: it counts in Encumbrance. An External Storage is kept away, on a horse or in a chest: it never weighs on you. A Party Storage belongs to the whole group, and so do its name and what is in it. Its name, its weight and who carries it are written above its items; for an External or a Party Storage, tap “Carried by” to choose. Only an empty bag can be deleted. To move an item into one, put it on “Drop here”, turn the wheel, then pick it up again and place it."),
     page !== "gear" && el("p", {}, el("b", {}, "Encumbrance."), " Tap it for the detail, and to choose who carries the party storage: the whole group, or one of you."),
     el("p", {}, el("b", {}, "Mouse."), " Click an item to pick it up: the free places turn blue, click one to put it there. Right-click opens its card."),
     el("p", {}, el("b", {}, "Finger."), " Hold an item to pick it up, then tap a blue place. A tap opens its card."),
@@ -147,7 +148,7 @@ function dessine(cote, page) {
   root.dataset.vue = page; root.setAttribute("aria-label", PAGES[page]); if (double) root.dataset.demiEcran = cote; else delete root.dataset.demiEcran;
   if (page === "gear") return corps(root, cote);
   if (!pret) return root.replaceChildren(el("p", { cls: "attend", role: "status" }, "Opening the shop…"));
-  const { noeud, poser } = (page === "wares" ? ecranWares : ecranPack)((p) => va(cote, p), { lune: lune(cote), luneRonde: lune(cote, true), acheterIci: double ? acheterIci : null, double }); root.replaceChildren(noeud, boutonAide(page)); poser();
+  const { noeud, poser } = (page === "wares" ? ecranWares : ecranPack)((p) => va(cote, p), { lune: lune(cote), luneRonde: lune(cote, true), acheterIci: double ? acheterIci : null, double }); root.replaceChildren(noeud, boutonAide(page)); poser(); ajusterLesNoms(root);
 }
 function corps(root, cote) {
   const b = (cls, organe, label, on, ...k) => { const x = el("button", { cls, "aria-label": label, on }, ...k); x.dataset.organe = organe; return x; };
@@ -161,6 +162,7 @@ function corps(root, cote) {
   const carres = portesCarrees({ courant: "gear", surPorte: (p) => va(cote, p), avant: double }); carres.dataset.organe = "portes";
   root.replaceChildren(...[dalle("corps"), dalle("pied"), el("div", { cls: "gear-pantin", "aria-hidden": "true" }), ...ORGANES.filter((o) => CLEF[o.nom]).map(place), collecteur(),
     b("gear-bouton", "purse", `Purse, ${total()} gp`, () => { G.bourse = "gear"; paintGear(); }), montantDeLaBourse(), destinationDEnvoi({ destinations: DEST(), destination: G.dest, surDestination: (v) => { G.dest = v; }, organe: "send-to" }), send, party, carres, liste, comp, done, boutonAide("gear"), G.bourse === "gear" && popupBourse(G)].filter(Boolean));
+  ajusterLesNoms(root);
 }
 /** Les deux moitiés, vides : la page les pose, puis `paintGear` les remplit (un sac ouvert à sa troisième page a besoin d'être là).
     @param {{grand:boolean, surVoisine:(page:string|null) => void}} o ce que la fiche prête ; `grand` : la fenêtre a la place de deux écrans */

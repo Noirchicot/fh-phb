@@ -4,14 +4,16 @@
 import { el, card, close, btn } from "./ui.js";
 import { construireLeSac, poserLesDalles, CASES_DU_SAC, COLS_GRILLE } from "./sac-ecran.js"; // douze cases, comme CASES dans coffre.js
 import { fait } from "./calcul.js";
-import { G, article, commun, lireCommun, reprendre, aUnCommun, atelier, encombrement, capacite, pesee, lb, sePorte, ranger, poserSur, portesDuCorps, DEPOT, PARTY, pocheDe, surLui, laisses, partDuCommun, auGroupeEst, sacDuGroupe, nomDuSac, nomsDuGroupe, changerLesSacs, changerDeSac, sacPlein, nomNeuf, pocheNeuve } from "./coffre.js";
+import { G, article, commun, lireCommun, reprendre, aUnCommun, atelier, encombrement, capacite, pesee, lb, sePorte, porteur, confierLeCommun, ranger, poserSur, portesDuCorps, DEPOT, PARTY, pocheDe, surLui, laisses, partDuCommun, auGroupeEst, sacDuGroupe, nomDuSac, nomsDuGroupe, changerLesSacs, changerDeSac, sacPlein, nomNeuf, pocheNeuve } from "./coffre.js";
 import { ctx, change, lireObjet, carte, met, boire, motBoire, vendre, donner, donnerNeuf, livrer, motPasser, passer } from "./objet.js";
 import { tally } from "./wares.js";
 import { ouEstLeCommun, rendreLePoidsTouchable } from "./poids.js";
+import { F } from "./etat.js";
+import { sure } from "./portrait.js";
 
 /** dalle : l'écran du sac qu'on regarde ; col : ce que tient le collecteur, un objet du sac ou la clef d'un objet du groupe ;
-    edition : « edit sections » est ouvert ; renommage : le nom de la sacoche sous la loupe s'écrit */
-const P = { dalle: 0, vue: null, col: null, dest: "gear", edition: false, renommage: false };
+    edition : « edit sections » est ouvert ; renommage : le nom de la sacoche sous la loupe s'écrit ; porteur : la sacoche dont on choisit le porteur */
+const P = { dalle: 0, vue: null, col: null, dest: "gear", edition: false, renommage: false, porteur: null };
 const siens = () => G.sacs.backpack, duGroupe = (c) => typeof c === "string" && c[0] === "p", objet = (c) => (duGroupe(c) ? commun.items.find((i) => "p" + i.id === c) : siens()[Number(c?.slice(1))]);
 /** La clef de ce que tient le collecteur, ou null : l'objet a pu partir, ou changer de rang. */
 const tenue = () => { if (!P.col || duGroupe(P.col)) return P.col; const i = siens().indexOf(P.col); return i < 0 ? null : "b" + i; };
@@ -85,6 +87,34 @@ function deplacer_(sens) {
   const a = G.poches.indexOf(p), b = G.poches.indexOf(autre); G.poches[a] = autre; G.poches[b] = p; montre(p); change();
 }
 
+/* ── qui porte ce sac ── Eric, 01/01 : « Les party bags auront leur propre poids et qui le porte ; Idem pour les External Storage ». Le
+   popup est celui du builder. Un rangement loin de lui garde un nom, pour mémoire : son poids ne va sur personne. Le sac du groupe se
+   partage ou se confie au serveur, et tous voient le même choix ; le serveur n'en tient qu'un pour tous les sacs communs. */
+const moi = () => porteur()?.nom || F.nom, aSoi = () => (porteur() ? null : sure(F.portrait?.face));
+const pesant = (p, part = partDuCommun()) => (auGroupeEst(p) ? (commun.lu ? lb(pesee((part ? toutDuSac : duSacCommun)(p.id).map((i) => ({ nom: i.name, qte: i.qty || 1 })))) : "") : lb(pesee(dans(p.id))));
+function motDuPorteur(p, part) {
+  if (p.dehors) return { mot: p.porteur ? `Carried by ${p.porteur}` : "Left behind", choix: true };
+  if (!auGroupeEst(p)) return { mot: "On you", choix: false };
+  return !part ? { mot: "Shared by the party", choix: false } : { mot: part.porteur ? `Carried by ${part.porteur}` : `Shared by ${part.nombre}`, choix: part.nombre > 1 };
+}
+async function confieAuGroupe(v) {
+  if (enRoute) return; enRoute = true; let faute; try { faute = await confierLeCommun(v); } finally { enRoute = false; }
+  repeins(); if (faute) card({ title: "Party storage", sub: "Nothing changed", body: [el("p", {}, faute)], acts: [btn("OK", "ok", close)] });
+}
+function choixDuPorteur() {
+  const p = P.porteur && G.poches.find((x) => x.id === P.porteur), part = partDuCommun(); if (!p || !motDuPorteur(p, part).choix || p.id !== P.vue?.id) { P.porteur = null; return null; }
+  const fini = () => { P.porteur = null; }, surFermer = () => { fini(); repeins(); };
+  if (auGroupeEst(p)) return { titre: "Who carries the party storage?", note: `${commun.sacs?.length ? `All party storages are carried together, ${lb(part.poids)} in all. ` : ""}The whole group sees the same choice.`, autre: null, surFermer,
+    gens: [{ valeur: "", nom: "Everyone", sous: `${lb(part.poids / part.nombre)} each`, sansPortrait: true, choisi: !part.porteur }, ...commun.groupe.map((n) => ({ valeur: n, nom: n, image: n === part.moi ? aSoi() : null, sous: n === part.moi ? "you" : "", choisi: part.porteur === n }))],
+    surChoix: (v) => { fini(); if ((v || null) === part.porteur) return repeins(); confieAuGroupe(v || null); } };
+  /* lui d'abord, puis ses sidekicks et les autres du groupe, chacun une fois */
+  const noms = [...new Set([moi(), ...(porteur() ? [F.nom] : []), ...(ctx.sidekicks?.() || []).map((s) => s.nom), ...(aUnCommun() && commun.groupe ? commun.groupe.filter((n) => n !== part?.moi) : [])].filter(Boolean))];
+  return { titre: `Who carries ${p.nom}?`, note: `An external storage keeps its own weight, ${pesant(p)}. It is never added to the one who carries it.`, surFermer,
+    gens: [...noms.map((n, i) => ({ valeur: n, nom: n, image: i ? null : aSoi(), choisi: p.porteur === n })), { valeur: "", nom: "Nobody", sous: "left behind", sansPortrait: true, choisi: !p.porteur }],
+    autre: { valeur: p.porteur && !noms.includes(p.porteur) ? p.porteur : "", sous: "weight not counted" },
+    surChoix: (v) => { fini(); if (v) p.porteur = v; else delete p.porteur; change(); } };
+}
+
 /* ── « edit sections » ── l'établi des sacoches est celui du builder, repris tel quel. Sans campagne, ou si le serveur n'en
    tient qu'un, il n'y a pas de sac commun à ajouter. */
 const habiller = (noeud) => { if (!aUnCommun() || !commun.sacs) { noeud.querySelector('.sac-notice [data-organe="ajout-party"]')?.remove(); noeud.dataset.ajouts = "2"; } };
@@ -147,15 +177,15 @@ const ORDRE = (o) => { const x = fait(o); return x.arme ? 0 : x.armure || x.bouc
 const trier = () => { const l = siens().splice(0); l.forEach((o) => ranger(o)); siens().sort((a, b) => ORDRE(a) - ORDRE(b) || a.nom.localeCompare(b.nom)); P.col = null; repeins(); };
 
 /** Ouvrir le sac relit celui du groupe : un autre joueur a pu y passer. */
-export const ouvrirPack = () => { P.col = null; P.edition = P.renommage = false; if (aUnCommun()) relire(); };
+export const ouvrirPack = () => { P.col = null; P.edition = P.renommage = false; P.porteur = null; if (aUnCommun()) relire(); };
 export function ecranPack(porte, { lune, double }) {
   const E = ecrans(), rangDe = new Map(siens().map((o, i) => [o, i])), retenu = tenue(), tenu = retenu && objet(retenu);
   const jeton = (o) => ({ index: "b" + rangDe.get(o), nom: o.nom, qte: o.qte, locked: o.locked, attuned: o.attuned }), duSac = (o) => ({ index: "p" + o.id, nom: o.name, qte: o.qty || 1, locked: atelier(o) });
   const dalles = E.map((e, k) => { const l = (e.party ? duSacCommun(e.poche.id) : dans(e.poche.id)).slice(e.page * CASES_DU_SAC, (e.page + 1) * CASES_DU_SAC).map(e.party ? duSac : jeton); return { section: k, objets: Array.from({ length: CASES_DU_SAC }, (_, i) => l[i] || null) }; });
   /* les deux drops ne s'effacent ni ne se renomment ; une sacoche loin de lui se dit « dehors », comme dans le builder */
-  /* ce qui n'est pas sur lui dit son poids sur sa tuile, tous écrans compris ; le sac commun, une fois lu */
-  const part = partDuCommun(), poidsLa = (e) => (e.party ? (commun.lu ? lb(pesee((part ? toutDuSac : duSacCommun)(e.poche.id).map((i) => ({ nom: i.name, qte: i.qty || 1 })))) : "") : lb(pesee(dans(e.poche.id))));
-  const sections = E.map((e) => ({ nom: nomDe(e.poche) + (e.page ? ` (${e.page + 1})` : ""), ...(e.party ? { party: true, poids: poidsLa(e), ...(e.poche.id === PARTY ? { fige: true, renommable: false } : e.page ? { renommable: false, mot: "Shared by the whole party." } : {}) } : e.poche.id === DEPOT ? { depot: true, fige: true, renommable: false } : { ...(e.poche.dehors ? { dehors: true, poids: poidsLa(e) } : { depot: true }), ...(e.page ? { renommable: false, mot: e.poche.dehors ? "Kept away, on a horse or in a chest. It never weighs on you." : "Carried on you. It counts in Encumbrance." } : {}) }) })); // une sacoche se renomme sur son premier écran
+  /* la tuile ne dit que le nom ; le poids et le porteur sont dans l'en-tête du sac ouvert (Eric, 01/01) */
+  const part = partDuCommun();
+  const sections = E.map((e) => ({ nom: nomDe(e.poche) + (e.page ? ` (${e.page + 1})` : ""), poids: pesant(e.poche, part), porteur: motDuPorteur(e.poche, part), ...(e.party ? { party: true, ...(e.poche.id === PARTY ? { fige: true, renommable: false } : e.page ? { renommable: false, mot: "Shared by the whole party." } : {}) } : e.poche.id === DEPOT ? { depot: true, fige: true, renommable: false } : { ...(e.poche.dehors ? { dehors: true } : { depot: true }), ...(e.page ? { renommable: false, mot: e.poche.dehors ? "Kept away, on a horse or in a chest. It never weighs on you." : "Carried on you. It counts in Encumbrance." } : {}) }) })); // une sacoche se renomme sur son premier écran
   /* la vue suit sa sacoche, pas son rang sur la roue : un écran qui naît ou s'en va avant elle ne la déplace pas */
   const memes = P.vue ? E.filter((e) => e.poche.id === P.vue.id) : []; if (memes.length) P.dalle = E.indexOf(memes[Math.min(P.vue.page, memes.length - 1)]);
   P.dalle = Math.max(0, Math.min(P.dalle, dalles.length - 1)); P.vue = { id: E[P.dalle].poche.id, page: E[P.dalle].page };
@@ -165,6 +195,7 @@ export function ecranPack(porte, { lune, double }) {
   if (!dest.some((d) => d.valeur === P.dest)) P.dest = dest[0].valeur;
   const porte_ = pesee(portesDuCorps()), poids = encombrement(), max = capacite(), loin = laisses(), compte = (l) => { const n = l.reduce((t, o) => t + o.qte, 0); return `${n} ${n === 1 ? "item" : "items"}`; };
   const { noeud } = construireLeSac({ sections, section: P.dalle, dalle: P.dalle, dalles, retenu: tenu && retenu, compteurs: { tally: G.tally.length }, destinations: dest, destination: P.dest, bourseOuverte: G.bourse === "backpack", lune, recoitVoisin: double, surDepotVoisin: double && porterSur,
+    porteurs: P.edition ? null : choixDuPorteur(), surPorteur: (k) => { P.porteur = E[k]?.poche.id || null; repeins(); if (P.porteur && aUnCommun()) { const vu = JSON.stringify(partDuCommun()); lireCommun().then(() => { if (JSON.stringify(partDuCommun()) !== vu) repeins(); }); } },
     edition: P.edition, renommage: P.renommage, surSections: () => { P.edition = !P.edition; P.renommage = false; repeins(); }, surEditer: () => { P.renommage = !P.renommage; repeins(); }, surAjouter: ajouter, surRenommer: renommer, surSupprimer: supprimer, surDeplacerSection: deplacer_,
     /* la troisième colonne : sa part du sac commun, qui compte dans le total ; sinon ce qu'il a laissé loin de lui */
     poids: { encombrement: `Encumbrance : ${lb(poids)}${poids > max ? `, over the ${max} you can carry` : ` of ${max}`}`, gear: { poids: `Gear ${lb(porte_)}`, compte: `${portesDuCorps().length} items` }, backpack: { poids: `Backpack ${lb(pesee(surLui()))}`, compte: compte(surLui()) },
@@ -173,7 +204,5 @@ export function ecranPack(porte, { lune, double }) {
     surPorte: (p) => (p === "send" ? envoyer() : p === "purse" ? (G.bourse = "backpack", repeins()) : p === "tally" ? tally() : porte(p)) });
   if (P.edition) habiller(noeud);
   rendreLePoidsTouchable(noeud.querySelector('[data-organe="poids-total"]'));
-  /* le builder écrit « not on character » : ici, on sait sur qui le sac commun pèse */
-  if (part) for (const t of noeud.querySelectorAll('.sac-cran[data-lieu="party"]')) { const ou = t.querySelector(".sac-cran-hors"); if (!ou) continue; t.setAttribute("aria-label", t.getAttribute("aria-label").replace(ou.textContent, ouEstLeCommun(part))); ou.textContent = ouEstLeCommun(part); }
   return { noeud, poser: poserLesDalles };
 }

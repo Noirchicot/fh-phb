@@ -66,7 +66,7 @@ export function confier(o, vers, sidekicks) {
    « Backpack - drop », là où arrive tout ce qu'on lui envoie, et « party » le premier sac commun, « Party - drop » : ces deux-là
    ne se renomment ni ne s'effacent (Eric, 01/01). Les autres sont au joueur, { id, nom, dehors, n } ; n : son nom est d'après le
    01/01 au soir, on n'y touche plus ; dehors : un rangement loin de lui (un cheval,
-   un coffre), qui ne pèse pas. « g… » : un sac commun que le groupe a ajouté ; son nom est au serveur, ici n'est que sa place
+   un coffre), qui ne pèse pas ; porteur : qui le porte, un nom, pour mémoire. « g… » : un sac commun que le groupe a ajouté ; son nom est au serveur, ici n'est que sa place
    sur la roue. Un objet dit sa sacoche par `sac` ; sans lui, il est dans le drop. ── */
 export const DEPOT = "depot", PARTY = "party";
 export const auGroupeEst = (p) => p.id === PARTY || p.id[0] === "g";
@@ -94,7 +94,7 @@ function deborder(l, poches) {
 }
 function pochesSaines(l) {
   const vus = new Set(), p = (Array.isArray(l) ? l : []).filter((x) => x && typeof x.id === "string" && !vus.has(x.id) && vus.add(x.id))
-    .map((x) => (x.id === DEPOT || auGroupeEst(x) ? { id: x.id } : { id: x.id, nom: String(x.nom ?? "").slice(0, 22), n: x.n ? 1 : 0, ...(x.dehors ? { dehors: true } : {}) }));
+    .map((x) => (x.id === DEPOT || auGroupeEst(x) ? { id: x.id } : { id: x.id, nom: String(x.nom ?? "").slice(0, 22), n: x.n ? 1 : 0, ...(x.dehors ? { dehors: true, ...(typeof x.porteur === "string" && x.porteur.trim() ? { porteur: x.porteur.trim().slice(0, 60) } : {}) } : {}) }));
   for (const x of p.filter((x) => x.n === 0).sort((a, b) => rangDeId(a) - rangDeId(b))) { const g = x.dehors ? "dehors" : "depot"; if (AVANT[g].test(x.nom.trim())) x.nom = nomNeuf(g, p.map((y) => y.nom)); x.n = 1; }
   if (!vus.has(DEPOT)) p.unshift({ id: DEPOT }); if (!vus.has(PARTY)) p.push({ id: PARTY });
   return p;

@@ -1,6 +1,6 @@
 /* Repris de fhpc/ui/builder/wares-ecran.mjs par outils/equipement.mjs, sans ses commentaires. Ne pas retoucher ici. */
 import {
-  DALLE, DALLES, REMBOURRAGE, REMBOURRAGE_GRILLE, ECART, ECART_ETAGES, TOUCH, JETON, ROUE,
+  DALLE, DALLES, REMBOURRAGE, EN_TETE, PIED_DE_GRILLE, ECART_COLONNES, ECART_RANGEES, ECART, ECART_ETAGES, TOUCH, JETON, ROUE,
   RENDU_GRILLE, RANGEE, PAR_PAGE, COLONNES_GRILLE, RANGEES_GRILLE, FOND, CLEF_DE,
   ORGANES, JOUR, pistesDuPied, aQuatre,
 } from "./wares-disposition.js";
@@ -13,6 +13,7 @@ import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.js";
 import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./appuis.js";
 import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./appuis.js";
 import { versionQuery } from "./appuis.js";
+import { feuilleDuNom } from "./nom-entier.js";
 import { armerEngrenage } from "./engrenage.js";
 const px = (n) => `${Math.round(n * 1000) / 1000}px`;
 const CRENEAU_COLLECTEUR = "wares:collecteur";
@@ -71,16 +72,21 @@ export function feuilleDesCotesWares() {
          `inline-size:${px(coteDeLaCale(ROUE))}}`);
   r.push(`.wares-piste{display:flex;gap:${px(JOUR)};position:relative;` +
          `overflow-x:hidden;overflow-y:hidden;scroll-snap-type:none;touch-action:pan-y}`);
+  const chevron = ORGANES.find((o) => o.nom === "CHEVRON G"), titre = ORGANES.find((o) => o.nom === "TITRE"), compte = ORGANES.find((o) => o.nom === "COMPTE");
   r.push(`.wares-grille{flex:0 0 auto;inline-size:100%;block-size:100%;` +
-         `display:grid;grid-template-columns:1fr ${px(RENDU_GRILLE.jetons.l)} 1fr;` +
-         `padding-block:${px(REMBOURRAGE_GRILLE)}}`);
+         `display:grid;grid-template-columns:${px(chevron.cible.l)} 1fr ${px(chevron.cible.l)};` +
+         `grid-template-rows:${px(EN_TETE)} 1fr;padding-inline:${px(REMBOURRAGE)};padding-block:0 ${px(PIED_DE_GRILLE)}}`);
+  r.push(`.wares-grille > .wares-chevron{grid-row:1;align-self:start;margin-block-start:${px(chevron.cible.y - DALLES[1].y)}}`);
+  r.push(`.wares-grille > .wares-chevron[data-sens="gauche"]{grid-column:1}.wares-grille > .wares-chevron[data-sens="droite"]{grid-column:3}`);
+  r.push(`.wares-entete{grid-column:2;grid-row:1;display:grid;grid-template-rows:${px(titre.h)} ${px(compte.h)};` +
+         `row-gap:${px(compte.y - titre.y - titre.h)};padding-block-start:${px(titre.y - DALLES[1].y)};align-content:start}`);
   r.push(`.wares-cases{display:grid;grid-template-columns:repeat(${COLONNES_GRILLE},${px(JETON.l)});` +
-         `grid-template-rows:repeat(${RANGEES_GRILLE},${px(JETON.h)});gap:${px(ECART)}}`);
+         `grid-template-rows:repeat(${RANGEES_GRILLE},${px(JETON.h)});gap:${px(ECART_RANGEES)} ${px(ECART_COLONNES)}}`);
   const url = `url("./img/${FOND.image}${versionQuery(import.meta.url)}")`;
-  r.push(`.wares-fond{grid-column:2;grid-row:1;place-self:center;` +
+  r.push(`.wares-fond{grid-column:1/-1;grid-row:1/-1;place-self:start center;` +
          `width:${px(FOND.l)};height:${px(FOND.h)};` +
          `mask-image:${url};-webkit-mask-image:${url}}`);
-  r.push(`.wares-cases{grid-column:2;grid-row:1}`);
+  r.push(`.wares-cases{grid-column:1/-1;grid-row:2;justify-self:center}`);
   {
     const { organes, colonnes, rangees } = pistesDuPied();
     const pistes = (lignes) => lignes.slice(1).map((v, i) => px(v - lignes[i])).join(" ");
@@ -121,7 +127,7 @@ export function feuilleDesCotesWares() {
   };
   for (const nom of ["COLLECTEUR", "PURSE", "SEND VERS", "PARTY TALLY", "TALLY"]) {
     const o = ORGANES.find((x) => x.nom === nom);
-    if (o) boite(CLEF_DE[nom], nom === "SEND VERS" ? { ...o, ...o.cible } : o);
+    if (o) boite(CLEF_DE[nom], o);
   }
   r.push(`.wares-cran{inline-size:${px(ROUE.tuile)};block-size:${px(ROUE.hauteur)};` +
          `padding-inline:${px(ROUE.tuile * ROUE.margePct)}}`);
@@ -132,6 +138,7 @@ export function feuilleDesCotesWares() {
          `box-shadow:inset 0 0 0 calc(1px * ${ROUE.loupe}) var(--loupe-trait)}`);
   r.push(...reglesDeLaBourse(".wares", ORGANES.find((o) => CLEF_DE[o.nom] === "purse"), DALLE, 0));
   r.push(`.wares-jeton.glisse-fantome{inline-size:${px(JETON.l)};block-size:${px(JETON.h)}}`);
+  r.push(feuilleDuNom());
   return r.join("\n");
 }
 function tuner(clef, sens, roue, nb) {
@@ -214,22 +221,24 @@ function jeton(item, o) {
   });
   return b;
 }
-function gouttiere(sens, compte, actif, surPage) {
-  const g = el("div", "wares-gouttiere");
-  g.dataset.cote = sens;
-  if (actif) {
-    const mot = sens === "gauche" ? "‹" : "›";
-    const b = bouton("wares-chevron", mot, sens === "gauche" ? "Previous page" : "Next page",
-      () => surPage && surPage(sens === "gauche" ? -1 : 1));
-    b.dataset.organe = sens === "gauche" ? "page-precedente" : "page-suivante";
-    b.dataset.sens = sens;
-    armerEngrenage(b, { groupe: "wares-pages", avancer: (s) => { if (surPage) surPage(s); return Boolean(surPage); } });
-    g.append(b);
-  }
-  const v = el("span", "wares-compte", compte);
-  v.dataset.organe = sens === "gauche" ? "compte-objets" : "compte-pages";
-  g.append(v);
-  return g;
+function enTete(nom, objets, page, pages, surPage) {
+  const e = el("div", "wares-entete");
+  const t = el("p", "sac-entete");
+  t.dataset.organe = "titre";
+  t.append(el("span", "sac-entete-mot", nom));
+  const c = el("p", "sac-entete-mention", `${objets} item${objets === 1 ? "" : "s"}${pages > 1 ? `, page ${page + 1} of ${pages}` : ""}`);
+  c.dataset.organe = "compte";
+  e.append(t, c);
+  if (pages <= 1) return [e];
+  const chevron = (sens) => {
+    const gauche = sens < 0;
+    const b = bouton("wares-chevron", gauche ? "‹" : "›", gauche ? "Previous page" : "Next page", () => surPage && surPage(sens));
+    b.dataset.organe = gauche ? "page-precedente" : "page-suivante";
+    b.dataset.sens = gauche ? "gauche" : "droite";
+    armerEngrenage(b, { groupe: "wares-pages", avancer: (v) => { if (surPage) surPage(v); return Boolean(surPage); } });
+    return b;
+  };
+  return [chevron(-1), e, chevron(1)];
 }
 export function construireLesWares(o = {}) {
   const noeud = el("div", "wares");
@@ -277,11 +286,7 @@ export function construireLesWares(o = {}) {
     }
     const pagesDeK = Math.max(1, p.pages | 0 || 1);
     const pageDeK = k === courante ? (o.page | 0) : 0;
-    grille.append(
-      gouttiere("gauche", String(p.compte ?? (p.objets || []).length), pagesDeK > 1, k === courante ? o.surPage : null),
-      cases,
-      gouttiere("droite", `${pageDeK + 1}/${pagesDeK}`, pagesDeK > 1, k === courante ? o.surPage : null),
-    );
+    grille.append(...enTete(p.nom || ((o.sousCategories || [])[k] || {}).nom || "", p.compte ?? (p.objets || []).length, pageDeK, pagesDeK, k === courante ? o.surPage : null), cases);
     piste.append(grille);
   }
   pisteEnAttente = {
