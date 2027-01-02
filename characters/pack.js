@@ -89,24 +89,29 @@ function deplacer_(sens) {
 
 /* ── qui porte ce sac ── Eric, 01/01 : « Les party bags auront leur propre poids et qui le porte ; Idem pour les External Storage ». Le
    popup est celui du builder. Un rangement loin de lui garde un nom, pour mémoire : son poids ne va sur personne. Le sac du groupe se
-   partage ou se confie au serveur, et tous voient le même choix ; le serveur n'en tient qu'un pour tous les sacs communs. */
+   partage ou se confie au serveur, et tous voient le même choix ; chaque sac a le sien, sauf si le serveur, d'avant le 02/01, n'en tient qu'un pour tous. */
 const moi = () => porteur()?.nom || F.nom, aSoi = () => (porteur() ? null : sure(F.portrait?.face));
 const pesant = (p, part = partDuCommun()) => (auGroupeEst(p) ? (commun.lu ? lb(pesee((part ? toutDuSac : duSacCommun)(p.id).map((i) => ({ nom: i.name, qte: i.qty || 1 })))) : "") : lb(pesee(dans(p.id))));
 function motDuPorteur(p, part) {
   if (p.dehors) return { mot: p.porteur ? `Carried by ${p.porteur}` : "Left behind", choix: true };
   if (!auGroupeEst(p)) return { mot: "On you", choix: false };
-  return !part ? { mot: "Shared by the party", choix: false } : { mot: part.porteur ? `Carried by ${part.porteur}` : `Shared by ${part.nombre}`, choix: part.nombre > 1 };
+  const s = part?.sacs.find((x) => x.id === p.id), qui = s && (s.autre || s.porteur);
+  return !s ? { mot: "Shared by the party", choix: false } : { mot: qui ? `Carried by ${qui}` : part.nombre > 1 ? `Shared by ${part.nombre}` : "On you", choix: part.nombre > 1 || Boolean(commun.porteurs) };
 }
-async function confieAuGroupe(v) {
-  if (enRoute) return; enRoute = true; let faute; try { faute = await confierLeCommun(v); } finally { enRoute = false; }
+async function confieAuGroupe(v, sac) {
+  if (enRoute) return; enRoute = true; let faute; try { faute = await confierLeCommun(v, sac); } finally { enRoute = false; }
   repeins(); if (faute) card({ title: "Party storage", sub: "Nothing changed", body: [el("p", {}, faute)], acts: [btn("OK", "ok", close)] });
 }
 function choixDuPorteur() {
   const p = P.porteur && G.poches.find((x) => x.id === P.porteur), part = partDuCommun(); if (!p || !motDuPorteur(p, part).choix || p.id !== P.vue?.id) { P.porteur = null; return null; }
   const fini = () => { P.porteur = null; }, surFermer = () => { fini(); repeins(); };
-  if (auGroupeEst(p)) return { titre: "Who carries the party storage?", note: `${commun.sacs?.length ? `All party storages are carried together, ${lb(part.poids)} in all. ` : ""}The whole group sees the same choice.`, autre: null, surFermer,
-    gens: [{ valeur: "", nom: "Everyone", sous: `${lb(part.poids / part.nombre)} each`, sansPortrait: true, choisi: !part.porteur }, ...commun.groupe.map((n) => ({ valeur: n, nom: n, image: n === part.moi ? aSoi() : null, sous: n === part.moi ? "you" : "", choisi: part.porteur === n }))],
-    surChoix: (v) => { fini(); if ((v || null) === part.porteur) return repeins(); confieAuGroupe(v || null); } };
+  if (auGroupeEst(p)) {
+    const s = part.sacs.find((x) => x.id === p.id), chacun = Boolean(commun.porteurs), poids = chacun ? s.poids : part.poids;
+    return { titre: chacun ? `Who carries ${nomDe(p)}?` : "Who carries the party storage?", note: `${!chacun && commun.sacs?.length ? `All party storages are carried together, ${lb(poids)} in all. ` : ""}The whole group sees the same choice.`, surFermer,
+      gens: [{ valeur: "", nom: "Everyone", sous: `${lb(poids / part.nombre)} each`, sansPortrait: true, choisi: !s.porteur && !s.autre }, ...commun.groupe.map((n) => ({ valeur: n, nom: n, image: n === part.moi ? aSoi() : null, sous: n === part.moi ? "you" : "", choisi: s.porteur === n }))],
+      autre: chacun ? { valeur: s.autre || "", sous: "weight not counted" } : null,
+      surChoix: (v) => { fini(); if (v === (s.autre || s.porteur || "")) return repeins(); confieAuGroupe(v, p.id); } };
+  }
   /* lui d'abord, puis ses sidekicks et les autres du groupe, chacun une fois */
   const noms = [...new Set([moi(), ...(porteur() ? [F.nom] : []), ...(ctx.sidekicks?.() || []).map((s) => s.nom), ...(aUnCommun() && commun.groupe ? commun.groupe.filter((n) => n !== part?.moi) : [])].filter(Boolean))];
   return { titre: `Who carries ${p.nom}?`, note: `An external storage keeps its own weight, ${pesant(p)}. It is never added to the one who carries it.`, surFermer,
