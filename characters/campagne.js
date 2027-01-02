@@ -242,7 +242,7 @@ function pasFinie(doc) {
 let attente = 0, envoi = null, dernier = "", ditGarde = "";
 /* Eric, 27/12, 15:28 : « S'il y a un save c'est dans Manage, mais je suppose que tout est sauvegardé en live. » Tout l'est : le
    bouton dit Manage, et ne dit autre chose que si rien ne part. L'enclume, elle, le dit toujours. */
-const garde = (mot, ton = "") => { ditGarde = { Saved: "Everything is saved as you play.", "Saving…": "Saving what you just did…" }[mot] || `${mot}: this screen tries again by itself.`; $("garde").textContent = ton ? mot : "Manage"; $("garde").dataset.ton = ton; const l = $("garde-dit"); if (l) l.textContent = ditGarde; };
+const garde = (mot, ton = "") => { ditGarde = { Saved: "Everything is saved as you play.", "Saving…": "Saving what you just did…" }[mot] || `${mot}: this screen tries again by itself.`; $("garde").textContent = ton ? mot : "Expert"; $("garde").dataset.ton = ton; const l = $("garde-dit"); if (l) l.textContent = ditGarde; };
 setInterval(() => {
   if (!ouverte || envoi || ouverte.arret || ouverte.neuf) return;
   const t = JSON.stringify(fiche.etat());
@@ -335,7 +335,7 @@ function enclumeAncienne() {
   open(el("h3", {}, F.nom), el("div", { cls: "st" }, F.cls), el("hr"),
     /* ne passe plus ici que le personnage de ce navigateur qui porte un niveau pris sur la fiche avant le journal : les niveaux se
        prennent dans Manage, qui s'ouvre dès que ce niveau-là est défait */
-    va("Level up", avant ? `Undo level ${F.lvl} first: levels are now taken in Manage, which opens once it is undone` : "Levels are now taken in Manage", null),
+    va("Level up", avant ? `Undo level ${F.lvl} first: levels are now taken in Expert mode, which opens once it is undone` : "Levels are now taken in Expert mode", null),
     va(mj ? "Modify this character" : "Modify my character", "Redo it from A to Z: card, awakenings, feats, levels", modifier),
     avant && va(`Undo level ${F.lvl}`, "It was taken on the sheet, before levels moved to the builder", defaireLAncien),
     main && va("Clear the hand changes", "Made with the old Cheat: the sheet follows its document again", effacerLaMain),
@@ -443,7 +443,7 @@ async function enApercu() {
   let dit = 0;
   for (const t of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend", "click", "dblclick", "contextmenu", "input", "change"]) addEventListener(t, (e) => {
     if (passe(e)) return; e.stopImmediatePropagation(); if (!/^(pointer|touch)/.test(t)) e.preventDefault();
-    if (t === "click" && Date.now() - dit > 3000) { dit = Date.now(); avis({ ico: "ico-manage", titre: "A look at your choices", sous: "This sheet plays again once you leave Manage" }); }
+    if (t === "click" && Date.now() - dit > 3000) { dit = Date.now(); avis({ ico: "ico-manage", titre: "A look at your choices", sous: "This sheet plays again once you leave Expert mode" }); }
   }, { capture: true, passive: t.startsWith("touch") });
   document.documentElement.classList.remove("seuil"); document.documentElement.classList.add("apercu");
   await Promise.race([document.fonts.ready, new Promise((f) => setTimeout(f, 400))]);

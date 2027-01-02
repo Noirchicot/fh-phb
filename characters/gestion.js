@@ -898,7 +898,7 @@ function range() {
 /** Le volet de la fiche : posé une fois dans la page, hors de ce que `rendre` redessine. */
 function volet() {
   let v = document.getElementById("gestion-fiche");
-  if (!v) { v = el("aside", { id: "gestion-fiche", cls: "vg-cadre", "aria-label": "Sheet peek", hidden: true }, el("p", { cls: "vg-cn" }), el("div", { cls: "vg-cf" }), el("div", { cls: "vg-cb ink" }, el("button", { cls: "btn", type: "button", on: bascule }, "‹ My choices"), el("small", {}, "Your sheet as your choices make it, saved or not. It plays again once you leave Manage."))); document.body.append(v); }
+  if (!v) { v = el("aside", { id: "gestion-fiche", cls: "vg-cadre", "aria-label": "Sheet peek", hidden: true }, el("p", { cls: "vg-cn" }), el("div", { cls: "vg-cf" }), el("div", { cls: "vg-cb ink" }, el("button", { cls: "btn", type: "button", on: bascule }, "‹ My choices"), el("small", {}, "Your sheet as your choices make it, saved or not. It plays again once you leave Expert mode."))); document.body.append(v); }
   return v;
 }
 const loge = () => volet().querySelector(".vg-cf"), cadres = () => [...loge().children];
@@ -1009,7 +1009,7 @@ function rendre() {
   const todos = [...new Set(Object.values(L.par))].filter((r) => r.todo).length, ch = change() || Boolean(P.neuf && !todos), p = id && page(L, id);
   h.className = `accueil vg${id ? " vg-ouvert" : ""}${ch ? " vg-modifie" : ""}${etape ? " vg-seul" : ""}`; range(); ui.gd = lieu.gd;
   h.replaceChildren(...[
-    el("header", { cls: "ink" }, el("div", {}, el("div", { cls: "chemin" }, el("span", { cls: "marque" }, "Sowlreach")), el("h1", {}, P.neuf ? "New character" : P.mj ? "Manage this character" : "Manage my character"), el("p", {}, `${ident.name.trim() || L.v.nom}, level ${L.v.lvl}`)),
+    el("header", { cls: "ink" }, el("div", {}, el("div", { cls: "chemin" }, el("span", { cls: "marque" }, "Sowlreach")), el("h1", {}, P.neuf ? "New character" : "Expert mode"), el("p", {}, `${ident.name.trim() || L.v.nom}, level ${L.v.lvl}`)),
       el("div", { cls: "droite" }, !incomplet() && bouton("btn vg-vf", "sheetview", bascule, { "aria-pressed": String(avec), title: "Show or hide your sheet beside your choices: it follows them, saved or not" }, el("span", { cls: "vg-lg" }, "Sheet peek"), el("span", { cls: "vg-et" }, "Peek")), bouton("btn", "fiche", () => quitter(), {}, el("span", { cls: "vg-lg" }, P.neuf ? (P.mj ? "Back to the table" : "My characters") : "Back to the sheet"), el("span", { cls: "vg-et" }, P.neuf ? "Back" : "Sheet")), bouton("astre", "lum", () => { document.getElementById("astre")?.click(); accorde(); }, { "aria-label": "Switch between day and night" }, el("span")))),
     el("div", { cls: `vg-deux${id ? " vg-ouvert" : ""}` },
       el("section", { cls: "vg-tout", "aria-label": "Every choice made since creation" }, !etape && !lieu.gd && todos > 0 && el("div", { cls: "libre" }, general(L)),
