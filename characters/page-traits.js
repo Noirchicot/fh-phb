@@ -4,6 +4,7 @@ import { F, S, duree, encours, tient, uses, left, spent, spend } from "./etat.js
 import { damage, fmt, optDegats } from "./jets.js";
 import { avec } from "./menu.js";
 import { estCiel, ligneCiel } from "./ciel.js";
+import { rangDesFormes } from "./formes-ecran.js";
 import { citeFate } from "./sources.js";
 import { modeleTrait, modeleGroupe } from "./cartes-fiche.js";
 
@@ -47,7 +48,7 @@ export function compteur(k) {
   const pas = (n, mot) => el("button", { cls: "tch", "aria-label": `${mot} ${r.n}`, disabled: n > 0 ? !left(k) : !spent(k), on: () => { spend(k, n); outils.redessiner(); } }, n > 0 ? "−" : "+");
   return el("span", { cls: "pas-a-pas" }, pas(1, "Spend one of"), el("b", {}, `${left(k)}/${r.max}`), pas(-1, "Give back one of"));
 }
-export const liste = (l) => el("div", { cls: "slots trs" }, l.map(ligne));
+export const liste = (l) => el("div", { cls: "slots trs" }, l.flatMap((t) => (t[0] === "Wild Shape" ? [ligne(t), rangDesFormes()] : [ligne(t)])));
 /* le titre d'un groupe ouvre la carte de la classe, de la sous-classe, de l'espèce */
 const titreOuvert = (titre) => { const m = modeleGroupe(titre); return m ? el("button", { cls: "h-carte", "aria-label": `${titre}, open the card`, on: () => card({ m, log: true }) }, citeFate(titre)) : citeFate(titre); };
 export const pageTraits = () => F.traits.map(([titre, l]) => [el("h2", {}, titreOuvert(titre)), liste(l)]).flat();

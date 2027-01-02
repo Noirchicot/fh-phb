@@ -15,11 +15,13 @@ import { AB, LIGNES, vide, sain, mod, caDe, pvDe, initDe, sauvegardes, competenc
 /** tab : la partie ouverte ; bg : son histoire ; contacts, notes : { id, nom, who, where, what, x } (un contact dit aussi sa
     `sorte`, contact ou faction) ; side, fam : { id, sb, pv } (sb : le statblock ; pv : ses points de vie du moment ; un sidekick
     garde aussi `G`, ce qu'il porte). */
-export const N = { tab: 0, bg: "", contacts: [], notes: [], side: [], fam: [] };
-const PARTIES = [["bg", "Background"], ["contacts", "Contacts"], ["side", "Sidekicks"], ["fam", "Familiars"], ["notes", "Notes"]];
+export const N = { tab: 0, bg: "", contacts: [], notes: [], side: [], fam: [], formes: { connues: [], objets: {}, perso: [] } };
+const PARTIES = [["bg", "Background"], ["contacts", "Contacts"], ["side", "Sidekicks"], ["fam", "Familiars"], ["notes", "Notes"], ["formes", "Animal forms"]]; // la dernière : un rang gardé par une fiche d'avant reste le même
+/* les formes animales (Eric, 02/01) : pour qui a Wild Shape, et lui seul */
+const parties = () => PARTIES.filter(([k]) => k !== "formes" || F.traits.some(([, l]) => l.some(([n]) => n === "Wild Shape")));
 const SORTE = { side: { un: "sidekick", une: "a sidekick", titre: "Sidekicks" }, fam: { un: "familiar", une: "a familiar", titre: "Familiars" } };
 /* ce que la campagne garde tient dans 200 000 caractères, tout compris : les notes s'arrêtent bien avant */
-const LONG = { bg: 12000, x: 6000, nom: 80, theme: 200, fiches: 300, compagnons: 12, tout: 110000 };
+const LONG = { bg: 12000, x: 6000, nom: 80, theme: 200, fiches: 300, compagnons: 12, formes: 24, tout: 110000 };
 let outils = { page: () => {}, gear: null, porteur: () => null };
 let ouvert = null; // le sidekick ou le familier dont on lit le statblock
 const cherche = { contacts: { q: "", theme: "" }, notes: { q: "", theme: "" } };
@@ -29,6 +31,9 @@ const txt = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
 const neuf = () => { const a = new Uint32Array(2); crypto.getRandomValues(a); return a[0].toString(36) + a[1].toString(36); };
 const fiche = (x, contact) => ({ id: txt(x?.id, 20) || neuf(), ...(contact ? { sorte: x?.sorte === "faction" ? "faction" : "contact" } : {}), nom: txt(x?.nom, LONG.nom), who: txt(x?.who, LONG.theme), where: txt(x?.where, LONG.theme), what: txt(x?.what, LONG.theme), x: txt(x?.x, LONG.x) });
 const compagnon = (x, gear) => ({ id: txt(x?.id, 20) || neuf(), sb: sain(x?.sb), pv: Number.isFinite(x?.pv) ? Math.max(0, Math.round(x.pv)) : null, ...(gear && x?.G && typeof x.G === "object" ? { G: x.G } : {}) });
+const sansDoublon = (l) => [...new Set((Array.isArray(l) ? l : []).filter((x) => typeof x === "string").map((x) => x.slice(0, 60)))].slice(0, 120);
+/** Les formes : celles qu'il connaît, par leur nom ; ses objets qu'il compte ou non, s'il en a décidé ; les statblocks d'un autre livre. */
+const formesDe = (x) => ({ connues: sansDoublon(x?.connues), objets: Object.fromEntries(Object.entries(x?.objets && typeof x.objets === "object" ? x.objets : {}).filter(([, v]) => typeof v === "boolean").slice(0, 60)), perso: liste(x?.perso, LONG.formes, (y) => ({ id: txt(y?.id, 20) || neuf(), sb: sain(y?.sb) })) });
 const liste = (l, n, f) => (Array.isArray(l) ? l.slice(0, n).map(f) : []);
 /** Les notes du personnage ouvert : ce que la campagne a gardé, remis en forme. @param o ce que la fiche prête : `page` la
     redessine, `gear(id)` ouvre le Gear d'un sidekick, `porteur()` dit celui dont le Gear est ouvert */
@@ -36,7 +41,7 @@ export function initNotes(garde, o) {
   const g = garde && typeof garde === "object" ? garde : {};
   outils = o; ouvert = null; for (const c of Object.values(cherche)) c.q = c.theme = "";
   Object.assign(N, { tab: Math.max(0, Math.min(PARTIES.length - 1, Math.round(Number(g.tab)) || 0)), bg: txt(g.bg, LONG.bg), contacts: liste(g.contacts, LONG.fiches, (x) => fiche(x, true)), notes: liste(g.notes, LONG.fiches, (x) => fiche(x, false)),
-    side: liste(g.side, LONG.compagnons, (x) => compagnon(x, true)), fam: liste(g.fam, LONG.compagnons, (x) => compagnon(x, false)) });
+    side: liste(g.side, LONG.compagnons, (x) => compagnon(x, true)), fam: liste(g.fam, LONG.compagnons, (x) => compagnon(x, false)), formes: formesDe(g.formes) });
 }
 /** Un changement se garde s'il tient dans la place des notes ; sinon il est défait, et on le dit. */
 function garde(change, defaire) {
@@ -46,6 +51,8 @@ function garde(change, defaire) {
   card({ title: "The notes are full", body: [el("p", {}, "This change does not fit: the campaign keeps a limited amount of notes for each character. Shorten or delete a note, then try again.")], acts: [btn("OK", "ok", close)] });
   return false;
 }
+/** Change les formes animales (formes-ecran.js) ; faux quand les notes sont pleines, et rien n'a changé. */
+export function gardeLesFormes(change) { const avant = JSON.parse(JSON.stringify(N.formes)); return garde(() => { change(N.formes); N.formes = formesDe(N.formes); }, () => { N.formes = avant; }); }
 /** Les sidekicks, pour le Gear : son nom, sa Force, ce qu'il porte, et où le reposer. */
 export const sidekicks = () => N.side.map((c) => ({ id: c.id, nom: c.sb.nom || "Sidekick", str: c.sb.abil[0], G: c.G || null, depose: (g) => { c.G = g; }, soigne: (n) => { const m = pvDe(c.sb).max; if (m != null) c.pv = Math.min(m, pvDe_(c) + n); } }));
 
@@ -67,7 +74,7 @@ function fenetre(titre, sous, champs, actes) {
   f.addEventListener("submit", (e) => e.preventDefault());
   open(el("h3", {}, titre), sous && el("div", { cls: "st" }, sous), f);
 }
-const supprimer = (quoi, nom, f) => card({ title: `Delete ${quoi}?`, sub: nom, body: [el("p", {}, "It is removed from this character's notes. This cannot be undone.")], acts: [btn("Delete", "ko", () => { close(); f(); }), btn("Keep", "", close)] });
+export const supprimer = (quoi, nom, f) => card({ title: `Delete ${quoi}?`, sub: nom, body: [el("p", {}, "It is removed from this character's notes. This cannot be undone.")], acts: [btn("Delete", "ko", () => { close(); f(); }), btn("Keep", "", close)] });
 
 /* ══ SON HISTOIRE ══════════════════════════════════════════════════════════ */
 const paragraphes = (t) => t.split(/\n+/).map((p) => p.trim()).filter(Boolean).map((p) => el("p", {}, p));
@@ -145,8 +152,9 @@ const jetDes = (qui, quoi, d, sorte, mot) => avec(el("button", { cls: "sb-r", "a
   () => options(quoi, `${qui}, ${mot}${sorte ? " " + sorte : ""}`, [["Critical, dice doubled", () => des(qui, quoi, d, sorte, true)], ["Roll", () => des(qui, quoi, d, sorte)]]));
 const etat = (nom) => { const t = SRD.conditions?.[nom]; return t ? el("button", { cls: "sb-e", on: () => card({ title: nom, sub: "Condition", body: paragraphes(t), log: { title: nom, sub: "Condition", text: t } }) }, nom) : nom; };
 /* une phrase du statblock : son texte, et ce qui s'y lance */
-const phrase = (t, qui, quoi) => morceaux(t).map((x) => {
-  const n = x.d20 != null ? jeton(qui, quoi, x.d20, x.t) : x.des ? jetDes(qui, quoi, x.des, x.sorte, x.t) : x.sort ? el("i", { cls: "sb-so" }, x.t) : x.etat ? etat(x.etat) : x.t;
+const SIENS = { jeton, des: jetDes };
+const phrase = (t, qui, quoi, J = SIENS) => morceaux(t).map((x) => {
+  const n = x.d20 != null ? J.jeton(qui, quoi, x.d20, x.t) : x.des ? J.des(qui, quoi, x.des, x.sorte, x.t) : x.sort ? el("i", { cls: "sb-so" }, x.t) : x.etat ? etat(x.etat) : x.t;
   return x.g ? el("b", {}, n) : x.i && !x.sort ? el("i", {}, n) : n;
 });
 
@@ -160,28 +168,35 @@ function pointsDeVie(c) {
 }
 
 /* ── le statblock, lu sur la fiche ── */
-function statblock(k, c) {
-  const s = c.sb, qui = s.nom || SORTE[k].un, pv = pvDe(s), sv = sauvegardes(s), init = initDe(s), sk = competences(s);
+/** Ses lignes : les quatre tuiles, les six scores, les compétences, puis le texte. `pv` : sa tuile des points de vie ; `J` : qui lance (d'office, le compagnon). */
+export function dessin(s, qui, { pv: tuilePV, J = SIENS } = {}) {
+  const pv = pvDe(s), sv = sauvegardes(s), init = initDe(s), sk = competences(s), jeton = J.jeton;
   const tuile = (mot, ...v) => el("div", { cls: "sb-t" }, el("span", {}, mot), ...v);
-  const lignes = LIGNES.filter(([x]) => x !== "saves" && x !== "skills" && s[x]).map(([x, mot]) => el("p", {}, el("b", {}, mot.replace(/^Damage /, "")), " ", phrase(s[x], qui, mot)));
+  const lignes = LIGNES.filter(([x]) => x !== "saves" && x !== "skills" && s[x]).map(([x, mot]) => el("p", {}, el("b", {}, mot.replace(/^Damage /, "")), " ", phrase(s[x], qui, mot, J)));
   const defi = s.cr || s.pb ? el("p", {}, s.cr && [el("b", {}, /^level\b/i.test(s.cr) ? "Level" : "Challenge"), " ", s.cr.replace(/^level\s*/i, "")], s.cr && s.pb && " · ", s.pb && [el("b", {}, "Proficiency Bonus"), " ", s.pb]) : null;
-  const retour = el("button", { cls: "sb-x", "aria-label": `Back to the ${SORTE[k].titre.toLowerCase()}`, on: () => { ouvert = null; outils.page(); } }, "‹ ", SORTE[k].titre);
-  const tete = el("div", { cls: "sb-h" }, retour, el("div", {}, el("h2", {}, qui), s.meta && el("em", {}, s.meta))); tete.dataset.tete = "1";
-  const gear = k === "side" && outils.gear ? btn("Gear & Pack", "ok", () => outils.gear(c.id)) : null;
-  return [tete, el("div", { cls: "sb" },
+  return [
     el("div", { cls: "sb-v" }, tuile("Armor Class", el("b", {}, s.ac ? String(caDe(s) ?? s.ac) : "10"), s.ac && /\D/.test(s.ac.replace(/^\s*\d+\s*/, "")) ? el("small", {}, s.ac.replace(/^\s*\d+\s*/, "").replace(/^\((.*)\)$/, "$1")) : null),
-      pv.max != null ? el("button", { cls: "sb-t sb-pv", "aria-label": `Hit points, ${pvDe_(c)} of ${pv.max}. Change them`, on: () => pointsDeVie(c) }, el("span", {}, "Hit Points"), el("b", {}, String(pvDe_(c)), el("i", {}, ` / ${pv.max}`)), pv.des && el("small", {}, `${pv.des[0]}d${pv.des[1]}${pv.des[2] ? " " + sg(pv.des[2]).replace(/(.)/, "$1 ") : ""}`)) : tuile("Hit Points", el("b", {}, s.hp || "—")),
+      tuilePV || tuile("Hit Points", el("b", {}, s.hp || "—")),
       tuile("Initiative", jeton(qui, "Initiative", init)), tuile("Speed", el("b", { cls: "sb-vi" }, s.speed || "30 ft."))),
     el("div", { cls: "sb-ab" }, AB.map((a, i) => el("div", {}, el("span", {}, a), el("b", {}, String(s.abil[i])), jeton(qui, `${a} check`, mod(s.abil[i])), jeton(qui, `${a} save`, sv[i], `Save ${sg(sv[i])}`)))),
     sk.length ? el("p", { cls: "sb-sk" }, el("b", {}, "Skills"), " ", sk.map(([n, m], i) => [i ? ", " : "", n, " ", jeton(qui, n, m)])) : s.skills ? el("p", {}, el("b", {}, "Skills"), " ", s.skills) : null,
     lignes, defi,
-    sectionsDe(s.corps).map(([titre, paras]) => [el("h2", {}, titre), paras.map((p) => el("p", { cls: p.liste ? "sb-li" : null }, p.liste ? el("b", {}, p.liste + ":") : p.nom ? el("b", {}, p.nom + (p.point ? "." : "")) : null, p.liste || p.nom ? " " : null, phrase(p.t, qui, p.nom || titre)))]),
+    sectionsDe(s.corps).map(([titre, paras]) => [el("h2", {}, titre), paras.map((p) => el("p", { cls: p.liste ? "sb-li" : null }, p.liste ? el("b", {}, p.liste + ":") : p.nom ? el("b", {}, p.nom + (p.point ? "." : "")) : null, p.liste || p.nom ? " " : null, phrase(p.t, qui, p.nom || titre, J)))])];
+}
+function statblock(k, c) {
+  const s = c.sb, qui = s.nom || SORTE[k].un, pv = pvDe(s);
+  const tuilePV = pv.max != null && el("button", { cls: "sb-t sb-pv", "aria-label": `Hit points, ${pvDe_(c)} of ${pv.max}. Change them`, on: () => pointsDeVie(c) }, el("span", {}, "Hit Points"), el("b", {}, String(pvDe_(c)), el("i", {}, ` / ${pv.max}`)), pv.des && el("small", {}, `${pv.des[0]}d${pv.des[1]}${pv.des[2] ? " " + sg(pv.des[2]).replace(/(.)/, "$1 ") : ""}`));
+  const retour = el("button", { cls: "sb-x", "aria-label": `Back to the ${SORTE[k].titre.toLowerCase()}`, on: () => { ouvert = null; outils.page(); } }, "‹ ", SORTE[k].titre);
+  const tete = el("div", { cls: "sb-h" }, retour, el("div", {}, el("h2", {}, qui), s.meta && el("em", {}, s.meta))); tete.dataset.tete = "1";
+  const gear = k === "side" && outils.gear ? btn("Gear & Pack", "ok", () => outils.gear(c.id)) : null;
+  return [tete, el("div", { cls: "sb" },
+    dessin(s, qui, { pv: tuilePV }),
     el("div", { cls: "nt-actes" }, gear, btn("Edit", gear ? "" : "ok", () => ecrireUnStatblock(k, c)), btn("Export", "", () => exporter(c.sb)), auJournal(pliDuStatblock(s)),
       btn("Delete", "ko", () => supprimer(`this ${SORTE[k].un}`, qui, () => { const l = N[k], avant = [...l]; garde(() => { if (outils.porteur()?.id === c.id) outils.gear(null); l.splice(l.indexOf(c), 1); ouvert = null; }, () => { l.splice(0, l.length, ...avant); }); }))))];
 }
 
 /* ── l'écrire, le coller ── */
-function coller(suite) {
+export function coller(suite) {
   const d = { t: "" }, dit = el("p", { cls: "note", role: "status" });
   fenetre("Paste a statblock", "Text copied from a book or a page, or the HTML you paste in AboveVTT", [champ(d, "The statblock", "t", { rows: 12, autocapitalize: "off", spellcheck: "false" }), dit],
     [btn("Read it", "ok", () => { const s = lire(d.t); if (!s) { dit.textContent = "Nothing to read yet: paste the statblock above."; return; } suite(s); }), btn("Cancel", "", close)]);
@@ -217,7 +232,7 @@ function telecharger(nom, t) {
   const a = el("a", { href: URL.createObjectURL(new Blob([t], { type: "text/html" })), download: `${nom.replace(/[^\p{L}\p{N} _-]/gu, "").trim() || "statblock"}.html` });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
-function exporter(sb) {
+export function exporter(sb) {
   const code = htmlAbove(sb, IDS), zone = el("textarea", { rows: 9, readonly: true, spellcheck: "false", "aria-label": "The statblock, written for AboveVTT" }); zone.value = code;
   const b = btn("Copy for AboveVTT", "ok", () => copier(code, b, zone));
   open(el("h3", {}, "Export"), el("div", { cls: "st" }, sb.nom), el("form", { cls: "ecrit nt-f" }, el("label", { cls: "champ" }, "For AboveVTT: paste it in a token's statblock or in a journal note", zone),
@@ -236,7 +251,7 @@ function compagnons(k) {
 
 /** La page Notes : ses cinq parties, et celle qui est ouverte. */
 export function pageNotes() {
-  const [k] = PARTIES[N.tab] || PARTIES[0];
-  const tete = el("div", { cls: "fil nt-on", role: "group", "aria-label": "Notes" }, PARTIES.map(([, mot], i) => el("button", { "aria-pressed": String(i === N.tab), on: () => { N.tab = i; ouvert = null; outils.page(); } }, mot))); tete.dataset.tete = "1";
-  return [tete, ...(k === "bg" ? histoire() : k === "contacts" || k === "notes" ? carnet(k) : compagnons(k))];
+  const P = parties(), [k] = P[N.tab] || P[0];
+  const tete = el("div", { cls: "fil nt-on", role: "group", "aria-label": "Notes" }, P.map(([, mot], i) => el("button", { "aria-pressed": String(i === N.tab), on: () => { N.tab = i; ouvert = null; outils.formes?.ferme(); outils.page(); } }, mot))); tete.dataset.tete = "1";
+  return [tete, ...(k === "bg" ? histoire() : k === "contacts" || k === "notes" ? carnet(k) : k === "formes" ? outils.formes.page(outils.page) : compagnons(k))];
 }

@@ -57,3 +57,13 @@ button.sb-pv{box-shadow:inset 0 0 0 1.2px var(--case)}
 /* le Gear d'un sidekick : son nom sous l'onglet */
 .tabs button small{position:absolute;left:50%;bottom:calc(50% + 11px);max-width:150px;transform:translateX(-50%);font:500 10.5px/1.1 Inter,-apple-system,sans-serif;letter-spacing:0;color:var(--a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gear .gear-porte[data-organe="companions"][data-actif]{--bouton-fond:var(--positive)}
+
+/* les formes animales : la liste et le statblock, dans la page Notes ou dans une fenêtre */
+.fo-l>div:has(.nw){height:auto;min-height:54px;padding:5px 0}.fo-l .nw{height:auto;min-height:44px;line-height:1.2}.fo-l .nw small{overflow-wrap:anywhere}
+.fo-o{display:flex;flex-direction:column;justify-content:center}
+.fo-c{flex:none;min-width:84px;height:38px;padding:0 10px;border-radius:var(--c);box-shadow:inset 0 0 0 1.2px var(--fin);font:400 15px/1 var(--titre);letter-spacing:.025em;color:var(--soft)}
+.fo-c[aria-pressed=true]{color:var(--vert);box-shadow:inset 0 0 0 1.4px color-mix(in srgb,var(--vert) 60%,transparent)}
+.trs>.large.fo-rang{height:auto;padding:2px 0 8px;border-top:0}.fo-rang .btn{height:40px;padding:0 16px;font-size:16px}
+.pop .fo-tete{display:flex;flex-direction:column;gap:8px;margin:14px 0 8px}
+.pop .fo-long{max-height:min(calc(52vh / var(--kp,1)),620px)}.pop .fo-long h2{margin-top:16px;font-size:20px}
+.pop .sb.fo-long{margin-top:12px}.pop .sb.fo-long p{margin-top:0;line-height:1.9}
