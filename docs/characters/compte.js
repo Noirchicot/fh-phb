@@ -179,8 +179,8 @@ function creation(d, faute = "") {
     faute && el("p", { cls: "faute seule", role: "alert" }, faute),
     el("div", { cls: "p depart" }, nom ? el("label", { cls: "champ" }, "Name (the builder asks for it, this demo does not open it)", nom) : el("p", {}, el("b", {}, "Step by step"), "The builder opens with these choices. At the end of its menu, Sheet is this character’s sheet."),
       nom ? btn("Create it, as the builder would", "ok", () => (d.nom.trim() ? cree() : creation(d, "Give this character a name first."))) : btn("Open the builder", "ok", part)),
-    !nom && (chez ? el("div", { cls: "p depart tout" }, el("p", {}, el("b", {}, "All at once"), "Manage opens on an empty character: every choice on one list, in any order, and the first levels too if you wish."), el("label", { cls: "champ" }, "Name", la), (() => { const b = btn("Make it in Manage", "ok", () => naitLa(b)); return b; })())
-      : el("div", { cls: "p depart tout" }, el("p", {}, el("b", {}, "All at once"), "Once you are signed in, a character can also be made in Manage, with every choice on one list."))),
+    !nom && (chez ? el("div", { cls: "p depart tout" }, el("p", {}, el("b", {}, "All at once"), "Expert mode opens on an empty character: every choice on one list, in any order, and the first levels too if you wish."), el("label", { cls: "champ" }, "Name", la), (() => { const b = btn("Make it in Expert mode", "ok", () => naitLa(b)); return b; })())
+      : el("div", { cls: "p depart tout" }, el("p", {}, el("b", {}, "All at once"), "Once you are signed in, a character can also be made in Expert mode, with every choice on one list."))),
   ].flat().filter(Boolean));
 }
 /* ce que le builder garde dans ce navigateur, et qui n'est pas encore dans le compte */
