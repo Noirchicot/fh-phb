@@ -25,10 +25,13 @@ export function collecteurDEnvoi({ retenu = null, creneau = "collecteur", resteC
 export function destinationDEnvoi({ destinations = [], destination = null, surDestination = null, organe = "send-vers" } = {}) {
   const boite = el("div", "sac-destination");
   boite.dataset.organe = organe;
-  const mot = el("span", "destination-mot", "destination");
+  const mot = el("span", "destination-mot", "Destination");
   mot.setAttribute("aria-hidden", "true");
+  const choix = el("span", "destination-choix");
+  choix.setAttribute("aria-hidden", "true");
   const s = el("select", "pipeline-dropdown");
   s.setAttribute("aria-label", "Send to");
+  const dire = (v) => { const d = destinations.find((x) => x.valeur === v) || destinations.find((x) => x.actif !== false); choix.textContent = d ? d.mot : ""; };
   for (const d of destinations) {
     const opt = el("option", null, d.mot);
     opt.value = d.valeur;
@@ -36,7 +39,8 @@ export function destinationDEnvoi({ destinations = [], destination = null, surDe
     if (d.valeur === destination) opt.selected = true;
     s.append(opt);
   }
-  s.addEventListener("change", () => surDestination && surDestination(s.value));
-  boite.append(mot, s);
+  dire(destination);
+  s.addEventListener("change", () => { dire(s.value); if (surDestination) surDestination(s.value); });
+  boite.append(mot, choix, s);
   return boite;
 }

@@ -1,5 +1,5 @@
 /* Repris de fhpc/ui/builder/sac-ecran.mjs par outils/equipement.mjs, sans ses commentaires. Ne pas retoucher ici. */
-import { DALLE, DALLES, EDITION, MARGE, JETON, ROUE, COLONNES, RANGEES, ORGANES, FOND, aQuatre } from "./sac-disposition.js";
+import { DALLE, DALLES, EDITION, MARGE, JETON, ROUE, RANGEES, CESURE, BANDES_DU_GLISSER, ORGANES, FOND, aQuatre } from "./sac-disposition.js";
 import { versionQuery } from "./appuis.js";
 import { corpsDuJeton, motDuJeton } from "./jeton-objet.js";
 import { monterLeTambour, coteDeLaCale, placeDeLaPlaque } from "./roue-tambour.js";
@@ -8,13 +8,15 @@ import { popupDeLaBourse, reglesDeLaBourse, montantDeLaBourse } from "./appuis.j
 import { portesCarrees } from "./porte-carree.js";
 import { collecteurDEnvoi, destinationDEnvoi } from "./collecteur-envoi.js";
 import { facteurZoomCourant } from "./appuis.js";
+import { feuilleDuNom } from "./nom-entier.js";
+import { popupDuPorteur } from "./porteur-conteneur.js";
 import { armerEngrenage } from "./engrenage.js";
-export const CHAMPS_DE_SECTION = Object.freeze(["nom", "fige", "renommable", "party", "dehors", "depot", "poids"]);
-export const MOT_HORS_DU_PERSONNAGE = "not on character";
+export const CHAMPS_DE_SECTION = Object.freeze(["nom", "fige", "renommable", "party", "dehors", "depot", "poids", "porteur"]);
 export const CLEF_DE = Object.freeze({
   "ROUE": "roue", "TUNER G": "tuner-g", "TUNER D": "tuner-d",
   "LUNE": "lune",
   "LOUPE": "loupe",
+  "SAC PRECEDENT": "sac-precedent", "SAC SUIVANT": "sac-suivant", "ENTETE NOM": "entete-nom", "ENTETE PORTEUR": "entete-porteur",
   "DALLES": "dalles",
   "TRIER": "trier", "TASSER": "sections",
   "POIDS TOTAL": "poids-total", "POIDS DETAIL": "poids-detail",
@@ -79,7 +81,7 @@ export function feuilleDesCotesSac() {
   regles.push(`.sac .sac-cran[data-dominant="oui"]{scale:${ROUE.loupe}}`);
   regles.push(`.sac .sac-loupe{border-radius:calc(var(--radius-md) * ${ROUE.loupe});`
     + `box-shadow:inset 0 0 0 calc(1px * ${ROUE.loupe}) var(--loupe-trait)}`);
-  const gouttiere = RANGEES[1] - RANGEES[0] - JETON.h;
+  const gouttiere = CESURE;
   const jourHaut = DALLES.y - gouttiere;
   const jourBas = DALLES.y + DALLES.h + gouttiere;
   regles.push(`.sac > [data-bande="bande-haut"]{left:0;top:0;` +
@@ -93,6 +95,11 @@ export function feuilleDesCotesSac() {
       `mask-image:url(./img/${FOND.image}${versionQuery(import.meta.url)});` +
       `-webkit-mask-image:url(./img/${FOND.image}${versionQuery(import.meta.url)})}`);
   }
+  for (const cote of ["left", "right"]) {
+    regles.push(`.sac > .sac-marge[data-cote="${cote === "left" ? "gauche" : "droite"}"]{${cote}:0;top:${px(DALLES.y)};` +
+      `width:${px(BANDES_DU_GLISSER.grille)};height:${px(DALLES.h)}}`);
+  }
+  regles.push(feuilleDuNom());
   return regles.join("\n");
 }
 function el(balise, classe, texte) {
@@ -147,14 +154,7 @@ function roue(options, loupeNoeud, pisteNoeud) {
         crans.push(champ);
         continue;
       }
-      const horsDuPersonnage = s.party === true || s.dehors === true;
-      const t = el("button", "sac-cran", horsDuPersonnage ? undefined : s.nom);
-      if (horsDuPersonnage) {
-        t.dataset.hors = "oui";
-        t.append(el("span", "sac-cran-poids", s.poids || ""), el("span", "sac-cran-nom", s.nom),
-                 el("span", "sac-cran-hors", MOT_HORS_DU_PERSONNAGE));
-        t.setAttribute("aria-label", [s.nom, s.poids, MOT_HORS_DU_PERSONNAGE].filter(Boolean).join(", "));
-      }
+      const t = el("button", "sac-cran", s.nom);
       t.type = "button";
       t.dataset.snap = "oui";
       t.dataset.position = String(i);
@@ -204,15 +204,15 @@ export function margeDuGlisser(x, y) {
   const r = dalle.getBoundingClientRect();
   const k = facteurZoomCourant(document);
   if (!k) return 0;
-  const haut = r.top + RANGEES[0] * k;
+  const haut = r.top + DALLES.y * k;
+  const grille = r.top + RANGEES[0] * k;
   const bas = r.top + (RANGEES[RANGEES.length - 1] + JETON.h) * k;
   if (!(Number.isFinite(y) && y >= haut && y <= bas)) return 0;
+  const l = (y < grille ? BANDES_DU_GLISSER.entete : BANDES_DU_GLISSER.grille) * k;
   const bordG = r.left;
-  const grilleG = r.left + COLONNES[0] * k;
-  const grilleD = r.left + (COLONNES[COLONNES.length - 1] + JETON.l) * k;
   const bordD = r.left + DALLE.l * k;
-  if (x >= bordG && x < grilleG) return -1;
-  if (x > grilleD && x <= bordD) return 1;
+  if (x >= bordG && x < bordG + l) return -1;
+  if (x > bordD - l && x <= bordD) return 1;
   return 0;
 }
 export function arreteLeDefilement() {
@@ -238,9 +238,9 @@ function glisserDuSac(noeud, index, options, surDepot, pisteNoeud, horsCible = u
     grammaire: true,
     onVoir: () => options.surJeton && options.surJeton(index),
     onTap: () => {},
-    onLever: (x, y) => fantome.lever(noeud, x, y),
+    onLever: (x, y) => { fantome.lever(noeud, x, y); if (pisteNoeud) pisteNoeud.dataset.tenu = "oui"; },
     onBouger: (x, y) => { fantome.suivre(x, y); regardeLaMarge(x, y, options, pisteNoeud); },
-    onPoser: () => { fantome.ranger(); arreteLeDefilement(); },
+    onPoser: () => { fantome.ranger(); arreteLeDefilement(); if (pisteNoeud) pisteNoeud.dataset.tenu = "non"; },
     onDepot: (creneau) => { arreteLeDefilement(); surDepot(creneau); },
     onDepotVoisin: options.surDepotVoisin
       ? (creneau) => { arreteLeDefilement(); options.surDepotVoisin(index, creneau); } : undefined,
@@ -314,13 +314,13 @@ function notice(options) {
   };
   return { noeud: n, suivre };
 }
-function tuner(sens, options, pisteNoeud) {
+function tuner(sens, options, pisteNoeud, organe = sens < 0 ? "tuner-g" : "tuner-d") {
   const pousse = () => {
     if (pisteNoeud && typeof pisteNoeud.pousser === "function") pisteNoeud.pousser(sens);
     else if (options.surTourner) options.surTourner(sens);
   };
   const b = bouton("sac-tuner", "", sens < 0 ? "Previous section" : "Next section", pousse);
-  b.dataset.organe = sens < 0 ? "tuner-g" : "tuner-d";
+  b.dataset.organe = organe;
   b.dataset.sens = sens < 0 ? "gauche" : "droite";
   armerEngrenage(b, { groupe: "sac-roue", avancer: (s) => {
     if (pisteNoeud && typeof pisteNoeud.pousser === "function") return pisteNoeud.pousser(s);
@@ -328,6 +328,21 @@ function tuner(sens, options, pisteNoeud) {
     return true;
   } });
   return b;
+}
+function enTete(section, rang, options) {
+  const nom = el("p", "sac-entete");
+  nom.dataset.organe = "entete-nom";
+  nom.append(el("span", "sac-entete-mot", section.nom || ""));
+  if (section.poids) nom.append(el("span", "sac-entete-poids", section.poids));
+  const q = section.porteur;
+  if (!q || !q.mot) return [nom];
+  const choix = q.choix === true && typeof options.surPorteur === "function";
+  const b = choix
+    ? bouton("gear-porte sac-porteur", q.mot, `${q.mot} — choose who carries ${section.nom}`, () => options.surPorteur(rang))
+    : el("p", "sac-entete-mention", q.mot);
+  b.dataset.organe = "entete-porteur";
+  if (choix) b.dataset.porte = "porteur";
+  return [nom, b];
 }
 function case_(id, objet, options, pisteNoeud) {
   const c = el("div", "sac-case");
@@ -438,6 +453,7 @@ export function construireLeSac(options = {}) {
     if (lieuDeLaDalle && lieuDeLaDalle.dehors === true) dalle.dataset.lieu = "dehors";
     else if (lieuDeLaDalle && lieuDeLaDalle.party === true) dalle.dataset.lieu = "party";
     else if (lieuDeLaDalle && lieuDeLaDalle.depot === true) dalle.dataset.lieu = "depot";
+    if (lieuDeLaDalle) dalle.append(...enTete(lieuDeLaDalle, dalles[d].section | 0, options));
     const objets = dalles[d].objets || [];
     const retenu = objets.find((o) => o && o.index === options.retenu) || null;
     for (let r = 0; r < RANGS_GRILLE; r += 1) {
@@ -449,6 +465,18 @@ export function construireLeSac(options = {}) {
     piste.append(dalle);
   }
   noeud.append(piste);
+  const fleches = [-1, 1].map((sens) => tuner(sens, options, piste, sens < 0 ? "sac-precedent" : "sac-suivant"));
+  const marges = ["gauche", "droite"].map((cote) => {
+    const m = el("div", "sac-marge");
+    m.dataset.cote = cote;
+    m.setAttribute("aria-hidden", "true");
+    return m;
+  });
+  noeud.append(...fleches, ...marges);
+  const bornerLesFleches = (k) => {
+    [k <= 0, k >= dalles.length - 1].forEach((bout, i) => { fleches[i].disabled = bout; marges[i].dataset.bout = bout ? "oui" : "non"; });
+  };
+  bornerLesFleches(options.dalle | 0);
   let largeurCache = 0;
   const largeurDalle = () => (largeurCache || (largeurCache = piste.clientWidth || DALLE.l));
   const xDeLaDalle = (k) => {
@@ -474,6 +502,7 @@ export function construireLeSac(options = {}) {
     const b = dalleDuCran(bas + 1);
     piste.scrollLeft = xDeLaDalle(a) + (xDeLaDalle(b) - xDeLaDalle(a)) * f;
     r.marquer(Math.round(p));
+    bornerLesFleches(dalleDuCran(Math.round(p)));
   };
   const arrete = () => {
     repos = null;
@@ -542,5 +571,6 @@ export function construireLeSac(options = {}) {
   noeud.append(send, carres, rangee);
   noeud.append(montantDeLaBourse(options));
   if (options.bourseOuverte) noeud.append(popupDeLaBourse(options));
+  if (options.porteurs) noeud.append(popupDuPorteur(options.porteurs));
   return { noeud };
 }

@@ -457,7 +457,7 @@ button.sc:focus-visible{outline:2px solid var(--or,currentColor);outline-offset:
 
 /* ── la bourse (bourse.js) : un montant par monnaie, puis Add, Spend ou Send ── ses cotes sont LARGE et HAUT */
 .gear .gear-bourse{width:236px;height:308px;left:69.5px;top:12px;box-sizing:border-box;padding:8px 10px 10px;display:grid;grid-template:auto 1fr 15px 44px 44px/1fr auto 28px;gap:5px 6px;align-items:center;border-radius:12px;box-shadow:inset 0 0 0 1px var(--verre-lisere),0 10px 26px rgba(0,0,0,.34)}
-.gear .gear-bourse-titre{margin:0;text-align:left;font-size:var(--t4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gear .gear-bourse .gear-bourse-titre{margin:0;text-align:left;font-size:var(--t4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gear .gear-bourse .gear-bourse-total{margin:0;font-size:var(--t1);font-weight:600;color:var(--text-soft);white-space:nowrap}
 .gear .bourse-croix{position:relative;width:28px;height:28px;padding:0;border:0;background:none;color:var(--text-soft);font:inherit;font-size:var(--t5);line-height:1;cursor:pointer}.gear .bourse-croix::before{content:"";position:absolute;inset:-8px}
 .gear .gear-bourse>:is(.gear-bourse-grille,.bourse-mot,.bourse-rangee){grid-column:1/-1}
