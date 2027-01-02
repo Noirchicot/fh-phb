@@ -23,7 +23,7 @@ export function initGear(garde) {
   /* l'essai d'avant gardait un « Party bag » que personne d'autre ne voyait : ses objets reviennent dans le sac */
   if (G.sacs.party?.length) G.sacs.backpack.push(...G.sacs.party);
   G.sacs = { backpack: G.sacs.backpack }; G.bourse = false; G.poches = pochesSaines(G.poches); deborder(G.sacs.backpack, G.poches);
-  commun.lu = false; commun.tout = []; commun.groupe = commun.porteur = commun.sacs = null;
+  commun.lu = false; commun.tout = []; commun.groupe = commun.porteur = commun.porteurs = commun.sacs = null;
   hote = null; inviter(false);
   habille(G.boites);
 }
@@ -252,8 +252,9 @@ export const portesDuCorps = () => portes(G.boites);
 /* ── le sac commun ──
    C'est l'inventaire de la campagne que le site a déjà (page Party inventory, atelier de Soulforge) : ce que la fiche y
    met s'y voit, et l'inverse. Un personnage sans campagne n'en a pas. */
-/** sacs : ceux que le groupe a ajoutés au premier, [{ id, name }] ; null quand le serveur ne sait pas en tenir plusieurs */
-export const commun = { tout: [], lu: false, dit: "", groupe: null, porteur: null, sacs: null, get items() { return this.tout.filter((i) => aMoi(i) && !piecesDe(i)); } };
+/** porteurs : qui porte chaque sac, { sac: { carrier, other } } ; null quand le serveur n'en tient qu'un pour tous.
+    sacs : ceux que le groupe a ajoutés au premier, [{ id, name }] ; null quand le serveur ne sait pas en tenir plusieurs */
+export const commun = { tout: [], lu: false, dit: "", groupe: null, porteur: null, porteurs: null, sacs: null, get items() { return this.tout.filter((i) => aMoi(i) && !piecesDe(i)); } };
 export const aUnCommun = () => !hote && Boolean(table.code); // un sidekick n'a pas de part au sac commun
 /** Ce que le groupe possède, et ce qui m'y est attribué ; les composants de l'atelier restent à l'atelier. */
 export const aMoi = (i) => !i.owner || F.nom.toLowerCase().startsWith(i.owner.toLowerCase());
@@ -284,7 +285,7 @@ export async function deposer(o, poche = PARTY) {
 /* Qui le porte (Eric, 30/12) : tout le groupe à parts égales, ou celui que la table a choisi ; le serveur le garde, tous lisent la
    même réponse. Un serveur d'avant ne connaît pas cette porte : le sac ne pèse alors sur personne, comme avant. */
 const partage = async (methode, corps) => { try { return await table.partage(methode, corps); } catch { return null; } };
-const reparti = (p) => { commun.groupe = p?.ok && p.body.group?.length ? p.body.group : null; commun.porteur = commun.groupe ? p.body.carrier : null; if (p?.ok) { commun.sacs = p.body.bags ?? null; placerLesSacs(); } };
+const reparti = (p) => { commun.groupe = p?.ok && p.body.group?.length ? p.body.group : null; commun.porteur = commun.groupe ? p.body.carrier : null; commun.porteurs = commun.groupe ? p.body.carriers ?? null : null; if (p?.ok) { commun.sacs = p.body.bags ?? null; placerLesSacs(); } };
 /* la roue de ce personnage suit les sacs du groupe : un neuf arrive après les autres, un effacé s'en va */
 function placerLesSacs() {
   const g = duPersonnage(), ids = (commun.sacs || []).map((s) => "g" + s.id); if (!commun.sacs) return;
@@ -309,17 +310,27 @@ export async function changerDeSac(i, poche) {
   try { const r = await reserve("POST", "/" + encodeURIComponent(i.id), { action: "update", bag: poche === PARTY ? null : poche.slice(1) }); if (!r.ok) return false; const k = commun.tout.findIndex((x) => x.id === i.id); if (k >= 0) commun.tout[k] = r.body.item; return true; } catch { return false; }
 }
 const plat = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
-/** Ce que le sac commun pèse sur lui. `poids` : le sac entier, mis de côté compris ; `moi` : son nom dans le groupe, ou null.
-    @returns {{poids:number, part:number, nombre:number, porteur:(string|null), moi:(string|null)}|null} null : on ne le sait pas */
+/** Ce que le sac commun pèse sur lui, sac par sac : au groupe à parts égales, à l'un d'eux, ou à un porteur écrit à la main (`autre`,
+    une mule), qui ne pèse sur personne. `poids` : tout, mis de côté compris ; `moi` : son nom dans le groupe, ou null ; `porteur` et
+    `autre` : ceux du seul sac, ou de tous quand c'est le même ; `mele` : les sacs ne sont pas tous au même.
+    @returns {{poids:number, part:number, nombre:number, porteur:(string|null), autre:(string|null), mele:boolean, moi:(string|null), sacs:object[]}|null} null : on ne le sait pas */
 export function partDuCommun() {
   if (hote || !commun.lu || !commun.groupe) return null;
-  const poids = pesee(commun.tout.map((i) => ({ nom: i.name, qte: i.qty || 1 }))), nombre = commun.groupe.length, { porteur } = commun, moi = commun.groupe.find((n) => plat(n) === plat(F.nom)) ?? null;
-  return { poids, nombre, porteur, moi, part: !moi ? 0 : porteur ? (porteur === moi ? poids : 0) : poids / nombre };
+  const nombre = commun.groupe.length, moi = commun.groupe.find((n) => plat(n) === plat(F.nom)) ?? null;
+  const sacs = [PARTY, ...(commun.sacs || []).map((s) => "g" + s.id)].map((id) => {
+    const dit = commun.porteurs?.[clefDuSac(id)], porteur = dit ? dit.carrier : commun.porteur, autre = dit?.other ?? null, poids = pesee(commun.tout.filter((i) => sacDuGroupe(i) === id).map((i) => ({ nom: i.name, qte: i.qty || 1 })));
+    return { id, poids, porteur, autre, part: !moi || autre ? 0 : porteur ? (porteur === moi ? poids : 0) : poids / nombre };
+  });
+  const somme = (k) => sacs.reduce((t, s) => t + s[k], 0), [un] = sacs, mele = sacs.some((s) => s.porteur !== un.porteur || s.autre !== un.autre);
+  return { poids: somme("poids"), part: somme("part"), nombre, moi, sacs, mele, porteur: mele ? null : un.porteur, autre: mele ? null : un.autre };
 }
-/** Le confier à quelqu'un du groupe, ou à tous (null). @returns {Promise<string>} ce qui a empêché, ou "" */
-export async function confierLeCommun(porteur) {
-  const p = await partage("PUT", { carrier: porteur }); if (p?.ok) { reparti(p); return ""; }
-  return !p?.status ? "The campaign server did not answer. Nothing was changed; try again." : p.status === 404 ? "This character is no longer in the group." : p.body.error || "Nothing was changed.";
+/** Le nom d'un sac commun pour le serveur, quand il s'agit de son porteur. */
+const clefDuSac = (id) => (id === PARTY ? "first" : id.slice(1));
+/** Confier un sac à quelqu'un du groupe, à tous (""), ou à un nom écrit à la main. Un serveur d'avant n'en tient qu'un : il vaut pour tous.
+    @returns {Promise<string>} ce qui a empêché, ou "" */
+export async function confierLeCommun(qui, sac = PARTY) {
+  const p = await partage("PUT", !commun.porteurs ? { carrier: qui || null } : { bag: clefDuSac(sac), ...(!qui || commun.groupe?.includes(qui) ? { carrier: qui || null } : { other: qui }) }); if (p?.ok) { reparti(p); return ""; }
+  return !p?.status ? "The campaign server did not answer. Nothing was changed; try again." : p.status === 404 ? (commun.porteurs ? "This character, or this bag, is no longer in the group." : "This character is no longer in the group.") : p.status === 400 ? "A carrier’s name takes letters, digits, spaces and . - _ ’ only." : p.body.error || "Nothing was changed.";
 }
 /** Prendre au sac commun : le serveur retire d'abord, pour que deux joueurs ne prennent pas le même objet.
     Un objet fabriqué garde le nom de qui l'a fait. */
