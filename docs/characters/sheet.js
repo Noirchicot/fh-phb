@@ -12,6 +12,7 @@ import { releverLaBourse } from "./bourse.js";
 import { table } from "./transport.js";
 import { initGear, boutique, porteur, chez, duPersonnage, duPorteur } from "./coffre.js";
 import { N, initNotes, pageNotes, sidekicks } from "./notes.js";
+import { pageFormes, fermeLaForme } from "./formes-ecran.js";
 import { modeleObjet, modeleFrappe, modeleAction } from "./cartes-fiche.js";
 import { initHP, fermer } from "./hitpoints.js";
 import { porte, carteCampagne, gardePortrait, enclume, mesPersos, gererLesSorts, detailDuScore } from "./campagne.js";
@@ -341,7 +342,7 @@ $("d20").append(ico ? el("img", { src: ico, alt: "" }) : el("b", {}, "d20"));
 /** Le document de la campagne, puis l'état de jeu que le serveur garde. */
 const start = (doc, garde) => {
   ouvre(doc, garde?.S); initGear(garde?.G);
-  initNotes(garde?.N, { page, porteur, gear: (id) => { gearDe(id); if (id) S[dbl ? "side" : "tab"] = TABS.indexOf("Gear"); arrange(); } });
+  initNotes(garde?.N, { page, porteur, formes: { page: pageFormes, ferme: fermeLaForme }, gear: (id) => { gearDe(id); if (id) S[dbl ? "side" : "tab"] = TABS.indexOf("Gear"); arrange(); } });
   if (garde?.N?.ici?.[0] === true) S.tab = NOTES; if (garde?.N?.ici?.[1] === true) S.side = NOTES;
   if (S.lum) fhLum.set(S.lum); fhTon.set(S.ton || F.ton || "Bronze");
   brancher({ pips, redessiner }); brancherCiel(redessiner);

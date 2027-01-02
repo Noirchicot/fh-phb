@@ -125,7 +125,7 @@ export function fait(o) {
   const base = baton?.[0] || b?.base || (i > 0 && A.baties[tete] ? nom.slice(i + 2) : nom);
   return { base, arme: A.armes[base], armure: A.armures[base] || A.armures[base + " Armor"], bouclier: base === "Shield", plus: aussi?.sort === 0 ? 0 : Number(n || 0) + (b?.plus || 0) + (baton?.[1] || 0), magie, at: b?.at || magie?.at, rare: Boolean(b || magie || n), pouvoirs: [nom, tete] };
 }
-const agit = (o, x = fait(o)) => !x.at || o.attuned; // un objet qui demande l'harmonisation ne donne rien sans elle
+export const agit = (o, x = fait(o)) => !x.at || o.attuned; // un objet qui demande l'harmonisation ne donne rien sans elle
 export const portes = (boites) => Object.entries(boites).filter(([k, o]) => o && o.equipped !== false && !/^(forge|sol)/.test(k)).map(([, o]) => o);
 const TORSE = /^torse/;
 
