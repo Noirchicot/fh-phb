@@ -5,7 +5,7 @@ import { el, card, close, btn } from "./ui.js";
 import { construireLeSac, poserLesDalles, CASES_DU_SAC, COLS_GRILLE } from "./sac-ecran.js"; // douze cases, comme CASES dans coffre.js
 import { fait } from "./calcul.js";
 import { G, article, commun, lireCommun, reprendre, aUnCommun, atelier, encombrement, capacite, pesee, lb, sePorte, porteur, confierLeCommun, ranger, poserSur, portesDuCorps, DEPOT, PARTY, pocheDe, surLui, laisses, partDuCommun, auGroupeEst, sacDuGroupe, nomDuSac, nomsDuGroupe, changerLesSacs, changerDeSac, sacPlein, nomNeuf, pocheNeuve } from "./coffre.js";
-import { ctx, change, lireObjet, carte, met, boire, motBoire, vendre, donner, donnerNeuf, livrer, motPasser, passer } from "./objet.js";
+import { ctx, change, lireObjet, carte, met, boire, motBoire, vendre, donner, donnerNeuf, motPasser, passer, detruire } from "./objet.js";
 import { tally } from "./wares.js";
 import { ouEstLeCommun, rendreLePoidsTouchable } from "./poids.js";
 import { F } from "./etat.js";
@@ -133,10 +133,11 @@ async function auGroupe(o, poche) { if (!(await donner(o, o.qte, poche))) return
 
 function lire(c) {
   const o = objet(c); if (!o) return;
-  if (duGroupe(c)) return lireObjet({ nom: o.name, qte: o.qty || 1 }, { sous: `${nomDuSac(sacDuGroupe(o))}${o.owner ? `, set aside for ${o.owner}` : ""}${o.note ? `, ${o.note}` : ""}` }, (c) => carte(c, !atelier(o) && btn("Take it", "ok", () => { close(); prend(o); })));
+  if (duGroupe(c)) return lireObjet({ nom: o.name, qte: o.qty || 1 }, { sous: `${nomDuSac(sacDuGroupe(o))}${o.owner ? `, set aside for ${o.owner}` : ""}${o.note ? `, ${o.note}` : ""}` }, (c) => carte(c, !atelier(o) && btn("Take it", "ok", () => { close(); prend(o); }),
+    !atelier(o) && btn("Destroy…", "", () => detruire({ nom: o.name, qte: 1 }, () => prend(o, (x) => { if (x) { if (x.qte > (o.qty || 1)) x.qte -= o.qty || 1; else siens().splice(siens().indexOf(x), 1); } change(); }), `${(o.qty || 1) > 1 ? `All ${o.qty}, g` : "G"}one for the whole group`))));
   const b = motBoire(o);
   lireObjet(o, { sous: o.locked ? "Locked in the pack" : undefined }, (x) => carte(x, b ? btn(b, "ok", () => boire(o)) : sePorte(o) ? btn("Wear it", "ok", () => met(o)) : btn(o.qte > 1 ? "Use one" : "Use it", "ok", () => boire(o)),
-    !o.locked && aUnCommun() && btn("Give to the party", "", () => auGroupe(o)), !o.locked && motPasser() && btn(motPasser(), "", () => passer(o)), !o.locked && btn("Sell…", "", () => vendre(o))));
+    !o.locked && aUnCommun() && btn("Give to the party", "", () => auGroupe(o)), !o.locked && motPasser() && btn(motPasser(), "", () => passer(o)), !o.locked && btn("Sell…", "", () => vendre(o)), !o.locked && btn("Destroy…", "", () => detruire(o, (n) => { if (P.col === o && n >= o.qte) P.col = null; siens().includes(o) && (o.qte > n ? (o.qte -= n) : siens().splice(siens().indexOf(o), 1)); change(); }))));
 }
 function envoyer() {
   const o = P.col && objet(tenue()); if (!o) return card({ title: "Nothing to send", sub: "The collector is empty", body: [el("p", {}, "Put an item on “Drop here” first, then choose where it goes.")], acts: [btn("OK", "ok", close)] });
@@ -164,15 +165,16 @@ function placer(c, creneau) {
 }
 
 /* ── ce qui vient d'à côté, ou y va ── */
-/** Un objet de Gear, ou un achat, lâché sur une place du sac ; dans l'écran du groupe, il est pour le groupe. @returns où il est */
-export async function dansLeSac(o, creneau, cible) {
-  const e = ecran(Number(cible.closest("[data-dalle]").dataset.dalle));
+/** L'écran du sac sur lequel un article est lâché, et son nom : celui de la dalle visée, sinon celui qu'on regarde. */
+export const lieuDuSac = (d) => { const dalle = d ? Number(d.dataset.dalle) : P.dalle; return { dalle, nom: nomDe(ecran(dalle).poche) }; };
+/** Un objet de Gear, ou un achat, lâché sur une place du sac (`creneau`), ou sur le sac sans viser de place ("") ; dans l'écran du groupe, il est pour le groupe. @returns où il est */
+export async function dansLeSac(o, creneau, dalle) {
+  const e = ecran(dalle);
   if (e.party) return (await donnerNeuf(o, e.poche.id)) ? "party" : "backpack";
   const avant = siens().length, x = ranger(e.poche.id === DEPOT || dans(e.poche.id).length >= CASES_DU_SAC ? o : { ...o, sac: e.poche.id });
-  if (siens().length > avant) mettre(x, e.poche.id, rang(creneau, e)); // sinon il a rejoint sa pile
+  if (creneau && siens().length > avant) mettre(x, e.poche.id, rang(creneau, e)); // sinon il a rejoint sa pile
   return "backpack";
 }
-export const livrerIci = (nom, n, creneau, cible) => (article(nom)?.dedans ? livrer(nom, n, "backpack") : dansLeSac({ nom, qte: n * (article(nom)?.lot || 1), equipped: false, attuned: false, locked: false }, creneau, cible));
 /** Un objet du sac lâché sur une case libre de Gear : il y va avec sa pile. */
 function porterSur(c, k) {
   const o = objet(c), pose = (x) => { if (x) poserSur(x, k); change(); }; lache(c);

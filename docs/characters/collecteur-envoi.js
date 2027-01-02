@@ -44,3 +44,9 @@ export function destinationDEnvoi({ destinations = [], destination = null, surDe
   boite.append(mot, choix, s);
   return boite;
 }
+export const ICI = "ici";
+export function lieuxDEnvoi(destinations, choix = {}) {
+  const maison = destinations.filter((d) => d.valeur !== "craft");
+  return choix.lieu ? [{ valeur: ICI, mot: choix.lieu, actif: true }, ...maison] : maison;
+}
+export const nomDePlace = (mot) => String(mot || "").toLowerCase().replace(/(^|[\s/])([a-z])/g, (_, a, l) => a + l.toUpperCase());

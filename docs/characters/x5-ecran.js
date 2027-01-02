@@ -3,6 +3,7 @@ import * as D from "./x5-disposition.js";
 import { pouvoirsDe, coteDe, encorePossibles, basesDe, bonusDe, enPieces, prixSaisi, prixEnPO, PLAFOND_QTE,
   coteDUneVariante, recordDUneVariante, estMunition, LOT_MUNITION } from "./craft.js";
 import { DESTINATIONS, montantDeLaBourse, popupDeLaBourse, reglesDeLaBourse } from "./appuis.js";
+import { lieuxDEnvoi } from "./collecteur-envoi.js";
 import { corpsDuJeton } from "./jeton-objet.js";
 import { armerJeton, fantome, MAINTIEN_EQUIPEMENT_MS } from "./appuis.js";
 import { nomCrafte, variantesDe } from "./objet-crafte.js";
@@ -206,7 +207,7 @@ export function construireX5(o = {}) {
   const nomDuJeton = nomCrafte({ base: base ? base.data.name : "", bonus: bonusChoisi ? bonusChoisi.mot : null,
     pouvoirs: pris.map((p) => p.data.name) });
   const destination = choix.destination || "backpack";
-  const destOk = DESTINATIONS.some((d) => d.valeur === destination && d.actif && d.valeur !== "craft");
+  const destOk = lieuxDEnvoi(DESTINATIONS, choix).some((d) => d.valeur === destination && d.actif);
   const compose = Boolean(bonusChoisi) || pris.length > 0;
   const pret = Boolean(surEnvoyer) && Boolean(base) && cote.legal && compose && destOk;
   const envoi = () => ({
@@ -226,7 +227,7 @@ export function construireX5(o = {}) {
   n.append(jeton);
   n.append(...laBourse({ bourse, bourseOuverte, surBourse, surFermerBourse, surMonnaie }));
   if (o.lune) n.append(o.lune);
-  n.append(...lePied({ destination, surChoix, surAnnuler, pret,
+  n.append(...lePied({ destination, lieux: lieuxDEnvoi(DESTINATIONS, choix), surChoix, surAnnuler, pret,
     pourquoi: !compose ? "choose a bonus or a power first"
       : !cote.legal ? "this assembly is not craftable" : "not available here",
     envoyer: () => surEnvoyer(envoi()) }));
@@ -267,7 +268,7 @@ function laBourse({ bourse, bourseOuverte, surBourse, surFermerBourse, surMonnai
   return out;
 }
 const MOT_SEND = D.ORGANES.find((o) => o.nom === "SEND").mot;
-function lePied({ destination, surChoix, surAnnuler, pret, pourquoi, envoyer, mot = MOT_SEND }) {
+function lePied({ destination, lieux, surChoix, surAnnuler, pret, pourquoi, envoyer, mot = MOT_SEND }) {
   const dit = mot.replace(/\s+/g, " ");
   const cancel = elx("button", "x5-porte", "Cancel");
   cancel.type = "button"; cancel.dataset.organe = "CANCEL";
@@ -284,8 +285,7 @@ function lePied({ destination, surChoix, surAnnuler, pret, pourquoi, envoyer, mo
   }
   return [cancel,
     menu("SEND TO", destination,
-      DESTINATIONS.filter((d) => d.valeur !== "craft")
-        .map((d) => ({ valeur: d.valeur, mot: d.mot, inactif: !d.actif })), surChoix),
+      lieux.map((d) => ({ valeur: d.valeur, mot: d.mot, inactif: !d.actif })), surChoix),
     send];
 }
 const MOT_DE_CATEGORIE = { "wondrous-item": "wondrous item", potion: "potion", wand: "wand",
@@ -333,7 +333,7 @@ function construireX5Variante(o) {
   }
   n.append(phraseDuStatut(status));
   const destination = choix.destination || "backpack";
-  const destOk = DESTINATIONS.some((d) => d.valeur === destination && d.actif && d.valeur !== "craft");
+  const destOk = lieuxDEnvoi(DESTINATIONS, choix).some((d) => d.valeur === destination && d.actif);
   const pret = Boolean(surEnvoyer) && cote.legal && destOk;
   const envoi = () => ({ plan, variante, cote, status, destination,
     cout: enPieces(montantDuStatut(cote, status, prix)) });
@@ -350,7 +350,7 @@ function construireX5Variante(o) {
   n.append(jeton);
   n.append(...laBourse({ bourse, bourseOuverte, surBourse, surFermerBourse, surMonnaie }));
   if (o.lune) n.append(o.lune);
-  n.append(...lePied({ destination, surChoix, surAnnuler, pret,
+  n.append(...lePied({ destination, lieux: lieuxDEnvoi(DESTINATIONS, choix), surChoix, surAnnuler, pret,
     pourquoi: !cote.legal ? "this item has no readable value" : "not available here",
     envoyer: () => surEnvoyer(envoi()) }));
   return { noeud: n, cote };

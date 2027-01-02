@@ -23,6 +23,11 @@ export function creneauProche(x, y, aimant, jeton) {
 function moitieDe(n) {
   return n && typeof n.closest === "function" ? n.closest("[data-demi-ecran]") : null;
 }
+function pageVoisineSous(jeton, x, y) {
+  const n = typeof document.elementFromPoint === "function" ? document.elementFromPoint(x, y) : null;
+  const m = moitieDe(n);
+  return m && m.dataset.recoitPage === "true" && estUnCreneauVoisin(jeton, m) ? m : null;
+}
 export function estUnCreneauVoisin(jeton, creneau) {
   const a = moitieDe(jeton);
   const b = moitieDe(creneau);
@@ -133,7 +138,7 @@ const MARQUE_ARME = "glissable";
 const ATTRIBUTS_DU_GESTE = ["data-glisse", `data-${MARQUE_ARME}`];
 export const MAINTIEN_EQUIPEMENT_MS = 500;
 export function armerJeton(jeton, options) {
-  const { onTap, onDepot, onLever, onBouger, onPoser, viseur, onHorsCible, maintien, onDepotVoisin, accepteVoisin,
+  const { onTap, onDepot, onLever, onBouger, onPoser, viseur, onHorsCible, maintien, onDepotVoisin, accepteVoisin, pageVoisine = false,
     aimant,
     grammaire = false, onVoir, portee, accepte,
     tapAuDoigt,
@@ -191,9 +196,11 @@ export function armerJeton(jeton, options) {
     const ouVise = (e) => (viseur ? viseur(e.clientX, e.clientY) : [e.clientX, e.clientY]);
     const cibleSous = (e) => {
       const p = ouVise(e), c = creneauSous(...p) || (aimant ? creneauProche(p[0], p[1], aimant, jeton) : null);
-      if (!c || !estUnCreneauVoisin(jeton, c)) return c;
+      const page = () => (pageVoisine && onDepotVoisin ? pageVoisineSous(jeton, ...p) : null);
+      if (!c) return page();
+      if (!estUnCreneauVoisin(jeton, c)) return c;
       return onDepotVoisin && c.dataset && c.dataset.recoitVoisin === "true"
-        && (!accepteVoisin || accepteVoisin(c)) ? c : null;
+        && (!accepteVoisin || accepteVoisin(c)) ? c : page();
     };
     const viser = (creneau) => {
       if (vise === creneau) return;

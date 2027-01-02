@@ -31,7 +31,9 @@ export function monterLeTambour(o) {
     c.setAttribute("aria-hidden", "true");
     return c;
   };
-  ruban.append(cale());
+  const tete = cale();
+  if (o.tete) { tete.removeAttribute("aria-hidden"); tete.append(o.tete); }
+  ruban.append(tete);
   for (const cran of crans) ruban.append(cran);
   ruban.append(cale());
   const rang = (i) => i;
